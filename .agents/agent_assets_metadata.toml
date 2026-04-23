@@ -1,0 +1,14 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "N6bjg7uW7W59ieZDbMGxs"
+uri = "file://artifacts/worlddigitalai/src/assets/images/hero-bg.png"
+type = "image"
+title = "Neon control room for hero"
+
+[[generated]]
+id = "6VSgSuuYPbWkeG5VB1NQg"
+uri = "file://artifacts/worlddigitalai/src/assets/images/services-bg.png"
+type = "image"
+title = "Abstract tech visualization"

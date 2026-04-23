@@ -1,0 +1,721 @@
+# WorldDigital.ai Rebuild Spec for Replit
+
+## Important boundary
+This document is a **front-end reconstruction and production-grade rebuild brief**, based on publicly visible pages and behavior from the live site. It is intended to help Replit recreate the visible product and then improve it. It does **not** include private source code, hidden backend logic, or exact original implementation details.
+
+The live site publicly presents these core pages and themes: homepage, about, services, career, help/FAQ, blog, subscribe/pricing placeholder, privacy policy, and terms. It repeatedly emphasizes AI-driven automation for small and medium businesses across Google, Meta, and Snapchat Ads, with a primary CTA of **Subscribe Now** and a secondary **Login** action. It also exposes a duplicated five-step onboarding block on the homepage and a subscribe page that still shows **Loading Plans...**. citeturn471004search0turn471004search2turn471004search4turn471004search6turn471004search7
+
+---
+
+# Part 1: What Replit should build
+
+Build a modern SaaS web app that:
+1. Recreates the visible public front-end structure of WorldDigital.ai as closely as possible from the publicly visible site.
+2. Fixes obvious UX/content weaknesses.
+3. Adds a real backend in C++ for high performance and future scale.
+4. Is modular enough to support future features such as dashboards, onboarding, payments, analytics, ad platform integrations, notifications, and admin tooling.
+
+---
+
+# Part 2: Product summary
+
+## Product positioning
+An AI-powered marketing automation platform for SMBs/SMEs that promises to automate content generation, ad creative, ad campaign setup, and optimization across major advertising platforms.
+
+## Audience
+- Small and medium businesses
+- Founders and operators without in-house marketing teams
+- Businesses wanting low-touch ad automation
+
+## Core promise
+“Set up your marketing in minutes, let AI generate and optimize campaigns, and manage growth from one place.”
+
+---
+
+# Part 3: Public site structure to recreate
+
+## Main public pages
+- `/` Home
+- `/about`
+- `/services`
+- `/career`
+- `/help`
+- `/faq`
+- `/subscribe`
+- `/privacy`
+- `/terms`
+- Blog on subdomain or internal blog section
+
+These pages are all publicly discoverable on the live site or its blog and form the public front-end footprint of the brand. citeturn471004search0turn471004search1turn471004search2turn471004search3turn471004search4turn471004search6turn471004search7turn471004search10turn471004search15
+
+## Global navigation
+Header should include:
+- Logo on left
+- Home
+- About Us
+- Services
+- Career
+- Blog
+- Login
+- Subscribe Now
+
+Footer should include:
+- Company links
+- Support links
+- Legal links
+- Social media icons
+- Copyright line
+
+This navigation/footer pattern is visible across the public pages. citeturn471004search0turn471004search7turn471004search15
+
+---
+
+# Part 4: Front-end reconstruction page by page
+
+## 4.1 Home page (`/`)
+
+### Hero
+Observed themes on the live site:
+- AI-driven digital marketing automation
+- Headline about revolutionizing marketing with smart automated AI solutions
+- supporting copy about creative design, content generation, and ad optimization
+- CTA(s): Subscribe Now, Watch video/Watch Now
+- visual area with robot/AI themed illustration and video thumbnail
+
+Visible homepage copy and structure show the site is presenting itself as an AI marketing platform for SMEs, automating ads, content, and design across Google, Meta, and Snapchat. citeturn471004search0
+
+### Section 2: AI-Powered Marketing
+Include a section explaining:
+- smarter campaigns
+- measurable results
+- AI-optimized performance
+- data-driven execution
+- “all in one click” style messaging
+
+This message is directly visible on the current homepage. citeturn471004search0
+
+### Section 3: Plans / offer section
+The current homepage references AI-powered advertising packages and mentions:
+- Google Ads
+- Meta Ads
+- Snapchat Ads
+- content generation
+- AI design
+- analytics
+- 24/7 support
+
+The subscribe flow is publicly linked, but the live subscribe page still appears incomplete with “Loading Plans...”, so in the rebuild this must become a real pricing page with real plan cards. citeturn471004search0turn471004search7
+
+### Section 4: Onboarding / how it works
+Recreate and improve the visible onboarding steps section. The homepage exposes a five-step setup flow centered on business onboarding details such as location and business info; prior page extraction also showed a repeated step flow block. Keep only one polished version in the rebuild.
+
+Recommended improved steps:
+1. Create account
+2. Add company name and website
+3. Upload logo and brand assets
+4. Choose industry and advertising goals
+5. Connect channels and launch
+
+### Section 5: Local targeting / location
+The homepage visibly references business physical location as part of targeting local audiences effectively. Preserve this as part of onboarding. citeturn471004search0
+
+### Section 6: Final CTA
+Large CTA band:
+- Headline: Start growing with AI-powered marketing
+- Buttons: Subscribe Now, Book Demo
+
+### Home page improvements to add
+The current public site lacks strong trust and proof elements. Add:
+- customer testimonials
+- logos of supported platforms
+- before/after metrics
+- FAQ accordion preview
+- comparison table vs agencies/manual marketing
+- pricing section with real plans
+- product screenshots/dashboard preview
+
+---
+
+## 4.2 About page (`/about`)
+
+### Visible themes
+The about page publicly says the company was founded in 2023 and focuses on simplifying digital marketing for SMEs through AI-powered automation across content, ads, and optimization. citeturn471004search2
+
+### Rebuild structure
+1. About hero
+2. Mission
+3. Why we exist
+4. What makes us different
+5. Platform capabilities
+6. Team / company values
+7. CTA
+
+### Suggested sections
+- Founding story / mission
+- Why AI + SMB market
+- Benefits: lower complexity, lower cost, faster execution, accessible to non-experts
+- supported advertising networks
+- operational model / how optimization works
+
+---
+
+## 4.3 Services page (`/services`)
+
+The services page publicly describes an AI-powered services suite for SMBs that automates the marketing workflow from design to campaign optimization. It explicitly exposes service-card content beginning with “Smart Customer Engagement” and describes professional-grade automation. citeturn471004search4
+
+### Rebuild sections
+1. Services hero
+2. Service cards grid
+3. Platforms covered
+4. Workflow automation explanation
+5. CTA band
+
+### Service cards to include
+- Smart Customer Engagement
+- Automated Visual Design
+- Automated Ad Campaigns
+- Automated Content Generation
+- Performance Analytics
+- Audience Targeting
+- Conversion Tracking
+- Brand Asset Management
+
+---
+
+## 4.4 Career page (`/career`)
+
+The career page publicly presents a hiring message, “Join us Now,” and “Join Our Team and Shape the Future of AI Marketing,” indicating a recruiting page with employer-branding style copy. citeturn471004search3
+
+### Rebuild sections
+1. Career hero
+2. Why work here
+3. Open roles list
+4. Application form
+5. CTA / submission confirmation
+
+### Application form fields
+Include:
+- full name
+- email
+- phone
+- role applying for
+- LinkedIn URL
+- portfolio URL
+- resume upload
+- cover letter / short note
+
+---
+
+## 4.5 Help / FAQ (`/help`, `/faq`)
+
+The help center publicly describes itself as a guide to using the AI-powered marketing platform and references onboarding, campaign automation, and platform usage. citeturn471004search6
+
+### Rebuild sections
+- Help center landing page
+- categories grid
+- article list pages
+- FAQ accordion page
+- contact support CTA
+
+### Suggested help categories
+- Getting Started
+- Account & Billing
+- Campaign Setup
+- Creative Generation
+- Analytics & Reporting
+- Integrations
+- Privacy & Security
+
+---
+
+## 4.6 Subscribe / pricing (`/subscribe`)
+
+The current live subscribe page visibly shows **Loading Plans...**, indicating either unfinished implementation or failed data loading. In the rebuild, this page must be production-ready and fully server-driven or API-driven. citeturn471004search7
+
+### Rebuild requirements
+- 3 or 4 real pricing tiers
+- monthly/yearly toggle
+- feature comparison
+- CTA buttons
+- payment integration hooks
+- trial logic / coupon support
+- tax-ready checkout flow
+
+Example tiers:
+- Starter
+- Growth
+- Pro
+- Enterprise
+
+---
+
+## 4.7 Blog
+
+The blog publicly exists on `blog.worlddigital.ai` and positions itself around AI marketing, automation, SEO strategies, and SaaS growth. citeturn471004search1turn471004search5turn471004search12turn471004search13
+
+### Rebuild options
+Option A: Keep subdomain blog
+Option B: Move into main app under `/blog`
+
+### Required blog features
+- article list page
+- category filtering
+- tag pages
+- article detail pages
+- related posts
+- author box
+- SEO metadata
+
+---
+
+## 4.8 Legal pages (`/privacy`, `/terms`)
+
+The privacy and terms pages are publicly visible and discuss data handling, service usage, subscriptions, and responsibilities. The privacy page references SSL/TLS, secure servers, and support contact details. citeturn471004search10turn471004search15
+
+### Rebuild requirements
+- CMS-manageable legal content
+- last updated date
+- anchors / table of contents
+- clean typography
+
+---
+
+# Part 5: Design system to use
+
+## Style direction
+Build a premium modern SaaS UI, inspired by:
+- strong hero section
+- lots of whitespace
+- gradient accents
+- AI-tech visuals
+- rounded cards
+- soft shadows
+- enterprise-like clarity
+
+## Color system
+Use a professional palette rather than copying exact colors blindly.
+Suggested:
+- Background: #08111f or near-dark navy
+- Surface: #101a2a / #122033
+- Primary: electric blue or cyan accent
+- Secondary: violet accent
+- Text primary: off-white
+- Text secondary: cool gray
+- Success: green accent
+- Error: red accent
+
+## Typography
+- Headings: Inter, Sora, or Manrope
+- Body: Inter
+- Large display headline for hero
+- Strong button styling
+
+## Components
+- sticky header
+- announcement bar (optional)
+- hero with CTA cluster
+- card grids
+- pricing cards
+- FAQ accordion
+- stepper/timeline
+- forms
+- modal dialogs
+- toasts
+- dashboard cards
+
+## Responsiveness
+Must be fully responsive:
+- desktop 1440+
+- laptop 1280
+- tablet 768
+- mobile 390+
+
+---
+
+# Part 6: Features to add beyond the visible front-end
+
+The current public site markets automation, but its public experience is thin and some parts appear incomplete. Improve it with these actual product features:
+
+## Public features
+- real pricing page
+- booking/demo form
+- support ticket form
+- newsletter signup
+- comparison section
+- testimonials / reviews
+- better FAQ
+- real dashboard screenshots
+- trust/security section
+
+## Product/account features
+- auth (signup/login/reset password)
+- onboarding wizard
+- workspace creation
+- brand assets upload
+- campaign goal selection
+- location and audience setup
+- billing and subscriptions
+- usage dashboard
+- notifications
+- user settings
+- team members / roles
+- audit logs
+
+## Admin features
+- admin dashboard
+- pricing plan management
+- content management
+- blog management
+- job applications management
+- support tickets management
+- user and workspace management
+- analytics and event tracking
+
+## Future integrations
+- Google Ads
+- Meta Ads
+- Snapchat Ads
+- email provider
+- payment provider
+- CRM integrations
+- analytics provider
+- storage / CDN
+
+---
+
+# Part 7: High-performance technical architecture
+
+## Front-end
+Use:
+- Next.js or React + Vite for the web front-end
+- Tailwind CSS for styling
+- component-based architecture
+- SSR/SSG for public pages for SEO
+- client app for dashboard areas
+
+## Backend in C++
+Because the requirement is specifically C++, use a split architecture:
+
+### Recommended backend stack
+- **Drogon** as the main C++ web framework because it is asynchronous, cross-platform, and explicitly positioned as a fast C++ web framework, with public benchmarks on its site/wiki. citeturn145404search1turn145404search5turn145404search13
+- **uWebSockets** for any ultra-high-throughput real-time service such as notifications, live analytics ingestion, streaming status, or websocket fanout; its official materials emphasize very high efficiency and suitability for projects with high demands, including many millions of end users/connections. citeturn145404search2turn145404search6turn145404search10turn145404search14
+- **PostgreSQL** for primary relational data
+- **Redis** for cache, sessions, queues, rate limits, and background coordination
+- **S3-compatible object storage** for uploads/assets
+- **ClickHouse or similar analytics store** later if event volume becomes large
+- **Caddy** as reverse proxy/edge entry because its documentation emphasizes easy HTTPS and reverse proxying. citeturn145404search3turn145404search7turn145404search11turn145404search19
+
+### Why this architecture
+- public website traffic and SEO pages are best handled by a mature frontend app
+- auth, billing, content, and business workflows fit well in Drogon REST APIs
+- real-time scale workloads can be isolated into specialized C++ services
+- separating concerns makes scaling more realistic than putting everything into one monolith
+
+## Proposed service layout
+1. **web-frontend**
+   - public site
+   - dashboard UI
+   - SSR pages
+2. **api-gateway (Drogon)**
+   - auth endpoints
+   - user/workspace endpoints
+   - pricing/subscription endpoints
+   - CMS endpoints
+   - support endpoints
+3. **campaign-service (Drogon)**
+   - campaign CRUD
+   - audience/location settings
+   - workflow state
+4. **realtime-service (uWebSockets)**
+   - websocket updates
+   - notification fanout
+   - ingestion of live events
+5. **job-worker service**
+   - async jobs
+   - report generation
+   - third-party sync jobs
+6. **admin-service**
+   - admin APIs and moderation tools
+
+## Infrastructure outline
+- Caddy / load balancer in front
+- stateless API containers
+- Redis cluster
+- PostgreSQL primary + replicas
+- object storage + CDN
+- background workers
+- observability stack
+- autoscaling
+
+## Principles for “millions of users”
+Do **not** promise that one Replit deployment magically handles millions of users by itself. Instead build the app so it can be migrated or scaled horizontally later.
+
+Required engineering decisions:
+- stateless application servers
+- JWT or distributed session storage
+- cache hot read paths
+- pagination everywhere
+- rate limiting
+- background jobs for slow work
+- idempotent payment/webhook handling
+- async I/O
+- connection pooling
+- read replicas when needed
+- CDN for media and public assets
+- structured logging and metrics
+- health checks and graceful shutdown
+
+---
+
+# Part 8: Suggested data model
+
+## Tables / entities
+- users
+- workspaces
+- workspace_members
+- subscriptions
+- plans
+- invoices
+- payment_events
+- brand_assets
+- websites
+- business_profiles
+- locations
+- campaigns
+- campaign_platforms
+- creatives
+- content_items
+- support_tickets
+- faq_items
+- blog_posts
+- job_openings
+- job_applications
+- notifications
+- audit_logs
+
+## Notes
+- every record should have UUIDs
+- soft-delete where appropriate
+- created_at / updated_at everywhere
+- role-based access control
+- row ownership by workspace
+
+---
+
+# Part 9: API surface to implement
+
+## Public API endpoints
+- `POST /api/v1/auth/register`
+- `POST /api/v1/auth/login`
+- `POST /api/v1/auth/logout`
+- `POST /api/v1/auth/forgot-password`
+- `GET /api/v1/plans`
+- `POST /api/v1/subscribe`
+- `POST /api/v1/contact`
+- `POST /api/v1/support/ticket`
+- `GET /api/v1/blog/posts`
+- `GET /api/v1/blog/posts/:slug`
+- `GET /api/v1/faq`
+- `POST /api/v1/careers/apply`
+
+## Authenticated app API endpoints
+- `GET /api/v1/me`
+- `PATCH /api/v1/me`
+- `GET /api/v1/workspaces`
+- `POST /api/v1/workspaces`
+- `GET /api/v1/workspaces/:id`
+- `PATCH /api/v1/workspaces/:id`
+- `POST /api/v1/brand-assets`
+- `GET /api/v1/campaigns`
+- `POST /api/v1/campaigns`
+- `GET /api/v1/campaigns/:id`
+- `PATCH /api/v1/campaigns/:id`
+- `GET /api/v1/notifications`
+- `GET /api/v1/analytics/overview`
+
+## Admin API endpoints
+- `GET /api/v1/admin/users`
+- `GET /api/v1/admin/workspaces`
+- `GET /api/v1/admin/subscriptions`
+- `POST /api/v1/admin/plans`
+- `PATCH /api/v1/admin/plans/:id`
+- `POST /api/v1/admin/blog/posts`
+- `PATCH /api/v1/admin/blog/posts/:id`
+- `GET /api/v1/admin/support/tickets`
+- `PATCH /api/v1/admin/support/tickets/:id`
+
+---
+
+# Part 10: Front-end routes to implement
+
+## Public
+- `/`
+- `/about`
+- `/services`
+- `/career`
+- `/help`
+- `/faq`
+- `/pricing` or `/subscribe`
+- `/blog`
+- `/blog/[slug]`
+- `/privacy`
+- `/terms`
+- `/login`
+- `/register`
+- `/forgot-password`
+- `/contact`
+- `/book-demo`
+
+## Authenticated app
+- `/app`
+- `/app/onboarding`
+- `/app/dashboard`
+- `/app/campaigns`
+- `/app/creatives`
+- `/app/analytics`
+- `/app/billing`
+- `/app/settings`
+- `/app/team`
+- `/app/support`
+
+## Admin
+- `/admin`
+- `/admin/users`
+- `/admin/plans`
+- `/admin/blog`
+- `/admin/jobs`
+- `/admin/tickets`
+
+---
+
+# Part 11: Build-quality requirements
+
+## Performance
+- lighthouse score target > 90 on public pages
+- code splitting
+- image optimization
+- lazy load noncritical media
+- server-side rendered SEO pages
+- cache control headers
+- gzip/brotli
+- API latency target < 150 ms for common reads in normal conditions
+
+## Security
+- password hashing
+- CSRF protection where appropriate
+- secure cookies
+- TLS termination
+- input validation
+- file upload validation
+- RBAC authorization
+- rate limiting
+- audit logging
+- secure secrets management
+
+## Reliability
+- health endpoints
+- structured logs
+- metrics
+- retries for external calls
+- job queues for slow tasks
+- graceful error handling
+- migrations
+- seed scripts
+
+## SEO
+- metadata per page
+- sitemap.xml
+- robots.txt
+- Open Graph tags
+- canonical URLs
+- schema markup for articles and organization
+
+---
+
+# Part 12: Project/file structure Replit should generate
+
+```txt
+/apps
+  /web
+    Next.js frontend
+  /admin
+    optional admin frontend
+/services
+  /api-gateway
+    Drogon C++ API
+  /campaign-service
+    Drogon C++ service
+  /realtime-service
+    uWebSockets C++ service
+  /worker
+    background jobs
+/packages
+  /shared-types
+  /shared-ui
+  /config
+/infrastructure
+  docker-compose.yml
+  Caddyfile
+  migrations
+  seeds
+/docs
+  architecture.md
+  api.md
+  deployment.md
+```
+
+If Replit cannot conveniently support a full monorepo with multiple C++ services in one go, phase it:
+1. build frontend + one Drogon API first
+2. then add Redis/Postgres integration
+3. then add realtime service
+4. then add admin panel
+
+---
+
+# Part 13: Replit execution notes
+
+Replit’s current public materials emphasize building apps from natural-language prompts and getting from idea to app quickly, and their prompting guide says results improve when the prompt is specific, incremental, and backed by clear requirements/examples. This spec is written in that style intentionally so it can be uploaded or pasted into Replit Agent as a build brief. citeturn145404search0turn145404search8turn145404search12turn145404search16
+
+## How to use this in Replit
+1. Create a new Replit project.
+2. Paste the companion prompt file into Replit Agent.
+3. Attach this markdown file as the requirements/spec.
+4. Ask Replit to scaffold phase 1 first:
+   - public site
+   - auth pages
+   - pricing page
+   - one Drogon API service
+   - Postgres schema
+5. Then iterate in phases.
+
+---
+
+# Part 14: What should be improved versus the current site
+
+## Current visible weaknesses to fix
+- overly generic marketing copy
+- missing trust elements
+- weak proof/case studies
+- incomplete subscribe page showing loading state
+- likely repeated homepage sections
+- thin product visualization
+
+These observations are grounded in the public site’s current visible pages and copy. citeturn471004search0turn471004search7
+
+## Improvements to ship immediately
+- stronger value proposition above the fold
+- real pricing
+- testimonials and trust badges
+- dashboard screenshots
+- richer help center
+- better FAQ organization
+- better onboarding wizard
+- polished mobile responsiveness
+- proper blog UX and SEO
+
+---
+
+# Part 15: Companion build prompt for Replit
+
+See the separate file: `worlddigital_replit_agent_prompt.txt`
+
