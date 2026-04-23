@@ -1,0 +1,152 @@
+Build a production-grade web platform that recreates the publicly visible frontend of the target marketing site with very high visual fidelity, while implementing a much stronger backend and internal architecture.
+
+Hard requirements:
+1. Backend must be C++ using Drogon.
+2. Frontend must remain standard web tech and easy to edit later. Use Next.js + React + Tailwind for the frontend.
+3. Use PostgreSQL + Redis.
+4. Put Caddy in front as reverse proxy and TLS terminator.
+5. Build for security, performance, and extensibility from day one.
+6. Replicate the current public site’s route structure, page order, CTA structure, visible fields, and overall look/feel as closely as possible from the public frontend.
+7. Fix broken or incomplete UX where obvious, especially pricing/subscribe flow issues and duplicated blocks.
+8. Write real runnable code, not just placeholders or mockups.
+9. Keep the codebase clean and modular.
+
+Architecture to create:
+- /frontend => Next.js app
+- /backend => Drogon C++ API
+- /infra => Caddy config and deployment docs
+- /docs => architecture notes and setup docs
+
+Frontend requirements:
+- Build pages for:
+  - /
+  - /about
+  - /services
+  - /career
+  - /blog
+  - /help
+  - /privacy-policy
+  - /terms-and-conditions
+  - /subscribe
+  - /login
+- Recreate the visible marketing-site structure closely:
+  - top nav with logo, Home, About, Services, Career, Blog, Login, Subscribe Now
+  - hero section with AI automation positioning
+  - AI-powered marketing / value proposition section
+  - platform/services section mentioning Google Ads, Meta Ads, Snapchat Ads
+  - 5-step onboarding section with: upload logo, select category, choose subcategories, share website URL, add location
+  - repeated CTA rhythm throughout page
+  - strong footer with company, help/support, legal, social
+- Make the design recognizable to someone familiar with the original public site.
+- Improve the copy where weak, but preserve the same product offer and section logic.
+- Make everything responsive and accessible.
+- Add proper loading states, empty states, and error states.
+
+Backend requirements:
+- Use Drogon for a REST API.
+- Add routes under /api/v1.
+- Implement modules for:
+  - auth
+  - users
+  - plans
+  - subscriptions
+  - blog
+  - faq/help
+  - admin
+  - campaigns
+  - creatives/assets
+- Use PostgreSQL for core data.
+- Use Redis for cache, rate limiting, and sessions or token support.
+- Add request validation, structured error handling, and consistent response envelopes.
+
+Security requirements:
+- HTTPS-oriented deployment design
+- secure cookies
+- CSRF protection where needed
+- strict input validation
+- parameterized queries only
+- password hashing with Argon2id or strong bcrypt settings
+- route-level authorization
+- rate limiting per IP and per account
+- CORS restricted to frontend origin
+- security headers including CSP, HSTS, X-Frame-Options, X-Content-Type-Options, Referrer-Policy, Permissions-Policy
+- no secrets in code
+- environment variables for all secrets
+- request size limits
+- upload validation
+- audit logs for admin and auth-sensitive actions
+- do not leak stack traces or internal errors to the client
+
+Performance requirements:
+- SSR or static generation for public marketing pages where appropriate
+- optimized images and lazy loading
+- code splitting
+- edge compression
+- Redis caching for hot reads
+- PgBouncer-ready DB usage pattern
+- indexed queries
+- avoid N+1 queries
+- async job offload for non-critical tasks
+- health checks
+- graceful shutdown
+- stateless scaling design
+
+Product improvements to add while preserving fidelity:
+- fully working subscribe/pricing flow
+- authenticated user dashboard
+- admin dashboard
+- blog CMS basics
+- help/FAQ management
+- stronger proof/trust sections
+- better UX than original but still clearly based on the original public site
+
+Data models to implement:
+- users
+- sessions
+- verification_tokens
+- password_reset_tokens
+- plans
+- subscriptions
+- organizations
+- projects
+- campaigns
+- creatives
+- assets
+- blog_posts
+- faq_items
+- support_tickets
+- audit_logs
+- feature_flags
+
+Implementation instructions:
+- Start by scaffolding the full monorepo/project structure.
+- Then build the public frontend pages first.
+- Then scaffold the Drogon backend and connect a basic health endpoint.
+- Then implement auth and DB schema.
+- Then wire the frontend to the backend.
+- Then build subscribe flow, dashboard, and admin surfaces.
+- Then harden security and optimize performance.
+- After each major step, checkpoint and summarize what was built.
+- Do not wander off stack. Keep backend in C++ with Drogon and frontend in Next.js/React/Tailwind.
+- Do not replace the frontend with a C++ templating approach.
+- Do not default to a generic dashboard template without adapting it to the recreated marketing site.
+- Do not leave the subscribe page half-implemented.
+- Do not use mock data permanently; make it easy to swap to real DB-backed data.
+
+Acceptance criteria:
+- The public site looks and feels very close to the target site’s visible frontend.
+- The backend is genuinely C++/Drogon.
+- The project runs end-to-end.
+- Auth works.
+- Pricing/subscribe works structurally.
+- Blog/help/admin foundations exist.
+- Security hardening is visible in code and config.
+- The codebase is organized for long-term expansion.
+
+Begin with Phase 1 now:
+1. create project structure
+2. build the public pages and shared UI system
+3. scaffold Drogon backend
+4. add DB schema and auth skeleton
+5. add Caddy config
+6. provide run instructions

@@ -1,0 +1,365 @@
+# Build Specification for Replit Agent
+
+## Goal
+Recreate the publicly visible frontend and information architecture of the target website with very high visual fidelity, while building a much stronger production-grade backend in C++. The frontend should remain standard web technology that is easy to edit later. The system must be secure by default, horizontally scalable, cache-aware, observable, and structured so additional products and features can be added later.
+
+## Non-negotiables
+- Backend must be C++.
+- Preferred C++ framework: Drogon.
+- Frontend must be normal web technology: HTML, CSS, JavaScript.
+- For maintainability and speed of development, use React + Next.js for the frontend.
+- The visible marketing site must closely match the public site’s structure, page flow, CTA placement, content grouping, and visual hierarchy.
+- Do not depend on hidden code from the source site; infer only from the public frontend.
+- Preserve behavior that is visible publicly, but fix broken, duplicated, weak, or incomplete UX.
+- Build with enterprise-grade security defaults.
+- Build so the architecture can scale to very large traffic and future feature expansion.
+
+## Verified stack choice
+- Drogon is an asynchronous C++ web framework optimized for low overhead and high throughput. citeturn270651search0
+- Replit’s official prompting guidance says better results come from being specific, planning first, giving context files, and building incrementally. citeturn270651search4turn270651search19
+- Caddy supports automatic HTTPS and reverse proxying with safe defaults. citeturn270651search2turn270651search8
+- PostgreSQL docs expose connection slot limits, which is one reason to use a connection pooler in front of it at scale; PgBouncer is a lightweight PostgreSQL connection pooler. citeturn270651search9turn270651search3
+
+## Required architecture
+### Frontend
+- Next.js application
+- React components
+- Tailwind CSS
+- Responsive layout
+- SEO-friendly pages with metadata per route
+- Reusable design system tokens for spacing, border radius, typography, shadows, and button styles
+
+### Backend
+- Drogon API service in C++
+- REST API first
+- Optional WebSocket support only where needed
+- Stateless app containers
+- Strong validation layer on every public endpoint
+- Background jobs separated from request path
+
+### Infrastructure layout
+- Caddy as edge reverse proxy and TLS terminator
+- Frontend service behind Caddy
+- Drogon API service behind Caddy
+- PostgreSQL for primary relational storage
+- Redis for cache, rate limiting, sessions, queue primitives, and hot objects
+- PgBouncer in front of PostgreSQL
+- Object storage abstraction for uploads and generated assets
+
+## Security requirements
+Implement all of the following by default:
+- HTTPS everywhere
+- Secure cookies, HttpOnly, SameSite=Lax or Strict where appropriate
+- CSRF protection for browser-authenticated mutations
+- Strict input validation and sanitization on all endpoints
+- Parameterized queries only
+- Password hashing with Argon2id or bcrypt with strong settings
+- Rate limiting per IP, per account, and per route class
+- Bot abuse controls on auth, forms, and public write endpoints
+- Content Security Policy with nonces or hashes
+- HSTS, X-Frame-Options, X-Content-Type-Options, Referrer-Policy, Permissions-Policy
+- CORS locked down to the frontend origin only
+- JWT rotation or server-side session rotation
+- Refresh token revocation path
+- Audit logging for admin and auth-sensitive actions
+- Secrets only via environment variables / Replit secrets
+- No secrets in code, logs, or client bundles
+- File upload type and size validation
+- Malware-scan hook placeholder for uploaded files
+- Abuse-resistant password reset and email verification flow
+- Account lockout / cooldown for repeated failures
+- Idempotency keys for sensitive POST endpoints where needed
+- Request body size limits
+- Pagination limits and query guards
+- Consistent error handling without leaking internals
+
+## Performance requirements
+Implement all of the following:
+- Server-side rendering or static generation where appropriate for public pages
+- CDN-friendly static assets with immutable cache headers
+- Image optimization, lazy loading, compressed formats, and explicit dimensions
+- Code-splitting and route-based chunking
+- Redis caching for hot read paths
+- Cache invalidation hooks for changed content
+- DB indexes for all frequent filters and joins
+- PgBouncer for connection pooling
+- N+1 query avoidance
+- Async job offload for non-critical work
+- Compression enabled at edge
+- Keep-alive and sensible timeouts
+- Health endpoints and readiness/liveness checks
+- Structured logging with request IDs
+- Metrics endpoints for latency, errors, saturation, and cache hit rate
+- Backpressure handling for spikes
+- Graceful shutdown
+- Horizontal scaling readiness with stateless app nodes
+
+## Product surfaces to build
+### 1) Public marketing site
+Recreate these public routes and flows with high visual fidelity:
+- /
+- /about
+- /services
+- /career
+- /blog
+- /help or /faq equivalent
+- /privacy-policy
+- /terms-and-conditions
+- /subscribe
+- /login
+
+### 2) Auth
+- Sign in
+- Sign up
+- Forgot password
+- Email verification
+- Session management
+
+### 3) User dashboard
+A modern authenticated dashboard that fits the brand but improves on the original:
+- Overview
+- Campaigns
+- Content assets
+- Generated creatives
+- Account settings
+- Billing placeholder
+- Notifications
+- Support tickets placeholder
+
+### 4) Admin dashboard
+- User management
+- Plans management
+- Feature flags
+- Basic CMS for marketing pages
+- Blog management
+- FAQ/help content management
+- Audit logs
+- System status overview
+
+## Public site reconstruction requirements
+Use the visible site as the baseline.
+
+### Global layout
+- Sticky or persistent top navigation
+- Brand/logo top-left
+- Primary links for Home, About, Services, Career, Blog
+- Utility actions for Login and Subscribe Now
+- Large CTA usage throughout
+- Footer with company links, support/help links, legal links, and social icons
+
+### Homepage structure to replicate closely
+1. Hero section
+   - Large AI/automation positioning headline
+   - Supporting paragraph about automated digital marketing for SMEs
+   - Primary CTA: Subscribe Now
+   - Secondary CTA: Watch video or equivalent
+   - AI/robot themed illustration or polished product hero visual
+
+2. Value proposition / trust section
+   - AI-powered marketing messaging
+   - Smarter campaigns, real results theme
+   - Emphasis on automation, ease, performance
+
+3. Plans / growth / platform section
+   - Mention Google Ads, Meta Ads, Snapchat Ads
+   - Explain what is automated: ads, content, design, optimization, analytics, support
+   - Strong CTA block
+
+4. How it works section
+   Replicate the onboarding idea clearly:
+   - Upload logo
+   - Select category
+   - Choose subcategories
+   - Share website URL
+   - Add location
+
+5. Repeated CTA section(s)
+   - The source site repeats CTA patterns frequently; preserve the conversion rhythm but remove accidental duplication if it feels broken
+
+6. Footer
+
+### About page
+- Explain mission and positioning around AI marketing for SMBs/SMEs
+- Show differentiators such as automation, cost efficiency, ease of use, and optimization
+- Add a more credible brand story than the original
+
+### Services page
+Replicate services grouping around:
+- Automated ad campaigns
+- Automated content generation
+- Automated visual design
+- Smart customer engagement
+
+### Career page
+- Include a polished hiring/interest form
+- Add role cards or open positions even if placeholder-driven
+- Validate all fields server-side
+
+### Blog
+- Public blog list page
+- Article detail page
+- Categories/tags optional
+- Admin-managed content
+
+### Help / FAQ
+- Searchable knowledge base style layout
+- FAQ categories
+- Contact support CTA
+
+### Subscribe page
+The public site currently appears to have an incomplete plans/loading state. Replace this with a fully implemented pricing/plans page and checkout-ready flow. citeturn270651search1
+
+## Design language
+Closely emulate the source site’s visible feel without depending on its code:
+- Modern SaaS landing page
+- Clean whitespace
+- Rounded cards/buttons
+- AI/futuristic but business-friendly visuals
+- Gradient accents allowed but do not overdo them
+- Strong primary CTA buttons
+- Responsive mobile-first implementation
+- Accessible contrast and focus states
+
+## Exact fidelity expectations
+- Match page order, section order, and navigation structure as closely as possible from the public site
+- Match CTA labels where they are central to flow, especially “Subscribe Now” and “Login”
+- Match forms and visible fields where publicly discoverable
+- Match visible platform mentions and service buckets
+- Match footer grouping and legal/help presence
+- Keep the overall visual composition recognizable to someone who saw the original
+- Improve weak copy, broken loading states, duplicate sections, lack of proof, and unclear pricing
+
+## Improvements to add while preserving fidelity
+- Better headline copy options while keeping the same offer
+- Better testimonials or placeholder social proof blocks
+- Proper pricing section
+- Better dashboard and post-login UX
+- Better accessibility
+- Better loading and empty states
+- Better error states
+- Better SEO metadata
+- Better analytics events and conversion funnel tracking
+
+## Backend domain model
+Create clear models for:
+- users
+- sessions
+- verification_tokens
+- password_reset_tokens
+- plans
+- subscriptions
+- invoices
+- organizations
+- projects
+- campaigns
+- creatives
+- assets
+- blog_posts
+- faq_items
+- support_tickets
+- audit_logs
+- feature_flags
+
+## API requirements
+Provide versioned API routes such as:
+- /api/v1/auth/*
+- /api/v1/users/*
+- /api/v1/plans/*
+- /api/v1/subscriptions/*
+- /api/v1/campaigns/*
+- /api/v1/creatives/*
+- /api/v1/blog/*
+- /api/v1/help/*
+- /api/v1/admin/*
+
+All endpoints must have:
+- validation
+- auth/authorization
+- typed request/response contracts
+- consistent error format
+- rate limiting where appropriate
+- pagination on collection endpoints
+
+## Observability
+- Structured JSON logs
+- Correlation/request IDs
+- Metrics endpoint
+- Error tracking hook
+- Slow query logging
+- Basic audit trail
+
+## Testing requirements
+- Unit tests for backend core logic
+- API integration tests
+- Frontend component tests for critical UI
+- Auth flow tests
+- Form validation tests
+- Smoke tests for public routes
+- Load-test harness placeholder
+
+## Delivery plan for Replit Agent
+### Phase 1
+- Scaffold frontend and backend repos/folders
+- Build public marketing pages
+- Implement shared design system
+- Implement auth shell and DB schema
+- Implement Caddy reverse proxy config
+
+### Phase 2
+- Build subscribe/pricing flow
+- Build dashboard shell
+- Build admin shell
+- Hook frontend to real Drogon API
+
+### Phase 3
+- Add caching, rate limiting, observability, background jobs
+- Harden security headers and auth flows
+- Optimize performance and bundle sizes
+
+### Phase 4
+- Add content management for blog/help
+- Add uploads/assets
+- Add support workflow placeholders
+
+## Folder structure suggestion
+- /frontend
+- /backend
+- /infra
+- /docs
+
+Inside /frontend:
+- app or pages routes
+- components
+- lib
+- public
+- styles
+
+Inside /backend:
+- controllers
+- services
+- middleware
+- models
+- repositories
+- utils
+- config
+- tests
+
+Inside /infra:
+- Caddyfile
+- environment examples
+- deployment notes
+
+## Replit-specific build behavior
+- Build incrementally and checkpoint after each major phase because Replit’s docs recommend planning first, being specific, and iterating in smaller steps. citeturn270651search4turn270651search19
+- Generate runnable code, not only mockups.
+- Leave README instructions for local dev and Replit deployment.
+- Use environment variable placeholders for all secrets.
+- Do not ship unfinished placeholder loading states on core conversion pages.
+
+## Quality bar
+The final product should feel like:
+- the public site recreated with high visual fidelity
+- but engineered like a serious product
+- secure by default
+- fast under load
+- clean enough to expand into a much bigger platform

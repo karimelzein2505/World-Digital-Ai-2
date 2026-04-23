@@ -1,0 +1,69 @@
+# WorldDigital Rebuild: Launch Hardening Checklist
+
+## 1. Fidelity
+- Verify every public page exists and matches the visible public site structure.
+- Check navbar, footer, hero, CTAs, forms, legal pages, help/FAQ, career, blog, subscribe, and login routes.
+- Compare section order and responsive behavior against the live site.
+- Ensure broken placeholders from the original are replaced with working states.
+
+## 2. Security
+- Store secrets in environment variables only.
+- Enforce HTTPS behind Caddy.
+- Add secure headers: HSTS, CSP, X-Frame-Options, X-Content-Type-Options, Referrer-Policy.
+- Hash passwords using a strong adaptive algorithm.
+- Protect auth routes with rate limiting and lockout/backoff.
+- Validate and sanitize all user input.
+- Use prepared statements / ORM-safe queries only.
+- Add CSRF protection where cookie auth is used.
+- Prevent verbose internal error leakage.
+- Enable audit logging for login, password reset, admin actions, and billing-sensitive events.
+
+## 3. Performance
+- Use SSR/SSG strategically for public marketing pages.
+- Keep JS bundles small.
+- Compress and optimize images.
+- Cache public content where safe.
+- Add Redis for hot-path caching and throttling.
+- Confirm DB indexes exist for auth, plans, posts, FAQs, applications, and support lookups.
+- Ensure connection pooling strategy is ready.
+- Run load tests on homepage, login, plans, and API auth routes.
+
+## 4. Reliability
+- Add health and readiness endpoints.
+- Add structured logging with request ids.
+- Separate application logs, access logs, and security logs.
+- Add graceful shutdown handling.
+- Ensure migrations run safely and repeatably.
+- Provide backup and restore plan for PostgreSQL.
+- Ensure idempotent startup steps in Replit/dev environment.
+
+## 5. Product Improvements
+- Add social proof/testimonial placeholders in a controlled way.
+- Replace vague copy with clearer outcome-driven copy where appropriate.
+- Remove duplicated homepage blocks.
+- Add real pricing/plan rendering on subscribe page.
+- Improve accessibility: landmarks, focus states, labels, alt text, color contrast.
+- Add admin-ready CMS hooks for blog/help content.
+
+## 6. Testing
+- Unit test critical backend services.
+- Integration test auth, plans, career application submission, and help/FAQ retrieval.
+- End-to-end test key public flows.
+- Run accessibility checks.
+- Run basic security linting and dependency checks.
+- Verify responsive layouts on mobile, tablet, desktop.
+
+## 7. Replit-Specific
+- Add a clear README with run steps.
+- Provide `.env.example`.
+- Add seed data for plans, FAQ, blog placeholders, and services.
+- Ensure frontend and Drogon backend can run together cleanly in Replit.
+- Document ports, proxy config, and local development workflow.
+
+## 8. Before Go-Live
+- Rotate all secrets.
+- Verify domain, TLS, cookies, and redirect policy.
+- Run final smoke test.
+- Check logs for noisy failures.
+- Confirm analytics and monitoring hooks.
+- Review legal pages and privacy wording.

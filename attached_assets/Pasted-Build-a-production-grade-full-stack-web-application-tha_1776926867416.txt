@@ -1,0 +1,89 @@
+Build a production-grade full-stack web application that recreates the public front end, page structure, visual hierarchy, visible UX patterns, and user flows of worlddigital.ai as accurately as possible from the live public site, then improve it without changing the core look and feel.
+
+Non-negotiable stack:
+- Frontend: Next.js + React + Tailwind CSS
+- Backend API: C++ with Drogon only
+- Database: PostgreSQL
+- Cache/session/rate limiting: Redis
+- Reverse proxy / TLS: Caddy
+
+Do not replace the backend with Node, Python, Go, PHP, Java, or serverless functions.
+Do not replace the frontend with C++ templates.
+Do not use mock-only architecture. Build real auth, real API routes, real DB models, real admin-ready structure.
+
+Primary goal:
+1. Replicate the visible public website structure and copy themes with very high fidelity.
+2. Keep all public pages SEO-friendly and fast.
+3. Build secure backend foundations for scaling.
+4. Leave clean extension points for subscriptions, dashboards, campaign generation, analytics, blog CMS, help center, and admin tools.
+
+Pages to build:
+- /
+- /about
+- /services
+- /career
+- /blog
+- /help
+- /faq
+- /subscribe
+- /privacy-policy
+- /terms-and-conditions
+- /login
+
+Front-end replication requirements:
+- Recreate navbar, footer, hero, CTA placement, services sections, about sections, help/FAQ structure, career flow, subscribe flow, and legal pages.
+- Match layout spacing, section order, cards, forms, headings, buttons, and repeated visible patterns as closely as possible from the public site.
+- Fix obvious weaknesses only after the faithful version exists: duplicated sections, weak hierarchy, missing plan loading behavior, poor proof elements.
+- Preserve the overall brand direction while making typography, responsiveness, accessibility, and clarity better.
+
+Backend requirements:
+- Drogon app with modular controllers, services, repositories, config isolation, and structured logging.
+- JWT or secure session auth with refresh strategy.
+- Role-ready auth model: user, admin, support.
+- PostgreSQL schema with migrations.
+- Redis-backed rate limiting, cache, session, and queue-friendly hooks.
+- Secure password hashing, CSRF protection where needed, input validation, output encoding, sane headers, audit logging hooks.
+- Health checks, readiness checks, metrics hooks, and error handling.
+
+Performance requirements:
+- Optimize for very high throughput and low latency.
+- SSR/SSG where appropriate on the frontend.
+- API pagination, caching, query optimization, connection pooling readiness, asset optimization, lazy loading, image optimization, CDN-ready static assets.
+- Avoid wasteful client bundles and avoid blocking requests.
+
+Security requirements:
+- OWASP-minded defaults everywhere.
+- Strict validation on all request bodies and query params.
+- Rate limiting on auth and sensitive routes.
+- Secure cookie settings or secure token handling.
+- No secrets in code.
+- Environment-based configuration.
+- Defensive error messages.
+- CORS only where required.
+
+What to deliver first:
+Phase 1:
+- Complete project structure
+- Working Next.js frontend shell with all public routes
+- Drogon backend bootstrapped with health endpoint and auth skeleton
+- PostgreSQL + Redis config wiring
+- Shared API contract document
+- Recreated homepage, navbar, footer, and major public sections
+
+Phase 2:
+- Remaining public pages rebuilt
+- Subscribe flow upgraded from placeholder to real DB-backed plans structure
+- Login flow UI and backend auth wired
+- Admin-ready schema and service boundaries
+
+Phase 3:
+- Hardening, testing, performance passes, accessibility, SEO metadata, security review, Docker/devcontainer/replit run instructions
+
+Important execution rules:
+- Start by crawling the public site structure and extracting visible sections.
+- Then generate a concrete file tree.
+- Then implement Phase 1 immediately.
+- Do not stay in planning mode.
+- When uncertain, prefer faithful public-site replication first, then improvements.
+- Keep code clean, typed where possible, modular, and production-oriented.
+- At the end of each phase, summarize what was built and what remains.
