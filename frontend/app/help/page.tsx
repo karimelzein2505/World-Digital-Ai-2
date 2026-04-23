@@ -9,12 +9,12 @@ const categories = [
     icon: "🚀",
     faqs: [
       {
-        q: "How do I get started with WorldDigital AI?",
+        q: "How do I get started with worlddigital.ai?",
         a: "Sign up, choose a plan, connect your ad accounts (Google, Meta, or Snapchat), upload your logo, select your business category, and we'll launch your first automated campaigns in minutes.",
       },
       {
-        q: "What ad platforms does WorldDigital AI support?",
-        a: "We currently support Google Ads, Meta Ads (Facebook & Instagram), and Snapchat Ads. TikTok Ads and LinkedIn Ads are on the roadmap.",
+        q: "What ad platforms does worlddigital.ai support?",
+        a: "We currently support Google Ads, Meta Ads (Facebook & Instagram), and Snapchat Ads. More platforms are on the roadmap.",
       },
       {
         q: "Do I need an existing ad account?",
@@ -33,7 +33,7 @@ const categories = [
     faqs: [
       {
         q: "What's included in each plan?",
-        a: "All plans include full access to our AI campaign management platform. Differences are in the number of business profiles, ad spend limits, and support level. See our Pricing page for a full comparison.",
+        a: "All plans include full access to our AI campaign management platform across Google, Meta, and Snapchat. See our Pricing page for a full comparison.",
       },
       {
         q: "Is the ad spend included?",
@@ -41,7 +41,7 @@ const categories = [
       },
       {
         q: "Can I cancel anytime?",
-        a: "Yes. Cancel with one click from your account settings. No contracts, no cancellation fees. Your campaigns remain live in your ad accounts but will no longer be AI-managed.",
+        a: "Yes. Cancel with one click from your account settings. No contracts, no cancellation fees.",
       },
       {
         q: "Do you offer refunds?",
@@ -79,43 +79,24 @@ export default function HelpPage() {
     <>
       {/* Hero */}
       <section
-        className="relative pt-36 pb-20 overflow-hidden"
-        style={{ background: "linear-gradient(160deg,#0B0F19 0%,#0f172a 100%)" }}
+        className="pt-24 pb-12 px-6"
+        style={{ background: "linear-gradient(160deg, #FDE8E2 0%, #E8F4FD 100%)" }}
       >
-        <div
-          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[400px] rounded-full pointer-events-none"
-          style={{ background: "rgba(59,130,246,0.07)", filter: "blur(100px)" }}
-          aria-hidden="true"
-        />
-        <div className="relative max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <span className="badge mb-6">Help Center</span>
-          <h1 className="text-5xl sm:text-6xl font-black text-white tracking-tight mb-6">
-            How can we{" "}
-            <span
-              style={{
-                background: "linear-gradient(135deg,#60a5fa,#a78bfa)",
-                WebkitBackgroundClip: "text",
-                backgroundClip: "text",
-                color: "transparent",
-              }}
-            >
-              help you?
-            </span>
+        <div className="max-w-lg mx-auto">
+          <div className="eyebrow-line mb-5">Help Center</div>
+          <h1 className="text-4xl sm:text-5xl font-black text-gray-900 leading-tight mb-6">
+            How Can We Help You?
           </h1>
           {/* Search */}
           <div className="relative">
             <input
               type="search"
               placeholder="Search help articles..."
-              className="w-full px-5 py-4 rounded-xl text-white placeholder-gray-500 text-sm focus:outline-none"
-              style={{
-                background: "rgba(255,255,255,0.07)",
-                border: "1px solid rgba(255,255,255,0.12)",
-              }}
+              className="input-light pr-12"
               aria-label="Search help articles"
             />
             <svg
-              className="absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-500"
+              className="absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400"
               fill="none"
               viewBox="0 0 24 24"
               stroke="currentColor"
@@ -127,45 +108,26 @@ export default function HelpPage() {
         </div>
       </section>
 
-      {/* Category tabs */}
-      <section className="py-4" style={{ background: "#111827", borderBottom: "1px solid rgba(255,255,255,0.07)" }}>
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex gap-2 flex-wrap">
-            {categories.map(({ id, title, icon }) => (
-              <a
-                key={id}
-                href={`#${id}`}
-                className="flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium text-gray-400 hover:text-white transition-colors"
-                style={{ background: "rgba(255,255,255,0.05)" }}
-              >
-                <span aria-hidden="true">{icon}</span>
-                {title}
-              </a>
-            ))}
-          </div>
-        </div>
-      </section>
-
       {/* FAQ Categories */}
-      <section id="faq" className="py-16" style={{ background: "#0B0F19" }}>
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section id="faq" className="py-12 px-6" style={{ background: "#E8F4FD" }}>
+        <div className="max-w-lg mx-auto space-y-10">
           {categories.map(({ id, title, icon, faqs }) => (
-            <div key={id} id={id} className="mb-14 last:mb-0">
-              <div className="flex items-center gap-3 mb-6">
-                <span className="text-2xl" aria-hidden="true">{icon}</span>
-                <h2 className="text-xl font-bold text-white">{title}</h2>
+            <div key={id} id={id}>
+              <div className="flex items-center gap-3 mb-5">
+                <span className="text-xl" aria-hidden="true">{icon}</span>
+                <h2 className="text-xl font-black text-gray-900">{title}</h2>
               </div>
               <div className="space-y-3">
                 {faqs.map(({ q, a }) => (
                   <details
                     key={q}
                     className="group rounded-xl"
-                    style={{ background: "#151C2E", border: "1px solid rgba(255,255,255,0.08)" }}
+                    style={{ background: "white", border: "1px solid rgba(0,0,0,0.08)" }}
                   >
-                    <summary className="flex items-center justify-between cursor-pointer font-medium text-gray-200 text-sm list-none p-5">
+                    <summary className="flex items-center justify-between cursor-pointer font-semibold text-gray-800 text-sm list-none p-4">
                       {q}
                       <svg
-                        className="w-5 h-5 text-gray-500 group-open:rotate-180 transition-transform shrink-0 ml-4"
+                        className="w-5 h-5 text-gray-400 group-open:rotate-180 transition-transform shrink-0 ml-4"
                         fill="none"
                         viewBox="0 0 24 24"
                         stroke="currentColor"
@@ -174,7 +136,7 @@ export default function HelpPage() {
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
                       </svg>
                     </summary>
-                    <p className="px-5 pb-5 text-gray-400 text-sm leading-relaxed">{a}</p>
+                    <p className="px-4 pb-4 text-gray-600 text-sm leading-relaxed">{a}</p>
                   </details>
                 ))}
               </div>
@@ -183,19 +145,19 @@ export default function HelpPage() {
 
           {/* Support CTA */}
           <div
-            className="mt-14 rounded-2xl p-10 text-center"
-            style={{ background: "#151C2E", border: "1px solid rgba(59,130,246,0.15)" }}
+            className="rounded-2xl p-8 text-center"
+            style={{ background: "white", border: "1.5px solid rgba(193,58,42,0.2)" }}
           >
-            <h3 className="text-xl font-bold text-white mb-2">Still have questions?</h3>
-            <p className="text-gray-400 text-sm mb-2">
+            <h3 className="text-xl font-black text-gray-900 mb-2">Still have questions?</h3>
+            <p className="text-gray-500 text-sm mb-2">
               Our support team typically responds within 2 business hours.
             </p>
-            <p className="text-brand-400 text-sm font-medium mb-8">support@worlddigital.ai</p>
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
-              <a href="mailto:support@worlddigital.ai" className="btn-primary">
+            <p className="font-medium mb-6" style={{ color: "#C13A2A" }}>support@worlddigital.ai</p>
+            <div className="flex flex-col gap-3">
+              <a href="mailto:support@worlddigital.ai" className="btn-gradient justify-center py-3.5">
                 Email Support
               </a>
-              <Link href="/login" className="btn-secondary">
+              <Link href="/login" className="btn-outline justify-center py-3.5">
                 Login to open a ticket
               </Link>
             </div>

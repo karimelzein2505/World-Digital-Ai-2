@@ -12,12 +12,12 @@ export default function TermsPage() {
     <>
       {/* Hero */}
       <section
-        className="pt-36 pb-16"
-        style={{ background: "linear-gradient(160deg,#0B0F19 0%,#0f172a 100%)" }}
+        className="pt-24 pb-12 px-6"
+        style={{ background: "linear-gradient(160deg, #FDE8E2 0%, #E8F4FD 100%)" }}
       >
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-          <span className="badge mb-5">Legal</span>
-          <h1 className="text-4xl sm:text-5xl font-black text-white tracking-tight mb-3">
+        <div className="max-w-2xl mx-auto">
+          <div className="eyebrow-line mb-4">Legal</div>
+          <h1 className="text-4xl sm:text-5xl font-black text-gray-900 tracking-tight mb-3">
             Terms and Conditions
           </h1>
           <p className="text-gray-500 text-sm">Last updated: {UPDATED}</p>
@@ -25,11 +25,11 @@ export default function TermsPage() {
       </section>
 
       {/* Body */}
-      <section className="py-16" style={{ background: "#0B0F19" }}>
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="space-y-10 text-gray-400 text-sm leading-relaxed">
+      <section className="py-12 px-6" style={{ background: "#E8F4FD" }}>
+        <div className="max-w-2xl mx-auto">
+          <div className="space-y-10 text-gray-600 text-sm leading-relaxed">
             <section>
-              <h2 className="text-lg font-bold text-white mb-3">1. Acceptance of Terms</h2>
+              <h2 className="text-lg font-bold text-gray-900 mb-3">1. Acceptance of Terms</h2>
               <p>
                 By accessing or using WorldDigital AI&apos;s platform and services, you agree to be bound by
                 these Terms and Conditions. If you do not agree, you may not use our services. These terms
@@ -38,7 +38,7 @@ export default function TermsPage() {
             </section>
 
             <section>
-              <h2 className="text-lg font-bold text-white mb-3">2. Description of Services</h2>
+              <h2 className="text-lg font-bold text-gray-900 mb-3">2. Description of Services</h2>
               <p>
                 WorldDigital AI provides an AI-powered digital marketing automation platform that manages
                 advertising campaigns on third-party platforms including Google, Meta, and Snapchat on your
@@ -47,7 +47,7 @@ export default function TermsPage() {
             </section>
 
             <section>
-              <h2 className="text-lg font-bold text-white mb-3">3. Account Responsibilities</h2>
+              <h2 className="text-lg font-bold text-gray-900 mb-3">3. Account Responsibilities</h2>
               <ul className="list-disc pl-5 space-y-2">
                 <li>You are responsible for maintaining the confidentiality of your account credentials.</li>
                 <li>You must provide accurate and complete information during registration.</li>
@@ -57,7 +57,7 @@ export default function TermsPage() {
             </section>
 
             <section>
-              <h2 className="text-lg font-bold text-white mb-3">4. Billing and Payment</h2>
+              <h2 className="text-lg font-bold text-gray-900 mb-3">4. Billing and Payment</h2>
               <ul className="list-disc pl-5 space-y-2">
                 <li>Subscriptions are billed monthly or annually in advance.</li>
                 <li>Advertising spend is billed directly by the respective ad platforms, not by WorldDigital AI.</li>
@@ -68,7 +68,7 @@ export default function TermsPage() {
             </section>
 
             <section>
-              <h2 className="text-lg font-bold text-white mb-3">5. Acceptable Use</h2>
+              <h2 className="text-lg font-bold text-gray-900 mb-3">5. Acceptable Use</h2>
               <p className="mb-3">You agree not to use our services to:</p>
               <ul className="list-disc pl-5 space-y-2">
                 <li>Violate any applicable law or regulation.</li>
@@ -80,7 +80,7 @@ export default function TermsPage() {
             </section>
 
             <section>
-              <h2 className="text-lg font-bold text-white mb-3">6. Intellectual Property</h2>
+              <h2 className="text-lg font-bold text-gray-900 mb-3">6. Intellectual Property</h2>
               <p>
                 All platform technology, design, and original content is the intellectual property of
                 WorldDigital AI. You retain ownership of all content, ad creative, and data you bring to
@@ -90,7 +90,7 @@ export default function TermsPage() {
             </section>
 
             <section>
-              <h2 className="text-lg font-bold text-white mb-3">7. Limitation of Liability</h2>
+              <h2 className="text-lg font-bold text-gray-900 mb-3">7. Limitation of Liability</h2>
               <p>
                 To the maximum extent permitted by law, WorldDigital AI shall not be liable for any indirect,
                 incidental, special, consequential, or punitive damages arising from your use of the platform.
@@ -100,7 +100,7 @@ export default function TermsPage() {
             </section>
 
             <section>
-              <h2 className="text-lg font-bold text-white mb-3">8. Termination</h2>
+              <h2 className="text-lg font-bold text-gray-900 mb-3">8. Termination</h2>
               <p>
                 Either party may terminate this agreement at any time. We reserve the right to suspend or
                 terminate accounts that violate these terms. Upon termination, your right to access the
@@ -109,7 +109,7 @@ export default function TermsPage() {
             </section>
 
             <section>
-              <h2 className="text-lg font-bold text-white mb-3">9. Governing Law</h2>
+              <h2 className="text-lg font-bold text-gray-900 mb-3">9. Governing Law</h2>
               <p>
                 These terms are governed by the laws of the jurisdiction in which WorldDigital AI is
                 incorporated, without regard to conflict of law provisions.
@@ -117,10 +117,10 @@ export default function TermsPage() {
             </section>
 
             <section>
-              <h2 className="text-lg font-bold text-white mb-3">10. Contact</h2>
+              <h2 className="text-lg font-bold text-gray-900 mb-3">10. Contact</h2>
               <p>
                 For questions about these terms, contact us at:{" "}
-                <a href="mailto:legal@worlddigital.ai" className="text-brand-400 hover:underline">
+                <a href="mailto:legal@worlddigital.ai" className="text-primary hover:underline">
                   legal@worlddigital.ai
                 </a>
               </p>

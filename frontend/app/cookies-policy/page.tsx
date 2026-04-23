@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Cookies Policy",
   description:
-    "WorldDigital AI Cookies Policy — how we use cookies and similar tracking technologies on our platform.",
+    "worlddigital.ai Cookies Policy — how we use cookies and similar tracking technologies on our platform.",
 };
 
 const UPDATED = "April 1, 2025";
@@ -40,12 +40,12 @@ export default function CookiesPolicyPage() {
     <>
       {/* Hero */}
       <section
-        className="pt-36 pb-16"
-        style={{ background: "linear-gradient(160deg,#0B0F19 0%,#0f172a 100%)" }}
+        className="pt-24 pb-12 px-6"
+        style={{ background: "linear-gradient(160deg, #FDE8E2 0%, #E8F4FD 100%)" }}
       >
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-          <span className="badge mb-5">Legal</span>
-          <h1 className="text-4xl sm:text-5xl font-black text-white tracking-tight mb-3">
+        <div className="max-w-2xl mx-auto">
+          <div className="eyebrow-line mb-4">Legal</div>
+          <h1 className="text-4xl sm:text-5xl font-black text-gray-900 tracking-tight mb-3">
             Cookies Policy
           </h1>
           <p className="text-gray-500 text-sm">Last updated: {UPDATED}</p>
@@ -53,39 +53,39 @@ export default function CookiesPolicyPage() {
       </section>
 
       {/* Body */}
-      <section className="py-16" style={{ background: "#0B0F19" }}>
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="space-y-10 text-gray-400 text-sm leading-relaxed">
+      <section className="py-12 px-6" style={{ background: "#E8F4FD" }}>
+        <div className="max-w-2xl mx-auto">
+          <div className="space-y-10 text-gray-600 text-sm leading-relaxed">
             <section>
-              <h2 className="text-lg font-bold text-white mb-3">What are cookies?</h2>
+              <h2 className="text-lg font-bold text-gray-900 mb-3">What are cookies?</h2>
               <p>
                 Cookies are small text files placed on your device by websites you visit. They are widely
                 used to make websites work efficiently and to provide information to website owners.
-                WorldDigital AI uses cookies and similar technologies (such as local storage and pixel tags)
+                worlddigital.ai uses cookies and similar technologies (such as local storage and pixel tags)
                 to operate our platform and improve your experience.
               </p>
             </section>
 
             <section>
-              <h2 className="text-lg font-bold text-white mb-5">Types of cookies we use</h2>
+              <h2 className="text-lg font-bold text-gray-900 mb-5">Types of cookies we use</h2>
               <div className="space-y-4">
                 {cookieTypes.map(({ name, description, examples }) => (
                   <div
                     key={name}
-                    className="rounded-xl p-6"
+                    className="rounded-xl p-5"
                     style={{
-                      background: "#151C2E",
-                      border: "1px solid rgba(255,255,255,0.08)",
+                      background: "white",
+                      border: "1px solid rgba(0,0,0,0.08)",
                     }}
                   >
-                    <h3 className="font-semibold text-white mb-2">{name}</h3>
-                    <p className="text-gray-400 text-sm leading-relaxed mb-3">{description}</p>
+                    <h3 className="font-semibold text-gray-900 mb-2">{name}</h3>
+                    <p className="text-gray-600 text-sm leading-relaxed mb-3">{description}</p>
                     <div className="flex flex-wrap gap-2">
                       {examples.map((ex) => (
                         <span
                           key={ex}
-                          className="text-xs px-2.5 py-1 rounded-full text-gray-400"
-                          style={{ background: "rgba(255,255,255,0.07)" }}
+                          className="text-xs px-2.5 py-1 rounded-full text-gray-600"
+                          style={{ background: "rgba(66,133,199,0.08)", border: "1px solid rgba(66,133,199,0.15)" }}
                         >
                           {ex}
                         </span>
@@ -97,7 +97,7 @@ export default function CookiesPolicyPage() {
             </section>
 
             <section>
-              <h2 className="text-lg font-bold text-white mb-3">Third-party cookies</h2>
+              <h2 className="text-lg font-bold text-gray-900 mb-3">Third-party cookies</h2>
               <p>
                 Some cookies on our platform are set by third-party services we use, such as Google
                 Analytics, the Meta Pixel, and Snapchat Pixel. These third parties have their own privacy
@@ -107,7 +107,7 @@ export default function CookiesPolicyPage() {
             </section>
 
             <section>
-              <h2 className="text-lg font-bold text-white mb-3">How to manage cookies</h2>
+              <h2 className="text-lg font-bold text-gray-900 mb-3">How to manage cookies</h2>
               <p className="mb-3">
                 You can control cookies through your browser settings. Most browsers allow you to refuse
                 cookies or delete cookies that have already been set. Be aware that disabling cookies may
@@ -128,7 +128,8 @@ export default function CookiesPolicyPage() {
                       href={href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-brand-400 hover:underline"
+                      style={{ color: "#C13A2A" }}
+                      className="hover:underline"
                     >
                       {label}
                     </a>
@@ -138,7 +139,7 @@ export default function CookiesPolicyPage() {
             </section>
 
             <section>
-              <h2 className="text-lg font-bold text-white mb-3">Your consent</h2>
+              <h2 className="text-lg font-bold text-gray-900 mb-3">Your consent</h2>
               <p>
                 By continuing to use our platform after we display our cookie notice, you consent to our
                 use of cookies as described in this policy. You may withdraw consent at any time by
@@ -147,7 +148,7 @@ export default function CookiesPolicyPage() {
             </section>
 
             <section>
-              <h2 className="text-lg font-bold text-white mb-3">Changes to this policy</h2>
+              <h2 className="text-lg font-bold text-gray-900 mb-3">Changes to this policy</h2>
               <p>
                 We may update this Cookies Policy from time to time. We will notify you of significant
                 changes by posting the new policy on this page with an updated revision date. We recommend
@@ -156,10 +157,10 @@ export default function CookiesPolicyPage() {
             </section>
 
             <section>
-              <h2 className="text-lg font-bold text-white mb-3">Contact us</h2>
+              <h2 className="text-lg font-bold text-gray-900 mb-3">Contact us</h2>
               <p>
                 If you have questions about our use of cookies, contact us at:{" "}
-                <a href="mailto:privacy@worlddigital.ai" className="text-brand-400 hover:underline">
+                <a href="mailto:privacy@worlddigital.ai" style={{ color: "#C13A2A" }} className="hover:underline">
                   privacy@worlddigital.ai
                 </a>
               </p>

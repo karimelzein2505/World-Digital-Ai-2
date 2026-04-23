@@ -12,20 +12,20 @@ WorldDigital AI is a production-grade digital marketing SaaS platform that autom
 /
 ├── frontend/                    # Next.js 16 + Tailwind v4 (served at port 5000)
 │   ├── app/                     # App Router pages
-│   │   ├── page.tsx             # Home (full dark landing page, duplicate 5-step section)
-│   │   ├── about/page.tsx       # Dark — mission, values, differentiators
-│   │   ├── services/page.tsx    # Dark — 4 service categories, "Loading Plans" placeholder
-│   │   ├── career/page.tsx      # Dark client component — open roles + full application form
-│   │   ├── blog/page.tsx        # Dark — featured post + post grid + newsletter CTA
-│   │   ├── help/page.tsx        # Dark — search, category tabs, FAQ accordions
-│   │   ├── subscribe/page.tsx   # Dark — 3-tier pricing (Starter/Growth/Scale), "Loading Plans"
-│   │   ├── login/page.tsx       # Dark client component — full auth form, error handling
-│   │   ├── privacy-policy/page.tsx
-│   │   ├── terms-and-conditions/page.tsx
-│   │   └── cookies-policy/page.tsx  # NEW — dark, cookie type cards
+│   │   ├── page.tsx             # Home — light theme, HeroSection + all home components
+│   │   ├── about/page.tsx       # Light — pink hero, Our Story, 6 feature cards
+│   │   ├── services/page.tsx    # Light — Google/Meta/Snapchat service cards
+│   │   ├── career/page.tsx      # Light client — perks, open roles, application form
+│   │   ├── blog/page.tsx        # Light — featured post card + post list + newsletter
+│   │   ├── help/page.tsx        # Light — search, FAQ accordion sections
+│   │   ├── subscribe/page.tsx   # Light — video + 4 plan cards (Snapchat/Meta/Google $350, All $700)
+│   │   ├── login/page.tsx       # Light client — eye toggle, keep-me-logged-in, gradient btn
+│   │   ├── privacy-policy/page.tsx   # Light — legal page
+│   │   ├── terms-and-conditions/page.tsx  # Light — legal page
+│   │   └── cookies-policy/page.tsx   # Light — cookie type cards
 │   ├── components/
-│   │   ├── Navbar.tsx           # Dark glass w/ backdrop-blur
-│   │   ├── Footer.tsx           # 4 social icons, Cookies Policy link
+│   │   ├── Navbar.tsx           # White glass, WDLogo SVG, mobile full-screen overlay
+│   │   ├── Footer.tsx           # Light blue #D6E9F5, 7 social icons, two-column links
 │   │   ├── blog/NewsletterForm.tsx  # Client component for blog newsletter
 │   │   └── home/                # HeroSection, ValueSection, ServicesSection,
 │   │                            # HowItWorksSection (id prop), SocialProofSection, CtaBanner

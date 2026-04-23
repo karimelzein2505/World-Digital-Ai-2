@@ -1,36 +1,26 @@
 @import "tailwindcss";
 
 @theme {
-  /* ── Dark surface system ── */
-  --color-bg-base:   #0B0F19;
-  --color-bg-raised: #111827;
-  --color-bg-card:   #151C2E;
-  --color-bg-high:   #1A2236;
+  /* ── Light sky-blue surface system ── */
+  --color-bg-page:    #E8F4FD;
+  --color-bg-section: #DCECf8;
+  --color-bg-pink:    #FDE8E2;
+  --color-surface:    #FFFFFF;
 
-  /* ── Brand: Electric Blue ── */
-  --color-brand-50:  #eff6ff;
-  --color-brand-100: #dbeafe;
-  --color-brand-200: #bfdbfe;
-  --color-brand-300: #93c5fd;
-  --color-brand-400: #60a5fa;
-  --color-brand-500: #3b82f6;
-  --color-brand-600: #2563eb;
-  --color-brand-700: #1d4ed8;
-  --color-brand-800: #1e40af;
-  --color-brand-900: #1e3a8a;
-  --color-brand-950: #172554;
+  /* ── Brand: Crimson Red ── */
+  --color-primary:    #C13A2A;
+  --color-primary-dk: #9B2D1F;
+  --color-primary-lt: #E04A38;
 
-  /* ── Purple accent ── */
-  --color-purple-300: #c4b5fd;
-  --color-purple-400: #a78bfa;
-  --color-purple-500: #8b5cf6;
-  --color-purple-600: #7c3aed;
-  --color-purple-700: #6d28d9;
+  /* ── Accent blue ── */
+  --color-blue:       #4285C7;
+  --color-blue-dk:    #3270B0;
+  --color-blue-lt:    #5A99D9;
 
-  /* ── Green accent ── */
-  --color-accent-400: #34d399;
-  --color-accent-500: #10b981;
-  --color-accent-600: #059669;
+  /* ── Text ── */
+  --color-text:       #1A1A1A;
+  --color-text-muted: #6B7280;
+  --color-text-light: #9CA3AF;
 
   /* ── Typography ── */
   --font-sans: "Inter", "system-ui", "-apple-system", "sans-serif";
@@ -55,17 +45,19 @@
   }
 
   body {
-    background-color: #0B0F19;
-    color: #ffffff;
+    background-color: #E8F4FD;
+    color: #1A1A1A;
     font-family: "Inter", system-ui, -apple-system, sans-serif;
   }
 
   h1, h2, h3, h4, h5, h6 {
     @apply font-bold tracking-tight;
+    color: #1A1A1A;
   }
 
   ::selection {
-    @apply bg-brand-500 text-white;
+    background: #C13A2A;
+    color: #fff;
   }
 }
 
@@ -73,118 +65,155 @@
 
   /* ─── Buttons ─────────────────────────────────────────── */
 
+  /* Solid red (navbar Log In, hero Subscribe Now) */
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full font-semibold text-sm text-white transition-all duration-200 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 focus-visible:ring-offset-2;
-    background: linear-gradient(135deg, #3B82F6, #8B5CF6);
+    @apply inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full font-semibold text-sm text-white transition-all duration-200 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-red-500;
+    background: linear-gradient(145deg, #C13A2A, #9B2D1F);
 
     &:hover {
-      box-shadow: 0 0 28px rgba(59,130,246,0.35), 0 0 56px rgba(139,92,246,0.18);
+      background: linear-gradient(145deg, #D44438, #C13A2A);
+      box-shadow: 0 4px 20px rgba(193,58,42,0.35);
       transform: translateY(-1px);
     }
   }
 
-  .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full font-semibold text-sm text-white transition-all duration-200 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400;
-    background: rgba(255,255,255,0.05);
-    border: 1px solid rgba(255,255,255,0.12);
+  /* Blue-to-red gradient (Choose Plan, Sign In, Our AI Marketing Plan) */
+  .btn-gradient {
+    @apply inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full font-semibold text-sm text-white transition-all duration-200 active:scale-[0.98] focus:outline-none;
+    background: linear-gradient(to right, #4285C7, #C13A2A);
 
     &:hover {
-      background: rgba(255,255,255,0.1);
-      border-color: rgba(255,255,255,0.22);
+      box-shadow: 0 4px 20px rgba(193,58,42,0.3);
+      transform: translateY(-1px);
+    }
+  }
+
+  /* Outlined (Login in mobile menu) */
+  .btn-outline {
+    @apply inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full font-semibold text-sm transition-all duration-200 active:scale-[0.98] focus:outline-none;
+    color: #C13A2A;
+    border: 1.5px solid #C13A2A;
+    background: transparent;
+
+    &:hover {
+      background: rgba(193,58,42,0.05);
     }
   }
 
   /* ─── Section typography ──────────────────────────────── */
 
   .section-heading {
-    @apply text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-white;
+    @apply text-3xl sm:text-4xl font-bold tracking-tight;
+    color: #1A1A1A;
   }
 
   .section-subheading {
-    @apply text-lg text-gray-400 max-w-2xl mx-auto;
+    @apply text-base leading-relaxed;
+    color: #6B7280;
   }
 
-  /* ─── Cards ───────────────────────────────────────────── */
+  /* ─── Eyebrow: "— Label Text" ─────────────────────────── */
+
+  .eyebrow-line {
+    @apply inline-flex items-center gap-2.5 text-sm font-semibold;
+    color: #C13A2A;
+  }
+
+  .eyebrow-line::before {
+    content: '';
+    display: block;
+    width: 24px;
+    height: 2px;
+    background: #C13A2A;
+    flex-shrink: 0;
+    border-radius: 1px;
+  }
+
+  /* ─── Cards (white, subtle border) ───────────────────── */
 
   .card {
     border-radius: 1rem;
     padding: 1.5rem;
-    background: #151C2E;
-    border: 1px solid rgba(255,255,255,0.08);
+    background: #FFFFFF;
+    border: 1px solid rgba(0,0,0,0.08);
     transition: all 0.2s;
   }
 
   .card-hover {
     border-radius: 1rem;
     padding: 1.5rem;
-    background: #151C2E;
-    border: 1px solid rgba(255,255,255,0.08);
+    background: #FFFFFF;
+    border: 1px solid rgba(0,0,0,0.08);
     transition: all 0.2s;
 
     &:hover {
-      border-color: rgba(59,130,246,0.3);
-      box-shadow: 0 0 28px rgba(59,130,246,0.1), 0 8px 32px rgba(0,0,0,0.3);
+      border-color: rgba(193,58,42,0.25);
+      box-shadow: 0 6px 28px rgba(193,58,42,0.08), 0 2px 8px rgba(0,0,0,0.08);
       transform: translateY(-2px);
     }
   }
 
-  /* ─── Gradient text ───────────────────────────────────── */
+  /* Plan card (pricing) */
+  .plan-card {
+    border-radius: 1.25rem;
+    padding: 1.75rem;
+    background: #FFFFFF;
+    border: 1.5px solid rgba(193,58,42,0.25);
+    transition: all 0.2s;
 
-  .gradient-text {
-    background: linear-gradient(135deg, #60a5fa, #a78bfa);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
-
-  /* ─── Badge ───────────────────────────────────────────── */
-
-  .badge {
-    @apply inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold;
-    background: rgba(59,130,246,0.1);
-    border: 1px solid rgba(59,130,246,0.25);
-    color: #93c5fd;
-  }
-
-  /* ─── Dark form inputs ────────────────────────────────── */
-
-  .input-dark {
-    @apply w-full px-4 py-3 rounded-xl text-sm text-white placeholder-gray-500 focus:outline-none transition-all;
-    background: rgba(255,255,255,0.05);
-    border: 1px solid rgba(255,255,255,0.1);
-
-    &:focus {
-      border-color: rgba(59,130,246,0.5);
-      background: rgba(255,255,255,0.07);
-      box-shadow: 0 0 0 2px rgba(59,130,246,0.2);
-      outline: none;
+    &:hover {
+      box-shadow: 0 8px 32px rgba(193,58,42,0.12);
+      transform: translateY(-2px);
     }
   }
 
-  /* ─── Eyebrow / pill label ────────────────────────────── */
+  /* ─── Badge/pill ──────────────────────────────────────── */
 
-  .eyebrow {
-    @apply inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-semibold uppercase tracking-widest;
-    background: rgba(59,130,246,0.1);
-    border: 1px solid rgba(59,130,246,0.25);
-    color: #93c5fd;
+  .badge {
+    @apply inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold;
+    background: rgba(193,58,42,0.1);
+    color: #C13A2A;
+    border: 1px solid rgba(193,58,42,0.2);
   }
 
-  /* ─── Glow decorations ────────────────────────────────── */
+  /* ─── Light form inputs ───────────────────────────────── */
 
-  .glow-blue {
-    position: absolute;
-    border-radius: 9999px;
-    filter: blur(80px);
-    background: rgba(59,130,246,0.15);
-    pointer-events: none;
+  .input-light {
+    @apply w-full px-4 py-3.5 rounded-xl text-sm placeholder-gray-400 focus:outline-none transition-all;
+    background: #FFFFFF;
+    border: 1px solid rgba(0,0,0,0.12);
+    color: #1A1A1A;
+
+    &:focus {
+      border-color: #4285C7;
+      box-shadow: 0 0 0 3px rgba(66,133,199,0.15);
+    }
   }
 
-  .glow-purple {
-    position: absolute;
-    border-radius: 9999px;
-    filter: blur(80px);
-    background: rgba(139,92,246,0.12);
-    pointer-events: none;
+  /* dark inputs (still used on login) */
+  .input-dark {
+    @apply w-full px-4 py-3 rounded-xl text-sm placeholder-gray-400 focus:outline-none transition-all;
+    background: rgba(255,255,255,0.9);
+    border: 1px solid rgba(0,0,0,0.1);
+    color: #1A1A1A;
+
+    &:focus {
+      border-color: #4285C7;
+      box-shadow: 0 0 0 3px rgba(66,133,199,0.15);
+    }
+  }
+
+  /* ─── Feature card in About/Services ─────────────────── */
+
+  .feature-card {
+    border-radius: 1rem;
+    padding: 1.5rem;
+    background: #FFFFFF;
+    border: 1px solid rgba(0,0,0,0.07);
+    transition: box-shadow 0.2s;
+
+    &:hover {
+      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    }
   }
 }

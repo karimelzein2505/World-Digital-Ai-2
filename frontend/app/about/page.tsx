@@ -4,214 +4,177 @@ import Link from "next/link";
 export const metadata: Metadata = {
   title: "About Us",
   description:
-    "Learn about WorldDigital AI's mission to make professional-grade digital marketing accessible to every business through AI automation.",
+    "Learn about worlddigital.ai's mission to make professional-grade digital marketing accessible to every business through AI automation.",
 };
-
-const values = [
-  {
-    title: "Automation-first",
-    description: "We believe the best marketing doesn't need a marketing team managing it daily. We build systems that run themselves.",
-    icon: "⚡",
-  },
-  {
-    title: "Results-obsessed",
-    description: "We measure ourselves by your ROI, not our deliverables. Every feature we ship is tied to business outcomes.",
-    icon: "📈",
-  },
-  {
-    title: "Transparent by default",
-    description: "No black boxes. See exactly what your AI is doing, why it's doing it, and what it's costing you.",
-    icon: "🔍",
-  },
-  {
-    title: "Built for small business",
-    description: "Enterprise-grade technology, accessible pricing. We level the playing field so SMBs can compete with anyone.",
-    icon: "🏗️",
-  },
-];
 
 const differentiators = [
   {
-    label: "Speed to launch",
-    description: "From signup to live campaigns in under 10 minutes.",
-    icon: "⚡",
+    icon: (
+      <svg viewBox="0 0 32 32" className="w-8 h-8" fill="none" aria-hidden="true">
+        <path d="M8 6l4 10 4-8 4 10 4-8" stroke="#C13A2A" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M6 26h20" stroke="#4285C7" strokeWidth="2" strokeLinecap="round" />
+        <circle cx="26" cy="8" r="3" stroke="#4285C7" strokeWidth="1.5" />
+        <path d="M24 8l1 1 2-2" stroke="#4285C7" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    ),
+    title: "AI-Driven Marketing",
+    description: "Smart, automated solutions for effortless growth.",
   },
   {
-    label: "Cost efficiency",
-    description: "10x more affordable than a traditional agency.",
-    icon: "💰",
+    icon: (
+      <svg viewBox="0 0 32 32" className="w-8 h-8" fill="none" aria-hidden="true">
+        <circle cx="16" cy="12" r="5" stroke="#C13A2A" strokeWidth="1.8" />
+        <circle cx="8" cy="22" r="3" stroke="#4285C7" strokeWidth="1.5" />
+        <circle cx="24" cy="22" r="3" stroke="#4285C7" strokeWidth="1.5" />
+        <path d="M11 20c0-2.7 2.2-5 5-5s5 2.3 5 5" stroke="#C13A2A" strokeWidth="1.5" strokeLinecap="round" />
+        <path d="M5 28c0-1.7 1.3-3 3-3M21 25c1.7 0 3 1.3 3 3" stroke="#4285C7" strokeWidth="1.5" strokeLinecap="round" />
+      </svg>
+    ),
+    title: "End-to-End Automation",
+    description: "From creation to campaign, fully automated.",
   },
   {
-    label: "Zero learning curve",
-    description: "No marketing expertise required. Ever.",
-    icon: "🧠",
+    icon: (
+      <svg viewBox="0 0 32 32" className="w-8 h-8" fill="none" aria-hidden="true">
+        <circle cx="16" cy="16" r="10" stroke="#C13A2A" strokeWidth="1.8" />
+        <path d="M16 8v8l4 4" stroke="#4285C7" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M6 20h4M22 20h4" stroke="#C13A2A" strokeWidth="1.5" strokeLinecap="round" />
+      </svg>
+    ),
+    title: "Cost-Effective Plans",
+    description: "Affordable packages designed for SMEs.",
   },
   {
-    label: "Always-on optimization",
-    description: "AI optimizes your campaigns 24/7, 365 days a year.",
-    icon: "🔄",
+    icon: (
+      <svg viewBox="0 0 32 32" className="w-8 h-8" fill="none" aria-hidden="true">
+        <rect x="6" y="10" width="20" height="14" rx="2" stroke="#C13A2A" strokeWidth="1.8" />
+        <path d="M10 10V8a6 6 0 0112 0v2" stroke="#4285C7" strokeWidth="1.8" strokeLinecap="round" />
+        <circle cx="16" cy="17" r="2" fill="#C13A2A" />
+        <path d="M16 19v2" stroke="#C13A2A" strokeWidth="1.5" strokeLinecap="round" />
+      </svg>
+    ),
+    title: "No Expertise Needed",
+    description: "User-friendly platform for all business owners.",
   },
-];
-
-const team = [
-  { name: "Built by marketers", description: "Our team spent years running agency campaigns — we know exactly what was wasting your budget." },
-  { name: "Powered by AI", description: "We apply the same large-model AI driving chatGPT-level intelligence to marketing data." },
-  { name: "Obsessed with ROI", description: "Every feature is pressure-tested against one question: does this improve ROAS?" },
+  {
+    icon: (
+      <svg viewBox="0 0 32 32" className="w-8 h-8" fill="none" aria-hidden="true">
+        <circle cx="16" cy="16" r="10" stroke="#C13A2A" strokeWidth="1.8" />
+        <path d="M16 10v6l3 3" stroke="#4285C7" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M8 14h2M22 14h2M16 6v2M16 24v2" stroke="#C13A2A" strokeWidth="1.5" strokeLinecap="round" />
+      </svg>
+    ),
+    title: "Real-Time Optimization",
+    description: "AI improves campaigns for maximum results.",
+  },
+  {
+    icon: (
+      <svg viewBox="0 0 32 32" className="w-8 h-8" fill="none" aria-hidden="true">
+        <path d="M6 20l4-6 4 4 4-8 4 6" stroke="#C13A2A" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+        <rect x="4" y="6" width="24" height="20" rx="3" stroke="#4285C7" strokeWidth="1.8" />
+        <path d="M4 12h24" stroke="#4285C7" strokeWidth="1.5" />
+      </svg>
+    ),
+    title: "Performance Insights",
+    description: "Get clear reports on key metrics.",
+  },
 ];
 
 export default function AboutPage() {
   return (
     <>
-      {/* Hero */}
+      {/* Pink hero */}
       <section
-        className="relative pt-36 pb-24 overflow-hidden"
-        style={{ background: "linear-gradient(160deg,#0B0F19 0%,#0f172a 100%)" }}
+        className="pt-24 pb-12 px-6"
+        style={{ background: "linear-gradient(160deg, #FDE8E2 0%, #E8F4FD 100%)" }}
       >
-        <div
-          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[400px] rounded-full pointer-events-none"
-          style={{ background: "rgba(59,130,246,0.07)", filter: "blur(100px)" }}
-          aria-hidden="true"
-        />
-        <div className="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <span className="badge mb-6">Our Story</span>
-          <h1 className="text-5xl sm:text-6xl lg:text-7xl font-black text-white tracking-tight mb-6">
-            Marketing that works{" "}
-            <span
-              style={{
-                background: "linear-gradient(135deg,#60a5fa,#a78bfa)",
-                WebkitBackgroundClip: "text",
-                backgroundClip: "text",
-                color: "transparent",
-              }}
-            >
-              while you sleep
-            </span>
+        <div className="max-w-lg mx-auto">
+          <div className="eyebrow-line mb-5">Smarter Growth with AI</div>
+          <h1 className="text-4xl sm:text-5xl font-black text-gray-900 leading-tight mb-6">
+            About Us
           </h1>
-          <p className="text-lg sm:text-xl text-gray-400 leading-relaxed max-w-2xl mx-auto">
-            WorldDigital AI was founded on a simple observation: small and medium businesses deserve
-            the same marketing technology as the Fortune 500 — without the agency fees, the headcount,
-            or the complexity.
+          <p className="text-gray-600 text-sm sm:text-base leading-relaxed mb-8">
+            At worlddigital.ai, we&apos;re dedicated to empowering businesses with cutting-edge AI-powered
+            digital marketing solutions. Our platform simplifies and automates advertising across Google,
+            Meta, and Snapchat Ads—making professional-grade marketing accessible to everyone, regardless
+            of technical expertise.
           </p>
+          <p className="text-gray-600 text-sm sm:text-base leading-relaxed mb-8">
+            We believe every business deserves a chance to thrive in the digital landscape. By
+            leveraging advanced AI, we help you create impactful campaigns, engage your target
+            audience, and achieve measurable results—all while saving time and resources.
+          </p>
+          <Link href="/subscribe" className="btn-gradient inline-flex items-center gap-2 py-3.5 px-7">
+            Subscribe Now
+            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5} aria-hidden="true">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+            </svg>
+          </Link>
         </div>
       </section>
 
-      {/* Mission */}
-      <section className="py-24" style={{ background: "#111827" }}>
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid lg:grid-cols-2 gap-16 items-center">
-            <div>
-              <span className="badge mb-5">Our Mission</span>
-              <h2 className="text-3xl sm:text-4xl font-bold text-white mb-6 tracking-tight">
-                Democratizing digital marketing through AI
-              </h2>
-              <div className="space-y-4 text-gray-400 leading-relaxed text-[15px]">
-                <p>
-                  For too long, sophisticated digital marketing has been locked behind agency
-                  retainers, specialized expertise, and enterprise budgets. The result: big brands
-                  dominate online, while small businesses struggle to compete.
-                </p>
-                <p>
-                  We built WorldDigital AI to change that. By automating every step of the campaign
-                  lifecycle — from audience research to creative generation to bid optimization — we
-                  give any business the competitive edge previously reserved for the few.
-                </p>
-                <p>
-                  Our AI doesn't just run ads. It learns your business, understands your market, and
-                  continuously improves performance — the same way an expert marketing team would, but
-                  faster, cheaper, and available around the clock.
-                </p>
-              </div>
-            </div>
-            <div className="grid grid-cols-2 gap-4">
-              {differentiators.map(({ label, description, icon }) => (
-                <div key={label} className="card-hover p-5">
-                  <div className="text-2xl mb-3" aria-hidden="true">{icon}</div>
-                  <h3 className="font-semibold text-white text-sm mb-1">{label}</h3>
-                  <p className="text-gray-400 text-xs leading-relaxed">{description}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* How we work */}
-      <section className="py-24" style={{ background: "#0B0F19" }}>
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-14">
-            <span className="badge mb-4">How We Work</span>
-            <h2 className="text-3xl sm:text-4xl font-bold text-white tracking-tight">
-              Built differently, from the ground up
-            </h2>
-          </div>
-          <div className="grid md:grid-cols-3 gap-5">
-            {team.map(({ name, description }) => (
-              <div key={name} className="card-hover text-center p-8">
-                <div
-                  className="w-12 h-12 rounded-xl mx-auto mb-5 flex items-center justify-center"
-                  style={{
-                    background: "linear-gradient(135deg,rgba(59,130,246,0.2),rgba(139,92,246,0.2))",
-                    border: "1px solid rgba(59,130,246,0.2)",
-                  }}
-                >
-                  <div className="w-3 h-3 rounded-full" style={{ background: "linear-gradient(135deg,#60a5fa,#a78bfa)" }} />
-                </div>
-                <h3 className="font-bold text-white mb-3">{name}</h3>
-                <p className="text-gray-400 text-sm leading-relaxed">{description}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Values */}
-      <section className="py-24" style={{ background: "#111827" }}>
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-12">
-            <span className="badge mb-4">What drives us</span>
-            <h2 className="text-3xl font-bold text-white tracking-tight">Our values</h2>
-          </div>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {values.map(({ title, description, icon }) => (
-              <div key={title} className="card-hover text-center p-6">
-                <div className="text-3xl mb-4" aria-hidden="true">{icon}</div>
-                <h3 className="font-semibold text-white mb-2">{title}</h3>
-                <p className="text-gray-400 text-sm leading-relaxed">{description}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* CTA */}
-      <section
-        className="py-24 relative overflow-hidden"
-        style={{ background: "linear-gradient(135deg,#1d4ed8,#7c3aed)" }}
-      >
-        <div
-          className="absolute inset-0 pointer-events-none"
-          style={{ background: "rgba(255,255,255,0.03)", backdropFilter: "blur(0px)" }}
-          aria-hidden="true"
-        />
-        <div className="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h2 className="text-3xl sm:text-4xl font-bold text-white mb-4 tracking-tight">
-            Join thousands of growing businesses
+      {/* Our Story */}
+      <section className="py-14 px-6" style={{ background: "#E8F4FD" }}>
+        <div className="max-w-lg mx-auto">
+          <div className="eyebrow-line mb-5">Our Story</div>
+          <h2 className="text-3xl sm:text-4xl font-black text-gray-900 leading-tight mb-6">
+            Our Story
           </h2>
-          <p className="text-blue-100 mb-10 text-lg">
-            Put your marketing on autopilot and watch your business grow.
+          <div className="space-y-4 text-gray-600 text-sm sm:text-base leading-relaxed">
+            <p>
+              worlddigital.ai was founded with a clear vision: to bridge the gap between small and medium
+              businesses and the sophisticated digital marketing tools that were once only available to
+              large enterprises with huge budgets.
+            </p>
+            <p>
+              Our founders, a team of seasoned marketers and AI engineers, recognized the challenges
+              businesses face in navigating the ever-evolving digital advertising landscape. They saw
+              how countless businesses were missing out on growth opportunities simply because they
+              lacked the time, expertise, or resources to effectively manage their online advertising.
+            </p>
+            <p>
+              Driven by a passion for innovation and a commitment to democratizing digital marketing,
+              they built worlddigital.ai — a platform that harnesses the power of artificial intelligence
+              to automate, optimize, and simplify every aspect of digital advertising.
+            </p>
+            <p>
+              From our humble beginnings to becoming a trusted partner for businesses across multiple
+              industries, our journey has been defined by a relentless pursuit of excellence and a deep
+              commitment to our clients&apos; success. We are constantly evolving, refining our AI
+              algorithms, and expanding our services to meet the ever-changing needs of the digital world.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* What Makes Us Different */}
+      <section className="py-14 px-6" style={{ background: "#EDF5FD" }}>
+        <div className="max-w-lg mx-auto">
+          <div className="eyebrow-line mb-5">About company</div>
+          <h2 className="text-2xl sm:text-3xl font-black text-gray-900 leading-tight mb-4 text-center">
+            What Makes worlddigital.ai Different
+          </h2>
+          <p className="text-gray-600 text-sm leading-relaxed mb-8 text-center">
+            Elevate your brand with AI-driven precision. Select your ideal package, and our intelligent
+            platform crafts, optimizes, and launches flawless campaigns tailored to your business.
+            Sit back and track your brand&apos;s growth in real-time.
           </p>
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-            <Link
-              href="/subscribe"
-              className="inline-flex items-center gap-2 px-8 py-3.5 bg-white text-blue-700 font-semibold rounded-full hover:bg-blue-50 transition-colors shadow-xl"
-            >
+
+          <div className="space-y-3">
+            {differentiators.map(({ icon, title, description }) => (
+              <div key={title} className="feature-card flex items-start gap-4">
+                <div className="shrink-0 mt-1">{icon}</div>
+                <div>
+                  <h3 className="font-bold text-gray-900 mb-1">{title}</h3>
+                  <p className="text-gray-600 text-sm leading-relaxed">{description}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="mt-10 text-center">
+            <Link href="/subscribe" className="btn-gradient inline-flex items-center gap-2 py-3.5 px-7">
               Subscribe Now
-              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
-              </svg>
-            </Link>
-            <Link href="/services" className="text-blue-100 font-semibold hover:text-white transition-colors text-sm">
-              Explore services →
             </Link>
           </div>
         </div>
