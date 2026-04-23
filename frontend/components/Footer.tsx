@@ -1,5 +1,7 @@
 import Link from "next/link";
 
+const CURRENT_YEAR = new Date().getFullYear();
+
 const company = [
   { href: "/", label: "Home" },
   { href: "/about", label: "About Us" },
@@ -130,7 +132,7 @@ export function Footer() {
         </div>
 
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-gray-600">
-          <p>&copy; {new Date().getFullYear()} WorldDigital AI. All rights reserved.</p>
+          <p>&copy; {CURRENT_YEAR} WorldDigital AI. All rights reserved.</p>
           <p>Built for ambitious businesses, powered by AI.</p>
         </div>
       </div>
