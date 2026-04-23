@@ -7,6 +7,12 @@ set(JSONCPP_PREFIX "/nix/store/64glrhh06kswiq95c1xfj9kmli32rnpv-jsoncpp-1.9.6")
 set(UUID_PREFIX "/nix/store/12n3bb8jydmpziyh22ka53gnasywqqss-libossp-uuid-1.6.2")
 
 set(UUID_DIR "${UUID_PREFIX}")
+# Force OSSP UUID (not util-linux libuuid which has a different API)
+set(UUID_LIBRARY "${UUID_PREFIX}/lib/libuuid.so" CACHE FILEPATH "OSSP UUID library" FORCE)
+set(UUID_INCLUDE_DIR "${UUID_PREFIX}/include" CACHE PATH "OSSP UUID include dir" FORCE)
+set(UUID_LIBRARIES "${UUID_PREFIX}/lib/libuuid.so" CACHE STRING "" FORCE)
+set(UUID_INCLUDE_DIRS "${UUID_PREFIX}/include" CACHE STRING "" FORCE)
+set(UUID_FOUND TRUE CACHE BOOL "" FORCE)
 
 list(APPEND CMAKE_PREFIX_PATH
     "${DROGON_PREFIX}"
