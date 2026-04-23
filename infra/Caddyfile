@@ -1,0 +1,56 @@
+# WorldDigital AI — Caddy reverse proxy configuration
+# Production: caddy run --config /path/to/Caddyfile
+# Replace {DOMAIN} with your actual domain
+
+{DOMAIN} {
+    # ── TLS: auto-managed by Caddy (Let's Encrypt)
+    tls {
+        protocols tls1.2 tls1.3
+    }
+
+    # ── Security headers
+    header {
+        Strict-Transport-Security "max-age=63072000; includeSubDomains; preload"
+        X-Frame-Options "SAMEORIGIN"
+        X-Content-Type-Options "nosniff"
+        Referrer-Policy "strict-origin-when-cross-origin"
+        Permissions-Policy "camera=(), microphone=(), geolocation=()"
+        -Server
+    }
+
+    # ── API routes → Drogon C++ backend
+    handle /api/* {
+        reverse_proxy localhost:8080 {
+            lb_policy round_robin
+            health_uri /api/v1/health
+            health_interval 30s
+            header_up X-Real-IP {remote_host}
+            header_up X-Forwarded-Proto {scheme}
+        }
+    }
+
+    # ── Frontend routes → Next.js
+    handle {
+        reverse_proxy localhost:3000 {
+            header_up X-Real-IP {remote_host}
+            header_up X-Forwarded-Proto {scheme}
+        }
+    }
+
+    # ── Gzip compression
+    encode zstd gzip
+
+    # ── Access logs
+    log {
+        output file /var/log/caddy/access.log {
+            roll_size 100mb
+            roll_keep 10
+        }
+        format json
+    }
+}
+
+# ── Redirect www to apex
+www.{DOMAIN} {
+    redir https://{DOMAIN}{uri} permanent
+}

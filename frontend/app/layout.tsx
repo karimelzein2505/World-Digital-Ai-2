@@ -1,0 +1,65 @@
+import type { Metadata, Viewport } from "next";
+import "./globals.css";
+import { Navbar } from "@/components/Navbar";
+import { Footer } from "@/components/Footer";
+
+export const metadata: Metadata = {
+  title: {
+    default: "WorldDigital AI — Automated Digital Marketing for Growing Businesses",
+    template: "%s | WorldDigital AI",
+  },
+  description:
+    "AI-powered digital marketing platform that automates Google Ads, Meta Ads, and Snapchat Ads for SMBs. Get smarter campaigns, real results — with zero complexity.",
+  keywords: [
+    "digital marketing",
+    "AI marketing",
+    "automated ads",
+    "Google Ads",
+    "Meta Ads",
+    "SMB marketing",
+    "marketing automation",
+  ],
+  authors: [{ name: "WorldDigital AI" }],
+  openGraph: {
+    type: "website",
+    locale: "en_US",
+    url: "https://worlddigital.ai",
+    siteName: "WorldDigital AI",
+    title: "WorldDigital AI — Automated Digital Marketing",
+    description: "AI-powered digital marketing that delivers smarter campaigns and real results.",
+    images: [{ url: "/og-image.png", width: 1200, height: 630, alt: "WorldDigital AI" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "WorldDigital AI",
+    description: "AI-powered digital marketing automation for growing businesses.",
+  },
+  robots: { index: true, follow: true },
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://worlddigital.ai"),
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: "#4f46e5",
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
+          rel="stylesheet"
+        />
+      </head>
+      <body>
+        <Navbar />
+        <main>{children}</main>
+        <Footer />
+      </body>
+    </html>
+  );
+}
