@@ -1,28 +1,45 @@
 @import "tailwindcss";
 
 @theme {
-  --color-brand-50: #eef2ff;
-  --color-brand-100: #e0e7ff;
-  --color-brand-200: #c7d2fe;
-  --color-brand-300: #a5b4fc;
-  --color-brand-400: #818cf8;
-  --color-brand-500: #6366f1;
-  --color-brand-600: #4f46e5;
-  --color-brand-700: #4338ca;
-  --color-brand-800: #3730a3;
-  --color-brand-900: #312e81;
-  --color-brand-950: #1e1b4b;
+  /* ── Dark surface system ── */
+  --color-bg-base:   #0B0F19;
+  --color-bg-raised: #111827;
+  --color-bg-card:   #151C2E;
+  --color-bg-high:   #1A2236;
 
+  /* ── Brand: Electric Blue ── */
+  --color-brand-50:  #eff6ff;
+  --color-brand-100: #dbeafe;
+  --color-brand-200: #bfdbfe;
+  --color-brand-300: #93c5fd;
+  --color-brand-400: #60a5fa;
+  --color-brand-500: #3b82f6;
+  --color-brand-600: #2563eb;
+  --color-brand-700: #1d4ed8;
+  --color-brand-800: #1e40af;
+  --color-brand-900: #1e3a8a;
+  --color-brand-950: #172554;
+
+  /* ── Purple accent ── */
+  --color-purple-300: #c4b5fd;
+  --color-purple-400: #a78bfa;
+  --color-purple-500: #8b5cf6;
+  --color-purple-600: #7c3aed;
+  --color-purple-700: #6d28d9;
+
+  /* ── Green accent ── */
   --color-accent-400: #34d399;
   --color-accent-500: #10b981;
   --color-accent-600: #059669;
 
+  /* ── Typography ── */
   --font-sans: "Inter", "system-ui", "-apple-system", "sans-serif";
 
-  --radius-sm: 0.375rem;
-  --radius-md: 0.5rem;
-  --radius-lg: 0.75rem;
-  --radius-xl: 1rem;
+  /* ── Border radius ── */
+  --radius-sm:  0.375rem;
+  --radius-md:  0.5rem;
+  --radius-lg:  0.75rem;
+  --radius-xl:  1rem;
   --radius-2xl: 1.5rem;
 }
 
@@ -38,7 +55,9 @@
   }
 
   body {
-    @apply font-sans bg-white text-gray-900;
+    background-color: #0B0F19;
+    color: #ffffff;
+    font-family: "Inter", system-ui, -apple-system, sans-serif;
   }
 
   h1, h2, h3, h4, h5, h6 {
@@ -51,35 +70,121 @@
 }
 
 @layer components {
+
+  /* ─── Buttons ─────────────────────────────────────────── */
+
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-brand-600 text-white font-semibold text-sm transition-all duration-200 hover:bg-brand-700 hover:shadow-lg hover:shadow-brand-500/20 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2;
+    @apply inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full font-semibold text-sm text-white transition-all duration-200 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 focus-visible:ring-offset-2;
+    background: linear-gradient(135deg, #3B82F6, #8B5CF6);
+
+    &:hover {
+      box-shadow: 0 0 28px rgba(59,130,246,0.35), 0 0 56px rgba(139,92,246,0.18);
+      transform: translateY(-1px);
+    }
   }
 
   .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl border border-gray-200 bg-white text-gray-700 font-semibold text-sm transition-all duration-200 hover:bg-gray-50 hover:border-gray-300 hover:shadow-sm active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2;
+    @apply inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full font-semibold text-sm text-white transition-all duration-200 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.12);
+
+    &:hover {
+      background: rgba(255,255,255,0.1);
+      border-color: rgba(255,255,255,0.22);
+    }
   }
 
+  /* ─── Section typography ──────────────────────────────── */
+
   .section-heading {
-    @apply text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight;
+    @apply text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-white;
   }
 
   .section-subheading {
-    @apply text-lg text-gray-500 max-w-2xl mx-auto;
+    @apply text-lg text-gray-400 max-w-2xl mx-auto;
   }
 
+  /* ─── Cards ───────────────────────────────────────────── */
+
   .card {
-    @apply bg-white rounded-2xl border border-gray-100 shadow-sm p-6 transition-all duration-200;
+    border-radius: 1rem;
+    padding: 1.5rem;
+    background: #151C2E;
+    border: 1px solid rgba(255,255,255,0.08);
+    transition: all 0.2s;
   }
 
   .card-hover {
-    @apply bg-white rounded-2xl border border-gray-100 shadow-sm p-6 transition-all duration-200 hover:shadow-md hover:border-brand-200 hover:-translate-y-0.5;
+    border-radius: 1rem;
+    padding: 1.5rem;
+    background: #151C2E;
+    border: 1px solid rgba(255,255,255,0.08);
+    transition: all 0.2s;
+
+    &:hover {
+      border-color: rgba(59,130,246,0.3);
+      box-shadow: 0 0 28px rgba(59,130,246,0.1), 0 8px 32px rgba(0,0,0,0.3);
+      transform: translateY(-2px);
+    }
   }
+
+  /* ─── Gradient text ───────────────────────────────────── */
 
   .gradient-text {
-    @apply bg-gradient-to-r from-brand-600 to-brand-400 bg-clip-text text-transparent;
+    background: linear-gradient(135deg, #60a5fa, #a78bfa);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
   }
 
+  /* ─── Badge ───────────────────────────────────────────── */
+
   .badge {
-    @apply inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-brand-50 text-brand-700 border border-brand-100;
+    @apply inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold;
+    background: rgba(59,130,246,0.1);
+    border: 1px solid rgba(59,130,246,0.25);
+    color: #93c5fd;
+  }
+
+  /* ─── Dark form inputs ────────────────────────────────── */
+
+  .input-dark {
+    @apply w-full px-4 py-3 rounded-xl text-sm text-white placeholder-gray-500 focus:outline-none transition-all;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+
+    &:focus {
+      border-color: rgba(59,130,246,0.5);
+      background: rgba(255,255,255,0.07);
+      box-shadow: 0 0 0 2px rgba(59,130,246,0.2);
+      outline: none;
+    }
+  }
+
+  /* ─── Eyebrow / pill label ────────────────────────────── */
+
+  .eyebrow {
+    @apply inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-semibold uppercase tracking-widest;
+    background: rgba(59,130,246,0.1);
+    border: 1px solid rgba(59,130,246,0.25);
+    color: #93c5fd;
+  }
+
+  /* ─── Glow decorations ────────────────────────────────── */
+
+  .glow-blue {
+    position: absolute;
+    border-radius: 9999px;
+    filter: blur(80px);
+    background: rgba(59,130,246,0.15);
+    pointer-events: none;
+  }
+
+  .glow-purple {
+    position: absolute;
+    border-radius: 9999px;
+    filter: blur(80px);
+    background: rgba(139,92,246,0.12);
+    pointer-events: none;
   }
 }

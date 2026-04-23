@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { NewsletterForm } from "@/components/blog/NewsletterForm";
 
 export const metadata: Metadata = {
   title: "Blog",
@@ -64,18 +65,42 @@ const posts = [
   },
 ];
 
+const categoryColors: Record<string, string> = {
+  "AI & Marketing": "#60a5fa",
+  "Ad Strategy": "#a78bfa",
+  Automation: "#34d399",
+  "Platform Deep Dives": "#f59e0b",
+  Creatives: "#f472b6",
+  Analytics: "#38bdf8",
+};
+
 export default function BlogPage() {
   const [featured, ...rest] = posts;
 
   return (
     <>
       {/* Hero */}
-      <section className="pt-32 pb-16 bg-gradient-to-b from-gray-950 to-gray-900">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <span className="badge border-brand-700 bg-brand-900/60 text-brand-300 mb-6">Resources</span>
-          <h1 className="text-4xl sm:text-5xl font-black text-white mb-4">
+      <section
+        className="relative pt-36 pb-20 overflow-hidden"
+        style={{ background: "linear-gradient(160deg,#0B0F19 0%,#0f172a 100%)" }}
+      >
+        <div
+          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[400px] rounded-full pointer-events-none"
+          style={{ background: "rgba(59,130,246,0.07)", filter: "blur(100px)" }}
+          aria-hidden="true"
+        />
+        <div className="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+          <span className="badge mb-6">Resources</span>
+          <h1 className="text-5xl sm:text-6xl font-black text-white tracking-tight mb-4">
             Marketing insights{" "}
-            <span className="bg-gradient-to-r from-brand-400 to-accent-400 bg-clip-text text-transparent">
+            <span
+              style={{
+                background: "linear-gradient(135deg,#60a5fa,#a78bfa)",
+                WebkitBackgroundClip: "text",
+                backgroundClip: "text",
+                color: "transparent",
+              }}
+            >
               from the front lines
             </span>
           </h1>
@@ -85,28 +110,37 @@ export default function BlogPage() {
         </div>
       </section>
 
-      {/* Blog posts */}
-      <section className="py-16 bg-white">
+      {/* Posts */}
+      <section className="py-16" style={{ background: "#0B0F19" }}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Featured post */}
-          <Link href={`/blog/${featured.slug}`} className="block card-hover mb-10 overflow-hidden group">
+          <Link
+            href={`/blog/${featured.slug}`}
+            className="block mb-10 rounded-2xl overflow-hidden group transition-all hover:scale-[1.01]"
+            style={{ background: "#151C2E", border: "1px solid rgba(255,255,255,0.08)" }}
+          >
             <div className="grid lg:grid-cols-2 gap-0">
-              <div className="bg-gradient-to-br from-brand-600 to-brand-800 p-10 flex items-center">
+              <div
+                className="p-10 flex items-center"
+                style={{ background: "linear-gradient(135deg,#1d4ed8,#7c3aed)" }}
+              >
                 <div>
-                  <span className="text-xs font-bold text-brand-200 uppercase tracking-wider">{featured.category}</span>
-                  <h2 className="text-2xl sm:text-3xl font-bold text-white mt-2 mb-3 group-hover:text-brand-200 transition-colors">
+                  <span className="text-xs font-bold text-blue-200 uppercase tracking-wider">
+                    {featured.category}
+                  </span>
+                  <h2 className="text-2xl sm:text-3xl font-bold text-white mt-3 mb-4 group-hover:text-blue-200 transition-colors">
                     {featured.title}
                   </h2>
-                  <p className="text-brand-100 text-sm leading-relaxed">{featured.excerpt}</p>
+                  <p className="text-blue-100 text-sm leading-relaxed">{featured.excerpt}</p>
                 </div>
               </div>
-              <div className="p-10 flex flex-col justify-between">
-                <div className="flex items-center gap-4 text-sm text-gray-400 mb-4">
+              <div className="p-10 flex flex-col justify-between" style={{ background: "#111827" }}>
+                <div className="flex items-center gap-3 text-sm text-gray-500 mb-6">
                   <span>{featured.date}</span>
-                  <span>·</span>
+                  <span aria-hidden="true">·</span>
                   <span>{featured.readTime}</span>
                 </div>
-                <span className="inline-flex items-center gap-2 text-brand-600 font-semibold text-sm">
+                <span className="inline-flex items-center gap-2 text-brand-400 font-semibold text-sm group-hover:gap-3 transition-all">
                   Read article
                   <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
@@ -117,22 +151,42 @@ export default function BlogPage() {
           </Link>
 
           {/* Post grid */}
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {rest.map(({ slug, category, title, excerpt, date, readTime }) => (
-              <Link key={slug} href={`/blog/${slug}`} className="card-hover flex flex-col group">
-                <span className="text-xs font-bold text-brand-600 uppercase tracking-wider mb-3">{category}</span>
-                <h2 className="font-semibold text-gray-900 text-lg mb-2 group-hover:text-brand-600 transition-colors flex-1">
+              <Link
+                key={slug}
+                href={`/blog/${slug}`}
+                className="card-hover flex flex-col group"
+              >
+                <span
+                  className="text-xs font-bold uppercase tracking-wider mb-3"
+                  style={{ color: categoryColors[category] ?? "#60a5fa" }}
+                >
+                  {category}
+                </span>
+                <h2 className="font-semibold text-white text-lg mb-2 group-hover:text-brand-400 transition-colors flex-1">
                   {title}
                 </h2>
                 <p className="text-gray-500 text-sm leading-relaxed mb-4 line-clamp-3">{excerpt}</p>
-                <div className="flex items-center gap-3 text-xs text-gray-400">
+                <div className="flex items-center gap-3 text-xs text-gray-600">
                   <span>{date}</span>
-                  <span>·</span>
+                  <span aria-hidden="true">·</span>
                   <span>{readTime}</span>
                 </div>
               </Link>
             ))}
           </div>
+        </div>
+      </section>
+
+      {/* Newsletter CTA */}
+      <section className="py-16" style={{ background: "#111827" }}>
+        <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+          <h2 className="text-2xl font-bold text-white mb-2">Get articles in your inbox</h2>
+          <p className="text-gray-400 text-sm mb-8">
+            Weekly insights on AI marketing, ad platform updates, and growth tactics. No spam.
+          </p>
+          <NewsletterForm />
         </div>
       </section>
     </>

@@ -11,7 +11,6 @@ const plans = [
   {
     name: "Starter",
     price: 99,
-    period: "month",
     description: "Perfect for solopreneurs and micro-businesses getting started with digital ads.",
     highlight: false,
     features: [
@@ -27,9 +26,9 @@ const plans = [
   {
     name: "Growth",
     price: 249,
-    period: "month",
     description: "For growing SMBs ready to scale across multiple platforms with full automation.",
     highlight: true,
+    badge: "Most Popular",
     features: [
       "3 business profiles",
       "Google, Meta & Snapchat Ads",
@@ -40,12 +39,10 @@ const plans = [
       "Priority email & chat support",
     ],
     cta: "Start with Growth",
-    badge: "Most Popular",
   },
   {
     name: "Scale",
     price: 599,
-    period: "month",
     description: "Enterprise-grade automation for agencies and high-volume advertisers.",
     highlight: false,
     features: [
@@ -84,12 +81,27 @@ export default function SubscribePage() {
   return (
     <>
       {/* Hero */}
-      <section className="pt-32 pb-16 bg-gradient-to-b from-gray-950 to-white">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <span className="badge border-brand-700 bg-brand-900/60 text-brand-300 mb-6">Simple pricing</span>
-          <h1 className="text-4xl sm:text-5xl font-black text-white mb-4">
+      <section
+        className="relative pt-36 pb-20 overflow-hidden"
+        style={{ background: "linear-gradient(160deg,#0B0F19 0%,#0f172a 100%)" }}
+      >
+        <div
+          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[400px] rounded-full pointer-events-none"
+          style={{ background: "rgba(59,130,246,0.07)", filter: "blur(100px)" }}
+          aria-hidden="true"
+        />
+        <div className="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+          <span className="badge mb-6">Simple pricing</span>
+          <h1 className="text-5xl sm:text-6xl font-black text-white tracking-tight mb-4">
             Plans that grow{" "}
-            <span className="bg-gradient-to-r from-brand-400 to-accent-400 bg-clip-text text-transparent">
+            <span
+              style={{
+                background: "linear-gradient(135deg,#60a5fa,#a78bfa)",
+                WebkitBackgroundClip: "text",
+                backgroundClip: "text",
+                color: "transparent",
+              }}
+            >
               with you
             </span>
           </h1>
@@ -100,30 +112,50 @@ export default function SubscribePage() {
       </section>
 
       {/* Plans */}
-      <section className="py-16 bg-white">
+      <section className="py-16" style={{ background: "#0B0F19" }}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          {/* Loading Plans fidelity state */}
+          <div className="flex items-center justify-center gap-2 mb-10">
+            <span className="w-3 h-3 rounded-full border-2 border-gray-600 border-t-brand-400 animate-spin inline-block" aria-hidden="true" />
+            <span className="text-sm text-gray-500">Loading Plans...</span>
+          </div>
+
           <div className="grid md:grid-cols-3 gap-6 items-start">
-            {plans.map(({ name, price, period, description, highlight, features, cta, badge }) => (
+            {plans.map(({ name, price, description, highlight, features, cta, badge }) => (
               <div
                 key={name}
-                className={`rounded-2xl border p-8 flex flex-col relative ${
+                className="relative rounded-2xl p-8 flex flex-col transition-all"
+                style={
                   highlight
-                    ? "bg-brand-600 border-brand-500 shadow-xl shadow-brand-500/20 scale-[1.02]"
-                    : "bg-white border-gray-200 shadow-sm"
-                }`}
+                    ? {
+                        background: "linear-gradient(135deg,#1d4ed8,#7c3aed)",
+                        border: "1px solid rgba(139,92,246,0.4)",
+                        boxShadow: "0 0 60px rgba(59,130,246,0.2)",
+                        transform: "scale(1.02)",
+                      }
+                    : {
+                        background: "#151C2E",
+                        border: "1px solid rgba(255,255,255,0.08)",
+                      }
+                }
               >
                 {badge && (
                   <div className="absolute -top-4 left-1/2 -translate-x-1/2">
-                    <span className="bg-accent-500 text-white text-xs font-bold px-4 py-1.5 rounded-full">{badge}</span>
+                    <span
+                      className="text-white text-xs font-bold px-4 py-1.5 rounded-full"
+                      style={{ background: "linear-gradient(135deg,#3B82F6,#8B5CF6)" }}
+                    >
+                      {badge}
+                    </span>
                   </div>
                 )}
                 <div className="mb-6">
-                  <h2 className={`text-xl font-bold mb-1 ${highlight ? "text-white" : "text-gray-900"}`}>{name}</h2>
-                  <p className={`text-sm mb-5 ${highlight ? "text-brand-100" : "text-gray-500"}`}>{description}</p>
-                  <div className={`text-4xl font-black mb-1 ${highlight ? "text-white" : "text-gray-900"}`}>
+                  <h2 className="text-xl font-bold text-white mb-1">{name}</h2>
+                  <p className={`text-sm mb-5 ${highlight ? "text-blue-200" : "text-gray-400"}`}>{description}</p>
+                  <div className="text-4xl font-black text-white mb-1">
                     ${price}
-                    <span className={`text-base font-medium ml-1 ${highlight ? "text-brand-200" : "text-gray-400"}`}>
-                      /{period}
+                    <span className={`text-base font-medium ml-1 ${highlight ? "text-blue-200" : "text-gray-500"}`}>
+                      /month
                     </span>
                   </div>
                 </div>
@@ -132,22 +164,24 @@ export default function SubscribePage() {
                   {features.map((feature) => (
                     <li key={feature} className="flex items-start gap-2.5">
                       <svg
-                        className={`w-4 h-4 mt-0.5 shrink-0 ${highlight ? "text-accent-300" : "text-accent-500"}`}
-                        fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"
+                        className="w-4 h-4 mt-0.5 shrink-0 text-accent-400"
+                        fill="currentColor"
+                        viewBox="0 0 20 20"
+                        aria-hidden="true"
                       >
                         <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
                       </svg>
-                      <span className={`text-sm ${highlight ? "text-brand-100" : "text-gray-600"}`}>{feature}</span>
+                      <span className={`text-sm ${highlight ? "text-blue-100" : "text-gray-300"}`}>{feature}</span>
                     </li>
                   ))}
                 </ul>
 
                 <Link
                   href="/login"
-                  className={`w-full text-center py-3 rounded-xl font-semibold text-sm transition-all ${
+                  className={`w-full text-center py-3 rounded-full font-semibold text-sm transition-all ${
                     highlight
-                      ? "bg-white text-brand-700 hover:bg-brand-50"
-                      : "bg-brand-600 text-white hover:bg-brand-700"
+                      ? "bg-white text-blue-700 hover:bg-blue-50"
+                      : "btn-primary justify-center"
                   }`}
                 >
                   {cta}
@@ -156,24 +190,24 @@ export default function SubscribePage() {
             ))}
           </div>
 
-          <p className="text-center text-sm text-gray-400 mt-8">
-            All plans include a 14-day free trial.{" "}
-            <Link href="/help" className="text-brand-600 hover:underline">
-              Compare features in detail
+          <p className="text-center text-sm text-gray-500 mt-8">
+            All plans include a 14-day free trial. No credit card required.{" "}
+            <Link href="/help" className="text-brand-400 hover:underline">
+              Compare features →
             </Link>
           </p>
         </div>
       </section>
 
       {/* FAQs */}
-      <section className="py-16 bg-gray-50">
+      <section className="py-16" style={{ background: "#111827" }}>
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 className="text-2xl font-bold text-gray-900 text-center mb-10">Common questions</h2>
-          <div className="space-y-4">
+          <h2 className="text-2xl font-bold text-white text-center mb-10">Common questions</h2>
+          <div className="space-y-3">
             {faqs.map(({ q, a }) => (
               <div key={q} className="card">
-                <h3 className="font-semibold text-gray-900 mb-2">{q}</h3>
-                <p className="text-gray-500 text-sm leading-relaxed">{a}</p>
+                <h3 className="font-semibold text-white mb-2 text-sm">{q}</h3>
+                <p className="text-gray-400 text-sm leading-relaxed">{a}</p>
               </div>
             ))}
           </div>

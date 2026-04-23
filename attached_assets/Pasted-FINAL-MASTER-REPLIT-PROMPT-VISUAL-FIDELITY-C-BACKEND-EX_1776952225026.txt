@@ -1,0 +1,345 @@
+FINAL MASTER REPLIT PROMPT - VISUAL FIDELITY + C++ BACKEND + EXISTING PROJECT UPGRADE
+
+You are updating an EXISTING Replit project that already contains:
+- backend in C++ using Drogon
+- frontend in Next.js + React + Tailwind
+- existing pages, flows, buttons, forms, and app logic roughly based on worlddigital.ai
+
+YOUR JOB NOW:
+Do NOT rebuild the project from scratch.
+Do NOT change backend architecture.
+Do NOT replace frameworks.
+Do NOT change core functionality.
+
+Your job is to make the EXISTING project visually and structurally resemble worlddigital.ai as closely as possible from the PUBLICLY VISIBLE FRONT END, while preserving all current functionality and backend architecture.
+
+==================================================
+NON-NEGOTIABLE RULES
+==================================================
+
+1. Backend MUST remain C++ with Drogon.
+2. Frontend MUST remain Next.js + React + Tailwind.
+3. Preserve all existing routes, logic, forms, and API integration unless a small adjustment is required for UI fidelity.
+4. Focus on FRONTEND visual fidelity, layout fidelity, text fidelity, section fidelity, and CTA fidelity.
+5. Do NOT convert the app into a generic SaaS template.
+6. Do NOT remove sections because they seem repetitive or odd.
+7. Keep the site dark, futuristic, AI-themed, minimal, clean, and slightly glowing.
+8. Preserve any already implemented features and buttons.
+9. Improve the look to match the source site much more closely.
+10. Work phase-by-phase and show the files changed.
+
+==================================================
+PRIMARY GOAL
+==================================================
+
+Match the PUBLICLY VISIBLE website structure and vibe of worlddigital.ai as closely as possible.
+
+This means improving:
+- colors
+- typography
+- spacing
+- button style
+- card style
+- section rhythm
+- gradients
+- glow effects
+- dark-theme atmosphere
+- page-specific eyebrow text
+- repeated CTAs
+- duplicated sections where visible
+- legal/help/faq/career textual fidelity
+- visual distinction between the main marketing site and the blog surface
+
+==================================================
+VISUAL DIRECTION
+==================================================
+
+Target aesthetic:
+- dark AI SaaS
+- black / deep navy base
+- electric blue + purple accents
+- subtle glows
+- clean bold typography
+- rounded modern buttons
+- roomy spacing
+- soft futuristic gradients
+- polished but not overdesigned
+
+Use a coherent design token system.
+
+Suggested theme tokens (use these as defaults unless current implementation already has closer values):
+- bg-primary: #0B0F19
+- bg-secondary: #111827
+- bg-elevated: #151C2E
+- text-primary: #FFFFFF
+- text-secondary: #9CA3AF
+- accent-blue: #3B82F6
+- accent-purple: #8B5CF6
+- border-subtle: rgba(255,255,255,0.08)
+
+Gradients:
+- primary gradient: linear gradient from blue to purple
+- glow blur colors: low-opacity blue/purple circles behind hero and cards
+
+Typography:
+- font family: Inter
+- headings: 700-800 weight
+- body: 400-500 weight
+- use strong hierarchy with larger hero/title scale
+
+Spacing:
+- generous vertical spacing
+- keep sections visually separated
+- avoid cramped SaaS-template spacing
+
+==================================================
+SITE STRUCTURE TO PRESERVE
+==================================================
+
+Main public site pages:
+- Home
+- About
+- Services
+- Career
+- Blog
+- Help / FAQ
+- Subscribe / pricing state
+- Privacy Policy
+- Terms of Service / Terms & Conditions
+- Cookies Policy
+- Login
+
+Preserve visible CTA patterns:
+- Subscribe Now
+- Login / Log In
+- Watch Now
+- Submit Application
+
+==================================================
+HOMEPAGE REQUIREMENTS
+==================================================
+
+Keep and visually strengthen these homepage areas:
+
+1. NAVBAR
+- left-aligned logo / brand
+- links for Home, About Us, Services, Career, Blog
+- right-side account action and Subscribe Now CTA
+- sticky or semi-sticky feel is acceptable
+- subtle translucent/nav blur on scroll
+
+2. HERO SECTION
+- strong bold heading
+- supporting text beneath
+- primary CTA
+- secondary CTA
+- robot/AI/futuristic illustration placeholder if exact original asset is unavailable
+- background glows and gradient accents
+- ensure it feels premium and centered
+
+3. AI-POWERED MARKETING SECTION
+- preserve heading + marketing message
+- use card or split layout only if it still feels close to source structure
+- add visual icons or illustration treatment
+
+4. GROWTH / PLANS SECTION
+- preserve "Your Growth" style messaging and plan-oriented framing
+- KEEP visible "Loading Plans..." placeholder somewhere if pricing data is not fully implemented yet
+- do not hide placeholder states if they are part of fidelity mode
+
+5. 5-STEP SECTION
+IMPORTANT:
+- keep the 5-step onboarding flow
+- keep all step labels
+- KEEP the duplicated 5-step section in fidelity mode if it was present in the source inspection
+- only remove duplication later in an optional "improved version", not in the fidelity version
+
+6. FOOTER
+- preserve company/support/legal/social organization
+- keep dark styling and clean columns
+- preserve repeated support/legal links
+
+==================================================
+ADDITIONAL PAGE REQUIREMENTS
+==================================================
+
+ABOUT PAGE:
+- include eyebrow/slogan text area
+- keep benefits/features grid
+- keep "How We Work" / process style content
+- if the source had repeated or strangely ordered process blocks, do not over-sanitize during fidelity pass
+
+SERVICES PAGE:
+- preserve services grid/cards:
+  - Smart Customer Engagement
+  - Automated Visual Designs
+  - Automated Ad Campaigns
+  - Automated Content Generation
+- include Subscribe Now CTA
+- preserve visible "Loading Plans..." state if pricing is not loaded
+- keep "Why Choose Us" / power-of-smart-marketing feel
+
+CAREER PAGE:
+- preserve hiring benefits section
+- preserve application journey / multi-step hiring flow
+- keep all visible form fields:
+  - full name
+  - email
+  - contact number
+  - department
+  - role type
+  - resume upload
+  - cover letter upload
+  - message
+- preserve upload restrictions in UI copy if possible
+
+FAQ PAGE:
+- preserve category tabs/labels
+- preserve visible question list
+- keep dark UI and accordion-style FAQ behavior
+
+HELP PAGE:
+- preserve help-center taxonomy / categories
+- preserve support contact area
+- preserve support email and response-time copy if already implemented
+
+LEGAL PAGES:
+- preserve page-specific hero/eyebrow area
+- preserve legal long-form layout, spacing, headings, and date styling
+- make them feel consistent with the main site rather than generic markdown pages
+
+BLOG:
+- treat blog as a slightly different surface from the marketing site
+- preserve editorial listing feel
+- it can still live in the same app, but visually it should feel more CMS/blog-like than the homepage
+- do not make the blog visually identical to the marketing landing page
+
+==================================================
+COMPONENT STYLING RULES
+==================================================
+
+BUTTONS
+- rounded-pill primary CTA
+- blue/purple gradient primary action
+- secondary action should be darker/outlined/subtle
+- hover: glow + slight lift/scale
+- active/focus states must be accessible
+
+CARDS
+- dark elevated background
+- soft border or glow
+- rounded-xl or 2xl
+- strong spacing
+- slight hover lift allowed
+
+INPUTS / FORMS
+- dark inputs
+- subtle borders
+- clear focus ring using accent blue/purple
+- labels readable and well-spaced
+- file upload UI should look polished, not browser-default ugly
+
+SECTION HEADERS
+- small eyebrow text
+- bold section title
+- readable paragraph width
+- consistent spacing below title
+
+BACKGROUND TREATMENT
+- add soft gradient glows
+- use low-opacity decorative circles/blurs
+- do not overuse noisy patterns
+- if using dot decorations, keep them subtle and intentional
+
+==================================================
+MOTION / INTERACTION
+==================================================
+
+Add tasteful micro-interactions only:
+- fade-in or slide-up on section reveal
+- button hover glow
+- card hover lift
+- navbar background blur on scroll
+- smooth anchor scrolling if relevant
+
+Do NOT:
+- add heavy animation libraries that hurt performance
+- add distracting motion
+- overdo parallax or gimmicks
+
+==================================================
+PERFORMANCE + SECURITY CONSTRAINTS
+==================================================
+
+Keep frontend optimized:
+- use optimized images
+- lazy-load non-critical visuals
+- keep bundle sizes reasonable
+- avoid unnecessary libraries
+- preserve SSR/SEO strengths where relevant
+
+Do NOT weaken the security/performance posture of the existing app.
+Do NOT touch backend architecture except for minor frontend-integration fixes.
+Do NOT introduce insecure client-side shortcuts.
+
+==================================================
+IMPLEMENTATION PLAN
+==================================================
+
+Execute in this order:
+
+PHASE 1
+- update global design tokens
+- update typography
+- update navbar + footer
+- update homepage hero and global section spacing
+
+PHASE 2
+- update homepage remaining sections
+- improve plan/loading state visuals
+- preserve duplicated 5-step section for fidelity
+
+PHASE 3
+- update About / Services / Career pages
+- refine cards, forms, and content hierarchy
+
+PHASE 4
+- update Help / FAQ / Legal pages
+- make blog surface visually coherent but distinct
+
+PHASE 5
+- polish responsive behavior
+- improve hover/focus states
+- clean minor inconsistencies without reducing fidelity
+
+After each phase:
+- show exact files changed
+- explain what was improved
+- keep moving unless blocked
+
+==================================================
+ANTI-DRIFT RULES
+==================================================
+
+Do NOT do any of the following:
+- do not replace the project with a generic starter
+- do not remove sections because "they seem duplicated"
+- do not simplify everything into generic cards
+- do not change backend from C++
+- do not replace Next.js frontend with static HTML only
+- do not change core copy unless needed to match source fidelity
+- do not invent new product features not already in scope
+- do not claim pixel-perfect when original assets/CSS are unavailable
+
+==================================================
+OUTPUT FORMAT
+==================================================
+
+Start immediately.
+First:
+1. audit the existing frontend
+2. list the highest-priority visual mismatches
+3. begin Phase 1 implementation
+4. provide changed files and summaries
+
+If a detail is not fully known from public inspection, choose the closest dark AI SaaS styling that matches the source vibe rather than inventing a random design.

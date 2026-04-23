@@ -6,8 +6,7 @@ const features = [
       </svg>
     ),
     title: "AI-Powered Campaigns",
-    description:
-      "Our AI learns your business, audience, and market — then builds campaigns that convert. No guesswork, no wasted budget.",
+    description: "Our AI learns your business, audience, and market — then builds campaigns that convert. No guesswork, no wasted budget.",
   },
   {
     icon: (
@@ -16,8 +15,7 @@ const features = [
       </svg>
     ),
     title: "Smarter Optimization",
-    description:
-      "Continuous automated A/B testing, bid management, and audience refinement — 24/7 without lifting a finger.",
+    description: "Continuous automated A/B testing, bid management, and audience refinement — 24/7 without lifting a finger.",
   },
   {
     icon: (
@@ -26,8 +24,7 @@ const features = [
       </svg>
     ),
     title: "Real-Time Analytics",
-    description:
-      "See exactly what's working — impressions, clicks, conversions, and ROI — all in one clean dashboard.",
+    description: "See exactly what's working — impressions, clicks, conversions, and ROI — all in one clean dashboard.",
   },
   {
     icon: (
@@ -36,8 +33,7 @@ const features = [
       </svg>
     ),
     title: "Cost-Efficient Growth",
-    description:
-      "Agency-quality results at a fraction of the cost. No retainers, no minimum spends, no hidden fees.",
+    description: "Agency-quality results at a fraction of the cost. No retainers, no minimum spends, no hidden fees.",
   },
   {
     icon: (
@@ -46,8 +42,7 @@ const features = [
       </svg>
     ),
     title: "Automated Creatives",
-    description:
-      "AI generates ad copy, visuals, and variants tailored to your brand — then tests them automatically.",
+    description: "AI generates ad copy, visuals, and variants tailored to your brand — then tests them automatically.",
   },
   {
     icon: (
@@ -56,18 +51,17 @@ const features = [
       </svg>
     ),
     title: "Audience Intelligence",
-    description:
-      "Hyper-targeted audiences built from your customer data, market signals, and AI-predicted intent.",
+    description: "Hyper-targeted audiences built from your customer data, market signals, and AI-predicted intent.",
   },
 ];
 
 export function ValueSection() {
   return (
-    <section className="py-24 bg-white">
+    <section className="py-28" style={{ background: "#111827" }}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-16">
           <span className="badge mb-4">Why WorldDigital AI</span>
-          <h2 className="section-heading text-gray-900 mb-4">
+          <h2 className="section-heading mb-4">
             Smarter campaigns.{" "}
             <span className="gradient-text">Real results.</span>
           </h2>
@@ -77,17 +71,17 @@ export function ValueSection() {
           </p>
         </div>
 
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
           {features.map(({ icon, title, description }) => (
-            <div
-              key={title}
-              className="card-hover group"
-            >
-              <div className="w-12 h-12 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center mb-4 group-hover:bg-brand-100 transition-colors">
+            <div key={title} className="card-hover group">
+              <div
+                className="w-12 h-12 rounded-xl flex items-center justify-center mb-5 text-brand-400 transition-colors group-hover:text-brand-300"
+                style={{ background: "rgba(59,130,246,0.1)", border: "1px solid rgba(59,130,246,0.15)" }}
+              >
                 {icon}
               </div>
-              <h3 className="font-semibold text-gray-900 text-lg mb-2">{title}</h3>
-              <p className="text-gray-500 text-sm leading-relaxed">{description}</p>
+              <h3 className="font-semibold text-white text-base mb-2">{title}</h3>
+              <p className="text-gray-400 text-sm leading-relaxed">{description}</p>
             </div>
           ))}
         </div>

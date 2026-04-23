@@ -2,8 +2,7 @@ const steps = [
   {
     step: "01",
     title: "Upload your logo",
-    description:
-      "Give us your brand identity. Upload your logo and we'll apply your visual style across all ad creatives automatically.",
+    description: "Give us your brand identity. Upload your logo and we'll apply your visual style across all ad creatives automatically.",
     icon: (
       <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5} aria-hidden="true">
         <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
@@ -13,8 +12,7 @@ const steps = [
   {
     step: "02",
     title: "Select your category",
-    description:
-      "Tell us what industry you're in. Our AI uses this to find the right audience and craft the most effective messaging for your market.",
+    description: "Tell us what industry you're in. Our AI uses this to find the right audience and craft the most effective messaging for your market.",
     icon: (
       <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5} aria-hidden="true">
         <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 12h16.5m-16.5 3.75h16.5M3.75 19.5h16.5M5.625 4.5h12.75a1.875 1.875 0 010 3.75H5.625a1.875 1.875 0 010-3.75z" />
@@ -24,8 +22,7 @@ const steps = [
   {
     step: "03",
     title: "Choose subcategories",
-    description:
-      "Fine-tune your targeting. Select the specific products or services you offer so we can hyper-target the right customers.",
+    description: "Fine-tune your targeting. Select the specific products or services you offer so we can hyper-target the right customers.",
     icon: (
       <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5} aria-hidden="true">
         <path strokeLinecap="round" strokeLinejoin="round" d="M10.5 6h9.75M10.5 6a1.5 1.5 0 11-3 0m3 0a1.5 1.5 0 10-3 0M3.75 6H7.5m3 12h9.75m-9.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-3.75 0H7.5m9-6h3.75m-3.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-9.75 0h9.75" />
@@ -35,8 +32,7 @@ const steps = [
   {
     step: "04",
     title: "Share your website URL",
-    description:
-      "We crawl your website to understand your offer, value proposition, and key messages — then use that to write your ads.",
+    description: "We crawl your website to understand your offer, value proposition, and key messages — then use that to write your ads.",
     icon: (
       <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5} aria-hidden="true">
         <path strokeLinecap="round" strokeLinejoin="round" d="M13.19 8.688a4.5 4.5 0 011.242 7.244l-4.5 4.5a4.5 4.5 0 01-6.364-6.364l1.757-1.757m13.35-.622l1.757-1.757a4.5 4.5 0 00-6.364-6.364l-4.5 4.5a4.5 4.5 0 001.242 7.244" />
@@ -46,8 +42,7 @@ const steps = [
   {
     step: "05",
     title: "Add your location",
-    description:
-      "Set your target geography. Whether local, national, or global — we'll serve your ads to the right people in the right places.",
+    description: "Set your target geography. Whether local, national, or global — we'll serve your ads to the right people in the right places.",
     icon: (
       <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5} aria-hidden="true">
         <path strokeLinecap="round" strokeLinejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -57,13 +52,17 @@ const steps = [
   },
 ];
 
-export function HowItWorksSection() {
+type HowItWorksSectionProps = {
+  id?: string;
+};
+
+export function HowItWorksSection({ id = "how-it-works" }: HowItWorksSectionProps) {
   return (
-    <section id="how-it-works" className="py-24 bg-white">
+    <section id={id} className="py-28" style={{ background: "#111827" }}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-16">
           <span className="badge mb-4">Simple Setup</span>
-          <h2 className="section-heading text-gray-900 mb-4">
+          <h2 className="section-heading mb-4">
             Up and running in{" "}
             <span className="gradient-text">5 minutes</span>
           </h2>
@@ -73,44 +72,51 @@ export function HowItWorksSection() {
         </div>
 
         <div className="relative">
-          {/* Connector line */}
-          <div className="hidden lg:block absolute left-1/2 top-16 bottom-16 w-px bg-gradient-to-b from-brand-200 via-brand-300 to-brand-200 -translate-x-1/2" aria-hidden="true" />
+          {/* Vertical connector (desktop) */}
+          <div
+            className="hidden lg:block absolute left-1/2 top-8 bottom-8 w-px -translate-x-1/2"
+            style={{ background: "linear-gradient(to bottom, transparent, rgba(59,130,246,0.3) 20%, rgba(139,92,246,0.3) 80%, transparent)" }}
+            aria-hidden="true"
+          />
 
-          <div className="space-y-8 lg:space-y-0 lg:grid lg:grid-cols-1 lg:gap-0">
+          <div className="space-y-6 lg:space-y-0">
             {steps.map(({ step, title, description, icon }, idx) => (
               <div
                 key={step}
-                className={`relative flex flex-col lg:flex-row items-center gap-6 lg:gap-12 pb-8 last:pb-0 ${
+                className={`relative flex flex-col lg:flex-row items-center gap-6 lg:gap-12 pb-6 last:pb-0 ${
                   idx % 2 === 1 ? "lg:flex-row-reverse" : ""
                 }`}
               >
-                {/* Content */}
-                <div className={`lg:w-5/12 ${idx % 2 === 1 ? "lg:text-right" : ""}`}>
-                  <div
-                    className={`card p-6 hover:shadow-md transition-shadow ${
-                      idx % 2 === 1 ? "lg:ml-auto" : ""
-                    }`}
-                  >
+                {/* Content card */}
+                <div className={`lg:w-5/12 w-full ${idx % 2 === 1 ? "lg:ml-auto" : ""}`}>
+                  <div className="card-hover">
                     <div className="flex items-center gap-3 mb-3">
-                      <div className="w-10 h-10 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center shrink-0">
+                      <div
+                        className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 text-brand-400"
+                        style={{ background: "rgba(59,130,246,0.1)", border: "1px solid rgba(59,130,246,0.15)" }}
+                      >
                         {icon}
                       </div>
-                      <h3 className="font-semibold text-gray-900 text-lg">{title}</h3>
+                      <h3 className="font-semibold text-white text-base">{title}</h3>
                     </div>
-                    <p className="text-gray-500 text-sm leading-relaxed">{description}</p>
+                    <p className="text-gray-400 text-sm leading-relaxed">{description}</p>
                   </div>
                 </div>
 
-                {/* Step indicator */}
+                {/* Step bubble */}
                 <div className="lg:w-2/12 flex justify-center shrink-0">
-                  <div className="relative">
-                    <div className="w-14 h-14 rounded-full bg-gradient-to-br from-brand-600 to-brand-400 flex items-center justify-center shadow-lg shadow-brand-500/25">
-                      <span className="text-white font-black text-sm">{step}</span>
-                    </div>
+                  <div
+                    className="w-14 h-14 rounded-full flex items-center justify-center font-black text-sm text-white shadow-lg"
+                    style={{
+                      background: "linear-gradient(135deg,#3B82F6,#8B5CF6)",
+                      boxShadow: "0 0 24px rgba(59,130,246,0.4)",
+                    }}
+                  >
+                    {step}
                   </div>
                 </div>
 
-                {/* Empty column for alternating layout */}
+                {/* Spacer */}
                 <div className="hidden lg:block lg:w-5/12" />
               </div>
             ))}

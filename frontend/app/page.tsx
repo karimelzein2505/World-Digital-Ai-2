@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { HeroSection } from "@/components/home/HeroSection";
 import { ValueSection } from "@/components/home/ValueSection";
 import { ServicesSection } from "@/components/home/ServicesSection";
@@ -26,10 +25,11 @@ export default function HomePage() {
         ctaHref="/subscribe"
         secondary="See how it works"
         secondaryHref="#how-it-works"
-        variant="brand"
+        variant="gradient"
       />
-      <HowItWorksSection />
+      <HowItWorksSection id="how-it-works" />
       <SocialProofSection />
+      <HowItWorksSection id="how-it-works-2" />
       <CtaBanner
         heading="Start automating your marketing today"
         subheading="No long-term contracts. Cancel anytime. Results from day one."

@@ -12,21 +12,23 @@ WorldDigital AI is a production-grade digital marketing SaaS platform that autom
 /
 ├── frontend/                    # Next.js 16 + Tailwind v4 (served at port 5000)
 │   ├── app/                     # App Router pages
-│   │   ├── page.tsx             # Home (6-section landing page)
-│   │   ├── about/page.tsx
-│   │   ├── services/page.tsx
-│   │   ├── career/page.tsx
-│   │   ├── blog/page.tsx
-│   │   ├── help/page.tsx
-│   │   ├── subscribe/page.tsx   # Pricing (3 tiers)
-│   │   ├── login/page.tsx
+│   │   ├── page.tsx             # Home (full dark landing page, duplicate 5-step section)
+│   │   ├── about/page.tsx       # Dark — mission, values, differentiators
+│   │   ├── services/page.tsx    # Dark — 4 service categories, "Loading Plans" placeholder
+│   │   ├── career/page.tsx      # Dark client component — open roles + full application form
+│   │   ├── blog/page.tsx        # Dark — featured post + post grid + newsletter CTA
+│   │   ├── help/page.tsx        # Dark — search, category tabs, FAQ accordions
+│   │   ├── subscribe/page.tsx   # Dark — 3-tier pricing (Starter/Growth/Scale), "Loading Plans"
+│   │   ├── login/page.tsx       # Dark client component — full auth form, error handling
 │   │   ├── privacy-policy/page.tsx
-│   │   └── terms-and-conditions/page.tsx
+│   │   ├── terms-and-conditions/page.tsx
+│   │   └── cookies-policy/page.tsx  # NEW — dark, cookie type cards
 │   ├── components/
-│   │   ├── Navbar.tsx
-│   │   ├── Footer.tsx
+│   │   ├── Navbar.tsx           # Dark glass w/ backdrop-blur
+│   │   ├── Footer.tsx           # 4 social icons, Cookies Policy link
+│   │   ├── blog/NewsletterForm.tsx  # Client component for blog newsletter
 │   │   └── home/                # HeroSection, ValueSection, ServicesSection,
-│   │                            # HowItWorksSection, SocialProofSection, CtaBanner
+│   │                            # HowItWorksSection (id prop), SocialProofSection, CtaBanner
 │   ├── next.config.ts
 │   ├── postcss.config.js        # @tailwindcss/postcss plugin
 │   └── app/globals.css          # Tailwind v4 CSS-first config with brand tokens
