@@ -4,90 +4,92 @@ import Link from "next/link";
 export const metadata: Metadata = {
   title: "Services",
   description:
-    "Explore worlddigital.ai's AI-powered digital marketing services: Google Ads, Meta Ads, and Snapchat Ads automation for growing businesses.",
+    "Explore worlddigital.ai's AI-powered digital marketing services for growing businesses.",
 };
 
 const services = [
   {
-    category: "Google Ads",
-    icon: "G",
-    iconColor: "#EA4335",
-    iconBg: "white",
-    iconBorder: "1.5px solid #e5e7eb",
-    items: [
-      {
-        title: "Search Campaigns",
-        description: "AI writes, tests, and optimizes your Google Search campaigns — targeting exact keywords your customers use.",
-      },
-      {
-        title: "Smart Bidding",
-        description: "Automated bid strategies that maximize conversions within your budget, continuously optimized.",
-      },
-      {
-        title: "Keyword Management",
-        description: "AI-powered keyword research, expansion, and negative keyword management to reduce wasted spend.",
-      },
-      {
-        title: "Performance Max",
-        description: "Automated campaign that serves your ads across all Google channels for maximum reach.",
-      },
-    ],
+    title: "Smart Customer Engagement",
+    description: "Enhance customer interactions with instant, tailored responses powered by advanced AI solutions.",
+    icon: (
+      <svg viewBox="0 0 48 48" className="w-10 h-10" fill="none" aria-hidden="true">
+        <circle cx="20" cy="20" r="10" stroke="url(#se1)" strokeWidth="2" />
+        <path d="M28 28l6 6" stroke="url(#se2)" strokeWidth="2.5" strokeLinecap="round" />
+        <circle cx="18" cy="19" r="2" fill="#C13A2A" />
+        <circle cx="22" cy="19" r="2" fill="#4285C7" />
+        <path d="M15 23c0 0 2 3 5 3s5-3 5-3" stroke="#C13A2A" strokeWidth="1.5" strokeLinecap="round" />
+        <circle cx="34" cy="14" r="5" stroke="#4285C7" strokeWidth="1.5" />
+        <path d="M32 14h4M34 12v4" stroke="#4285C7" strokeWidth="1.5" strokeLinecap="round" />
+        <defs>
+          <linearGradient id="se1" x1="10" y1="10" x2="30" y2="30" gradientUnits="userSpaceOnUse">
+            <stop stopColor="#4285C7" />
+            <stop offset="1" stopColor="#C13A2A" />
+          </linearGradient>
+          <linearGradient id="se2" x1="28" y1="28" x2="34" y2="34" gradientUnits="userSpaceOnUse">
+            <stop stopColor="#4285C7" />
+            <stop offset="1" stopColor="#C13A2A" />
+          </linearGradient>
+        </defs>
+      </svg>
+    ),
   },
   {
-    category: "Meta Ads",
-    icon: "𝕄",
-    iconColor: "white",
-    iconBg: "#1877F2",
-    items: [
-      {
-        title: "Facebook & Instagram",
-        description: "Reach millions of potential customers across Facebook and Instagram with precisely targeted ads.",
-      },
-      {
-        title: "Lookalike Audiences",
-        description: "AI builds lookalike audiences from your best customers to find new prospects automatically.",
-      },
-      {
-        title: "Dynamic Creatives",
-        description: "AI generates ad copy, visuals, and variants tailored to your brand — then tests them automatically.",
-      },
-      {
-        title: "Retargeting",
-        description: "Re-engage visitors who didn't convert with smart retargeting sequences across Facebook & Instagram.",
-      },
-    ],
+    title: "Automated Visual Designs",
+    description: "Generate branded, eye-catching visuals automatically for your marketing campaigns.",
+    icon: (
+      <svg viewBox="0 0 48 48" className="w-10 h-10" fill="none" aria-hidden="true">
+        <path d="M24 10v4M17 13l3 3M10 20h4M17 27l3-3M24 30v4M31 27l-3-3M38 20h-4M31 13l-3 3" stroke="#4285C7" strokeWidth="1.8" strokeLinecap="round" />
+        <circle cx="24" cy="20" r="5" fill="none" stroke="url(#vd1)" strokeWidth="2" />
+        <path d="M20 38c1-4 8-4 8 0" stroke="#C13A2A" strokeWidth="1.8" strokeLinecap="round" />
+        <path d="M24 34v4" stroke="#C13A2A" strokeWidth="1.8" strokeLinecap="round" />
+        <defs>
+          <linearGradient id="vd1" x1="19" y1="15" x2="29" y2="25" gradientUnits="userSpaceOnUse">
+            <stop stopColor="#4285C7" />
+            <stop offset="1" stopColor="#C13A2A" />
+          </linearGradient>
+        </defs>
+      </svg>
+    ),
   },
   {
-    category: "Snapchat Ads",
-    icon: "👻",
-    iconColor: "#1a1a1a",
-    iconBg: "#FFFC00",
-    items: [
-      {
-        title: "Story & Snap Ads",
-        description: "AI-crafted Snap ads built for mobile-first experiences that capture the Snapchat audience.",
-      },
-      {
-        title: "AR Lens Campaigns",
-        description: "Engage younger audiences with innovative augmented reality ad experiences.",
-      },
-      {
-        title: "Goal-Based Bidding",
-        description: "Optimize campaigns for your specific objectives — awareness, app installs, or conversions.",
-      },
-      {
-        title: "Audience Insights",
-        description: "Deep audience analytics to understand your Snapchat audience and refine targeting.",
-      },
-    ],
+    title: "Automated Ad Campaigns",
+    description: "Effortlessly launch, manage, and optimize ads across Google and Meta platforms.",
+    icon: (
+      <svg viewBox="0 0 48 48" className="w-10 h-10" fill="none" aria-hidden="true">
+        <path d="M10 28c0 0 4-16 14-16c10 0 14 16 14 16" stroke="url(#ac1)" strokeWidth="2" strokeLinecap="round" />
+        <ellipse cx="24" cy="28" rx="14" ry="5" stroke="#C13A2A" strokeWidth="2" />
+        <path d="M24 23v5" stroke="#4285C7" strokeWidth="2" strokeLinecap="round" />
+        <path d="M34 30c0 2-2 4-2 6h-16c0-2-2-4-2-6" stroke="#C13A2A" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+        <circle cx="38" cy="14" r="4" stroke="#4285C7" strokeWidth="1.5" />
+        <path d="M36 14h4M38 12v4" stroke="#4285C7" strokeWidth="1.5" strokeLinecap="round" />
+        <defs>
+          <linearGradient id="ac1" x1="10" y1="12" x2="38" y2="28" gradientUnits="userSpaceOnUse">
+            <stop stopColor="#4285C7" />
+            <stop offset="1" stopColor="#C13A2A" />
+          </linearGradient>
+        </defs>
+      </svg>
+    ),
   },
-];
-
-const whyUs = [
-  { title: "No agency overhead", description: "Skip the account managers, strategy decks, and monthly retainers." },
-  { title: "All platforms, one dashboard", description: "Google, Meta, Snapchat — managed together in a single view." },
-  { title: "AI that learns your brand", description: "The longer you use it, the smarter it gets about your specific business." },
-  { title: "Transparent reporting", description: "Every metric, every decision, every dollar — fully visible." },
+  {
+    title: "Automated Content Generation",
+    description: "Create captivating, on-brand content and captions with AI-driven automation tools.",
+    icon: (
+      <svg viewBox="0 0 48 48" className="w-10 h-10" fill="none" aria-hidden="true">
+        <rect x="8" y="12" width="32" height="26" rx="4" stroke="url(#cg1)" strokeWidth="2" />
+        <rect x="8" y="12" width="32" height="8" rx="4" fill="none" stroke="url(#cg1)" strokeWidth="2" />
+        <path d="M13 28h14M13 33h10" stroke="#4285C7" strokeWidth="1.8" strokeLinecap="round" />
+        <circle cx="37" cy="9" r="5" fill="white" stroke="#C13A2A" strokeWidth="1.5" />
+        <text x="34.5" y="12.5" fontSize="7" fontWeight="bold" fill="#C13A2A" fontFamily="serif">AI</text>
+        <defs>
+          <linearGradient id="cg1" x1="8" y1="12" x2="40" y2="38" gradientUnits="userSpaceOnUse">
+            <stop stopColor="#4285C7" />
+            <stop offset="1" stopColor="#C13A2A" />
+          </linearGradient>
+        </defs>
+      </svg>
+    ),
+  },
 ];
 
 export default function ServicesPage() {
@@ -95,68 +97,76 @@ export default function ServicesPage() {
     <>
       {/* Hero */}
       <section
-        className="pt-24 pb-12 px-6"
+        className="pt-24 pb-16 px-6 relative overflow-hidden"
         style={{ background: "linear-gradient(160deg, #FDE8E2 0%, #E8F4FD 100%)" }}
       >
-        <div className="max-w-lg mx-auto">
-          <div className="eyebrow-line mb-5">What We Do</div>
-          <h1 className="text-4xl sm:text-5xl font-black text-gray-900 leading-tight mb-6">
-            AI-Powered Marketing Services
+        {/* Blue blob */}
+        <div
+          className="absolute bottom-8 left-8 w-24 h-24 rounded-full pointer-events-none"
+          style={{ background: "rgba(66,133,199,0.18)", filter: "blur(24px)" }}
+          aria-hidden="true"
+        />
+        <div className="relative max-w-lg mx-auto text-center">
+          <h1 className="text-5xl sm:text-6xl font-black text-gray-900 leading-tight mb-6">
+            Services
           </h1>
-          <p className="text-gray-600 text-sm sm:text-base leading-relaxed">
-            Everything your business needs to run world-class digital marketing — automated,
-            optimized, and managed by AI across Google, Meta, and Snapchat Ads.
+          <p className="text-gray-600 text-sm sm:text-base leading-relaxed max-w-sm mx-auto">
+            Transform your marketing with AI precision. From automated campaigns to performance
+            optimization, we provide end-to-end services that make your brand stand out and succeed
+            effortlessly.
           </p>
         </div>
       </section>
 
-      {/* Services */}
+      {/* What We Offer */}
       <section className="py-12 px-6" style={{ background: "#E8F4FD" }}>
-        <div className="max-w-lg mx-auto space-y-10">
-          {services.map(({ category, icon, iconColor, iconBg, iconBorder, items }) => (
-            <div key={category}>
-              <div className="flex items-center gap-3 mb-5">
-                <div
-                  className="w-10 h-10 rounded-full flex items-center justify-center text-base font-black shrink-0"
-                  style={{
-                    background: iconBg,
-                    color: iconColor,
-                    border: iconBorder,
-                    boxShadow: "0 2px 8px rgba(0,0,0,0.1)",
-                  }}
-                >
-                  {icon}
-                </div>
-                <h2 className="text-xl font-black text-gray-900">{category}</h2>
-              </div>
-              <div className="space-y-3">
-                {items.map(({ title, description }) => (
-                  <div key={title} className="card-hover">
-                    <h3 className="font-semibold text-gray-900 mb-1.5">{title}</h3>
-                    <p className="text-gray-600 text-sm leading-relaxed">{description}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* Why us */}
-      <section className="py-12 px-6" style={{ background: "#EDF5FD" }}>
         <div className="max-w-lg mx-auto">
-          <div className="eyebrow-line mb-5">Why worlddigital.ai</div>
-          <h2 className="text-2xl sm:text-3xl font-black text-gray-900 mb-8">Why Choose Us?</h2>
-          <div className="space-y-3">
-            {whyUs.map(({ title, description }) => (
-              <div key={title} className="feature-card">
-                <h3 className="font-bold text-gray-900 mb-1">{title}</h3>
-                <p className="text-gray-600 text-sm leading-relaxed">{description}</p>
+          <div className="text-center mb-8">
+            <div className="eyebrow-line justify-center mb-4">Our Services</div>
+            <h2 className="text-3xl sm:text-4xl font-black text-gray-900 mb-5">What We Offer</h2>
+            <p className="text-gray-600 text-sm leading-relaxed mb-3">
+              Elevate your brand with AI-driven precision. Select your ideal package, and our intelligent
+              platform crafts, optimizes, and launches flawless campaigns tailored to your business.
+              Sit back and track your brand&apos;s growth in real-time.
+            </p>
+            <p className="text-gray-600 text-sm leading-relaxed">
+              WorldDigital.ai offers a comprehensive suite of AI-powered marketing services designed
+              specifically for small and medium businesses. Our platform automates the entire marketing
+              workflow from creative design to campaign optimization, helping you reach more customers
+              while spending less time on manual tasks. Experience professional-grade marketing
+              automation solutions for your business.
+            </p>
+          </div>
+
+          {/* Service cards */}
+          <div className="space-y-4 mt-8">
+            {services.map(({ title, description, icon }) => (
+              <div
+                key={title}
+                className="rounded-2xl p-6"
+                style={{
+                  background: "white",
+                  boxShadow: "0 2px 12px rgba(0,0,0,0.06)",
+                  border: "1px solid rgba(0,0,0,0.05)",
+                }}
+              >
+                <div className="mb-4">{icon}</div>
+                <h3 className="font-black text-gray-900 text-lg mb-2">{title}</h3>
+                <p className="text-gray-500 text-sm leading-relaxed">{description}</p>
               </div>
             ))}
           </div>
-          <div className="mt-8">
-            <Link href="/subscribe" className="btn-gradient inline-flex items-center gap-2 py-3.5 px-7">
+
+          {/* Subscribe CTA */}
+          <div className="mt-10 flex justify-center">
+            <Link
+              href="/subscribe"
+              className="inline-flex items-center justify-center py-3.5 px-10 rounded-full font-semibold text-white text-sm transition-all hover:opacity-90 active:scale-[0.98]"
+              style={{
+                background: "linear-gradient(to right, #4285C7, #C13A2A)",
+                boxShadow: "0 4px 16px rgba(66,133,199,0.3)",
+              }}
+            >
               Subscribe Now
             </Link>
           </div>

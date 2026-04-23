@@ -4,6 +4,7 @@ import { ValueSection } from "@/components/home/ValueSection";
 import { ServicesSection } from "@/components/home/ServicesSection";
 import { HowItWorksSection } from "@/components/home/HowItWorksSection";
 import { SocialProofSection } from "@/components/home/SocialProofSection";
+import { PromotionsSection } from "@/components/home/PromotionsSection";
 
 export const metadata: Metadata = {
   title: "worlddigital.ai — AI-Driven Marketing for Growing Businesses",
@@ -19,6 +20,7 @@ export default function HomePage() {
       <ServicesSection />
       <SocialProofSection />
       <HowItWorksSection id="how-it-works" />
+      <PromotionsSection />
     </>
   );
 }

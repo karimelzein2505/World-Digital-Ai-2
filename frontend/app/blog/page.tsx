@@ -10,13 +10,54 @@ export const metadata: Metadata = {
 
 const posts = [
   {
+    slug: "essential-strategies-for-effective-digital-marketing-in-2026",
+    category: "AI & Marketing",
+    title: "Essential Strategies For Effective Digital Marketing In 2026",
+    excerpt:
+      "Digital marketing is evolving at a rapid pace, and digital marketing in 2026 will look vastly different from today. Businesses...",
+    date: "April 20, 2026",
+    author: "Ahmad Awwad",
+    hasImage: true,
+  },
+  {
+    slug: "best-google-ads-automation-tool",
+    category: "Ad Strategy",
+    title: "Best Google Ads Automation Tool",
+    excerpt:
+      "Navigating the world of Google Ads can be daunting. With countless variables to manage, efficiency is key. Enter Google Ads...",
+    date: "April 20, 2026",
+    author: "Ahmad Awwad",
+    hasImage: true,
+  },
+  {
+    slug: "best-rated-seo-companies",
+    category: "SEO",
+    title: "Best Rated Seo Companies",
+    excerpt:
+      "In today's digital age, having a strong online presence is crucial for business success. Search engine optimization (SEO) plays a...",
+    date: "February 1, 2026",
+    author: "Ahmad Awwad",
+    hasImage: true,
+  },
+  {
+    slug: "ai-advertising-automation-platform",
+    category: "AI & Marketing",
+    title: "AI Advertising And Automation Platform For Small Businesses | Boost Growth With WorldDigital.ai",
+    excerpt:
+      "Summary WorldDigital.ai delivers an AI-powered, multi-channel advertising platform that automates campaign setup, creative generation, audience targeting, and ongoing optimization across...",
+    date: "February 1, 2026",
+    author: "Ahmad Awwad",
+    hasImage: true,
+  },
+  {
     slug: "how-ai-is-changing-digital-advertising",
     category: "AI & Marketing",
     title: "How AI is Changing Digital Advertising for Small Businesses",
     excerpt:
       "The same AI technology that billion-dollar companies use to run their ad campaigns is now available to businesses of any size. Here's what that means for your growth.",
     date: "April 18, 2025",
-    readTime: "6 min read",
+    author: "Ahmad Awwad",
+    hasImage: false,
   },
   {
     slug: "google-ads-vs-meta-ads-2025",
@@ -25,138 +66,71 @@ const posts = [
     excerpt:
       "With evolving algorithms and shifting consumer behavior, the calculus between search and social has changed. We break down the latest data to help you allocate smarter.",
     date: "April 10, 2025",
-    readTime: "8 min read",
-  },
-  {
-    slug: "5-signs-your-ad-campaigns-need-automation",
-    category: "Automation",
-    title: "5 Signs Your Ad Campaigns Are Crying Out for Automation",
-    excerpt:
-      "Still managing bids and creatives manually? These five warning signs mean you're leaving money on the table — and spending far too many hours to get there.",
-    date: "April 2, 2025",
-    readTime: "5 min read",
-  },
-  {
-    slug: "snapchat-ads-hidden-opportunity",
-    category: "Platform Deep Dives",
-    title: "Snapchat Ads: The Underrated Platform Your Competitors Are Ignoring",
-    excerpt:
-      "With lower competition and a highly engaged younger demographic, Snapchat Ads offer incredible ROI opportunities — if you know how to use them.",
-    date: "March 25, 2025",
-    readTime: "7 min read",
-  },
-  {
-    slug: "ai-ad-creative-best-practices",
-    category: "Creatives",
-    title: "AI-Generated Ad Creatives: Best Practices That Actually Work",
-    excerpt:
-      "AI can produce thousands of ad variations — but quality and brand alignment still matter. Learn how to get the most out of automated creative generation.",
-    date: "March 18, 2025",
-    readTime: "6 min read",
-  },
-  {
-    slug: "understanding-roas-for-smbs",
-    category: "Analytics",
-    title: "Understanding ROAS: A Plain-English Guide for Small Business Owners",
-    excerpt:
-      "Return on Ad Spend sounds intimidating, but it's the most important metric in digital marketing. Here's everything you need to know without the jargon.",
-    date: "March 10, 2025",
-    readTime: "4 min read",
+    author: "Ahmad Awwad",
+    hasImage: false,
   },
 ];
 
-const categoryColors: Record<string, string> = {
-  "AI & Marketing": "#4285C7",
-  "Ad Strategy": "#8B5CF6",
-  Automation: "#059669",
-  "Platform Deep Dives": "#D97706",
-  Creatives: "#EC4899",
-  Analytics: "#0891B2",
-};
+function BlogImagePlaceholder() {
+  return (
+    <div
+      className="w-full rounded-xl overflow-hidden"
+      style={{ background: "#e5e7eb", aspectRatio: "16/9", position: "relative" }}
+      aria-hidden="true"
+    >
+      {/* Landscape placeholder */}
+      <svg viewBox="0 0 320 180" className="w-full h-full" aria-hidden="true">
+        <rect width="320" height="180" fill="#d1d5db" />
+        <path d="M0 120 Q80 80 160 110 Q240 140 320 100 L320 180 L0 180Z" fill="#e5e7eb" />
+        <path d="M0 140 Q80 100 160 130 Q240 160 320 120 L320 180 L0 180Z" fill="#f3f4f6" />
+        <circle cx="80" cy="65" r="20" fill="#f9fafb" />
+      </svg>
+    </div>
+  );
+}
 
 export default function BlogPage() {
-  const [featured, ...rest] = posts;
-
   return (
     <>
       {/* Hero */}
       <section
-        className="pt-24 pb-12 px-6"
+        className="pt-24 pb-10 px-6"
         style={{ background: "linear-gradient(160deg, #FDE8E2 0%, #E8F4FD 100%)" }}
       >
-        <div className="max-w-lg mx-auto">
-          <div className="eyebrow-line mb-5">Resources</div>
-          <h1 className="text-4xl sm:text-5xl font-black text-gray-900 leading-tight mb-4">
-            Marketing Insights from the Front Lines
+        <div className="max-w-lg mx-auto text-center">
+          <div className="eyebrow-line justify-center mb-4">Effortless Growth Through AI</div>
+          <h1 className="text-3xl sm:text-4xl font-black text-gray-900 leading-tight mb-4">
+            World Digital AI Blog | AI Marketing, Ads Automation
           </h1>
-          <p className="text-gray-600 text-sm sm:text-base leading-relaxed">
-            AI trends, growth strategies, and ad platform insights for ambitious businesses.
+          <p className="text-gray-600 text-sm leading-relaxed max-w-sm mx-auto">
+            Stay informed with the latest insights, trends, and updates from the world of digital
+            marketing and AI.
           </p>
         </div>
       </section>
 
-      {/* Posts */}
-      <section className="py-12 px-6" style={{ background: "#E8F4FD" }}>
-        <div className="max-w-lg mx-auto">
-          {/* Featured post */}
-          <Link
-            href={`/blog/${featured.slug}`}
-            className="block mb-8 rounded-2xl overflow-hidden group transition-all hover:shadow-lg"
-            style={{ background: "white", border: "1.5px solid rgba(193,58,42,0.2)" }}
-          >
-            <div
-              className="p-7"
-              style={{ background: "linear-gradient(135deg, #FDE8E2, #D6E9F5)" }}
+      {/* Post list */}
+      <section className="py-10 px-6" style={{ background: "#E8F4FD" }}>
+        <div className="max-w-lg mx-auto space-y-5">
+          {posts.map(({ slug, title, excerpt, date, author, hasImage }) => (
+            <Link
+              key={slug}
+              href={`/blog/${slug}`}
+              className="block rounded-2xl overflow-hidden group transition-all hover:shadow-md"
+              style={{ background: "white", border: "1px solid rgba(0,0,0,0.06)" }}
             >
-              <span className="text-xs font-bold uppercase tracking-wider" style={{ color: "#C13A2A" }}>
-                {featured.category}
-              </span>
-              <h2 className="text-xl font-black text-gray-900 mt-2 mb-3 group-hover:text-primary transition-colors" style={{ color: "#1A1A1A" }}>
-                {featured.title}
-              </h2>
-              <p className="text-gray-600 text-sm leading-relaxed">{featured.excerpt}</p>
-            </div>
-            <div className="px-7 py-4 flex items-center justify-between">
-              <div className="flex items-center gap-3 text-xs text-gray-500">
-                <span>{featured.date}</span>
-                <span aria-hidden="true">·</span>
-                <span>{featured.readTime}</span>
-              </div>
-              <span className="inline-flex items-center gap-1 font-semibold text-sm group-hover:gap-2 transition-all" style={{ color: "#C13A2A" }}>
-                Read article
-                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
-                </svg>
-              </span>
-            </div>
-          </Link>
-
-          {/* Post list */}
-          <div className="space-y-4">
-            {rest.map(({ slug, category, title, excerpt, date, readTime }) => (
-              <Link
-                key={slug}
-                href={`/blog/${slug}`}
-                className="card-hover flex flex-col group"
-              >
-                <span
-                  className="text-xs font-bold uppercase tracking-wider mb-2"
-                  style={{ color: categoryColors[category] ?? "#4285C7" }}
-                >
-                  {category}
-                </span>
-                <h2 className="font-bold text-gray-900 text-base mb-2 group-hover:text-primary transition-colors leading-snug">
+              {hasImage && <BlogImagePlaceholder />}
+              <div className="p-5">
+                <h2 className="font-black text-gray-900 text-base leading-snug mb-2 group-hover:text-primary transition-colors">
                   {title}
                 </h2>
                 <p className="text-gray-500 text-sm leading-relaxed mb-3 line-clamp-2">{excerpt}</p>
-                <div className="flex items-center gap-3 text-xs text-gray-400">
-                  <span>{date}</span>
-                  <span aria-hidden="true">·</span>
-                  <span>{readTime}</span>
-                </div>
-              </Link>
-            ))}
-          </div>
+                <p className="text-xs text-gray-400">
+                  By {author} — {date}
+                </p>
+              </div>
+            </Link>
+          ))}
         </div>
       </section>
 
