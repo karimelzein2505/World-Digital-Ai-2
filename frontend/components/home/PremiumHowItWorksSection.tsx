@@ -61,7 +61,7 @@ export function PremiumHowItWorksSection() {
             From business info to live campaign in five simple steps.
           </h2>
           <p className="text-lg" style={{ color: "#4B5563" }}>
-            No marketing expertise required. Our AI handles the creative work — you just review and launch.
+            Give WorldDigital.ai the basics. The platform generates the assets, structure, and campaign options you need to launch.
           </p>
         </div>
 

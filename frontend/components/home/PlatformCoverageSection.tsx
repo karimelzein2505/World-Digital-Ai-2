@@ -5,9 +5,9 @@ const platforms = [
   {
     platform: "google" as const,
     name: "Google Ads",
-    tagline: "Capture high-intent buyers",
+    tagline: "Reach high-intent buyers",
     desc: "Search, Display, and Performance Max campaigns that reach customers the moment they're ready to buy.",
-    bullets: ["Search & Display campaigns", "Performance Max optimization", "Keyword targeting & bidding", "Real-time conversion tracking"],
+    bullets: ["Search, Display & Performance Max", "AI keyword targeting & bidding", "Real-time conversion tracking"],
     price: "$350",
     color: "#1D7FE8",
     bg: "#EEF6FF",
@@ -16,9 +16,9 @@ const platforms = [
   {
     platform: "meta" as const,
     name: "Meta Ads",
-    tagline: "Social reach & retargeting",
+    tagline: "Social reach and retargeting",
     desc: "Facebook + Instagram campaigns that build brand awareness, drive traffic, and retarget your best prospects.",
-    bullets: ["Facebook & Instagram placement", "Advanced audience targeting", "Retargeting & lookalike audiences", "Creative A/B testing"],
+    bullets: ["Facebook + Instagram placement", "Retargeting & lookalike audiences", "AI-generated creative variations"],
     price: "$350",
     color: "#0866FF",
     bg: "#EEF6FF",
@@ -27,9 +27,9 @@ const platforms = [
   {
     platform: "snapchat" as const,
     name: "Snapchat Ads",
-    tagline: "Visual-first Gen Z campaigns",
+    tagline: "Gen Z and visual-first campaigns",
     desc: "Stories and Snap Ads designed for younger audiences who respond to bold, fast-moving creative content.",
-    bullets: ["Stories & Snap Ad formats", "Gen Z & millennial targeting", "Vertical video-optimized", "Snap Pixel conversion tracking"],
+    bullets: ["Stories + Snap Ad formats", "Gen Z & millennial targeting", "Vertical video-optimized content"],
     price: "$350",
     color: "#FFAA00",
     bg: "#FFFBEB",
@@ -38,9 +38,9 @@ const platforms = [
   {
     platform: "meta" as const,
     name: "Omnichannel Bundle",
-    tagline: "All three platforms, one dashboard",
-    desc: "The complete cross-platform solution: Google + Meta + Snapchat campaigns unified under a single analytics dashboard.",
-    bullets: ["All 3 platforms included", "Unified campaign dashboard", "Cross-platform budget optimization", "Consolidated reporting & insights"],
+    tagline: "One dashboard for all platforms",
+    desc: "Google + Meta + Snapchat campaigns unified under a single analytics dashboard.",
+    bullets: ["Google + Meta + Snapchat included", "Unified cross-platform dashboard", "Consolidated reporting & insights"],
     price: "$700",
     color: "#C93434",
     bg: "#FEF2F2",
@@ -59,7 +59,7 @@ export function PlatformCoverageSection() {
             One platform. Every major ad channel.
           </h2>
           <p className="text-lg" style={{ color: "#4B5563" }}>
-            Choose the platform that fits your audience, or run all three from a single dashboard.
+            Build campaigns for high-intent search, social discovery, and visual-first audiences from one simple workflow.
           </p>
         </div>
 

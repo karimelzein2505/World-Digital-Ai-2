@@ -1,0 +1,127 @@
+Continue premium homepage upgrade from SECTION 5 onward.
+
+Do not touch backend.
+Do not change APIs.
+Do not change routes.
+Preserve functionality.
+
+==================================================
+SECTION 5 — HOW IT WORKS
+==================================================
+
+Keep the existing 5-step concept, but make it premium and only show it once.
+
+Heading:
+From business info to live campaign in five simple steps.
+
+Subheadline:
+Give WorldDigital.ai the basics. The platform generates the assets, structure, and campaign options you need to launch.
+
+Steps:
+1. Upload your logo
+2. Choose your business category
+3. Select subcategories
+4. Add your website and location
+5. Review AI-generated ads and launch
+
+Design:
+- light background
+- clean numbered cards or timeline
+- one consistent icon style
+- white cards
+- rounded corners
+- subtle shadows
+- red/blue small accents
+- no duplicated 5-step section in premium version
+- no long messy paragraphs
+
+==================================================
+SECTION 6 — PRODUCT WORKFLOW SHOWCASE
+==================================================
+
+Add a premium product workflow section.
+
+Heading:
+Generate the campaign assets your business needs.
+
+Subheadline:
+Create descriptions, visuals, and video/reel concepts from one guided workflow, then choose what goes into your campaign.
+
+Show three connected panels:
+
+Panel 1 — Business Input
+- business name
+- category
+- subcategory
+- location
+- logo uploaded
+
+Panel 2 — AI Generation
+- 5 descriptions
+- 5 image ad concepts
+- 5 video/reel concepts if selected
+- loading/generation state
+
+Panel 3 — Campaign Selection
+- selected description
+- selected image
+- selected reel concept
+- Add to Cart
+- Ready to Launch
+
+Design:
+- premium product UI mockup
+- white cards on pale blue background
+- subtle lines/arrows connecting panels
+- polished SaaS dashboard feel
+- no cartoon graphics
+- responsive stacking on mobile
+
+==================================================
+SECTION 7 — PLATFORM COVERAGE
+==================================================
+
+Make platform coverage feel premium and clear.
+
+Heading:
+One platform. Every major ad channel.
+
+Subheadline:
+Build campaigns for high-intent search, social discovery, and visual-first audiences from one simple workflow.
+
+Cards:
+
+1. Google Ads
+- Search, Display, Performance Max
+- Reach high-intent buyers
+- $350/month
+
+2. Meta Ads
+- Facebook + Instagram
+- Social reach and retargeting
+- $350/month
+
+3. Snapchat Ads
+- Stories + Snap Ads
+- Gen Z and visual-first campaigns
+- $350/month
+
+4. Omnichannel Bundle
+- Google + Meta + Snapchat
+- One dashboard for all platforms
+- $700/month
+
+Card style:
+- white cards
+- subtle border/shadow
+- icon at top
+- title
+- short paragraph
+- 3 bullet points
+- price
+- CTA
+- consistent height
+- premium spacing
+
+Do not use dark cards.
+Do not overuse gradients.
