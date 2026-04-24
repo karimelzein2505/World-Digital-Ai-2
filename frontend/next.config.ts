@@ -3,6 +3,7 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  devIndicators: false,
   allowedDevOrigins: ["*.riker.replit.dev", "*.repl.co", "*.replit.dev"],
   images: {
     remotePatterns: [
