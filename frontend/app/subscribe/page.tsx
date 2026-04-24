@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useAuth } from "@/context/AuthContext";
 import { api } from "@/lib/api";
 
@@ -10,9 +11,9 @@ const plans = [
     id: "snapchat-monthly",
     name: "Snapchat Ads",
     tagline: "Engage Gen Z & Millennials",
-    icon: "👻",
-    iconBg: "#FFFC00",
-    iconColor: "#1a1a1a",
+    imgSrc: "/icons/snapchat.jpeg",
+    imgBg: false,
+    glow: "#FFFC00",
     displayMonthly: 350,
     displayYearly: 3500,
     features: [
@@ -28,9 +29,9 @@ const plans = [
     id: "meta-monthly",
     name: "Meta Ads",
     tagline: "Facebook & Instagram",
-    icon: "𝕄",
-    iconBg: "#1877F2",
-    iconColor: "white",
+    imgSrc: "/icons/meta.png",
+    imgBg: true,
+    glow: "#1877F2",
     displayMonthly: 350,
     displayYearly: 3500,
     featured: true,
@@ -48,10 +49,9 @@ const plans = [
     id: "google-monthly",
     name: "Google Ads",
     tagline: "Search & Display",
-    icon: "G",
-    iconBg: "white",
-    iconColor: "#EA4335",
-    iconBorder: "1.5px solid #f0f0f0",
+    imgSrc: null,
+    imgBg: false,
+    glow: "#EA4335",
     displayMonthly: 350,
     displayYearly: 3500,
     features: [
@@ -189,7 +189,7 @@ export default function SubscribePage() {
             Single Platform Plans — Choose Your Channel
           </p>
           <div className="grid md:grid-cols-3 gap-6 mb-6">
-            {plans.map(({ id, name, tagline, icon, iconBg, iconColor, iconBorder, displayMonthly, displayYearly, featured, features }) => {
+            {plans.map(({ id, name, tagline, imgSrc, imgBg, glow, displayMonthly, displayYearly, featured, features }) => {
               const displayPrice = isYearly ? Math.round(displayYearly / 12) : displayMonthly;
               const isLoading = loadingPlan === id;
 
@@ -210,9 +210,15 @@ export default function SubscribePage() {
                   )}
 
                   <div className="flex items-center justify-between mb-5">
-                    <div className="w-12 h-12 rounded-2xl flex items-center justify-center text-xl font-black" style={{ background: iconBg, color: iconColor, border: iconBorder }}>
-                      {icon}
-                    </div>
+                    {imgSrc ? (
+                      <div className={`w-14 h-14 rounded-2xl overflow-hidden shadow-xl ${imgBg ? "bg-white p-2" : ""}`} style={{ boxShadow: `0 0 24px ${glow}40` }}>
+                        <Image src={imgSrc} alt={name} width={56} height={56} className="w-full h-full object-cover" />
+                      </div>
+                    ) : (
+                      <div className="w-14 h-14 rounded-2xl bg-white flex items-center justify-center shadow-xl" style={{ boxShadow: `0 0 24px ${glow}40` }}>
+                        <span className="text-2xl font-black" style={{ color: glow }}>G</span>
+                      </div>
+                    )}
                   </div>
 
                   <h2 className="text-xl font-black mb-0.5" style={{ color: featured ? "white" : "#111827" }}>{name}</h2>
