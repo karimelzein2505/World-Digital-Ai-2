@@ -12,62 +12,62 @@ WorldDigital AI is a production-grade digital marketing SaaS platform that autom
 /
 ├── frontend/                    # Next.js 16 + Tailwind v4 (served at port 5000)
 │   ├── app/                     # App Router pages
-│   │   ├── page.tsx             # Home — 10 premium sections: PremiumHero (product mockup), TrustStrip, ProblemSolution, HowItWorks, ProductShowcase, PlatformCoverage, PremiumPlans, AnalyticsShowcase, SocialProof, FinalCta
-│   │   ├── about/page.tsx       # About — Premium: Hero, Story (stats), Differentiators (6 cards), Values, Process (timeline), CTA
-│   │   ├── services/page.tsx    # Services — Premium: Hero, 7 service cards, Platform breakdown (4), CTA
+│   │   ├── page.tsx             # Home — 10 premium sections
+│   │   ├── about/page.tsx       # About — Hero, Story, Differentiators, Values, Process, CTA
+│   │   ├── services/page.tsx    # Services — Hero, 7 service cards, Platform breakdown, CTA
 │   │   ├── career/page.tsx      # Job listings + application form
 │   │   ├── blog/page.tsx        # Blog index + newsletter
 │   │   ├── help/page.tsx        # FAQ accordion + search + support CTA
-│   │   ├── subscribe/page.tsx   # Pricing: 4-plan grid (Single $350, Omnichannel $700, Auto SEO $99, Enterprise + contact modal)
-│   │   ├── login/page.tsx       # JWT login with Google+Apple auth buttons (split layout)
-│   │   ├── signup/page.tsx      # JWT signup with Google+Apple auth buttons (split layout)
+│   │   ├── subscribe/page.tsx   # Pricing: 4-plan grid
+│   │   ├── login/page.tsx       # JWT login (split layout)
+│   │   ├── signup/page.tsx      # JWT signup (split layout)
 │   │   ├── dashboard/page.tsx   # Auth-gated: subscription status, billing portal
 │   │   ├── generate/page.tsx    # Auth-gated 4-step AI ad generation wizard
 │   │   ├── privacy-policy/page.tsx
 │   │   ├── terms-and-conditions/page.tsx
 │   │   └── cookies-policy/page.tsx
 │   ├── components/
-│   │   ├── Navbar.tsx           # Premium sticky: Home|Services|Pricing|About|Blog|Help | LogIn | Start Free
-│   │   ├── Footer.tsx           # Premium white: 4-column (brand+social, company, support, CTA)
-│   │   ├── blog/NewsletterForm.tsx
-│   │   └── home/                # 10 premium sections — PremiumHeroSection (CSS product mockup), TrustStripSection,
-│   │                            # ProblemSolutionSection, PremiumHowItWorksSection, ProductShowcaseSection,
-│   │                            # PlatformCoverageSection, PremiumHomePlansSection, AnalyticsShowcaseSection,
-│   │                            # PremiumSocialProofSection, FinalCtaSection
+│   │   ├── Navbar.tsx           # Premium sticky navbar
+│   │   ├── Footer.tsx           # Premium 4-column footer
+│   │   └── home/                # 10 premium homepage sections
 │   ├── context/
 │   │   └── AuthContext.tsx      # JWT auth state: user, login, signup, logout, refresh
-│   ├── lib/
-│   │   ├── api.ts               # Typed API client (auth, stripe, adGenerate, upload)
-│   │   └── config.ts            # NEXT_PUBLIC_* env vars for frontend
-│   ├── next.config.ts
-│   ├── postcss.config.js
-│   └── app/globals.css          # Tailwind v4 CSS-first config + brand tokens
+│   └── lib/
+│       ├── api.ts               # Typed API client
+│       └── config.ts            # NEXT_PUBLIC_* env vars
 │
 ├── artifacts/
-│   ├── worlddigitalai/          # Artifact wrapper → delegates to frontend/ (port 5000)
-│   └── api-server/              # Express + TypeScript API (port 8080)
+│   ├── worlddigitalai/          # Vite/React frontend artifact (port assigned by Replit)
+│   ├── api-server/              # OLD Express + TypeScript API (superseded — do not use)
+│   └── drogon-api/              # C++ Drogon API server (ACTIVE — port 8000)
+│       ├── main.cc              # Entry point: port from PORT env, MongoDB init, app config
+│       ├── CMakeLists.txt       # Build system with Nix store paths for all dependencies
+│       ├── build.sh             # Full CMake configure + build script
+│       ├── start.sh             # Runtime start script (just runs the pre-built binary)
+│       ├── build/               # Compiled binary: worlddigitalai_api
 │       └── src/
-│           ├── app.ts           # CORS, rate limit, raw body for Stripe webhook, routes
-│           ├── index.ts         # Startup: validateConfig + connectMongo + listen
 │           ├── lib/
-│           │   ├── config.ts    # Centralized env loader — all 77 vars grouped by service
-│           │   ├── mongo.ts     # MongoDB connection (graceful fail if URI invalid)
-│           │   └── jwt.ts       # JWT sign/verify helpers
-│           └── routes/
-│               ├── index.ts     # All routes wired
-│               ├── auth.ts      # POST /signup, /login, /logout, /refresh
-│               ├── adGenerate.ts# POST /ad-generate → OpenAI descriptions + DALL-E images
-│               ├── stripe.ts    # POST /checkout, /webhook, /portal; GET /subscription
-│               ├── upload.ts    # POST /upload → AWS S3 presigned URL
-│               ├── career.ts    # POST /career/apply → SendGrid email
-│               └── health.ts   # GET /healthz, GET /v1/health, GET /health/integrations
-│
-├── backend/
-│   └── worlddigitalai-api/      # Drogon C++ API (compiled, production target — not extended)
-│       └── build/worlddigitalai-api   # Pre-compiled binary
-│
-└── infra/
-    └── Caddyfile                # Production reverse proxy config
+│           │   ├── Config.h/.cc        # Env var loader (all secrets)
+│           │   ├── Database.h/.cc      # mongocxx 4.0.0 connection pool
+│           │   ├── Jwt.h/.cc           # HS256 JWT sign/verify (OpenSSL HMAC-SHA256)
+│           │   ├── Password.h/.cc      # PBKDF2-SHA256 (210k iterations) via OpenSSL
+│           │   ├── HttpClient.h/.cc    # libcurl wrapper for external REST calls
+│           │   ├── Email.h/.cc         # SendGrid API via libcurl
+│           │   ├── Recaptcha.h/.cc     # reCAPTCHA v3 verify
+│           │   ├── Stripe.h/.cc        # Stripe checkout, portal, webhook verify
+│           │   ├── OpenAI.h/.cc        # GPT-4o + DALL-E 3 for ad generation
+│           │   └── S3.h/.cc            # AWS S3 presigned URL generation
+│           ├── filters/
+│           │   ├── AuthFilter.h/.cc    # JWT bearer token validation middleware
+│           │   └── CorsFilter.h/.cc    # CORS headers
+│           └── controllers/
+│               ├── HealthCtrl.h/.cc    # GET /health, GET /v1/health
+│               ├── AuthCtrl.h/.cc      # POST /v1/auth/signup, /login, /logout, /refresh, GET /v1/auth/me
+│               ├── StripeCtrl.h/.cc    # POST /v1/stripe/checkout, /webhook, /portal; GET /subscription
+│               ├── AdGenerateCtrl.h/.cc# POST /v1/ad-generate (GPT-4o + DALL-E 3)
+│               ├── UploadCtrl.h/.cc    # POST /v1/upload (S3 presigned URL)
+│               ├── CareerCtrl.h/.cc    # POST /v1/career/apply (SendGrid)
+│               └── EnterpriseCtrl.h/.cc# POST /v1/enterprise/contact
 ```
 
 ---
@@ -77,35 +77,53 @@ WorldDigital AI is a production-grade digital marketing SaaS platform that autom
 | Layer | Technology |
 |---|---|
 | Frontend | Next.js 16.2.4, React 19, TypeScript |
+| Frontend (artifact) | Vite + React + TypeScript + Tailwind |
 | Styling | Tailwind CSS v4 (CSS-first config), Inter font |
-| API | Express 5 + TypeScript, Zod, pino logger |
-| Auth | JWT (access + refresh tokens), bcrypt, localStorage |
+| API | **C++ Drogon 1.9.10** (production backend) |
+| Auth | JWT HS256 (OpenSSL HMAC-SHA256), PBKDF2-SHA256 passwords |
 | AI | OpenAI GPT-4o (ad descriptions), DALL-E 3 (ad images) |
 | Payments | Stripe (checkout, webhooks, customer portal) |
-| Database | MongoDB (users, subscriptions — requires valid URI) |
+| Database | MongoDB via mongocxx 4.0.0 (requires valid MONGODB_URI) |
 | Storage | AWS S3 (logo/asset uploads via presigned URLs) |
-| Email | SendGrid (application confirmations, welcome, invoices) |
-| Security | reCAPTCHA v3, helmet, express-rate-limit, CORS |
-| Ad Platforms | Meta Ads API, Google Ads API, Snapchat Marketing API (draft-only wrappers) |
+| Email | SendGrid (career applications, welcome, invoices) |
+| Security | reCAPTCHA v3, CORS filter, JWT bearer auth filter |
+| Ad Platforms | Meta Ads API, Google Ads API, Snapchat Marketing API (draft wrappers) |
 | Monorepo | pnpm workspaces |
+
+### C++ Dependencies (installed via Nix)
+
+| Library | Version | Purpose |
+|---|---|---|
+| drogon | 1.9.10 | HTTP framework + async I/O |
+| mongocxx | 4.0.0 | MongoDB driver |
+| mongoc | 1.30.3 | MongoDB C driver (mongocxx dep) |
+| libcurl | 8.14.1 | HTTP client for Stripe/SendGrid/OpenAI/reCAPTCHA |
+| openssl | 3.4.1 | HMAC-SHA256 (JWT), PBKDF2 (passwords) |
+| nlohmann_json | 3.11.3 | JSON parsing |
+| cyrus-sasl | 2.1.28 | SASL auth (MongoDB) |
+| libossp-uuid | 1.6.2 | UUID generation (Drogon internal dep) |
 
 ---
 
 ## Running the Project
 
-### Frontend (Next.js)
-Workflow `artifacts/worlddigitalai: web` runs:
-```
-cd /home/runner/workspace/frontend && npm run dev
-```
-Bound to `PORT` env var (5000 in dev).
+### Frontend (Next.js — full featured)
+Workflow `artifacts/worlddigitalai: web` runs automatically.
 
-### API Server (Express TypeScript)
-Workflow `artifacts/api-server: API Server` runs:
+### C++ API Server (Active Backend)
+Workflow `artifacts/drogon-api: C++ API Server` runs:
 ```
-pnpm --filter @workspace/api-server run dev
+bash artifacts/drogon-api/start.sh
 ```
-Bound to port 8080. Serves at `/api`.
+Bound to port 8000 (PORT env var from Replit). Binary: `artifacts/drogon-api/build/worlddigitalai_api`.
+
+### Rebuilding the C++ binary
+```bash
+cd artifacts/drogon-api/build && cmake --build . --parallel $(nproc)
+# Or from scratch:
+bash artifacts/drogon-api/build.sh
+```
+After rebuilding, restart the workflow. The `start.sh` script now runs the binary directly without auto-rebuild.
 
 ---
 
@@ -113,20 +131,30 @@ Bound to port 8080. Serves at `/api`.
 
 | Method | Path | Description |
 |---|---|---|
-| GET | `/api/healthz` | Quick health check |
-| GET | `/api/v1/health` | Detailed health |
-| GET | `/api/health/integrations` | Admin: integration status (requires x-admin-key) |
-| POST | `/api/v1/auth/signup` | Create account (bcrypt + JWT) |
-| POST | `/api/v1/auth/login` | Login (bcrypt verify + JWT issue) |
-| POST | `/api/v1/auth/logout` | Clear session |
-| POST | `/api/v1/auth/refresh` | Refresh access token |
-| POST | `/api/v1/ad-generate` | AI ad generation (OpenAI) — requires auth |
-| POST | `/api/v1/stripe/checkout` | Create Stripe checkout session |
-| POST | `/api/v1/stripe/webhook` | Stripe webhook handler |
-| GET  | `/api/v1/stripe/subscription` | Get subscription status — requires auth |
-| POST | `/api/v1/stripe/portal` | Create billing portal session — requires auth |
-| POST | `/api/v1/upload` | S3 presigned upload URL — requires auth |
-| POST | `/api/v1/career/apply` | Career application → SendGrid |
+| GET | `/health` | Quick health check |
+| GET | `/v1/health` | Detailed health |
+| POST | `/v1/auth/signup` | Create account (PBKDF2 + JWT) |
+| POST | `/v1/auth/login` | Login (PBKDF2 verify + JWT issue) |
+| POST | `/v1/auth/logout` | Invalidate token |
+| POST | `/v1/auth/refresh` | Refresh access token |
+| GET | `/v1/auth/me` | Get current user (requires auth) |
+| POST | `/v1/ad-generate` | AI ad generation (GPT-4o + DALL-E 3) — requires auth |
+| POST | `/v1/stripe/checkout` | Create Stripe checkout session |
+| POST | `/v1/stripe/webhook` | Stripe webhook handler |
+| GET  | `/v1/stripe/subscription` | Get subscription status — requires auth |
+| POST | `/v1/stripe/portal` | Create billing portal session — requires auth |
+| POST | `/v1/upload` | S3 presigned upload URL — requires auth |
+| POST | `/v1/career/apply` | Career application → SendGrid |
+| POST | `/v1/enterprise/contact` | Enterprise contact → SendGrid |
+
+---
+
+## Security Notes
+
+- **Password hashing**: PBKDF2-SHA256 with 210,000 iterations via OpenSSL. Format: `pbkdf2$SHA256$210000$<hex_salt>$<hex_hash>`. Incompatible with old bcrypt hashes from Express backend.
+- **JWT**: Manual HS256 implementation using OpenSSL HMAC-SHA256 + base64url encoding. Access tokens: 15min, refresh tokens: 7 days.
+- **CORS**: All origins allowed in dev (CorsFilter adds `Access-Control-Allow-Origin: *`).
+- **Auth middleware**: AuthFilter validates `Authorization: Bearer <token>` on protected routes.
 
 ---
 
@@ -143,20 +171,21 @@ Bound to port 8080. Serves at `/api`.
 
 ## Design System
 
-Brand tokens in `frontend/app/globals.css`:
-- **Background**: `#E8F4FD` (light blue)
-- **Primary red**: `#C13A2A`
-- **Accent blue**: `#4285C7`
-- **Gradient**: `linear-gradient(to right, #4285C7, #C13A2A)`
+Brand tokens:
+- **Primary red**: `#C93434`
+- **Accent blue**: `#1D7FE8`
+- **Background**: white / light (`#E8F4FD`)
+- **Gradient**: `linear-gradient(to right, #1D7FE8, #C93434)`
 - **Component classes**: `.btn-primary`, `.btn-outline`, `.plan-card`, `.eyebrow-line`
 
 ---
 
 ## Known Issues / Setup Required
 
-1. **MONGODB_URI** secret must be a valid `mongodb://` or `mongodb+srv://` URI. The current value is malformed — auth features will fail until fixed.
+1. **MONGODB_URI** secret must be a valid `mongodb://` or `mongodb+srv://` URI. Current value is malformed — auth and database features will fail until corrected. The C++ backend logs a warning and continues running without DB.
 2. **Ad platform wrappers** (Meta, Google, Snapchat) are in **draft-only mode** — real ad launches require explicit user confirmation and valid ad account credentials.
-3. **Stripe Price IDs** must be set in secrets (`STRIPE_PRICE_SNAPCHAT_MONTHLY`, etc.) — display prices are hardcoded at $350/$700, but checkout uses the Stripe Price IDs from secrets.
+3. **Stripe Price IDs** must be set in secrets (`STRIPE_PRICE_SNAPCHAT_MONTHLY`, etc.) — display prices are hardcoded, checkout uses Price IDs from secrets.
+4. **Old Express backend** (`artifacts/api-server/`) is superseded by the C++ Drogon API. Its workflow (`artifacts/api-server: API Server`) should remain stopped.
 
 ---
 
