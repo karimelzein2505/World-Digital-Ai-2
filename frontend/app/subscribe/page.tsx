@@ -141,96 +141,75 @@ export default function SubscribePage() {
   return (
     <>
       {/* Hero */}
-      <section className="pt-28 pb-16 px-6 text-center" style={{ background: "linear-gradient(135deg, #F8F9FB, #EAF3FB)" }}>
-        <div className="max-w-3xl mx-auto">
-          <div className="inline-flex items-center gap-2 mb-5">
-            <span className="w-6 h-px" style={{ background: "#C13A2A" }} />
-            <span className="text-xs font-semibold tracking-widest uppercase" style={{ color: "#C13A2A" }}>Transparent Pricing</span>
-            <span className="w-6 h-px" style={{ background: "#C13A2A" }} />
-          </div>
+      <section className="pt-28 pb-16 px-6 text-center" style={{ background: "linear-gradient(135deg, #F8FAFF, #EFF6FF)" }}>
+        <div className="max-w-2xl mx-auto">
+          <p className="text-sm font-semibold mb-4" style={{ color: "#C13A2A" }}>Special Offer</p>
           <h1 className="text-5xl lg:text-6xl font-black text-gray-900 mb-5 leading-tight tracking-tight">
-            Plans That Grow<br />
-            <span style={{ background: "linear-gradient(135deg, #4285C7, #C13A2A)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>
-              With Your Business
-            </span>
+            Our Plans &amp; Packages
           </h1>
           <p className="text-gray-500 text-lg mb-10 max-w-xl mx-auto">
-            No agency fees. No setup costs. Just AI-powered campaigns that deliver results from day one.
+            Unlock exclusive deals on AI-driven marketing solutions...
           </p>
 
           {/* Billing toggle */}
           <div className="inline-flex items-center gap-1 p-1 rounded-full mb-6" style={{ background: "rgba(0,0,0,0.06)" }}>
             <button
               onClick={() => setIsYearly(false)}
-              className="px-6 py-2.5 rounded-full text-sm font-semibold transition-all"
-              style={!isYearly ? { background: "white", color: "#111", boxShadow: "0 1px 4px rgba(0,0,0,0.1)" } : { color: "#6b7280" }}
+              className="px-6 py-2.5 rounded-full text-sm font-bold transition-all"
+              style={!isYearly ? { background: "#C13A2A", color: "white" } : { color: "#6b7280" }}
             >
               Monthly
             </button>
             <button
               onClick={() => setIsYearly(true)}
-              className="px-6 py-2.5 rounded-full text-sm font-semibold transition-all flex items-center gap-2"
-              style={isYearly ? { background: "white", color: "#111", boxShadow: "0 1px 4px rgba(0,0,0,0.1)" } : { color: "#6b7280" }}
+              className="px-6 py-2.5 rounded-full text-sm font-bold transition-all flex items-center gap-2"
+              style={isYearly ? { background: "#C13A2A", color: "white" } : { color: "#6b7280" }}
             >
               Yearly
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full" style={{ background: "#10B981", color: "white" }}>Save 17%</span>
             </button>
           </div>
         </div>
       </section>
 
-      {/* Single-channel plans grid */}
-      <section className="py-12 px-6" style={{ background: "#F8F9FB" }}>
-        <div className="max-w-7xl mx-auto">
-          <p className="text-xs font-semibold tracking-widest uppercase text-center mb-8" style={{ color: "#6b7280" }}>
-            Single Platform Plans — Choose Your Channel
-          </p>
-          <div className="grid md:grid-cols-3 gap-6 mb-6">
-            {plans.map(({ id, platform, name, tagline, glow, displayMonthly, displayYearly, featured, features }) => {
+      {/* Single-channel plans */}
+      <section className="py-12 px-6" style={{ background: "#F8FAFF" }}>
+        <div className="max-w-2xl mx-auto">
+          <div className="space-y-5 mb-5">
+            {plans.map(({ id, platform, name, tagline, displayMonthly, displayYearly }) => {
               const displayPrice = isYearly ? Math.round(displayYearly / 12) : displayMonthly;
               const isLoading = loadingPlan === id;
+              const simpleFeatures = [
+                "AI-Powered Content Creation",
+                "Smart Ad Design Automation",
+                "Data-Driven Campaign Analytics",
+                "Real-Time Optimization",
+                "Dedicated 24/7 Support",
+              ];
 
               return (
                 <div
                   key={id}
-                  className="rounded-2xl p-7 flex flex-col relative"
-                  style={{
-                    background: featured ? "linear-gradient(135deg, #1a2a4a, #0f172a)" : "white",
-                    border: featured ? "1px solid rgba(66,133,199,0.3)" : "1px solid rgba(0,0,0,0.06)",
-                    boxShadow: featured ? "0 20px 60px rgba(66,133,199,0.15)" : "0 2px 16px rgba(0,0,0,0.05)",
-                  }}
+                  className="rounded-2xl p-7 flex flex-col"
+                  style={{ background: "white", border: "1px solid rgba(0,0,0,0.07)", boxShadow: "0 2px 16px rgba(0,0,0,0.06)" }}
                 >
-                  {featured && (
-                    <div className="absolute -top-3.5 left-1/2 -translate-x-1/2">
-                      <span className="text-white text-[10px] font-bold px-4 py-1 rounded-full whitespace-nowrap" style={{ background: "linear-gradient(to right, #4285C7, #C13A2A)" }}>Most Popular</span>
+                  <div className="flex items-center gap-3 mb-3">
+                    <PlatformIcon platform={platform} size={40} rounded="rounded-xl" />
+                    <div>
+                      <h2 className="font-black text-gray-900 text-lg">{name}</h2>
+                      <p className="text-gray-400 text-sm">{tagline}</p>
                     </div>
-                  )}
-
-                  <div className="flex items-center justify-between mb-5">
-                    <PlatformIcon
-                      platform={platform}
-                      size={56}
-                      rounded="rounded-2xl"
-                      style={{ boxShadow: `0 0 24px ${glow}50` }}
-                    />
                   </div>
 
-                  <h2 className="text-xl font-black mb-0.5" style={{ color: featured ? "white" : "#111827" }}>{name}</h2>
-                  <p className="text-sm mb-5" style={{ color: featured ? "rgba(255,255,255,0.45)" : "#9ca3af" }}>{tagline}</p>
+                  <p className="text-4xl font-black text-gray-900 mb-4">
+                    ${displayPrice} <span className="text-base font-normal text-gray-400">/month</span>
+                  </p>
+                  {isYearly && <p className="text-xs text-gray-400 -mt-3 mb-4">Billed ${displayYearly}/year</p>}
 
-                  <div className="mb-6">
-                    <span className="text-5xl font-black" style={{ color: featured ? "white" : "#111" }}>${displayPrice}</span>
-                    <span className="text-sm ml-1" style={{ color: featured ? "rgba(255,255,255,0.4)" : "#9ca3af" }}>/month</span>
-                    {isYearly && <p className="text-xs mt-1" style={{ color: featured ? "rgba(255,255,255,0.4)" : "#9ca3af" }}>Billed ${displayYearly}/year</p>}
-                  </div>
-
-                  <ul className="space-y-2.5 mb-8 flex-1">
-                    {features.map(f => (
-                      <li key={f} className="flex items-center gap-2.5 text-sm" style={{ color: featured ? "rgba(255,255,255,0.8)" : "#374151" }}>
-                        <svg className="w-4 h-4 shrink-0" viewBox="0 0 16 16" fill="none">
-                          <circle cx="8" cy="8" r="7" fill={featured ? "rgba(96,165,250,0.15)" : "rgba(66,133,199,0.1)"} />
-                          <path d="M5 8l2 2 4-4" stroke={featured ? "#60A5FA" : "#4285C7"} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-                        </svg>
+                  <p className="text-sm font-bold text-gray-700 mb-3">What&apos;s Included:</p>
+                  <ul className="space-y-2 mb-6 flex-1">
+                    {simpleFeatures.map(f => (
+                      <li key={f} className="flex items-center gap-2 text-sm text-gray-600">
+                        <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ background: "#4285C7" }} />
                         {f}
                       </li>
                     ))}
@@ -239,51 +218,55 @@ export default function SubscribePage() {
                   <button
                     onClick={() => handleChoosePlan(id)}
                     disabled={isLoading}
-                    className="w-full py-3.5 rounded-xl text-sm font-bold transition-all disabled:opacity-60"
-                    style={featured
-                      ? { background: "linear-gradient(to right, #4285C7, #C13A2A)", color: "white" }
-                      : { background: "rgba(66,133,199,0.08)", color: "#4285C7" }
-                    }
+                    className="w-full py-3.5 rounded-xl text-sm font-bold text-white transition-all hover:opacity-90 disabled:opacity-60"
+                    style={{ background: "linear-gradient(to right, #4285C7, #C13A2A)" }}
                   >
-                    {isLoading ? "Loading..." : "Get Started"}
+                    {isLoading ? "Loading..." : "Choose Plan"}
                   </button>
                 </div>
               );
             })}
           </div>
 
-          {/* All-platforms bundle */}
+          {/* Bundle card */}
           <div
-            className="rounded-2xl p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6"
-            style={{ background: "linear-gradient(135deg, #FDE8E2, #E8F4FD)", border: "1px solid rgba(193,58,42,0.12)" }}
+            className="rounded-2xl p-7"
+            style={{ background: "white", border: "1px solid rgba(0,0,0,0.07)", boxShadow: "0 2px 16px rgba(0,0,0,0.06)" }}
           >
-            <div className="flex items-center gap-5">
+            <div className="flex items-center gap-3 mb-3">
               <div className="flex items-center">
-                {(["meta", "google", "snapchat"] as const).map((p, i) => (
-                  <div key={p} style={{ marginLeft: i > 0 ? "-10px" : 0, zIndex: 3 - i, position: "relative" }}>
-                    <PlatformIcon platform={p} size={40} rounded="rounded-xl" style={{ boxShadow: "0 2px 10px rgba(0,0,0,0.15)", border: "2px solid white" }} />
+                {(["google", "meta", "snapchat"] as const).map((p, i) => (
+                  <div key={p} style={{ marginLeft: i > 0 ? -10 : 0, zIndex: 3 - i, position: "relative" }}>
+                    <PlatformIcon platform={p} size={36} rounded="rounded-xl" style={{ border: "2px solid white", boxShadow: "0 2px 8px rgba(0,0,0,0.1)" }} />
                   </div>
                 ))}
               </div>
               <div>
-                <div className="inline-block px-2 py-0.5 rounded text-[10px] font-bold mb-1" style={{ background: "rgba(193,58,42,0.1)", color: "#C13A2A" }}>BEST VALUE</div>
-                <h3 className="text-2xl font-black text-gray-900">All 3 Platforms — Omnichannel Bundle</h3>
-                <p className="text-gray-500 text-sm">Meta + Google + Snapchat. Full cross-platform coverage.</p>
+                <h3 className="font-black text-gray-900 text-lg">Google + Meta + Snapchat</h3>
+                <p className="text-gray-400 text-sm">Google + Facebook + Instagram + Snapchat</p>
               </div>
             </div>
-            <div className="flex items-center gap-5 shrink-0">
-              <div>
-                <p className="text-4xl font-black text-gray-900">${isYearly ? Math.round(7000 / 12) : 700}<span className="text-base font-normal text-gray-400">/mo</span></p>
-                {isYearly && <p className="text-xs text-gray-400">Billed $7,000/year</p>}
-              </div>
-              <button
-                onClick={() => handleChoosePlan("all-monthly")}
-                disabled={!!loadingPlan}
-                className="btn-primary py-3.5 px-7 text-sm shadow-lg whitespace-nowrap disabled:opacity-60"
-              >
-                {loadingPlan === "all-monthly" ? "Loading..." : "Subscribe Now"}
-              </button>
-            </div>
+            <p className="text-4xl font-black text-gray-900 mb-4">
+              ${isYearly ? Math.round(7000 / 12) : 700} <span className="text-base font-normal text-gray-400">/month</span>
+            </p>
+            {isYearly && <p className="text-xs text-gray-400 -mt-3 mb-4">Billed $7,000/year</p>}
+            <p className="text-sm font-bold text-gray-700 mb-3">What&apos;s Included:</p>
+            <ul className="space-y-2 mb-6">
+              {["AI-Powered Content Creation","Smart Ad Design Automation","Data-Driven Campaign Analytics","Real-Time Optimization","Dedicated 24/7 Support"].map(f => (
+                <li key={f} className="flex items-center gap-2 text-sm text-gray-600">
+                  <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ background: "#4285C7" }} />
+                  {f}
+                </li>
+              ))}
+            </ul>
+            <button
+              onClick={() => handleChoosePlan("all-monthly")}
+              disabled={!!loadingPlan}
+              className="w-full py-3.5 rounded-xl text-sm font-bold text-white transition-all hover:opacity-90 disabled:opacity-60"
+              style={{ background: "linear-gradient(to right, #4285C7, #C13A2A)" }}
+            >
+              {loadingPlan === "all-monthly" ? "Loading..." : "Choose Plan"}
+            </button>
           </div>
         </div>
       </section>

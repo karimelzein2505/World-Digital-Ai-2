@@ -12,9 +12,9 @@ WorldDigital AI is a production-grade digital marketing SaaS platform that autom
 /
 ├── frontend/                    # Next.js 16 + Tailwind v4 (served at port 5000)
 │   ├── app/                     # App Router pages
-│   │   ├── page.tsx             # Home — hero, values, services, how-it-works
-│   │   ├── about/page.tsx       # Company story, mission, team
-│   │   ├── services/page.tsx    # Service catalog (Ads, Content, Creatives)
+│   │   ├── page.tsx             # Home — 5 light sections: AboutHero, Campaigns, HomePlans, Growth, SimpleSteps
+│   │   ├── about/page.tsx       # About — 6 light sections: Hero, Story, Different, Process, Promotions, Team
+│   │   ├── services/page.tsx    # Services — light hero + 4 service cards + pricing section
 │   │   ├── career/page.tsx      # Job listings + application form
 │   │   ├── blog/page.tsx        # Blog index + newsletter
 │   │   ├── help/page.tsx        # FAQ accordion + search + support CTA

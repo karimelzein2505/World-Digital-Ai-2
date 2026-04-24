@@ -7,338 +7,240 @@ export const metadata: Metadata = {
   description: "AI-powered digital marketing services across Meta, Google, and Snapchat. Automated ad generation, campaign management, and real-time analytics for SMBs.",
 };
 
-type PlatformKey = "facebook" | "instagram" | "snapchat" | "meta" | "google";
-
-const platforms: Array<{
-  name: string;
-  subtitle: string;
-  platform: PlatformKey;
-  secondaryPlatforms: PlatformKey[];
-  glow: string;
-  description: string;
-  features: { title: string; desc: string }[];
-  price: string;
-  href: string;
-  featured?: boolean;
-  accent: string;
-}> = [
+const serviceCards = [
   {
-    name: "Meta Ads",
-    subtitle: "Facebook & Instagram",
-    platform: "meta",
-    secondaryPlatforms: ["facebook", "instagram"],
-    glow: "#1877F2",
-    description: "Reach billions on the world's largest social network. AI generates compelling copy and visuals, builds lookalike audiences from your best customers, and auto-optimizes for conversions.",
-    features: [
-      { title: "AI Ad Copy & Creatives", desc: "5 unique ad descriptions and images generated per campaign." },
-      { title: "Lookalike Audiences", desc: "Find new customers who look like your best existing ones." },
-      { title: "Retargeting", desc: "Re-engage visitors who did not convert the first time." },
-      { title: "A/B Testing", desc: "Automated split testing to find the highest-performing variant." },
-    ],
-    price: "$350/mo",
-    href: "/subscribe",
-    accent: "#1877F2",
+    icon: (
+      <svg viewBox="0 0 32 32" className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth={1.8} aria-hidden="true">
+        <circle cx="16" cy="12" r="6" />
+        <path strokeLinecap="round" strokeLinejoin="round" d="M6 28c0-5.523 4.477-10 10-10s10 4.477 10 10" />
+      </svg>
+    ),
+    title: "Smart Customer Engagement",
+    description: "Enhance customer interactions with instant, tailored responses powered by advanced AI solutions.",
   },
   {
-    name: "Google Ads",
-    subtitle: "Search, Display & Performance Max",
-    platform: "google",
-    secondaryPlatforms: [],
-    glow: "#EA4335",
-    description: "Capture buyers at the exact moment they search for what you sell. AI writes search ads, selects the best keywords, manages bids, and runs Performance Max campaigns automatically.",
-    features: [
-      { title: "Search & Display", desc: "Cover the full funnel from awareness to purchase intent." },
-      { title: "Smart Bid Optimization", desc: "AI adjusts bids in real time to maximize your ROAS." },
-      { title: "Keyword Strategy", desc: "Automated keyword research, match types, and negative keywords." },
-      { title: "Performance Max", desc: "AI-driven campaigns across all Google surfaces simultaneously." },
-    ],
-    price: "$350/mo",
-    href: "/subscribe",
-    featured: true,
-    accent: "#EA4335",
+    icon: (
+      <svg viewBox="0 0 32 32" className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth={1.8} aria-hidden="true">
+        <rect x="4" y="4" width="24" height="24" rx="6" />
+        <circle cx="12" cy="13" r="3" />
+        <path strokeLinecap="round" strokeLinejoin="round" d="M4 22l6-6 5 5 5-7 8 9" />
+      </svg>
+    ),
+    title: "Automated Visual Designs",
+    description: "Generate branded, eye-catching visuals automatically for your marketing campaigns.",
   },
   {
-    name: "Snapchat Ads",
-    subtitle: "Story & Snap Ads",
-    platform: "snapchat",
-    secondaryPlatforms: [],
-    glow: "#FFFC00",
-    description: "Connect with Gen Z and Millennials where they live. AI crafts Story and Snap ad concepts optimized for vertical video and quick engagement, with precise age and interest targeting.",
-    features: [
-      { title: "Story & Snap Formats", desc: "Vertical-first creative concepts built for mobile." },
-      { title: "Gen Z Targeting", desc: "Precise audience segments by age, interest, and location." },
-      { title: "Swipe-Up CTAs", desc: "Drive traffic directly to your website or landing page." },
-      { title: "Engagement Optimization", desc: "AI optimizes for story views, shares, and click-throughs." },
-    ],
-    price: "$350/mo",
-    href: "/subscribe",
-    accent: "#B8860B",
+    icon: (
+      <svg viewBox="0 0 32 32" className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth={1.8} aria-hidden="true">
+        <path strokeLinecap="round" strokeLinejoin="round" d="M4 16h6M22 16h6M10 16v-4a6 6 0 0112 0v4" />
+        <rect x="8" y="16" width="16" height="10" rx="4" />
+      </svg>
+    ),
+    title: "Automated Ad Campaigns",
+    description: "Effortlessly launch, manage, and optimize ads across Google and Meta platforms.",
+  },
+  {
+    icon: (
+      <svg viewBox="0 0 32 32" className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth={1.8} aria-hidden="true">
+        <path strokeLinecap="round" strokeLinejoin="round" d="M4 8h24M4 16h18M4 24h12" />
+        <circle cx="26" cy="22" r="4" />
+        <path strokeLinecap="round" d="M26 20v4M24 22h4" />
+      </svg>
+    ),
+    title: "Automated Content Generation",
+    description: "Create captivating, on-brand content and captions with AI-driven automation tools.",
   },
 ];
 
-const addOnServices = [
+const plans = [
   {
-    icon: (
-      <svg className="w-7 h-7" fill="none" viewBox="0 0 28 28" stroke="currentColor" strokeWidth={1.8}>
-        <circle cx="13" cy="13" r="8" /><path strokeLinecap="round" d="M19 19l4 4" />
-      </svg>
-    ),
-    color: "#10B981",
-    name: "Auto SEO",
-    desc: "AI-generated SEO content, keyword tracking, and visibility across Google, ChatGPT, and AI search engines.",
-    price: "$99/mo",
-    highlight: "New",
+    platform: "snapchat" as const,
+    name: "Snapchat",
+    subtitle: "Snapchat Ads",
+    price: 350,
   },
   {
-    icon: (
-      <svg className="w-7 h-7" fill="none" viewBox="0 0 28 28" stroke="currentColor" strokeWidth={1.8}>
-        <rect x="3" y="3" width="22" height="22" rx="5" /><circle cx="10" cy="11" r="2.5" /><path strokeLinecap="round" strokeLinejoin="round" d="M3 22l6-6 4 4 5-7 7 9" />
-      </svg>
-    ),
-    color: "#60A5FA",
-    name: "AI Photo Generation",
-    desc: "Professional product and lifestyle photos generated by AI — no photographer needed.",
-    price: "Included",
+    platform: "meta" as const,
+    name: "Meta",
+    subtitle: "Facebook + Instagram",
+    price: 350,
   },
   {
-    icon: (
-      <svg className="w-7 h-7" fill="none" viewBox="0 0 28 28" stroke="currentColor" strokeWidth={1.8}>
-        <polygon points="9,6 24,14 9,22" /><line x1="4" y1="6" x2="4" y2="22" strokeLinecap="round" />
-      </svg>
-    ),
-    color: "#A78BFA",
-    name: "AI Video Reels",
-    desc: "Short-form video ad concepts and scripts for Instagram Reels, TikTok, and Snapchat.",
-    price: "Included",
+    platform: "google" as const,
+    name: "Google",
+    subtitle: "Google Ads",
+    price: 350,
   },
-  {
-    icon: (
-      <svg className="w-7 h-7" fill="none" viewBox="0 0 28 28" stroke="currentColor" strokeWidth={1.8}>
-        <path strokeLinecap="round" strokeLinejoin="round" d="M4 20l5-7 5 5 4-6 6 8" />
-      </svg>
-    ),
-    color: "#F59E0B",
-    name: "Analytics Dashboard",
-    desc: "Unified cross-platform dashboard showing impressions, CTR, spend, ROAS, and conversions in real time.",
-    price: "Included",
-  },
+];
+
+const included = [
+  "AI-Powered Content Creation",
+  "Smart Ad Design Automation",
+  "Data-Driven Campaign Analytics",
+  "Real-Time Optimization",
+  "Dedicated 24/7 Support",
 ];
 
 export default function ServicesPage() {
   return (
     <>
       {/* Hero */}
-      <section className="pt-28 pb-24 px-6 text-center relative overflow-hidden" style={{ background: "linear-gradient(160deg, #050D1A 0%, #0A1628 100%)" }}>
+      <section className="pt-28 pb-16 px-6 text-center relative overflow-hidden" style={{ background: "linear-gradient(135deg, #F8FAFF 0%, #FEF9F8 100%)" }}>
         <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
-          <div className="absolute inset-0" style={{ backgroundImage: "linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px)", backgroundSize: "60px 60px" }} />
-          <div className="absolute top-0 left-1/3 w-[600px] h-[600px] rounded-full opacity-15" style={{ background: "radial-gradient(circle, #4285C7, transparent 65%)", transform: "translateY(-50%)" }} />
+          <div className="absolute top-10 right-1/3 w-32 h-32 rounded-full opacity-20 blur-3xl" style={{ background: "#C13A2A" }} />
+          <div className="absolute top-20 left-1/4 w-24 h-24 rounded-full opacity-20 blur-3xl" style={{ background: "#4285C7" }} />
         </div>
-        <div className="max-w-3xl mx-auto relative">
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full mb-6" style={{ background: "rgba(193,58,42,0.1)", border: "1px solid rgba(193,58,42,0.2)" }}>
-            <span className="text-xs font-semibold tracking-widest uppercase" style={{ color: "#F87171" }}>What We Offer</span>
-          </div>
-          <h1 className="text-5xl lg:text-7xl font-black text-white leading-tight tracking-tight mb-5">
-            Full-Stack AI Marketing{" "}
-            <span style={{ background: "linear-gradient(135deg, #4285C7, #A855F7, #C13A2A)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>
-              Across Every Channel
-            </span>
+        <div className="max-w-2xl mx-auto relative">
+          <p className="text-sm font-semibold mb-4" style={{ color: "#C13A2A" }}>Intelligence Meets Growth</p>
+          <h1 className="text-5xl lg:text-6xl font-black text-gray-900 leading-tight tracking-tight mb-5">
+            Services
           </h1>
-          <p className="text-gray-400 text-lg mb-10 max-w-xl mx-auto">
-            One platform. Three major ad networks. Automated creative, targeting, bidding, and reporting — powered by AI.
+          <p className="text-gray-500 text-lg max-w-lg mx-auto">
+            Transform your marketing with AI precision. From automated campaigns to performance optimization, we provide end-to-end services that make your brand stand out and succeed effortlessly.
           </p>
-
-          {/* Platform icon row — all 5, properly rendered */}
-          <div className="flex items-center justify-center gap-4 mb-10">
-            {(["facebook", "instagram", "snapchat", "meta", "google"] as const).map((p) => (
-              <PlatformIcon
-                key={p}
-                platform={p}
-                size={52}
-                rounded="rounded-2xl"
-                style={{ boxShadow: "0 0 22px rgba(66,133,199,0.3)" }}
-              />
-            ))}
-          </div>
-
-          <Link
-            href="/subscribe"
-            className="inline-flex items-center gap-2 py-4 px-10 rounded-full font-bold text-base text-white transition-all hover:scale-[1.02] shadow-2xl"
-            style={{ background: "linear-gradient(to right, #4285C7, #C13A2A)", boxShadow: "0 8px 32px rgba(66,133,199,0.3)" }}
-          >
-            Start for $350/mo
-            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
-            </svg>
-          </Link>
         </div>
       </section>
 
-      {/* Platform deep-dives */}
-      {platforms.map(({ name, subtitle, platform, secondaryPlatforms, glow, description, features, price, href, featured, accent }, i) => (
-        <section key={name} className="py-24 px-6 relative overflow-hidden" style={{ background: i % 2 === 0 ? "#080F1E" : "#050D1A" }}>
-          <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
-            <div className="absolute" style={{ top: "50%", left: i % 2 === 0 ? "70%" : "15%", width: "400px", height: "400px", borderRadius: "50%", transform: "translate(-50%,-50%)", background: `radial-gradient(circle, ${glow}10 0%, transparent 60%)` }} />
+      {/* What We Offer */}
+      <section className="py-20 px-6" style={{ background: "white" }}>
+        <div className="max-w-2xl mx-auto">
+          <div className="flex items-center gap-3 mb-4">
+            <span className="w-8 h-px" style={{ background: "#C13A2A" }} />
+            <span className="text-sm font-semibold" style={{ color: "#C13A2A" }}>Our Services</span>
           </div>
-          <div className="max-w-7xl mx-auto grid lg:grid-cols-2 gap-16 items-center relative">
-            <div className={i % 2 === 1 ? "lg:order-2" : ""}>
-              {/* Platform icon + name */}
-              <div className="flex items-center gap-3 mb-7 flex-wrap">
-                <PlatformIcon
-                  platform={platform}
-                  size={64}
-                  rounded="rounded-2xl"
-                  style={{ boxShadow: `0 0 30px ${glow}50` }}
-                />
-                {secondaryPlatforms.map((sp) => (
-                  <PlatformIcon
-                    key={sp}
-                    platform={sp}
-                    size={36}
-                    rounded="rounded-xl"
-                    style={{ boxShadow: `0 0 12px ${glow}30`, marginLeft: -8 }}
-                  />
-                ))}
-                <div className="ml-1">
-                  <h2 className="text-2xl font-black text-white">{name}</h2>
-                  <p className="text-sm text-gray-500">{subtitle}</p>
-                </div>
-                {featured && (
-                  <span className="ml-2 text-[10px] font-black px-3 py-1 rounded-full" style={{ background: "linear-gradient(to right, #4285C7, #C13A2A)", color: "white" }}>Popular</span>
-                )}
-              </div>
-
-              <p className="text-gray-400 text-lg leading-relaxed mb-8">{description}</p>
-
-              <div className="space-y-4 mb-8">
-                {features.map(({ title, desc }) => (
-                  <div key={title} className="flex gap-4">
-                    <div className="w-5 h-5 rounded-full flex items-center justify-center shrink-0 mt-0.5" style={{ background: `${glow}15` }}>
-                      <svg className="w-3 h-3" viewBox="0 0 12 12" fill="none">
-                        <path d="M2.5 6l2.5 2.5 4.5-4.5" stroke={accent} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-                      </svg>
-                    </div>
-                    <div>
-                      <p className="font-bold text-white text-sm">{title}</p>
-                      <p className="text-gray-500 text-sm">{desc}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              <div className="flex items-center gap-4">
-                <span className="text-3xl font-black text-white">{price}</span>
-                <Link
-                  href={href}
-                  className="py-3 px-7 rounded-full text-sm font-bold transition-all hover:scale-[1.02]"
-                  style={{ background: `${glow}15`, color: accent, border: `1px solid ${glow}30` }}
+          <h2 className="text-4xl lg:text-5xl font-black text-gray-900 leading-tight tracking-tight mb-6">
+            What We Offer
+          </h2>
+          <p className="text-gray-500 text-base leading-relaxed mb-4">
+            Elevate your brand with AI-driven precision. Select your ideal package, and our intelligent platform crafts, optimizes, and launches flawless campaigns tailored to your business. Sit back and track your brand&apos;s growth in real-time.
+          </p>
+          <p className="text-gray-400 text-sm leading-relaxed mb-10">
+            WorldDigital.ai offers a comprehensive suite of AI-powered marketing services designed specifically for small and medium businesses. Our platform automates the entire marketing workflow from creative design to campaign optimization, helping you reach more customers while spending less time on manual tasks. Experience professional-grade marketing automation that was previously only available to large enterprises.
+          </p>
+          <div className="grid grid-cols-2 gap-4">
+            {serviceCards.map(({ icon, title, description }) => (
+              <div
+                key={title}
+                className="rounded-2xl p-5"
+                style={{ background: "#F8FAFF", border: "1px solid rgba(66,133,199,0.1)", boxShadow: "0 2px 12px rgba(0,0,0,0.04)" }}
+              >
+                <div
+                  className="w-10 h-10 rounded-xl flex items-center justify-center mb-3"
+                  style={{ background: "linear-gradient(135deg, #FEE2E2, #EFF6FF)", color: "#C13A2A" }}
                 >
-                  Get Started
-                </Link>
-              </div>
-            </div>
-
-            {/* Dark analytics panel */}
-            <div className={i % 2 === 1 ? "lg:order-1" : ""}>
-              <div className="rounded-2xl overflow-hidden" style={{ background: "rgba(10,22,40,0.95)", border: `1px solid ${glow}15`, backdropFilter: "blur(20px)" }}>
-                <div className="flex items-center justify-between px-5 py-3" style={{ borderBottom: "1px solid rgba(255,255,255,0.05)" }}>
-                  <div className="flex items-center gap-2">
-                    <PlatformIcon platform={platform} size={24} rounded="rounded-md" />
-                    <span className="text-xs font-semibold text-gray-400">{name} Campaign Overview</span>
-                  </div>
-                  <div className="flex items-center gap-1.5">
-                    <span className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse" />
-                    <span className="text-[10px] text-green-400 font-bold">LIVE</span>
-                  </div>
-                </div>
-                <div className="p-5">
-                  <div className="grid grid-cols-3 gap-3 mb-4">
-                    {[{ label: "Impressions", value: "284K", change: "+22%" }, { label: "Clicks", value: "8.4K", change: "+15%" }, { label: "Conversions", value: "940", change: "+28%" }].map(({ label, value, change }) => (
-                      <div key={label} className="rounded-xl p-3" style={{ background: "rgba(255,255,255,0.05)" }}>
-                        <p className="text-[9px] text-gray-600 mb-1 uppercase tracking-wider">{label}</p>
-                        <p className="text-lg font-black text-white">{value}</p>
-                        <p className="text-[9px] text-green-400 font-semibold">{change}</p>
-                      </div>
-                    ))}
-                  </div>
-                  <div className="h-24">
-                    <svg viewBox="0 0 300 96" className="w-full h-full" preserveAspectRatio="none">
-                      <defs>
-                        <linearGradient id={`g${i}`} x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="0%" stopColor={glow} stopOpacity="0.25" />
-                          <stop offset="100%" stopColor={glow} stopOpacity="0" />
-                        </linearGradient>
-                      </defs>
-                      <path d="M0,80 Q40,60 80,65 Q120,70 160,40 Q200,15 240,28 Q270,36 300,12 L300,96 L0,96 Z" fill={`url(#g${i})`} />
-                      <path d="M0,80 Q40,60 80,65 Q120,70 160,40 Q200,15 240,28 Q270,36 300,12" fill="none" stroke={glow} strokeWidth="2" />
-                    </svg>
-                  </div>
-                  <div className="mt-3 p-3 rounded-xl" style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.04)" }}>
-                    <div className="flex items-center gap-2">
-                      <div className="w-1.5 h-1.5 rounded-full bg-green-400" />
-                      <p className="text-xs text-gray-400">AI Optimization Status</p>
-                    </div>
-                    <p className="text-xs font-semibold text-green-300 mt-0.5 ml-3.5">Actively optimizing bids and creative</p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-      ))}
-
-      {/* Add-on services */}
-      <section className="py-24 px-6 relative overflow-hidden" style={{ background: "#060E1C" }}>
-        <div className="max-w-7xl mx-auto">
-          <div className="text-center mb-16">
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full mb-5" style={{ background: "rgba(66,133,199,0.1)", border: "1px solid rgba(66,133,199,0.2)" }}>
-              <span className="text-xs font-semibold text-blue-300 tracking-widest uppercase">Every Plan Includes</span>
-            </div>
-            <h2 className="text-5xl font-black text-white tracking-tight">
-              Built-In Tools +{" "}
-              <span style={{ background: "linear-gradient(to right, #60A5FA, #A855F7)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>
-                Powerful Add-Ons
-              </span>
-            </h2>
-          </div>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {addOnServices.map(({ icon, color, name, desc, price, highlight }) => (
-              <div key={name} className="rounded-2xl p-6 group hover:-translate-y-0.5 transition-transform duration-200 relative overflow-hidden" style={{ background: "rgba(255,255,255,0.03)", border: `1px solid ${color}15` }}>
-                <div className="absolute top-0 inset-x-0 h-px" style={{ background: `linear-gradient(to right, transparent, ${color}40, transparent)` }} />
-                <div className="w-12 h-12 rounded-2xl flex items-center justify-center mb-4" style={{ background: `${color}12`, color }}>
                   {icon}
                 </div>
-                <div className="flex items-center gap-2 mb-2">
-                  <h3 className="font-black text-white text-sm">{name}</h3>
-                  {highlight && <span className="text-[9px] font-black px-2 py-0.5 rounded-full text-white" style={{ background: color }}>{highlight}</span>}
-                </div>
-                <p className="text-gray-500 text-xs leading-relaxed mb-4">{desc}</p>
-                <p className="text-sm font-black" style={{ color: price === "Included" ? "#34D399" : "#C13A2A" }}>{price}</p>
+                <h3 className="font-black text-gray-900 text-sm mb-1.5">{title}</h3>
+                <p className="text-gray-500 text-xs leading-relaxed">{description}</p>
               </div>
             ))}
+          </div>
+
+          <div className="mt-8 text-center">
+            <Link
+              href="/subscribe"
+              className="inline-flex items-center gap-2 py-4 px-8 rounded-full font-bold text-base text-white transition-all hover:opacity-90 shadow-lg"
+              style={{ background: "#4285C7" }}
+            >
+              Subscribe Now
+            </Link>
           </div>
         </div>
       </section>
 
-      {/* CTA */}
-      <section className="py-24 px-6 relative overflow-hidden" style={{ background: "linear-gradient(135deg, #050D1A, #0A1628)" }}>
-        <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 rounded-full opacity-20 blur-3xl" style={{ background: "linear-gradient(135deg, #4285C7, #C13A2A)" }} />
-        </div>
-        <div className="max-w-3xl mx-auto text-center relative">
-          <h2 className="text-5xl font-black text-white mb-4 tracking-tight">
-            Start Your First{" "}
-            <span style={{ background: "linear-gradient(to right, #60A5FA, #C13A2A)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>
-              AI Campaign
-            </span>
-          </h2>
-          <p className="text-gray-400 text-lg mb-10">No expertise required. No contracts. Cancel anytime.</p>
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-            <Link href="/subscribe" className="py-4 px-10 rounded-full font-bold text-white text-base transition-all hover:scale-[1.02] shadow-2xl" style={{ background: "linear-gradient(to right, #4285C7, #C13A2A)", boxShadow: "0 8px 32px rgba(66,133,199,0.3)" }}>
+      {/* Plans & Packages */}
+      <section className="py-20 px-6" style={{ background: "#F8FAFF" }}>
+        <div className="max-w-2xl mx-auto">
+          <div className="text-center mb-10">
+            <p className="text-sm font-semibold mb-3" style={{ color: "#C13A2A" }}>Special Offer</p>
+            <h2 className="text-4xl lg:text-5xl font-black text-gray-900 tracking-tight mb-4">
+              Our Plans & Packages
+            </h2>
+            <p className="text-gray-500 text-base mb-8">
+              Unlock exclusive deals on AI-driven marketing solutions...
+            </p>
+            <Link
+              href="/subscribe"
+              className="inline-flex items-center gap-2 py-3.5 px-8 rounded-full font-bold text-base text-white transition-all hover:opacity-90 shadow-lg"
+              style={{ background: "#4285C7", boxShadow: "0 6px 20px rgba(66,133,199,0.3)" }}
+            >
               Subscribe Now
             </Link>
-            <Link href="/about" className="py-4 px-10 rounded-full font-semibold text-sm text-gray-300 transition-colors hover:text-white" style={{ border: "1px solid rgba(255,255,255,0.1)", background: "rgba(255,255,255,0.04)" }}>
-              Learn About Us
-            </Link>
+          </div>
+
+          <div className="space-y-5">
+            {plans.map(({ platform, name, subtitle, price }) => (
+              <div
+                key={name}
+                className="rounded-2xl p-7"
+                style={{ background: "white", border: "1px solid rgba(0,0,0,0.07)", boxShadow: "0 2px 16px rgba(0,0,0,0.06)" }}
+              >
+                <div className="flex items-center gap-3 mb-3">
+                  <PlatformIcon platform={platform} size={40} rounded="rounded-xl" />
+                  <div>
+                    <h3 className="font-black text-gray-900 text-lg">{name}</h3>
+                    <p className="text-gray-400 text-sm">{subtitle}</p>
+                  </div>
+                </div>
+                <p className="text-4xl font-black text-gray-900 mb-4">
+                  ${price} <span className="text-base font-normal text-gray-400">/month</span>
+                </p>
+                <p className="text-sm font-bold text-gray-700 mb-3">What&apos;s Included:</p>
+                <ul className="space-y-2 mb-6">
+                  {included.map(f => (
+                    <li key={f} className="flex items-center gap-2 text-sm text-gray-600">
+                      <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ background: "#4285C7" }} />
+                      {f}
+                    </li>
+                  ))}
+                </ul>
+                <Link
+                  href="/subscribe"
+                  className="block w-full py-3.5 rounded-xl text-sm font-bold text-white text-center transition-all hover:opacity-90"
+                  style={{ background: "linear-gradient(to right, #4285C7, #C13A2A)" }}
+                >
+                  Choose Plan
+                </Link>
+              </div>
+            ))}
+
+            <div
+              className="rounded-2xl p-7"
+              style={{ background: "white", border: "1px solid rgba(0,0,0,0.07)", boxShadow: "0 2px 16px rgba(0,0,0,0.06)" }}
+            >
+              <div className="flex items-center gap-3 mb-3">
+                <div className="flex items-center">
+                  {(["google", "meta", "snapchat"] as const).map((p, i) => (
+                    <div key={p} style={{ marginLeft: i > 0 ? -10 : 0, zIndex: 3 - i, position: "relative" }}>
+                      <PlatformIcon platform={p} size={36} rounded="rounded-xl" style={{ border: "2px solid white", boxShadow: "0 2px 8px rgba(0,0,0,0.1)" }} />
+                    </div>
+                  ))}
+                </div>
+                <div>
+                  <h3 className="font-black text-gray-900 text-lg">Google + Meta + Snapchat</h3>
+                  <p className="text-gray-400 text-sm">Google + Facebook + Instagram + Snapchat</p>
+                </div>
+              </div>
+              <p className="text-4xl font-black text-gray-900 mb-4">
+                $700 <span className="text-base font-normal text-gray-400">/month</span>
+              </p>
+              <p className="text-sm font-bold text-gray-700 mb-3">What&apos;s Included:</p>
+              <ul className="space-y-2 mb-6">
+                {included.map(f => (
+                  <li key={f} className="flex items-center gap-2 text-sm text-gray-600">
+                    <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ background: "#4285C7" }} />
+                    {f}
+                  </li>
+                ))}
+              </ul>
+              <Link
+                href="/subscribe"
+                className="block w-full py-3.5 rounded-xl text-sm font-bold text-white text-center transition-all hover:opacity-90"
+                style={{ background: "linear-gradient(to right, #4285C7, #C13A2A)" }}
+              >
+                Choose Plan
+              </Link>
+            </div>
           </div>
         </div>
       </section>
