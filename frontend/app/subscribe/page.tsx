@@ -2,17 +2,16 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { useAuth } from "@/context/AuthContext";
 import { api } from "@/lib/api";
+import { PlatformIcon } from "@/components/PlatformIcon";
 
 const plans = [
   {
     id: "snapchat-monthly",
+    platform: "snapchat" as const,
     name: "Snapchat Ads",
     tagline: "Engage Gen Z & Millennials",
-    imgSrc: "/icons/snapchat.jpeg",
-    imgBg: false,
     glow: "#FFFC00",
     displayMonthly: 350,
     displayYearly: 3500,
@@ -27,10 +26,9 @@ const plans = [
   },
   {
     id: "meta-monthly",
+    platform: "meta" as const,
     name: "Meta Ads",
     tagline: "Facebook & Instagram",
-    imgSrc: "/icons/meta.png",
-    imgBg: true,
     glow: "#1877F2",
     displayMonthly: 350,
     displayYearly: 3500,
@@ -47,10 +45,9 @@ const plans = [
   },
   {
     id: "google-monthly",
+    platform: "google" as const,
     name: "Google Ads",
     tagline: "Search & Display",
-    imgSrc: null,
-    imgBg: false,
     glow: "#EA4335",
     displayMonthly: 350,
     displayYearly: 3500,
@@ -189,7 +186,7 @@ export default function SubscribePage() {
             Single Platform Plans — Choose Your Channel
           </p>
           <div className="grid md:grid-cols-3 gap-6 mb-6">
-            {plans.map(({ id, name, tagline, imgSrc, imgBg, glow, displayMonthly, displayYearly, featured, features }) => {
+            {plans.map(({ id, platform, name, tagline, glow, displayMonthly, displayYearly, featured, features }) => {
               const displayPrice = isYearly ? Math.round(displayYearly / 12) : displayMonthly;
               const isLoading = loadingPlan === id;
 
@@ -210,15 +207,12 @@ export default function SubscribePage() {
                   )}
 
                   <div className="flex items-center justify-between mb-5">
-                    {imgSrc ? (
-                      <div className={`w-14 h-14 rounded-2xl overflow-hidden shadow-xl ${imgBg ? "bg-white p-2" : ""}`} style={{ boxShadow: `0 0 24px ${glow}40` }}>
-                        <Image src={imgSrc} alt={name} width={56} height={56} className="w-full h-full object-cover" />
-                      </div>
-                    ) : (
-                      <div className="w-14 h-14 rounded-2xl bg-white flex items-center justify-center shadow-xl" style={{ boxShadow: `0 0 24px ${glow}40` }}>
-                        <span className="text-2xl font-black" style={{ color: glow }}>G</span>
-                      </div>
-                    )}
+                    <PlatformIcon
+                      platform={platform}
+                      size={56}
+                      rounded="rounded-2xl"
+                      style={{ boxShadow: `0 0 24px ${glow}50` }}
+                    />
                   </div>
 
                   <h2 className="text-xl font-black mb-0.5" style={{ color: featured ? "white" : "#111827" }}>{name}</h2>
@@ -264,9 +258,11 @@ export default function SubscribePage() {
             style={{ background: "linear-gradient(135deg, #FDE8E2, #E8F4FD)", border: "1px solid rgba(193,58,42,0.12)" }}
           >
             <div className="flex items-center gap-5">
-              <div className="flex gap-1">
-                {["𝕄", "G", "👻"].map((ico, i) => (
-                  <div key={i} className="w-10 h-10 rounded-xl flex items-center justify-center text-base font-black" style={{ background: ["#1877F2","white","#FFFC00"][i], color: ["white","#EA4335","#333"][i], border: i===1 ? "1.5px solid #f0f0f0" : "none", marginLeft: i > 0 ? "-8px" : 0, zIndex: 3-i, position:"relative" }}>{ico}</div>
+              <div className="flex items-center">
+                {(["meta", "google", "snapchat"] as const).map((p, i) => (
+                  <div key={p} style={{ marginLeft: i > 0 ? "-10px" : 0, zIndex: 3 - i, position: "relative" }}>
+                    <PlatformIcon platform={p} size={40} rounded="rounded-xl" style={{ boxShadow: "0 2px 10px rgba(0,0,0,0.15)", border: "2px solid white" }} />
+                  </div>
                 ))}
               </div>
               <div>
@@ -277,7 +273,7 @@ export default function SubscribePage() {
             </div>
             <div className="flex items-center gap-5 shrink-0">
               <div>
-                <p className="text-4xl font-black text-gray-900">${isYearly ? Math.round(7000/12) : 700}<span className="text-base font-normal text-gray-400">/mo</span></p>
+                <p className="text-4xl font-black text-gray-900">${isYearly ? Math.round(7000 / 12) : 700}<span className="text-base font-normal text-gray-400">/mo</span></p>
                 {isYearly && <p className="text-xs text-gray-400">Billed $7,000/year</p>}
               </div>
               <button
@@ -307,7 +303,6 @@ export default function SubscribePage() {
                 style={{ background: "white", border: "1px solid rgba(0,0,0,0.06)", boxShadow: "0 2px 16px rgba(0,0,0,0.05)" }}
               >
                 <div className="grid md:grid-cols-2 gap-0">
-                  {/* Left */}
                   <div className="p-8">
                     <div className="flex items-center gap-3 mb-5">
                       <div className="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl" style={{ background: "rgba(16,185,129,0.1)" }}>
@@ -335,7 +330,6 @@ export default function SubscribePage() {
                     </button>
                   </div>
 
-                  {/* Right — dark dashboard preview */}
                   <div className="p-6 rounded-r-2xl flex flex-col justify-center" style={{ background: "#0F172A" }}>
                     <p className="text-xs font-semibold text-gray-400 mb-4">SEO Performance Preview</p>
                     <div className="grid grid-cols-2 gap-3 mb-4">
@@ -449,27 +443,27 @@ export default function SubscribePage() {
                   <div className="grid grid-cols-2 gap-4">
                     <div>
                       <label className="block text-xs font-semibold text-gray-600 mb-1">Company Name *</label>
-                      <input required className="w-full rounded-xl border border-gray-200 px-3 py-2.5 text-sm outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-50 transition-all" placeholder="Acme Corp" value={enterpriseForm.company} onChange={e => setEnterpriseForm({...enterpriseForm, company: e.target.value})} />
+                      <input required className="w-full rounded-xl border border-gray-200 px-3 py-2.5 text-sm outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-50 transition-all" placeholder="Acme Corp" value={enterpriseForm.company} onChange={e => setEnterpriseForm({ ...enterpriseForm, company: e.target.value })} />
                     </div>
                     <div>
                       <label className="block text-xs font-semibold text-gray-600 mb-1">Your Name *</label>
-                      <input required className="w-full rounded-xl border border-gray-200 px-3 py-2.5 text-sm outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-50 transition-all" placeholder="Jane Smith" value={enterpriseForm.name} onChange={e => setEnterpriseForm({...enterpriseForm, name: e.target.value})} />
+                      <input required className="w-full rounded-xl border border-gray-200 px-3 py-2.5 text-sm outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-50 transition-all" placeholder="Jane Smith" value={enterpriseForm.name} onChange={e => setEnterpriseForm({ ...enterpriseForm, name: e.target.value })} />
                     </div>
                   </div>
                   <div className="grid grid-cols-2 gap-4">
                     <div>
                       <label className="block text-xs font-semibold text-gray-600 mb-1">Email *</label>
-                      <input required type="email" className="w-full rounded-xl border border-gray-200 px-3 py-2.5 text-sm outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-50 transition-all" placeholder="jane@acme.com" value={enterpriseForm.email} onChange={e => setEnterpriseForm({...enterpriseForm, email: e.target.value})} />
+                      <input required type="email" className="w-full rounded-xl border border-gray-200 px-3 py-2.5 text-sm outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-50 transition-all" placeholder="jane@acme.com" value={enterpriseForm.email} onChange={e => setEnterpriseForm({ ...enterpriseForm, email: e.target.value })} />
                     </div>
                     <div>
                       <label className="block text-xs font-semibold text-gray-600 mb-1">Phone</label>
-                      <input type="tel" className="w-full rounded-xl border border-gray-200 px-3 py-2.5 text-sm outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-50 transition-all" placeholder="+1 555 000 0000" value={enterpriseForm.phone} onChange={e => setEnterpriseForm({...enterpriseForm, phone: e.target.value})} />
+                      <input type="tel" className="w-full rounded-xl border border-gray-200 px-3 py-2.5 text-sm outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-50 transition-all" placeholder="+1 555 000 0000" value={enterpriseForm.phone} onChange={e => setEnterpriseForm({ ...enterpriseForm, phone: e.target.value })} />
                     </div>
                   </div>
                   <div className="grid grid-cols-2 gap-4">
                     <div>
                       <label className="block text-xs font-semibold text-gray-600 mb-1">Monthly Ad Budget</label>
-                      <select className="w-full rounded-xl border border-gray-200 px-3 py-2.5 text-sm outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-50 transition-all bg-white" value={enterpriseForm.budget} onChange={e => setEnterpriseForm({...enterpriseForm, budget: e.target.value})}>
+                      <select className="w-full rounded-xl border border-gray-200 px-3 py-2.5 text-sm outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-50 transition-all bg-white" value={enterpriseForm.budget} onChange={e => setEnterpriseForm({ ...enterpriseForm, budget: e.target.value })}>
                         <option value="">Select range</option>
                         <option>$1K – $5K</option>
                         <option>$5K – $20K</option>
@@ -479,12 +473,12 @@ export default function SubscribePage() {
                     </div>
                     <div>
                       <label className="block text-xs font-semibold text-gray-600 mb-1">Platforms Needed</label>
-                      <input className="w-full rounded-xl border border-gray-200 px-3 py-2.5 text-sm outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-50 transition-all" placeholder="Meta, Google, Snapchat..." value={enterpriseForm.platforms} onChange={e => setEnterpriseForm({...enterpriseForm, platforms: e.target.value})} />
+                      <input className="w-full rounded-xl border border-gray-200 px-3 py-2.5 text-sm outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-50 transition-all" placeholder="Meta, Google, Snapchat..." value={enterpriseForm.platforms} onChange={e => setEnterpriseForm({ ...enterpriseForm, platforms: e.target.value })} />
                     </div>
                   </div>
                   <div>
                     <label className="block text-xs font-semibold text-gray-600 mb-1">Message</label>
-                    <textarea rows={3} className="w-full rounded-xl border border-gray-200 px-3 py-2.5 text-sm outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-50 transition-all resize-none" placeholder="Tell us about your marketing goals..." value={enterpriseForm.message} onChange={e => setEnterpriseForm({...enterpriseForm, message: e.target.value})} />
+                    <textarea rows={3} className="w-full rounded-xl border border-gray-200 px-3 py-2.5 text-sm outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-50 transition-all resize-none" placeholder="Tell us about your marketing goals..." value={enterpriseForm.message} onChange={e => setEnterpriseForm({ ...enterpriseForm, message: e.target.value })} />
                   </div>
                   <button type="submit" disabled={enterpriseLoading} className="w-full py-3.5 rounded-xl font-bold text-sm text-white disabled:opacity-60 transition-all" style={{ background: "linear-gradient(to right, #4285C7, #C13A2A)" }}>
                     {enterpriseLoading ? "Sending..." : "Send Message →"}

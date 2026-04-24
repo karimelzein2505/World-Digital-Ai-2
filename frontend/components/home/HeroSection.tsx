@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
+import { PlatformIcon } from "@/components/PlatformIcon";
 
 const stats = [
   { value: "3×", label: "Average ROI" },
@@ -21,7 +22,6 @@ export function HeroSection() {
         <div className="absolute top-0 left-1/4 w-[700px] h-[700px] rounded-full opacity-25" style={{ background: "radial-gradient(circle, #4285C7 0%, transparent 65%)", transform: "translateY(-40%)" }} />
         <div className="absolute bottom-0 right-1/4 w-[600px] h-[600px] rounded-full opacity-20" style={{ background: "radial-gradient(circle, #C13A2A 0%, transparent 65%)", transform: "translateY(40%)" }} />
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] rounded-full opacity-10" style={{ background: "radial-gradient(circle, #8B5CF6 0%, transparent 70%)" }} />
-        {/* Grid overlay */}
         <div className="absolute inset-0" style={{ backgroundImage: "linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px)", backgroundSize: "60px 60px" }} />
       </div>
 
@@ -30,13 +30,11 @@ export function HeroSection() {
 
           {/* Left column */}
           <div>
-            {/* Eyebrow badge */}
             <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full mb-8" style={{ background: "rgba(66,133,199,0.12)", border: "1px solid rgba(66,133,199,0.25)" }}>
               <span className="w-1.5 h-1.5 rounded-full bg-blue-400 animate-pulse" />
               <span className="text-xs font-semibold text-blue-300 tracking-widest uppercase">AI-Powered Digital Marketing</span>
             </div>
 
-            {/* Headline */}
             <h1 className="text-5xl lg:text-6xl xl:text-7xl font-black text-white leading-[1.0] mb-6 tracking-tight">
               Effortless{" "}
               <span className="block">Campaigns.</span>
@@ -49,7 +47,6 @@ export function HeroSection() {
               Provide your business details once. Our AI crafts and launches tailored ad campaigns across Google, Meta, and Snapchat — automatically, 24/7.
             </p>
 
-            {/* CTAs */}
             <div className="flex flex-wrap items-center gap-4 mb-10">
               <Link
                 href="/subscribe"
@@ -57,15 +54,11 @@ export function HeroSection() {
                 style={{ background: "linear-gradient(135deg, #4285C7, #C13A2A)", boxShadow: "0 8px 32px rgba(66,133,199,0.4)" }}
               >
                 Start for Free
-                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
-                </svg>
+                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}><path strokeLinecap="round" strokeLinejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" /></svg>
               </Link>
               <Link href="/services" className="inline-flex items-center gap-2 text-sm font-semibold text-gray-300 hover:text-white transition-colors py-4 px-6 rounded-full" style={{ border: "1px solid rgba(255,255,255,0.12)", background: "rgba(255,255,255,0.04)" }}>
                 See how it works
-                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
-                </svg>
+                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" /></svg>
               </Link>
             </div>
 
@@ -83,28 +76,18 @@ export function HeroSection() {
             <div className="flex items-center gap-3 mt-8">
               <span className="text-xs text-gray-600 font-medium">Runs on</span>
               <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-xl overflow-hidden" style={{ boxShadow: "0 0 16px rgba(24,119,242,0.4)" }}>
-                  <Image src="/icons/facebook.png" alt="Facebook" width={32} height={32} className="w-full h-full object-cover" />
-                </div>
-                <div className="w-8 h-8 rounded-xl overflow-hidden" style={{ boxShadow: "0 0 16px rgba(225,48,108,0.4)" }}>
-                  <Image src="/icons/instagram.webp" alt="Instagram" width={32} height={32} className="w-full h-full object-cover" />
-                </div>
-                <div className="w-8 h-8 rounded-xl overflow-hidden" style={{ boxShadow: "0 0 16px rgba(255,252,0,0.35)" }}>
-                  <Image src="/icons/snapchat.jpeg" alt="Snapchat" width={32} height={32} className="w-full h-full object-cover" />
-                </div>
-                <div className="w-8 h-8 rounded-xl overflow-hidden bg-white flex items-center justify-center p-1" style={{ boxShadow: "0 0 16px rgba(66,133,199,0.4)" }}>
-                  <Image src="/icons/meta.png" alt="Meta" width={28} height={28} className="w-full h-full object-contain" />
-                </div>
+                <PlatformIcon platform="facebook" size={32} rounded="rounded-xl" style={{ boxShadow: "0 0 16px rgba(24,119,242,0.4)" }} />
+                <PlatformIcon platform="instagram" size={32} rounded="rounded-xl" style={{ boxShadow: "0 0 16px rgba(225,48,108,0.4)" }} />
+                <PlatformIcon platform="snapchat" size={32} rounded="rounded-xl" style={{ boxShadow: "0 0 16px rgba(255,252,0,0.35)" }} />
+                <PlatformIcon platform="meta" size={32} rounded="rounded-xl" style={{ boxShadow: "0 0 16px rgba(66,133,199,0.4)" }} />
+                <PlatformIcon platform="google" size={32} rounded="rounded-xl" style={{ boxShadow: "0 0 16px rgba(234,67,53,0.3)" }} />
               </div>
-              <span className="text-xs text-gray-500">+ Google Ads</span>
             </div>
           </div>
 
           {/* Right — dark analytics dashboard */}
           <div className="relative hidden lg:block">
-            {/* Outer glow */}
             <div className="absolute inset-0 rounded-3xl opacity-40 blur-3xl -z-10" style={{ background: "linear-gradient(135deg, #4285C7, #8B5CF6, #C13A2A)" }} />
-
             <div
               className="rounded-2xl overflow-hidden"
               style={{ background: "rgba(10,22,40,0.95)", border: "1px solid rgba(255,255,255,0.08)", backdropFilter: "blur(20px)" }}
@@ -125,17 +108,17 @@ export function HeroSection() {
 
               {/* Platform tabs with real icons */}
               <div className="flex gap-1 px-5 pt-4 pb-2">
-                {[
-                  { label: "Facebook", icon: "/icons/facebook.png", active: true },
-                  { label: "Instagram", icon: "/icons/instagram.webp" },
-                  { label: "Snapchat", icon: "/icons/snapchat.jpeg" },
-                  { label: "Meta", icon: "/icons/meta.png", bg: true },
-                ].map(({ label, icon, active, bg }) => (
-                  <div key={label} className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[10px] font-semibold cursor-pointer transition-all" style={active ? { background: "rgba(66,133,199,0.2)", color: "#60A5FA", border: "1px solid rgba(66,133,199,0.3)" } : { color: "#4B5563" }}>
-                    <div className={`w-4 h-4 rounded overflow-hidden shrink-0 ${bg ? "bg-white p-0.5" : ""}`}>
-                      <Image src={icon} alt={label} width={16} height={16} className="w-full h-full object-cover" />
-                    </div>
-                    {label}
+                {(["facebook", "instagram", "snapchat", "meta"] as const).map((p, i) => (
+                  <div
+                    key={p}
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[10px] font-semibold cursor-pointer transition-all capitalize"
+                    style={i === 0
+                      ? { background: "rgba(66,133,199,0.2)", color: "#60A5FA", border: "1px solid rgba(66,133,199,0.3)" }
+                      : { color: "#4B5563" }
+                    }
+                  >
+                    <PlatformIcon platform={p} size={16} rounded="rounded-md" />
+                    {p.charAt(0).toUpperCase() + p.slice(1)}
                   </div>
                 ))}
               </div>
@@ -185,22 +168,16 @@ export function HeroSection() {
                 </div>
               </div>
 
-              {/* Platform breakdown with real icons */}
+              {/* Platform breakdown */}
               <div className="px-5 pb-5 pt-1 grid grid-cols-3 gap-3">
-                {[
-                  { name: "Meta", icon: "/icons/meta.png", pct: 42, color: "#1877F2", bg: true },
-                  { name: "Google", pct: 35, color: "#EA4335", letter: "G" },
-                  { name: "Snapchat", icon: "/icons/snapchat.jpeg", pct: 23, color: "#FFFC00" },
-                ].map(({ name, icon, pct, color, bg, letter }) => (
+                {([
+                  { name: "Meta", platform: "meta" as const, pct: 42, color: "#1877F2" },
+                  { name: "Google", platform: "google" as const, pct: 35, color: "#EA4335" },
+                  { name: "Snapchat", platform: "snapchat" as const, pct: 23, color: "#FFFC00" },
+                ]).map(({ name, platform, pct, color }) => (
                   <div key={name} className="rounded-xl p-3" style={{ background: "rgba(255,255,255,0.04)" }}>
                     <div className="flex items-center gap-1.5 mb-2">
-                      {icon ? (
-                        <div className={`w-5 h-5 rounded overflow-hidden ${bg ? "bg-white p-0.5" : ""}`}>
-                          <Image src={icon} alt={name} width={20} height={20} className="w-full h-full object-cover" />
-                        </div>
-                      ) : (
-                        <div className="w-5 h-5 rounded-full flex items-center justify-center text-[9px] font-black bg-white" style={{ color }}>{letter}</div>
-                      )}
+                      <PlatformIcon platform={platform} size={20} rounded="rounded-lg" />
                       <p className="text-[9px] text-gray-500">{name}</p>
                     </div>
                     <div className="h-1 rounded-full bg-gray-800 mb-1">

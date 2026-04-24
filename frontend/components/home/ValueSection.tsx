@@ -1,5 +1,5 @@
-import Image from "next/image";
 import Link from "next/link";
+import { PlatformIcon } from "@/components/PlatformIcon";
 
 const features = [
   {
@@ -44,10 +44,17 @@ const features = [
   },
 ];
 
+const platformLogos: Array<{ platform: "facebook" | "instagram" | "snapchat" | "meta" | "google"; label: string }> = [
+  { platform: "facebook", label: "Facebook Ads" },
+  { platform: "instagram", label: "Instagram Ads" },
+  { platform: "snapchat", label: "Snapchat Ads" },
+  { platform: "meta", label: "Meta Ads" },
+  { platform: "google", label: "Google Ads" },
+];
+
 export function ValueSection() {
   return (
     <section className="py-28 px-6 relative overflow-hidden" style={{ background: "#080F1E" }}>
-      {/* Subtle mesh */}
       <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
         <div className="absolute top-0 right-0 w-[500px] h-[500px] rounded-full opacity-10" style={{ background: "radial-gradient(circle, #4285C7 0%, transparent 65%)", transform: "translate(30%,-30%)" }} />
         <div className="absolute bottom-0 left-0 w-[400px] h-[400px] rounded-full opacity-08" style={{ background: "radial-gradient(circle, #C13A2A 0%, transparent 65%)", transform: "translate(-30%,30%)" }} />
@@ -55,8 +62,6 @@ export function ValueSection() {
 
       <div className="max-w-7xl mx-auto relative">
         <div className="grid lg:grid-cols-2 gap-16 items-center">
-
-          {/* Left */}
           <div>
             <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full mb-7" style={{ background: "rgba(193,58,42,0.1)", border: "1px solid rgba(193,58,42,0.25)" }}>
               <span className="text-xs font-semibold tracking-widest uppercase" style={{ color: "#F87171" }}>Why WorldDigital.ai</span>
@@ -76,20 +81,13 @@ export function ValueSection() {
               style={{ background: "linear-gradient(135deg, #4285C7, #C13A2A)", boxShadow: "0 8px 32px rgba(66,133,199,0.3)" }}
             >
               Get Started Free
-              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
-              </svg>
+              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}><path strokeLinecap="round" strokeLinejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" /></svg>
             </Link>
           </div>
 
-          {/* Right — feature grid */}
           <div className="grid grid-cols-2 gap-4">
             {features.map(({ icon, title, desc, color }) => (
-              <div
-                key={title}
-                className="group rounded-2xl p-6 relative overflow-hidden hover:-translate-y-0.5 transition-transform duration-200"
-                style={{ background: "rgba(255,255,255,0.03)", border: `1px solid ${color}15` }}
-              >
+              <div key={title} className="group rounded-2xl p-6 relative overflow-hidden hover:-translate-y-0.5 transition-transform duration-200" style={{ background: "rgba(255,255,255,0.03)", border: `1px solid ${color}15` }}>
                 <div className="absolute top-0 inset-x-0 h-px" style={{ background: `linear-gradient(to right, transparent, ${color}50, transparent)` }} />
                 <div className="w-10 h-10 rounded-xl flex items-center justify-center mb-4" style={{ background: `${color}12`, color }}>
                   {icon}
@@ -105,25 +103,12 @@ export function ValueSection() {
         <div className="mt-20 pt-10 border-t border-white/5">
           <p className="text-center text-xs text-gray-600 font-medium tracking-widest uppercase mb-8">Runs natively on every major platform</p>
           <div className="flex flex-wrap items-center justify-center gap-6">
-            {[
-              { src: "/icons/facebook.png", label: "Facebook Ads" },
-              { src: "/icons/instagram.webp", label: "Instagram Ads" },
-              { src: "/icons/snapchat.jpeg", label: "Snapchat Ads" },
-              { src: "/icons/meta.png", label: "Meta Ads", bg: true },
-            ].map(({ src, label, bg }) => (
+            {platformLogos.map(({ platform, label }) => (
               <div key={label} className="flex items-center gap-2.5 opacity-50 hover:opacity-100 transition-opacity">
-                <div className={`w-8 h-8 rounded-xl overflow-hidden ${bg ? "bg-white p-1.5" : ""}`}>
-                  <Image src={src} alt={label} width={32} height={32} className="w-full h-full object-cover" />
-                </div>
+                <PlatformIcon platform={platform} size={32} rounded="rounded-xl" />
                 <span className="text-sm text-gray-400 font-medium">{label}</span>
               </div>
             ))}
-            <div className="flex items-center gap-2.5 opacity-50 hover:opacity-100 transition-opacity">
-              <div className="w-8 h-8 rounded-xl bg-white flex items-center justify-center">
-                <span className="text-base font-black text-red-500">G</span>
-              </div>
-              <span className="text-sm text-gray-400 font-medium">Google Ads</span>
-            </div>
           </div>
         </div>
       </div>

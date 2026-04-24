@@ -1,19 +1,32 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import Image from "next/image";
+import { PlatformIcon } from "@/components/PlatformIcon";
 
 export const metadata: Metadata = {
   title: "Services — WorldDigital.ai",
   description: "AI-powered digital marketing services across Meta, Google, and Snapchat. Automated ad generation, campaign management, and real-time analytics for SMBs.",
 };
 
-const platforms = [
+type PlatformKey = "facebook" | "instagram" | "snapchat" | "meta" | "google";
+
+const platforms: Array<{
+  name: string;
+  subtitle: string;
+  platform: PlatformKey;
+  secondaryPlatforms: PlatformKey[];
+  glow: string;
+  description: string;
+  features: { title: string; desc: string }[];
+  price: string;
+  href: string;
+  featured?: boolean;
+  accent: string;
+}> = [
   {
     name: "Meta Ads",
     subtitle: "Facebook & Instagram",
-    imgSrc: "/icons/meta.png",
-    imgBg: true,
-    secondaryIcons: ["/icons/facebook.png", "/icons/instagram.webp"],
+    platform: "meta",
+    secondaryPlatforms: ["facebook", "instagram"],
     glow: "#1877F2",
     description: "Reach billions on the world's largest social network. AI generates compelling copy and visuals, builds lookalike audiences from your best customers, and auto-optimizes for conversions.",
     features: [
@@ -29,9 +42,8 @@ const platforms = [
   {
     name: "Google Ads",
     subtitle: "Search, Display & Performance Max",
-    imgSrc: null,
-    imgBg: false,
-    secondaryIcons: [],
+    platform: "google",
+    secondaryPlatforms: [],
     glow: "#EA4335",
     description: "Capture buyers at the exact moment they search for what you sell. AI writes search ads, selects the best keywords, manages bids, and runs Performance Max campaigns automatically.",
     features: [
@@ -48,9 +60,8 @@ const platforms = [
   {
     name: "Snapchat Ads",
     subtitle: "Story & Snap Ads",
-    imgSrc: "/icons/snapchat.jpeg",
-    imgBg: false,
-    secondaryIcons: [],
+    platform: "snapchat",
+    secondaryPlatforms: [],
     glow: "#FFFC00",
     description: "Connect with Gen Z and Millennials where they live. AI crafts Story and Snap ad concepts optimized for vertical video and quick engagement, with precise age and interest targeting.",
     features: [
@@ -136,21 +147,17 @@ export default function ServicesPage() {
             One platform. Three major ad networks. Automated creative, targeting, bidding, and reporting — powered by AI.
           </p>
 
-          {/* Platform icon row */}
+          {/* Platform icon row — all 5, properly rendered */}
           <div className="flex items-center justify-center gap-4 mb-10">
-            {[
-              { src: "/icons/facebook.png", alt: "Facebook" },
-              { src: "/icons/instagram.webp", alt: "Instagram" },
-              { src: "/icons/snapchat.jpeg", alt: "Snapchat" },
-              { src: "/icons/meta.png", alt: "Meta", bg: true },
-            ].map(({ src, alt, bg }) => (
-              <div key={alt} className={`w-12 h-12 rounded-2xl overflow-hidden shadow-xl ${bg ? "bg-white p-1.5" : ""}`} style={{ boxShadow: "0 0 20px rgba(66,133,199,0.25)" }}>
-                <Image src={src} alt={alt} width={48} height={48} className="w-full h-full object-cover" />
-              </div>
+            {(["facebook", "instagram", "snapchat", "meta", "google"] as const).map((p) => (
+              <PlatformIcon
+                key={p}
+                platform={p}
+                size={52}
+                rounded="rounded-2xl"
+                style={{ boxShadow: "0 0 22px rgba(66,133,199,0.3)" }}
+              />
             ))}
-            <div className="w-12 h-12 rounded-2xl bg-white flex items-center justify-center shadow-xl">
-              <span className="text-2xl font-black text-red-500">G</span>
-            </div>
           </div>
 
           <Link
@@ -167,7 +174,7 @@ export default function ServicesPage() {
       </section>
 
       {/* Platform deep-dives */}
-      {platforms.map(({ name, subtitle, imgSrc, imgBg, secondaryIcons, glow, description, features, price, href, featured, accent }, i) => (
+      {platforms.map(({ name, subtitle, platform, secondaryPlatforms, glow, description, features, price, href, featured, accent }, i) => (
         <section key={name} className="py-24 px-6 relative overflow-hidden" style={{ background: i % 2 === 0 ? "#080F1E" : "#050D1A" }}>
           <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
             <div className="absolute" style={{ top: "50%", left: i % 2 === 0 ? "70%" : "15%", width: "400px", height: "400px", borderRadius: "50%", transform: "translate(-50%,-50%)", background: `radial-gradient(circle, ${glow}10 0%, transparent 60%)` }} />
@@ -175,22 +182,23 @@ export default function ServicesPage() {
           <div className="max-w-7xl mx-auto grid lg:grid-cols-2 gap-16 items-center relative">
             <div className={i % 2 === 1 ? "lg:order-2" : ""}>
               {/* Platform icon + name */}
-              <div className="flex items-center gap-4 mb-7">
-                {imgSrc ? (
-                  <div className={`w-16 h-16 rounded-2xl overflow-hidden shadow-2xl ${imgBg ? "bg-white p-2" : ""}`} style={{ boxShadow: `0 0 30px ${glow}40` }}>
-                    <Image src={imgSrc} alt={name} width={64} height={64} className="w-full h-full object-cover" />
-                  </div>
-                ) : (
-                  <div className="w-16 h-16 rounded-2xl bg-white flex items-center justify-center shadow-2xl" style={{ boxShadow: `0 0 30px ${glow}40` }}>
-                    <span className="text-3xl font-black" style={{ color: glow }}>G</span>
-                  </div>
-                )}
-                {secondaryIcons.map((src) => (
-                  <div key={src} className="w-9 h-9 rounded-xl overflow-hidden shadow-lg -ml-2" style={{ boxShadow: `0 0 12px ${glow}30` }}>
-                    <Image src={src} alt="" width={36} height={36} className="w-full h-full object-cover" />
-                  </div>
+              <div className="flex items-center gap-3 mb-7 flex-wrap">
+                <PlatformIcon
+                  platform={platform}
+                  size={64}
+                  rounded="rounded-2xl"
+                  style={{ boxShadow: `0 0 30px ${glow}50` }}
+                />
+                {secondaryPlatforms.map((sp) => (
+                  <PlatformIcon
+                    key={sp}
+                    platform={sp}
+                    size={36}
+                    rounded="rounded-xl"
+                    style={{ boxShadow: `0 0 12px ${glow}30`, marginLeft: -8 }}
+                  />
                 ))}
-                <div>
+                <div className="ml-1">
                   <h2 className="text-2xl font-black text-white">{name}</h2>
                   <p className="text-sm text-gray-500">{subtitle}</p>
                 </div>
@@ -234,13 +242,7 @@ export default function ServicesPage() {
               <div className="rounded-2xl overflow-hidden" style={{ background: "rgba(10,22,40,0.95)", border: `1px solid ${glow}15`, backdropFilter: "blur(20px)" }}>
                 <div className="flex items-center justify-between px-5 py-3" style={{ borderBottom: "1px solid rgba(255,255,255,0.05)" }}>
                   <div className="flex items-center gap-2">
-                    {imgSrc ? (
-                      <div className={`w-6 h-6 rounded overflow-hidden ${imgBg ? "bg-white p-0.5" : ""}`}>
-                        <Image src={imgSrc} alt={name} width={24} height={24} className="w-full h-full object-cover" />
-                      </div>
-                    ) : (
-                      <div className="w-6 h-6 rounded bg-white flex items-center justify-center text-[10px] font-black" style={{ color: glow }}>G</div>
-                    )}
+                    <PlatformIcon platform={platform} size={24} rounded="rounded-md" />
                     <span className="text-xs font-semibold text-gray-400">{name} Campaign Overview</span>
                   </div>
                   <div className="flex items-center gap-1.5">
@@ -266,8 +268,8 @@ export default function ServicesPage() {
                           <stop offset="100%" stopColor={glow} stopOpacity="0" />
                         </linearGradient>
                       </defs>
-                      <path d={`M0,80 Q40,60 80,65 Q120,70 160,40 Q200,15 240,28 Q270,36 300,12 L300,96 L0,96 Z`} fill={`url(#g${i})`} />
-                      <path d={`M0,80 Q40,60 80,65 Q120,70 160,40 Q200,15 240,28 Q270,36 300,12`} fill="none" stroke={glow} strokeWidth="2" />
+                      <path d="M0,80 Q40,60 80,65 Q120,70 160,40 Q200,15 240,28 Q270,36 300,12 L300,96 L0,96 Z" fill={`url(#g${i})`} />
+                      <path d="M0,80 Q40,60 80,65 Q120,70 160,40 Q200,15 240,28 Q270,36 300,12" fill="none" stroke={glow} strokeWidth="2" />
                     </svg>
                   </div>
                   <div className="mt-3 p-3 rounded-xl" style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.04)" }}>
