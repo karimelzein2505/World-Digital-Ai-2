@@ -12,9 +12,9 @@ WorldDigital AI is a production-grade digital marketing SaaS platform that autom
 /
 ├── frontend/                    # Next.js 16 + Tailwind v4 (served at port 5000)
 │   ├── app/                     # App Router pages
-│   │   ├── page.tsx             # Home — 5 light sections: AboutHero, Campaigns, HomePlans, Growth, SimpleSteps
-│   │   ├── about/page.tsx       # About — 6 light sections: Hero, Story, Different, Process, Promotions, Team
-│   │   ├── services/page.tsx    # Services — light hero + 4 service cards + pricing section
+│   │   ├── page.tsx             # Home — 10 premium sections: PremiumHero (product mockup), TrustStrip, ProblemSolution, HowItWorks, ProductShowcase, PlatformCoverage, PremiumPlans, AnalyticsShowcase, SocialProof, FinalCta
+│   │   ├── about/page.tsx       # About — Premium: Hero, Story (stats), Differentiators (6 cards), Values, Process (timeline), CTA
+│   │   ├── services/page.tsx    # Services — Premium: Hero, 7 service cards, Platform breakdown (4), CTA
 │   │   ├── career/page.tsx      # Job listings + application form
 │   │   ├── blog/page.tsx        # Blog index + newsletter
 │   │   ├── help/page.tsx        # FAQ accordion + search + support CTA
@@ -27,11 +27,13 @@ WorldDigital AI is a production-grade digital marketing SaaS platform that autom
 │   │   ├── terms-and-conditions/page.tsx
 │   │   └── cookies-policy/page.tsx
 │   ├── components/
-│   │   ├── Navbar.tsx           # Auth-aware: Login+Subscribe (guest) / Dashboard+SignOut (user)
-│   │   ├── Footer.tsx           # Light blue #D6E9F5, 7 social icons, two-column links
+│   │   ├── Navbar.tsx           # Premium sticky: Home|Services|Pricing|About|Blog|Help | LogIn | Start Free
+│   │   ├── Footer.tsx           # Premium white: 4-column (brand+social, company, support, CTA)
 │   │   ├── blog/NewsletterForm.tsx
-│   │   └── home/                # HeroSection, ValueSection, ServicesSection,
-│   │                            # HowItWorksSection, SocialProofSection, CtaBanner
+│   │   └── home/                # 10 premium sections — PremiumHeroSection (CSS product mockup), TrustStripSection,
+│   │                            # ProblemSolutionSection, PremiumHowItWorksSection, ProductShowcaseSection,
+│   │                            # PlatformCoverageSection, PremiumHomePlansSection, AnalyticsShowcaseSection,
+│   │                            # PremiumSocialProofSection, FinalCtaSection
 │   ├── context/
 │   │   └── AuthContext.tsx      # JWT auth state: user, login, signup, logout, refresh
 │   ├── lib/
