@@ -1,10 +1,20 @@
 import { Router, type IRouter } from "express";
-import healthRouter from "./health";
-import authRouter from "./auth";
+import healthRouter from "./health.js";
+import authRouter from "./auth.js";
+import adGenerateRouter from "./adGenerate.js";
+import stripeRouter from "./stripe.js";
+import uploadRouter from "./upload.js";
+import healthIntegrationsRouter from "./healthIntegrations.js";
+import careerRouter from "./career.js";
 
 const router: IRouter = Router();
 
 router.use(healthRouter);
 router.use(authRouter);
+router.use(adGenerateRouter);
+router.use(stripeRouter);
+router.use(uploadRouter);
+router.use(healthIntegrationsRouter);
+router.use(careerRouter);
 
 export default router;

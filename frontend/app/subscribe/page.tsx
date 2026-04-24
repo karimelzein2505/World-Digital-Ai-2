@@ -1,18 +1,17 @@
-import type { Metadata } from "next";
-import Link from "next/link";
+"use client";
 
-export const metadata: Metadata = {
-  title: "Plans & Packages",
-  description:
-    "Choose your AI-powered marketing plan. Snapchat Ads, Meta Ads, Google Ads, or all platforms combined — simple transparent pricing for every business.",
-};
+import { useState, useEffect } from "react";
+import Link from "next/link";
+import { useAuth } from "@/context/AuthContext";
+import { api } from "@/lib/api";
 
 const plans = [
   {
-    id: "snapchat",
+    id: "snapchat-monthly" as const,
     name: "Snapchat Ads",
     subtitle: "Snapchat Ads",
-    price: 350,
+    displayMonthly: 350,
+    displayYearly: 3500,
     icon: "👻",
     iconBg: "#FFFC00",
     includes: [
@@ -24,10 +23,11 @@ const plans = [
     ],
   },
   {
-    id: "meta",
+    id: "meta-monthly" as const,
     name: "Meta Ads",
     subtitle: "Meta Ads",
-    price: 350,
+    displayMonthly: 350,
+    displayYearly: 3500,
     icon: "𝕄",
     iconBg: "#1877F2",
     iconColor: "white",
@@ -41,10 +41,11 @@ const plans = [
     ],
   },
   {
-    id: "google",
+    id: "google-monthly" as const,
     name: "Google Ads",
     subtitle: "Google Ads",
-    price: 350,
+    displayMonthly: 350,
+    displayYearly: 3500,
     icon: "G",
     iconBg: "white",
     iconColor: "#EA4335",
@@ -59,10 +60,11 @@ const plans = [
     ],
   },
   {
-    id: "all",
+    id: "all-monthly" as const,
     name: "Google + Meta + Snapchat",
     subtitle: "All Platforms",
-    price: 700,
+    displayMonthly: 700,
+    displayYearly: 7000,
     icon: "🌐",
     iconBg: "linear-gradient(135deg, #4285C7, #C13A2A)",
     badge: "Best Value",
@@ -77,10 +79,38 @@ const plans = [
   },
 ];
 
+const yearlyPlanMap: Record<string, string> = {
+  "snapchat-monthly": "snapchat-yearly",
+  "meta-monthly": "meta-yearly",
+  "google-monthly": "google-yearly",
+  "all-monthly": "all-yearly",
+};
+
 export default function SubscribePage() {
+  const { user } = useAuth();
+  const [isYearly, setIsYearly] = useState(false);
+  const [loadingPlan, setLoadingPlan] = useState<string | null>(null);
+
+  const handleChoosePlan = async (planId: string) => {
+    if (!user) {
+      window.location.href = `/signup?next=/subscribe`;
+      return;
+    }
+
+    const actualPlan = isYearly && yearlyPlanMap[planId] ? yearlyPlanMap[planId] : planId;
+    setLoadingPlan(planId);
+
+    const res = await api.stripe.checkout(actualPlan);
+    if (res.ok && res.data.url) {
+      window.location.href = res.data.url;
+    } else {
+      alert(res.error || "Could not start checkout. Please try again.");
+      setLoadingPlan(null);
+    }
+  };
+
   return (
     <>
-      {/* Hero */}
       <section
         className="pt-24 pb-10 px-6 text-center"
         style={{ background: "linear-gradient(160deg, #FDE8E2 0%, #E8F4FD 100%)" }}
@@ -94,41 +124,30 @@ export default function SubscribePage() {
             Choose a plan that fits your business needs and start growing with AI-powered marketing.
           </p>
 
-          {/* Monthly / Yearly toggle */}
-          <div
-            className="inline-flex items-center gap-1 p-1 rounded-full mb-8"
-            style={{ background: "rgba(0,0,0,0.06)" }}
-          >
-            <span
-              className="px-5 py-2 rounded-full text-sm font-semibold text-white"
-              style={{ background: "linear-gradient(to right, #4285C7, #C13A2A)" }}
+          <div className="inline-flex items-center gap-1 p-1 rounded-full mb-8" style={{ background: "rgba(0,0,0,0.06)" }}>
+            <button
+              onClick={() => setIsYearly(false)}
+              className="px-5 py-2 rounded-full text-sm font-semibold transition-all"
+              style={!isYearly ? { background: "linear-gradient(to right, #4285C7, #C13A2A)", color: "white" } : { color: "#6b7280" }}
             >
               Monthly
-            </span>
-            <span className="px-5 py-2 rounded-full text-sm font-medium text-gray-500 cursor-pointer hover:text-gray-700 transition-colors">
-              Yearly
-            </span>
+            </button>
+            <button
+              onClick={() => setIsYearly(true)}
+              className="px-5 py-2 rounded-full text-sm font-semibold transition-all"
+              style={isYearly ? { background: "linear-gradient(to right, #4285C7, #C13A2A)", color: "white" } : { color: "#6b7280" }}
+            >
+              Yearly <span className="text-xs opacity-75">(Save 17%)</span>
+            </button>
           </div>
         </div>
       </section>
 
-      {/* Video embed placeholder */}
       <section className="px-6 pb-2" style={{ background: "#E8F4FD" }}>
         <div className="max-w-lg mx-auto">
-          <div
-            className="rounded-2xl overflow-hidden flex items-center justify-center"
-            style={{
-              background: "#1a1a1a",
-              aspectRatio: "16/9",
-              border: "1px solid rgba(0,0,0,0.1)",
-            }}
-          >
-            {/* Video player UI mockup */}
+          <div className="rounded-2xl overflow-hidden flex items-center justify-center" style={{ background: "#1a1a1a", aspectRatio: "16/9" }}>
             <div className="flex flex-col items-center gap-3 text-white">
-              <div
-                className="w-16 h-16 rounded-full flex items-center justify-center cursor-pointer hover:scale-105 transition-transform"
-                style={{ background: "rgba(255,255,255,0.15)", border: "2px solid white" }}
-              >
+              <div className="w-16 h-16 rounded-full flex items-center justify-center cursor-pointer hover:scale-105 transition-transform" style={{ background: "rgba(255,255,255,0.15)", border: "2px solid white" }}>
                 <svg className="w-7 h-7 ml-1" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                   <path d="M8 5v14l11-7z" />
                 </svg>
@@ -139,92 +158,75 @@ export default function SubscribePage() {
         </div>
       </section>
 
-      {/* Plans */}
       <section className="py-12 px-6" style={{ background: "#E8F4FD" }}>
         <div className="max-w-lg mx-auto space-y-5">
-          {/* Loading state fidelity */}
-          <div className="flex items-center justify-center gap-2 mb-6">
-            <span
-              className="w-3 h-3 rounded-full border-2 border-gray-300 inline-block"
-              style={{ borderTopColor: "#C13A2A", animation: "spin 0.8s linear infinite" }}
-              aria-hidden="true"
-            />
-            <span className="text-sm text-gray-500">Loading Plans...</span>
-          </div>
+          {plans.map(({ id, name, subtitle, displayMonthly, displayYearly, icon, iconBg, iconColor, iconBorder, badge, includes }) => {
+            const displayPrice = isYearly ? Math.round(displayYearly / 12) : displayMonthly;
+            const isLoading = loadingPlan === id;
 
-          {plans.map(({ id, name, subtitle, price, icon, iconBg, iconColor, iconBorder, badge, includes }) => (
-            <div key={id} className="plan-card relative">
-              {badge && (
-                <div className="absolute -top-3.5 left-1/2 -translate-x-1/2">
-                  <span
-                    className="text-white text-xs font-bold px-4 py-1.5 rounded-full whitespace-nowrap"
-                    style={{ background: "linear-gradient(to right, #4285C7, #C13A2A)" }}
-                  >
-                    {badge}
-                  </span>
+            return (
+              <div key={id} className="plan-card relative">
+                {badge && (
+                  <div className="absolute -top-3.5 left-1/2 -translate-x-1/2">
+                    <span className="text-white text-xs font-bold px-4 py-1.5 rounded-full whitespace-nowrap" style={{ background: "linear-gradient(to right, #4285C7, #C13A2A)" }}>
+                      {badge}
+                    </span>
+                  </div>
+                )}
+
+                <div className="flex items-center gap-3 mb-4">
+                  <div className="w-12 h-12 rounded-full flex items-center justify-center text-lg font-black shrink-0" style={{ background: iconBg, color: iconColor || "#1a1a1a", border: iconBorder }}>
+                    {icon}
+                  </div>
+                  <div>
+                    <h2 className="font-bold text-gray-900 text-base">{name}</h2>
+                    <p className="text-sm text-gray-500">{subtitle}</p>
+                  </div>
                 </div>
-              )}
 
-              {/* Header */}
-              <div className="flex items-center gap-3 mb-4">
-                <div
-                  className="w-12 h-12 rounded-full flex items-center justify-center text-lg font-black shrink-0"
-                  style={{
-                    background: iconBg,
-                    color: iconColor || "#1a1a1a",
-                    border: iconBorder,
-                  }}
+                <div className="mb-5">
+                  <div className="flex items-end gap-1">
+                    <span className="text-4xl font-black text-gray-900">${displayPrice}</span>
+                    <span className="text-gray-500 text-sm mb-1.5">/month{isYearly ? " (billed yearly)" : ""}</span>
+                  </div>
+                </div>
+
+                <div className="mb-6">
+                  <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">What&apos;s Included</p>
+                  <ul className="space-y-2.5">
+                    {includes.map((item) => (
+                      <li key={item} className="flex items-start gap-2.5">
+                        <svg className="w-4 h-4 shrink-0 mt-0.5" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                          <circle cx="8" cy="8" r="7.5" stroke="#C13A2A" strokeWidth="1" />
+                          <path d="M5 8.5l2 2 4-4" stroke="#C13A2A" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                        </svg>
+                        <span className="text-sm text-gray-700">{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <button
+                  onClick={() => handleChoosePlan(id)}
+                  disabled={isLoading || (loadingPlan !== null && !isLoading)}
+                  className="w-full py-3.5 rounded-full font-bold text-sm text-white flex items-center justify-center transition-all hover:opacity-90 disabled:opacity-60 disabled:cursor-not-allowed"
+                  style={{ background: "linear-gradient(to right, #4285C7, #C13A2A)" }}
                 >
-                  {icon}
-                </div>
-                <div>
-                  <h2 className="font-bold text-gray-900 text-base">{name}</h2>
-                  <p className="text-sm text-gray-500">{subtitle}</p>
-                </div>
-              </div>
-
-              {/* Price */}
-              <div className="mb-5">
-                <div className="flex items-end gap-1">
-                  <span className="text-4xl font-black text-gray-900">${price}</span>
-                  <span className="text-gray-500 text-sm mb-1.5">/month</span>
-                </div>
-              </div>
-
-              {/* What's included */}
-              <div className="mb-6">
-                <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">
-                  What&apos;s Included
-                </p>
-                <ul className="space-y-2.5">
-                  {includes.map((item) => (
-                    <li key={item} className="flex items-start gap-2.5">
-                      <svg className="w-4 h-4 shrink-0 mt-0.5" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                        <circle cx="8" cy="8" r="7.5" stroke="#C13A2A" strokeWidth="1" />
-                        <path d="M5 8.5l2 2 4-4" stroke="#C13A2A" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                  {isLoading ? (
+                    <span className="flex items-center gap-2">
+                      <svg className="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24" aria-hidden="true">
+                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
                       </svg>
-                      <span className="text-sm text-gray-700">{item}</span>
-                    </li>
-                  ))}
-                </ul>
+                      Processing...
+                    </span>
+                  ) : user ? "Choose Plan" : "Sign Up & Subscribe"}
+                </button>
               </div>
-
-              {/* CTA */}
-              <Link
-                href="/login"
-                className="w-full py-3.5 rounded-full font-bold text-sm text-white flex items-center justify-center transition-all hover:opacity-90"
-                style={{ background: "linear-gradient(to right, #4285C7, #C13A2A)" }}
-              >
-                Choose Plan
-              </Link>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </section>
-
-      <style>{`
-        @keyframes spin { to { transform: rotate(360deg); } }
-      `}</style>
     </>
   );
 }

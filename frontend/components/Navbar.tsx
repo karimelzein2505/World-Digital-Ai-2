@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useAuth } from "@/context/AuthContext";
 
 const navLinks = [
   { href: "/", label: "Home" },
@@ -28,6 +29,7 @@ export function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
   const pathname = usePathname();
+  const { user, logout } = useAuth();
 
   useEffect(() => {
     const handler = () => setIsScrolled(window.scrollY > 8);
@@ -94,24 +96,34 @@ export function Navbar() {
 
           {/* Desktop CTA */}
           <div className="hidden md:flex items-center gap-3">
-            <Link
-              href="/login"
-              className="px-5 py-2 text-sm font-medium text-gray-700 hover:text-gray-900 transition-colors"
-            >
-              Login
-            </Link>
-            <Link href="/subscribe" className="btn-primary text-sm py-2.5 px-6">
-              Subscribe Now
-            </Link>
+            {user ? (
+              <>
+                <Link href="/dashboard" className="px-5 py-2 text-sm font-medium text-gray-700 hover:text-gray-900 transition-colors">
+                  Dashboard
+                </Link>
+                <button onClick={logout} className="btn-primary text-sm py-2.5 px-6">
+                  Sign Out
+                </button>
+              </>
+            ) : (
+              <>
+                <Link href="/login" className="px-5 py-2 text-sm font-medium text-gray-700 hover:text-gray-900 transition-colors">
+                  Login
+                </Link>
+                <Link href="/subscribe" className="btn-primary text-sm py-2.5 px-6">
+                  Subscribe Now
+                </Link>
+              </>
+            )}
           </div>
 
-          {/* Mobile: Log In + hamburger */}
+          {/* Mobile: CTA + hamburger */}
           <div className="md:hidden flex items-center gap-2">
             <Link
-              href="/login"
+              href={user ? "/dashboard" : "/login"}
               className="btn-primary text-xs py-2 px-4"
             >
-              Log In
+              {user ? "Dashboard" : "Log In"}
             </Link>
             <button
               className="flex flex-col items-center justify-center w-9 h-9 rounded-lg gap-1.5 hover:bg-black/5 transition-colors"
@@ -175,12 +187,25 @@ export function Navbar() {
 
           {/* Bottom CTAs */}
           <div className="px-4 pb-8 pt-4 flex flex-col gap-3" style={{ borderTop: "1px solid #f0f0f0" }}>
-            <Link href="/login" className="btn-outline w-full justify-center py-3.5" onClick={() => setIsMobileOpen(false)}>
-              Login
-            </Link>
-            <Link href="/subscribe" className="btn-primary w-full justify-center py-3.5" onClick={() => setIsMobileOpen(false)}>
-              Subscribe Now
-            </Link>
+            {user ? (
+              <>
+                <Link href="/dashboard" className="btn-outline w-full justify-center py-3.5" onClick={() => setIsMobileOpen(false)}>
+                  Dashboard
+                </Link>
+                <button onClick={logout} className="btn-primary w-full justify-center py-3.5">
+                  Sign Out
+                </button>
+              </>
+            ) : (
+              <>
+                <Link href="/login" className="btn-outline w-full justify-center py-3.5" onClick={() => setIsMobileOpen(false)}>
+                  Login
+                </Link>
+                <Link href="/subscribe" className="btn-primary w-full justify-center py-3.5" onClick={() => setIsMobileOpen(false)}>
+                  Subscribe Now
+                </Link>
+              </>
+            )}
           </div>
         </div>
       )}

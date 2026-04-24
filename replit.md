@@ -2,7 +2,7 @@
 
 ## What This Is
 
-WorldDigital AI is a production-grade digital marketing SaaS platform that automates Google Ads, Meta Ads, and Snapchat Ads for SMBs. It is built as a full-stack monorepo with a Next.js frontend and an Express/TypeScript API (with a compiled Drogon C++ API for production).
+WorldDigital AI is a production-grade digital marketing SaaS platform that automates Google Ads, Meta Ads, and Snapchat Ads for SMBs. Businesses subscribe, provide their logo and business info, and the platform generates AI-powered ad creatives and launches campaigns across all three platforms.
 
 ---
 
@@ -12,46 +12,60 @@ WorldDigital AI is a production-grade digital marketing SaaS platform that autom
 /
 ├── frontend/                    # Next.js 16 + Tailwind v4 (served at port 5000)
 │   ├── app/                     # App Router pages
-│   │   ├── page.tsx             # Home — light theme, HeroSection + all home components
-│   │   ├── about/page.tsx       # Light — pink hero, Our Story, 6 feature cards
-│   │   ├── services/page.tsx    # Light — Google/Meta/Snapchat service cards
-│   │   ├── career/page.tsx      # Light client — perks, open roles, application form
-│   │   ├── blog/page.tsx        # Light — featured post card + post list + newsletter
-│   │   ├── help/page.tsx        # Light — search, FAQ accordion sections
-│   │   ├── subscribe/page.tsx   # Light — video + 4 plan cards (Snapchat/Meta/Google $350, All $700)
-│   │   ├── login/page.tsx       # Light client — eye toggle, keep-me-logged-in, gradient btn
-│   │   ├── privacy-policy/page.tsx   # Light — legal page
-│   │   ├── terms-and-conditions/page.tsx  # Light — legal page
-│   │   └── cookies-policy/page.tsx   # Light — cookie type cards
+│   │   ├── page.tsx             # Home — hero, values, services, how-it-works
+│   │   ├── about/page.tsx       # Company story, mission, team
+│   │   ├── services/page.tsx    # Service catalog (Ads, Content, Creatives)
+│   │   ├── career/page.tsx      # Job listings + application form
+│   │   ├── blog/page.tsx        # Blog index + newsletter
+│   │   ├── help/page.tsx        # FAQ accordion + search + support CTA
+│   │   ├── subscribe/page.tsx   # Pricing: Snapchat/Meta/Google $350/mo, All $700/mo
+│   │   ├── login/page.tsx       # JWT login form — wired to API
+│   │   ├── signup/page.tsx      # JWT signup form — wired to API
+│   │   ├── dashboard/page.tsx   # Auth-gated: subscription status, billing portal
+│   │   ├── generate/page.tsx    # Auth-gated 4-step AI ad generation wizard
+│   │   ├── privacy-policy/page.tsx
+│   │   ├── terms-and-conditions/page.tsx
+│   │   └── cookies-policy/page.tsx
 │   ├── components/
-│   │   ├── Navbar.tsx           # White glass, WDLogo SVG, mobile full-screen overlay
+│   │   ├── Navbar.tsx           # Auth-aware: Login+Subscribe (guest) / Dashboard+SignOut (user)
 │   │   ├── Footer.tsx           # Light blue #D6E9F5, 7 social icons, two-column links
-│   │   ├── blog/NewsletterForm.tsx  # Client component for blog newsletter
+│   │   ├── blog/NewsletterForm.tsx
 │   │   └── home/                # HeroSection, ValueSection, ServicesSection,
-│   │                            # HowItWorksSection (id prop), SocialProofSection, CtaBanner
+│   │                            # HowItWorksSection, SocialProofSection, CtaBanner
+│   ├── context/
+│   │   └── AuthContext.tsx      # JWT auth state: user, login, signup, logout, refresh
+│   ├── lib/
+│   │   ├── api.ts               # Typed API client (auth, stripe, adGenerate, upload)
+│   │   └── config.ts            # NEXT_PUBLIC_* env vars for frontend
 │   ├── next.config.ts
-│   ├── postcss.config.js        # @tailwindcss/postcss plugin
-│   └── app/globals.css          # Tailwind v4 CSS-first config with brand tokens
+│   ├── postcss.config.js
+│   └── app/globals.css          # Tailwind v4 CSS-first config + brand tokens
 │
 ├── artifacts/
-│   ├── worlddigitalai/          # Artifact wrapper → delegates to frontend/
-│   └── api-server/              # Express + TypeScript API (port 8080 at /api)
-│       └── src/routes/
-│           ├── health.ts        # GET /api/healthz
-│           └── auth.ts          # POST /api/v1/auth/login|logout, GET /api/v1/health
+│   ├── worlddigitalai/          # Artifact wrapper → delegates to frontend/ (port 5000)
+│   └── api-server/              # Express + TypeScript API (port 8080)
+│       └── src/
+│           ├── app.ts           # CORS, rate limit, raw body for Stripe webhook, routes
+│           ├── index.ts         # Startup: validateConfig + connectMongo + listen
+│           ├── lib/
+│           │   ├── config.ts    # Centralized env loader — all 77 vars grouped by service
+│           │   ├── mongo.ts     # MongoDB connection (graceful fail if URI invalid)
+│           │   └── jwt.ts       # JWT sign/verify helpers
+│           └── routes/
+│               ├── index.ts     # All routes wired
+│               ├── auth.ts      # POST /signup, /login, /logout, /refresh
+│               ├── adGenerate.ts# POST /ad-generate → OpenAI descriptions + DALL-E images
+│               ├── stripe.ts    # POST /checkout, /webhook, /portal; GET /subscription
+│               ├── upload.ts    # POST /upload → AWS S3 presigned URL
+│               ├── career.ts    # POST /career/apply → SendGrid email
+│               └── health.ts   # GET /healthz, GET /v1/health, GET /health/integrations
 │
 ├── backend/
-│   └── worlddigitalai-api/      # Drogon C++ API (compiled, ready for production)
-│       ├── main.cc
-│       ├── controllers/
-│       │   ├── HealthController.h/cc    # GET /api/v1/health
-│       │   └── AuthController.h/cc     # POST /api/v1/auth/login|logout|refresh
-│       ├── CMakeLists.txt       # Nix store dependency paths preconfigured
-│       ├── build.sh             # Build script
-│       └── build/worlddigitalai-api   # Compiled binary (GCC 14, C++17)
+│   └── worlddigitalai-api/      # Drogon C++ API (compiled, production target — not extended)
+│       └── build/worlddigitalai-api   # Pre-compiled binary
 │
 └── infra/
-    └── Caddyfile                # Production reverse proxy config (TLS, routing)
+    └── Caddyfile                # Production reverse proxy config
 ```
 
 ---
@@ -60,13 +74,17 @@ WorldDigital AI is a production-grade digital marketing SaaS platform that autom
 
 | Layer | Technology |
 |---|---|
-| Frontend | Next.js 16.2.4, React 19, TypeScript 6 |
+| Frontend | Next.js 16.2.4, React 19, TypeScript |
 | Styling | Tailwind CSS v4 (CSS-first config), Inter font |
-| Dev API | Express 5 + TypeScript, Zod, Drizzle ORM |
-| Prod API | Drogon 1.9.10 (C++17), jsoncpp, OSSP UUID |
-| Database | PostgreSQL + Drizzle ORM (dev), PgBouncer (prod) |
-| Cache | Redis / hiredis |
-| Proxy | Caddy 2 (TLS, reverse proxy, compression) |
+| API | Express 5 + TypeScript, Zod, pino logger |
+| Auth | JWT (access + refresh tokens), bcrypt, localStorage |
+| AI | OpenAI GPT-4o (ad descriptions), DALL-E 3 (ad images) |
+| Payments | Stripe (checkout, webhooks, customer portal) |
+| Database | MongoDB (users, subscriptions — requires valid URI) |
+| Storage | AWS S3 (logo/asset uploads via presigned URLs) |
+| Email | SendGrid (application confirmations, welcome, invoices) |
+| Security | reCAPTCHA v3, helmet, express-rate-limit, CORS |
+| Ad Platforms | Meta Ads API, Google Ads API, Snapchat Marketing API (draft-only wrappers) |
 | Monorepo | pnpm workspaces |
 
 ---
@@ -74,56 +92,69 @@ WorldDigital AI is a production-grade digital marketing SaaS platform that autom
 ## Running the Project
 
 ### Frontend (Next.js)
-The worlddigitalai workflow runs:
+Workflow `artifacts/worlddigitalai: web` runs:
 ```
 cd /home/runner/workspace/frontend && npm run dev
 ```
-Bound to port 5000 via `PORT` env var.
+Bound to `PORT` env var (5000 in dev).
 
-### API Server (Express TypeScript — development)
-The api-server workflow runs:
+### API Server (Express TypeScript)
+Workflow `artifacts/api-server: API Server` runs:
 ```
 pnpm --filter @workspace/api-server run dev
 ```
-Bound to port 8080 at path `/api`.
-
-### Drogon C++ Backend (production build)
-Pre-compiled binary at `backend/worlddigitalai-api/build/worlddigitalai-api`. To rebuild:
-```
-cd backend/worlddigitalai-api && ./build.sh Release
-```
-
----
-
-## Key Nix Store Paths (for C++ build)
-
-| Package | Path |
-|---|---|
-| Drogon 1.9.10 | `/nix/store/rjk27zblijkzpn6fcrb4lpzicmclmwcy-drogon-1.9.10` |
-| jsoncpp 1.9.6 | `/nix/store/64glrhh06kswiq95c1xfj9kmli32rnpv-jsoncpp-1.9.6` |
-| OSSP UUID 1.6.2 | `/nix/store/12n3bb8jydmpziyh22ka53gnasywqqss-libossp-uuid-1.6.2` |
-| CMake 3.31.6 | Available via Nix |
-| GCC 14.2.1 | Available via Nix |
-
----
-
-## Design System
-
-Custom Tailwind v4 tokens defined in `frontend/app/globals.css`:
-- **Brand colors**: `brand-50` → `brand-950` (indigo palette)
-- **Accent colors**: `accent-400/500/600` (emerald)
-- **Component classes**: `.btn-primary`, `.btn-secondary`, `.card`, `.card-hover`, `.badge`, `.gradient-text`, `.section-heading`, `.section-subheading`
+Bound to port 8080. Serves at `/api`.
 
 ---
 
 ## API Endpoints
 
-| Method | Path | Status |
+| Method | Path | Description |
 |---|---|---|
-| GET | `/api/healthz` | Live |
-| GET | `/api/v1/health` | Live |
-| POST | `/api/v1/auth/login` | Stub (501) |
-| POST | `/api/v1/auth/logout` | Live |
+| GET | `/api/healthz` | Quick health check |
+| GET | `/api/v1/health` | Detailed health |
+| GET | `/api/health/integrations` | Admin: integration status (requires x-admin-key) |
+| POST | `/api/v1/auth/signup` | Create account (bcrypt + JWT) |
+| POST | `/api/v1/auth/login` | Login (bcrypt verify + JWT issue) |
+| POST | `/api/v1/auth/logout` | Clear session |
+| POST | `/api/v1/auth/refresh` | Refresh access token |
+| POST | `/api/v1/ad-generate` | AI ad generation (OpenAI) — requires auth |
+| POST | `/api/v1/stripe/checkout` | Create Stripe checkout session |
+| POST | `/api/v1/stripe/webhook` | Stripe webhook handler |
+| GET  | `/api/v1/stripe/subscription` | Get subscription status — requires auth |
+| POST | `/api/v1/stripe/portal` | Create billing portal session — requires auth |
+| POST | `/api/v1/upload` | S3 presigned upload URL — requires auth |
+| POST | `/api/v1/career/apply` | Career application → SendGrid |
+
+---
+
+## Pricing Plans
+
+| Plan | Monthly | Yearly (÷12) |
+|---|---|---|
+| Snapchat Ads | $350/mo | ~$292/mo |
+| Meta Ads | $350/mo | ~$292/mo |
+| Google Ads | $350/mo | ~$292/mo |
+| All Platforms | $700/mo | ~$583/mo |
+
+---
+
+## Design System
+
+Brand tokens in `frontend/app/globals.css`:
+- **Background**: `#E8F4FD` (light blue)
+- **Primary red**: `#C13A2A`
+- **Accent blue**: `#4285C7`
+- **Gradient**: `linear-gradient(to right, #4285C7, #C13A2A)`
+- **Component classes**: `.btn-primary`, `.btn-outline`, `.plan-card`, `.eyebrow-line`
+
+---
+
+## Known Issues / Setup Required
+
+1. **MONGODB_URI** secret must be a valid `mongodb://` or `mongodb+srv://` URI. The current value is malformed — auth features will fail until fixed.
+2. **Ad platform wrappers** (Meta, Google, Snapchat) are in **draft-only mode** — real ad launches require explicit user confirmation and valid ad account credentials.
+3. **Stripe Price IDs** must be set in secrets (`STRIPE_PRICE_SNAPCHAT_MONTHLY`, etc.) — display prices are hardcoded at $350/$700, but checkout uses the Stripe Price IDs from secrets.
 
 ---
 
@@ -132,25 +163,16 @@ Custom Tailwind v4 tokens defined in `frontend/app/globals.css`:
 | Route | Description |
 |---|---|
 | `/` | Home (Hero, Value, Services, How It Works, Social Proof, CTAs) |
-| `/about` | Company mission, values, differentiators |
-| `/services` | Full service catalog (Ads, Content, Creatives, Engagement) |
-| `/subscribe` | Pricing — Starter $99, Growth $249, Scale $599/mo |
-| `/login` | Login form wired to `/api/v1/auth/login` |
-| `/career` | Job listings + interest form |
-| `/blog` | Blog index with featured post |
-| `/blog/[slug]` | Blog article template |
-| `/help` | FAQ + help search + support CTA |
-| `/privacy-policy` | Full privacy policy |
-| `/terms-and-conditions` | Full terms and conditions |
-
----
-
-## Next Steps (Phase 2)
-
-1. PostgreSQL schema: users, subscriptions, business_profiles, campaigns
-2. JWT authentication (access + refresh tokens)
-3. Stripe payment integration for subscription billing
-4. Connect real ad platform APIs (Google Ads API, Meta Marketing API, Snapchat Marketing API)
-5. Campaign automation engine (AI ad generation + bid optimization)
-6. User dashboard (campaign management, analytics, billing)
-7. Replace Express dev API with Drogon C++ in production
+| `/about` | Company mission, story, team |
+| `/services` | Full service catalog |
+| `/subscribe` | Pricing plans with Monthly/Yearly toggle |
+| `/login` | Login form |
+| `/signup` | Registration form |
+| `/dashboard` | Subscription status + billing portal (auth-gated) |
+| `/generate` | 4-step AI ad creation wizard (auth-gated) |
+| `/career` | Job listings + application form |
+| `/blog` | Blog index |
+| `/help` | FAQ + support |
+| `/privacy-policy` | Privacy policy |
+| `/terms-and-conditions` | Terms of service |
+| `/cookies-policy` | Cookie policy |

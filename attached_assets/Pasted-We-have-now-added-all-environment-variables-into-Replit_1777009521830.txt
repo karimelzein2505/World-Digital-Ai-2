@@ -1,0 +1,323 @@
+We have now added all environment variables into Replit Secrets.
+
+Your job is to audit, validate, and integrate ALL available APIs/services into the existing website safely and correctly.
+
+DO NOT rebuild the project from scratch.
+DO NOT change the stack.
+
+STACK RULES:
+- Backend must remain C++ with Drogon.
+- Frontend must remain Next.js + React + Tailwind.
+- Use environment variables from Replit Secrets only.
+- Never hardcode secrets.
+- Never print secret values.
+- Never expose backend secrets to frontend.
+- Only NEXT_PUBLIC_* variables may be used in frontend code.
+
+==================================================
+PHASE 1 — ENVIRONMENT AUDIT
+==================================================
+
+Create or update a centralized backend config/env loader.
+
+It must:
+1. Read all required env variables from Replit Secrets.
+2. Validate required variables on startup.
+3. Report missing variables by NAME ONLY.
+4. Never log actual secret values.
+5. Group variables by service:
+   - Core server
+   - Auth/JWT
+   - MongoDB
+   - Stripe
+   - OpenAI
+   - AWS S3
+   - SendGrid
+   - reCAPTCHA
+   - Google Maps
+   - Meta/Facebook Ads
+   - Google Ads
+   - Snapchat Ads
+
+Also create a frontend config layer that only reads:
+- NEXT_PUBLIC_API_URL
+- NEXT_PUBLIC_GMAPS_KEY
+- NEXT_PUBLIC_RECAPTCHA_SITE_KEY
+- NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY
+- NEXT_PUBLIC_PRICE_* variables
+
+==================================================
+PHASE 2 — HEALTH CHECK DASHBOARD
+==================================================
+
+Add a secure admin-only internal page or backend endpoint:
+
+/api/health/integrations
+
+It should check whether each integration is configured and reachable.
+
+Show:
+- MongoDB connected
+- OpenAI reachable
+- Stripe reachable
+- AWS S3 reachable
+- SendGrid reachable
+- reCAPTCHA configured
+- Google Maps configured
+- Meta/Facebook Ads configured
+- Google Ads configured
+- Snapchat Ads configured
+
+IMPORTANT:
+- Do NOT expose secret values.
+- Return only status: configured / missing / reachable / failed.
+- Include safe error messages only.
+- Protect this endpoint so normal users cannot access it.
+
+==================================================
+PHASE 3 — CORE PRODUCT FEATURE
+==================================================
+
+Implement the AI ad-generation feature.
+
+User flow:
+1. User enters/selects:
+   - business category
+   - subcategory
+   - business name
+   - website URL
+   - location
+   - uploaded logo if available
+
+2. Backend uses OpenAI to generate:
+   A. 5 short ad descriptions
+   B. 5 ad images
+
+Description requirements:
+- exactly 5 descriptions
+- each max 90 characters
+- unique
+- ad-focused
+- generic enough for category/subcategory
+- return ONLY clean JSON array internally
+
+Image requirements:
+- exactly 5 images
+- professional advertising style
+- clean, modern, premium
+- no humans
+- no text/watermarks
+- leave space in one corner for logo placement
+- visually relevant to category/subcategory
+
+3. Frontend displays:
+- 5 description options
+- 5 image options
+- user can select 1 description and 1 image
+- selected cards are highlighted
+- user can confirm selection
+
+4. Backend saves:
+- generated options
+- selected description
+- selected image
+- user ID
+- business info
+- timestamp
+
+==================================================
+PHASE 4 — AUTH + SUBSCRIPTION GATING
+==================================================
+
+Implement or verify:
+
+1. User authentication:
+- signup
+- login
+- JWT/session auth
+- protected routes
+- logout
+
+2. Subscription requirement:
+- user must be logged in
+- user must have active subscription before generating ads
+- if not subscribed, redirect to pricing/subscribe page
+
+3. Stripe:
+- create checkout session
+- use backend PRICE_* variables
+- use frontend NEXT_PUBLIC_PRICE_* only for display
+- implement webhook handling
+- update user subscription status in database
+- support monthly and yearly plans
+- include Meta, Google, Snapchat, Meta+Google, and Meta+Google+Snapchat plans
+
+Do not mix test and live keys.
+Use the active env values currently in Replit Secrets.
+
+==================================================
+PHASE 5 — FILE UPLOADS + AWS S3
+==================================================
+
+Implement or verify AWS S3 uploads for:
+- business logos
+- generated images if saving copies
+- career resumes
+- career cover letters
+
+Rules:
+- upload through backend only
+- validate file type
+- validate file size
+- never expose AWS keys to frontend
+- store uploaded file URLs/keys in database
+
+==================================================
+PHASE 6 — EMAIL SYSTEM WITH SENDGRID
+==================================================
+
+Use SendGrid for transactional emails.
+
+Wire the template IDs from env:
+- signup / welcome
+- forgot password
+- subscription created
+- subscription paused
+- subscription resumed
+- subscription ending
+- Stripe invoice
+- career application received
+- career confirmation
+
+Rules:
+- no secret values in logs
+- handle SendGrid failures gracefully
+- do not block critical user flows if non-critical email fails
+
+==================================================
+PHASE 7 — SECURITY LAYER
+==================================================
+
+Implement or verify:
+
+- CORS using CORS_ORIGIN
+- JWT using ACCESS_TOKEN_SECRET and ACCESS_TOKEN_EXPIRY
+- password hashing
+- rate limiting on auth and AI generation
+- reCAPTCHA verification for signup/contact/career forms
+- input validation and sanitization
+- file upload validation
+- safe error responses
+- no secrets in frontend bundle
+- no secrets in logs
+- no .env files committed
+
+==================================================
+PHASE 8 — ADS PLATFORM INTEGRATIONS
+==================================================
+
+Implement integration wrappers/services for:
+
+1. Meta/Facebook Ads:
+- use FB_ACCESS_TOKEN
+- FB_AD_ACCOUNT_ID
+- FB_PAGE_ID
+- META_API_VERSION
+- INSTAGRAM_ACTOR_ID
+- create safe service wrapper
+- add configuration check endpoint
+- do not post real ads automatically until user confirms
+
+2. Google Ads:
+- use GOOGLE_CLIENT_ID
+- GOOGLE_CLIENT_SECRET
+- GOOGLE_DEVELOPER_TOKEN
+- GOOGLE_REDIRECT_URI
+- MCC_CUSTOMER_ID
+- CLIENT_CUSTOMER_ID
+- MCC_REFRESH_TOKEN
+- create safe service wrapper
+- add OAuth/config check
+- do not post real ads automatically until user confirms
+
+3. Snapchat Ads:
+- use SNAP_AD_ACCOUNT_ID
+- SNAP_CLIENT_ID
+- SNAP_CLIENT_SECRET
+- SNAP_REDIRECT_URI
+- SNAP_ACCESS_TOKEN
+- SNAP_REFRESH_TOKEN
+- create safe service wrapper
+- add config check
+- do not post real ads automatically until user confirms
+
+IMPORTANT:
+For all ad platforms:
+- first implement safe test/configuration checks
+- then draft campaign/ad creation
+- never launch paid ads without explicit user confirmation
+- log only safe metadata
+
+==================================================
+PHASE 9 — FRONTEND UI INTEGRATION
+==================================================
+
+Update frontend pages/components:
+
+- signup/login
+- dashboard
+- business setup flow
+- category/subcategory selection
+- logo upload
+- AI generation screen
+- 5 descriptions selection UI
+- 5 images selection UI
+- final preview
+- subscription/pricing page
+- account/billing status
+- integrations/status page
+- career form uploads
+- help/error states
+
+Frontend must:
+- use NEXT_PUBLIC_API_URL
+- call backend APIs
+- never call private APIs directly from browser
+- show loading states
+- show safe error messages
+- be responsive/mobile-friendly
+
+==================================================
+PHASE 10 — TESTING + REPORT
+==================================================
+
+After implementation, run a full verification.
+
+Produce a report with:
+
+1. Environment variables detected by NAME ONLY
+2. Missing variables by NAME ONLY
+3. Connected integrations
+4. Failed integrations
+5. Stubbed integrations
+6. Files changed
+7. How to test each feature
+8. Remaining risks
+
+Do not expose any secret values in the report.
+
+==================================================
+CRITICAL SAFETY RULES
+==================================================
+
+- Never reveal or log secrets.
+- Never put secrets in frontend.
+- Never commit .env files.
+- Never launch real ads automatically.
+- Never charge real users accidentally.
+- Default to test/safe mode unless explicitly configured otherwise.
+- Keep backend in C++ Drogon.
+- Keep frontend in Next.js React Tailwind.
+
+Start with PHASE 1 now:
+Audit the existing env usage, create/repair the config loader, and list missing variables by name only.

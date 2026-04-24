@@ -4,6 +4,15 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   allowedDevOrigins: ["*.riker.replit.dev", "*.repl.co", "*.replit.dev"],
+  images: {
+    remotePatterns: [
+      { protocol: "https", hostname: "oaidalleapiprodscus.blob.core.windows.net" },
+      { protocol: "https", hostname: "*.blob.core.windows.net" },
+      { protocol: "https", hostname: "placehold.co" },
+      { protocol: "https", hostname: "*.s3.amazonaws.com" },
+      { protocol: "https", hostname: "*.s3.*.amazonaws.com" },
+    ],
+  },
   headers: async () => [
     {
       source: "/(.*)",
@@ -19,6 +28,18 @@ const nextConfig: NextConfig = {
       ],
     },
   ],
+  async rewrites() {
+    const apiUrl = process.env["NEXT_PUBLIC_API_URL"];
+    if (apiUrl && !apiUrl.startsWith("/")) {
+      return [
+        {
+          source: "/api/:path*",
+          destination: `${apiUrl}/:path*`,
+        },
+      ];
+    }
+    return [];
+  },
 };
 
 export default nextConfig;

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useAuth } from "@/context/AuthContext";
 
 function WDLogo() {
   return (
@@ -14,9 +15,9 @@ function WDLogo() {
 }
 
 export default function LoginPage() {
+  const { login } = useAuth();
   const [form, setForm] = useState({ email: "", password: "" });
   const [showPassword, setShowPassword] = useState(false);
-  const [keepLoggedIn, setKeepLoggedIn] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -24,22 +25,11 @@ export default function LoginPage() {
     e.preventDefault();
     setError(null);
     setLoading(true);
-    try {
-      const res = await fetch("/api/v1/auth/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify({ ...form, keepLoggedIn }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        setError(data.message || "Login failed. Please check your credentials.");
-      } else {
-        window.location.href = "/dashboard";
-      }
-    } catch {
-      setError("Unable to connect. Please try again.");
-    } finally {
+    const result = await login(form.email, form.password);
+    if (result.ok) {
+      window.location.href = "/dashboard";
+    } else {
+      setError(result.error || "Login failed. Please check your credentials.");
       setLoading(false);
     }
   };
@@ -50,7 +40,6 @@ export default function LoginPage() {
       style={{ background: "linear-gradient(160deg, #FDE8E2 0%, #E8F4FD 100%)" }}
     >
       <div className="w-full max-w-sm">
-        {/* Card */}
         <div
           className="rounded-3xl px-8 py-10"
           style={{
@@ -59,14 +48,13 @@ export default function LoginPage() {
             boxShadow: "0 8px 40px rgba(0,0,0,0.08)",
           }}
         >
-          {/* Logo + title */}
           <div className="text-center mb-8">
             <Link href="/" className="inline-flex items-center gap-3 justify-center mb-5" aria-label="worlddigital.ai home">
               <WDLogo />
               <span className="font-bold text-lg text-gray-800">worlddigital.ai</span>
             </Link>
             <h1 className="text-2xl font-black text-gray-900 mb-1">Sign In</h1>
-            <p className="text-gray-500 text-sm">Sign in to enjoy the feature of Revolutie</p>
+            <p className="text-gray-500 text-sm">Sign in to your WorldDigital.ai account</p>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-4" noValidate>
@@ -74,34 +62,24 @@ export default function LoginPage() {
               <div
                 role="alert"
                 className="text-sm px-4 py-3 rounded-xl"
-                style={{
-                  background: "rgba(193,58,42,0.08)",
-                  border: "1px solid rgba(193,58,42,0.25)",
-                  color: "#C13A2A",
-                }}
+                style={{ background: "rgba(193,58,42,0.08)", border: "1px solid rgba(193,58,42,0.25)", color: "#C13A2A" }}
               >
                 {error}
               </div>
             )}
 
-            {/* Email */}
-            <div>
-              <input
-                id="email"
-                type="email"
-                autoComplete="email"
-                required
-                className="input-light"
-                placeholder="Enter Email Address"
-                value={form.email}
-                onChange={(e) => setForm({ ...form, email: e.target.value })}
-              />
-            </div>
+            <input
+              type="email"
+              autoComplete="email"
+              required
+              className="input-light"
+              placeholder="Enter Email Address"
+              value={form.email}
+              onChange={(e) => setForm({ ...form, email: e.target.value })}
+            />
 
-            {/* Password */}
             <div className="relative">
               <input
-                id="password"
                 type={showPassword ? "text" : "password"}
                 autoComplete="current-password"
                 required
@@ -129,31 +107,18 @@ export default function LoginPage() {
               </button>
             </div>
 
-            {/* Keep me logged in + Forgot password */}
             <div className="flex items-center justify-between">
-              <label className="flex items-center gap-2 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={keepLoggedIn}
-                  onChange={(e) => setKeepLoggedIn(e.target.checked)}
-                  className="w-4 h-4 rounded accent-red-600"
-                />
-                <span className="text-sm text-gray-600">Keep me logged in</span>
-              </label>
+              <span className="text-sm text-gray-500">Need an account?</span>
               <Link href="/forgot-password" className="text-sm font-medium transition-colors" style={{ color: "#C13A2A" }}>
-                Forget Password?
+                Forgot Password?
               </Link>
             </div>
 
-            {/* Sign In button */}
             <button
               type="submit"
               disabled={loading}
               className="w-full py-4 rounded-full font-bold text-base text-white transition-all duration-200 disabled:opacity-60 disabled:cursor-not-allowed"
-              style={{
-                background: loading ? "#9B2D1F" : "linear-gradient(to right, #4285C7, #C13A2A)",
-                boxShadow: "0 4px 20px rgba(193,58,42,0.3)",
-              }}
+              style={{ background: loading ? "#9B2D1F" : "linear-gradient(to right, #4285C7, #C13A2A)", boxShadow: "0 4px 20px rgba(193,58,42,0.3)" }}
             >
               {loading ? (
                 <span className="flex items-center justify-center gap-2">
@@ -171,8 +136,8 @@ export default function LoginPage() {
 
           <p className="text-center text-sm text-gray-500 mt-6">
             Don&apos;t have an account?{" "}
-            <Link href="/subscribe" className="font-semibold transition-colors" style={{ color: "#C13A2A" }}>
-              Subscribe Now
+            <Link href="/signup" className="font-semibold transition-colors" style={{ color: "#C13A2A" }}>
+              Sign Up
             </Link>
           </p>
         </div>

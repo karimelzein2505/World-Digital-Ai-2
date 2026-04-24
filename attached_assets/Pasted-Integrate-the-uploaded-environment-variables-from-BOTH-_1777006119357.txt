@@ -1,0 +1,104 @@
+Integrate the uploaded environment variables from BOTH .env files into the project.
+
+IMPORTANT SECURITY RULES:
+- Do NOT hardcode any secrets into source code.
+- Do NOT print secrets in logs.
+- Do NOT commit .env files.
+- Read all secret values only from environment variables / Replit Secrets.
+- If any required variable is missing, show the variable NAME only, never its value.
+
+Use these env groups:
+
+1. Frontend public variables:
+- NEXT_PUBLIC_API_URL
+- NEXT_PUBLIC_GMAPS_KEY
+- NEXT_PUBLIC_RECAPTCHA_SITE_KEY
+- NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY
+- NEXT_PUBLIC_PRICE_* variables
+
+2. Backend private variables:
+- MONGODB_URI
+- CORS_ORIGIN
+- PORT
+- ACCESS_TOKEN_SECRET
+- ACCESS_TOKEN_EXPIRY
+- STRIPE_SECRET_KEY
+- STRIPE_WEBHOOK_SECRET
+- PRICE_* variables
+- AWS_ACCESS_KEY_ID
+- AWS_SECRET_ACCESS_KEY
+- AWS_REGION
+- S3_BUCKET_NAME
+- OPENAI_API_KEY
+- FB_ACCESS_TOKEN
+- FB_AD_ACCOUNT_ID
+- FB_PAGE_ID
+- META_API_VERSION
+- INSTAGRAM_ACTOR_ID
+- GOOGLE_CLIENT_ID
+- GOOGLE_CLIENT_SECRET
+- GOOGLE_DEVELOPER_TOKEN
+- GOOGLE_REDIRECT_URI
+- MCC_CUSTOMER_ID
+- CLIENT_CUSTOMER_ID
+- MCC_REFRESH_TOKEN
+- SENDGRID_API_KEY
+- EMAIL_FROM
+- EMAIL_SENDER_NAME
+- all SENDGRID_TEMPLATE_* IDs
+- RECAPTCHA_SECRET_KEY
+- SNAP_AD_ACCOUNT_ID
+- SNAP_CLIENT_ID
+- SNAP_CLIENT_SECRET
+- SNAP_REDIRECT_URI
+- SNAP_ACCESS_TOKEN
+- SNAP_REFRESH_TOKEN
+
+TASK:
+Wire the app so every integration uses the matching environment variable:
+
+- OpenAI: ad text and image generation
+- Stripe: subscriptions, checkout, plans, webhooks
+- MongoDB: database connection
+- AWS S3: file/logo/resume/cover-letter uploads
+- SendGrid: transactional emails
+- reCAPTCHA: frontend + backend verification
+- Google Maps: frontend maps/location
+- Meta/Facebook Ads: ad account/page/Instagram integration
+- Google Ads: OAuth + campaign/ad posting config
+- Snapchat Ads: OAuth/token/ad account integration
+- CORS/JWT/auth: use CORS_ORIGIN, ACCESS_TOKEN_SECRET, ACCESS_TOKEN_EXPIRY
+
+BACKEND RULES:
+- Backend must remain C++ with Drogon.
+- Create a centralized config/env loader.
+- Validate required environment variables on startup.
+- Fail safely if critical backend variables are missing.
+- Never expose private backend variables to the frontend.
+- Only expose NEXT_PUBLIC_* variables to the frontend.
+
+FRONTEND RULES:
+- Frontend must remain Next.js + React + Tailwind.
+- Use NEXT_PUBLIC_* variables only.
+- Do not access backend secrets from frontend code.
+- Call backend APIs for private operations.
+
+IMPLEMENTATION ORDER:
+1. Create centralized env/config handling.
+2. Add startup validation.
+3. Connect database.
+4. Connect auth/JWT/CORS.
+5. Connect OpenAI generation endpoints.
+6. Connect Stripe checkout/subscription/webhook logic.
+7. Connect uploads to S3.
+8. Connect SendGrid emails.
+9. Connect reCAPTCHA verification.
+10. Stub or implement Meta, Google Ads, and Snapchat integrations using env variables.
+11. Add clear error handling and logs that do not leak secrets.
+
+FINAL CHECK:
+After implementation, list:
+- which env variables are used
+- which integrations are connected
+- which integrations are stubbed
+- which variables are missing, by NAME ONLY

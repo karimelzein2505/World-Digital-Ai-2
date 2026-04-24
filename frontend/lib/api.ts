@@ -1,0 +1,163 @@
+"use client";
+
+const API_BASE = process.env["NEXT_PUBLIC_API_URL"] || "/api";
+
+function getToken(): string | null {
+  if (typeof window === "undefined") return null;
+  return localStorage.getItem("wdai_token");
+}
+
+export function setToken(token: string): void {
+  if (typeof window !== "undefined") localStorage.setItem("wdai_token", token);
+}
+
+export function clearToken(): void {
+  if (typeof window !== "undefined") localStorage.removeItem("wdai_token");
+}
+
+interface RequestOptions {
+  method?: string;
+  body?: unknown;
+  headers?: Record<string, string>;
+  rawBody?: boolean;
+}
+
+export async function apiFetch<T = unknown>(
+  path: string,
+  options: RequestOptions = {}
+): Promise<{ data: T; ok: boolean; status: number; error?: string }> {
+  const token = getToken();
+  const headers: Record<string, string> = {
+    ...options.headers,
+  };
+
+  if (!options.rawBody) {
+    headers["Content-Type"] = "application/json";
+  }
+
+  if (token) {
+    headers["Authorization"] = `Bearer ${token}`;
+  }
+
+  const url = `${API_BASE}${path}`;
+
+  try {
+    const resp = await fetch(url, {
+      method: options.method || "GET",
+      headers,
+      body: options.body && !options.rawBody ? JSON.stringify(options.body) : (options.body as BodyInit | null),
+    });
+
+    let data: T;
+    const ct = resp.headers.get("content-type");
+    if (ct && ct.includes("application/json")) {
+      data = await resp.json();
+    } else {
+      data = (await resp.text()) as unknown as T;
+    }
+
+    if (!resp.ok) {
+      const errorData = data as Record<string, unknown>;
+      return {
+        data,
+        ok: false,
+        status: resp.status,
+        error: (errorData.message as string) || `Error ${resp.status}`,
+      };
+    }
+
+    return { data, ok: true, status: resp.status };
+  } catch (err) {
+    return {
+      data: null as unknown as T,
+      ok: false,
+      status: 0,
+      error: "Unable to connect to the server. Please check your connection.",
+    };
+  }
+}
+
+export const api = {
+  auth: {
+    login: (email: string, password: string) =>
+      apiFetch<{ token: string; user: UserProfile }>("/v1/auth/login", {
+        method: "POST",
+        body: { email, password },
+      }),
+    signup: (name: string, email: string, password: string, recaptchaToken?: string) =>
+      apiFetch<{ token: string; user: UserProfile }>("/v1/auth/signup", {
+        method: "POST",
+        body: { name, email, password, recaptchaToken },
+      }),
+    logout: () => apiFetch("/v1/auth/logout", { method: "POST" }),
+    me: () => apiFetch<UserProfile>("/v1/auth/me"),
+  },
+  stripe: {
+    checkout: (plan: string) =>
+      apiFetch<{ url: string }>("/v1/stripe/checkout", { method: "POST", body: { plan } }),
+    portal: () => apiFetch<{ url: string }>("/v1/stripe/portal", { method: "POST" }),
+  },
+  ads: {
+    generate: (input: AdGenerationInput) =>
+      apiFetch<AdGenerationResult>("/v1/ads/generate", { method: "POST", body: input }),
+    confirm: (generationId: string, selectedDescription: string, selectedImageUrl: string) =>
+      apiFetch("/v1/ads/confirm", {
+        method: "POST",
+        body: { generationId, selectedDescription, selectedImageUrl },
+      }),
+    history: () => apiFetch<{ items: AdHistoryItem[] }>("/v1/ads/history"),
+  },
+  career: {
+    apply: (data: CareerApplication) =>
+      apiFetch("/v1/career/apply", { method: "POST", body: data }),
+  },
+};
+
+export interface UserProfile {
+  id: string;
+  email: string;
+  name: string;
+  role: "user" | "admin";
+  subscriptionStatus: "none" | "active" | "paused" | "cancelled";
+}
+
+export interface AdGenerationInput {
+  businessName: string;
+  category: string;
+  subcategory: string;
+  websiteUrl?: string;
+  location?: string;
+  logoUrl?: string;
+}
+
+export interface AdGenerationResult {
+  generationId: string;
+  descriptions: string[];
+  imageUrls: string[];
+}
+
+export interface AdHistoryItem {
+  id: string;
+  businessName: string;
+  category: string;
+  subcategory: string;
+  status: "generated" | "confirmed";
+  createdAt: string;
+  selectedDescription?: string;
+  selectedImageUrl?: string;
+}
+
+export interface CareerApplication {
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone: string;
+  position: string;
+  linkedInUrl?: string;
+  portfolioUrl?: string;
+  experience: string;
+  message: string;
+  resumeUrl?: string;
+  coverLetterUrl?: string;
+  recaptchaToken?: string;
+}
