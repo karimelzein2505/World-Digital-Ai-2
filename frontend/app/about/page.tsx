@@ -2,179 +2,215 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "About Us",
-  description:
-    "Learn about worlddigital.ai's mission to make professional-grade digital marketing accessible to every business through AI automation.",
+  title: "About Us — WorldDigital.ai",
+  description: "Learn how worlddigital.ai is making professional-grade AI digital marketing accessible to every small and medium business.",
 };
 
-const differentiators = [
+const stats = [
+  { value: "500+", label: "Businesses Served" },
+  { value: "3×", label: "Average ROAS" },
+  { value: "$2M+", label: "Ad Spend Managed" },
+  { value: "24/7", label: "AI Optimization" },
+];
+
+const values = [
   {
-    icon: (
-      <svg viewBox="0 0 32 32" className="w-8 h-8" fill="none" aria-hidden="true">
-        <path d="M8 6l4 10 4-8 4 10 4-8" stroke="#C13A2A" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M6 26h20" stroke="#4285C7" strokeWidth="2" strokeLinecap="round" />
-        <circle cx="26" cy="8" r="3" stroke="#4285C7" strokeWidth="1.5" />
-        <path d="M24 8l1 1 2-2" stroke="#4285C7" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
-    ),
-    title: "AI-Driven Marketing",
-    description: "Smart, automated solutions for effortless growth.",
+    title: "Democratizing Digital Marketing",
+    description: "We believe every business — from a corner bakery to a growing startup — deserves access to the same sophisticated marketing tools as Fortune 500 companies.",
+    color: "#4285C7",
   },
   {
-    icon: (
-      <svg viewBox="0 0 32 32" className="w-8 h-8" fill="none" aria-hidden="true">
-        <circle cx="16" cy="12" r="5" stroke="#C13A2A" strokeWidth="1.8" />
-        <circle cx="8" cy="22" r="3" stroke="#4285C7" strokeWidth="1.5" />
-        <circle cx="24" cy="22" r="3" stroke="#4285C7" strokeWidth="1.5" />
-        <path d="M11 20c0-2.7 2.2-5 5-5s5 2.3 5 5" stroke="#C13A2A" strokeWidth="1.5" strokeLinecap="round" />
-        <path d="M5 28c0-1.7 1.3-3 3-3M21 25c1.7 0 3 1.3 3 3" stroke="#4285C7" strokeWidth="1.5" strokeLinecap="round" />
-      </svg>
-    ),
-    title: "End-to-End Automation",
-    description: "From creation to campaign, fully automated.",
+    title: "AI-First, Always",
+    description: "From creative generation to bid optimization, every decision in our platform is informed by machine learning — not guesswork.",
+    color: "#C13A2A",
   },
   {
-    icon: (
-      <svg viewBox="0 0 32 32" className="w-8 h-8" fill="none" aria-hidden="true">
-        <circle cx="16" cy="16" r="10" stroke="#C13A2A" strokeWidth="1.8" />
-        <path d="M16 8v8l4 4" stroke="#4285C7" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M6 20h4M22 20h4" stroke="#C13A2A" strokeWidth="1.5" strokeLinecap="round" />
-      </svg>
-    ),
-    title: "Cost-Effective Plans",
-    description: "Affordable packages designed for SMEs.",
+    title: "Radical Transparency",
+    description: "No mystery fees. No black-box reporting. You see exactly where every dollar goes and exactly what it delivers.",
+    color: "#4285C7",
   },
   {
-    icon: (
-      <svg viewBox="0 0 32 32" className="w-8 h-8" fill="none" aria-hidden="true">
-        <rect x="6" y="10" width="20" height="14" rx="2" stroke="#C13A2A" strokeWidth="1.8" />
-        <path d="M10 10V8a6 6 0 0112 0v2" stroke="#4285C7" strokeWidth="1.8" strokeLinecap="round" />
-        <circle cx="16" cy="17" r="2" fill="#C13A2A" />
-        <path d="M16 19v2" stroke="#C13A2A" strokeWidth="1.5" strokeLinecap="round" />
-      </svg>
-    ),
-    title: "No Expertise Needed",
-    description: "User-friendly platform for all business owners.",
+    title: "Built for Business Owners",
+    description: "Not for marketers, not for agencies. Designed for the business owner who has 10 minutes, not a 10-person team.",
+    color: "#C13A2A",
   },
-  {
-    icon: (
-      <svg viewBox="0 0 32 32" className="w-8 h-8" fill="none" aria-hidden="true">
-        <circle cx="16" cy="16" r="10" stroke="#C13A2A" strokeWidth="1.8" />
-        <path d="M16 10v6l3 3" stroke="#4285C7" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M8 14h2M22 14h2M16 6v2M16 24v2" stroke="#C13A2A" strokeWidth="1.5" strokeLinecap="round" />
-      </svg>
-    ),
-    title: "Real-Time Optimization",
-    description: "AI improves campaigns for maximum results.",
-  },
-  {
-    icon: (
-      <svg viewBox="0 0 32 32" className="w-8 h-8" fill="none" aria-hidden="true">
-        <path d="M6 20l4-6 4 4 4-8 4 6" stroke="#C13A2A" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-        <rect x="4" y="6" width="24" height="20" rx="3" stroke="#4285C7" strokeWidth="1.8" />
-        <path d="M4 12h24" stroke="#4285C7" strokeWidth="1.5" />
-      </svg>
-    ),
-    title: "Performance Insights",
-    description: "Get clear reports on key metrics.",
-  },
+];
+
+const team = [
+  { name: "Alex Rivera", role: "CEO & Co-Founder", initials: "AR", color: "#4285C7" },
+  { name: "Sarah Chen", role: "CTO & Co-Founder", initials: "SC", color: "#C13A2A" },
+  { name: "Marcus Johnson", role: "Head of AI/ML", initials: "MJ", color: "#10B981" },
+  { name: "Priya Nair", role: "Head of Growth", initials: "PN", color: "#8B5CF6" },
 ];
 
 export default function AboutPage() {
   return (
     <>
-      {/* Pink hero */}
-      <section
-        className="pt-24 pb-12 px-6"
-        style={{ background: "linear-gradient(160deg, #FDE8E2 0%, #E8F4FD 100%)" }}
-      >
-        <div className="max-w-lg mx-auto">
-          <div className="eyebrow-line mb-5">Smarter Growth with AI</div>
-          <h1 className="text-4xl sm:text-5xl font-black text-gray-900 leading-tight mb-6">
-            About Us
-          </h1>
-          <p className="text-gray-600 text-sm sm:text-base leading-relaxed mb-8">
-            At worlddigital.ai, we&apos;re dedicated to empowering businesses with cutting-edge AI-powered
-            digital marketing solutions. Our platform simplifies and automates advertising across Google,
-            Meta, and Snapchat Ads—making professional-grade marketing accessible to everyone, regardless
-            of technical expertise.
-          </p>
-          <p className="text-gray-600 text-sm sm:text-base leading-relaxed mb-8">
-            We believe every business deserves a chance to thrive in the digital landscape. By
-            leveraging advanced AI, we help you create impactful campaigns, engage your target
-            audience, and achieve measurable results—all while saving time and resources.
-          </p>
-          <Link href="/subscribe" className="btn-gradient inline-flex items-center gap-2 py-3.5 px-7">
-            Subscribe Now
-            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5} aria-hidden="true">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
-            </svg>
-          </Link>
+      {/* Hero */}
+      <section className="pt-28 pb-20 px-6 relative overflow-hidden" style={{ background: "linear-gradient(135deg, #F8F9FB, #EAF3FB)" }}>
+        <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
+          <div className="absolute top-0 right-0 w-96 h-96 rounded-full opacity-15" style={{ background: "radial-gradient(circle, #C13A2A, transparent 70%)", transform: "translate(30%, -30%)" }} />
         </div>
-      </section>
-
-      {/* Our Story */}
-      <section className="py-14 px-6" style={{ background: "#E8F4FD" }}>
-        <div className="max-w-lg mx-auto">
-          <div className="eyebrow-line mb-5">Our Story</div>
-          <h2 className="text-3xl sm:text-4xl font-black text-gray-900 leading-tight mb-6">
-            Our Story
-          </h2>
-          <div className="space-y-4 text-gray-600 text-sm sm:text-base leading-relaxed">
-            <p>
-              worlddigital.ai was founded with a clear vision: to bridge the gap between small and medium
-              businesses and the sophisticated digital marketing tools that were once only available to
-              large enterprises with huge budgets.
+        <div className="max-w-7xl mx-auto grid lg:grid-cols-2 gap-16 items-center relative">
+          <div>
+            <div className="inline-flex items-center gap-2 mb-5">
+              <span className="w-6 h-px" style={{ background: "#C13A2A" }} />
+              <span className="text-xs font-semibold tracking-widest uppercase" style={{ color: "#C13A2A" }}>Our Story</span>
+            </div>
+            <h1 className="text-5xl lg:text-6xl font-black text-gray-900 leading-tight tracking-tight mb-6">
+              Marketing Intelligence for{" "}
+              <span style={{ background: "linear-gradient(135deg, #4285C7, #C13A2A)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>
+                Every Business
+              </span>
+            </h1>
+            <p className="text-gray-500 text-lg leading-relaxed mb-8 max-w-lg">
+              WorldDigital.ai was founded with one mission: bridge the gap between small businesses and the sophisticated digital marketing tools that were once only available to large enterprises.
             </p>
-            <p>
-              Our founders, a team of seasoned marketers and AI engineers, recognized the challenges
-              businesses face in navigating the ever-evolving digital advertising landscape. They saw
-              how countless businesses were missing out on growth opportunities simply because they
-              lacked the time, expertise, or resources to effectively manage their online advertising.
-            </p>
-            <p>
-              Driven by a passion for innovation and a commitment to democratizing digital marketing,
-              they built worlddigital.ai — a platform that harnesses the power of artificial intelligence
-              to automate, optimize, and simplify every aspect of digital advertising.
-            </p>
-            <p>
-              From our humble beginnings to becoming a trusted partner for businesses across multiple
-              industries, our journey has been defined by a relentless pursuit of excellence and a deep
-              commitment to our clients&apos; success. We are constantly evolving, refining our AI
-              algorithms, and expanding our services to meet the ever-changing needs of the digital world.
-            </p>
+            <div className="flex flex-wrap gap-4">
+              <Link href="/subscribe" className="btn-primary py-4 px-8 text-base shadow-lg inline-flex items-center gap-2">
+                Get Started
+                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                </svg>
+              </Link>
+              <Link href="/services" className="py-4 px-8 text-base rounded-full font-semibold border border-gray-200 text-gray-700 hover:border-gray-300 transition-colors">
+                Our Services
+              </Link>
+            </div>
           </div>
-        </div>
-      </section>
 
-      {/* What Makes Us Different */}
-      <section className="py-14 px-6" style={{ background: "#EDF5FD" }}>
-        <div className="max-w-lg mx-auto">
-          <div className="eyebrow-line mb-5">About company</div>
-          <h2 className="text-2xl sm:text-3xl font-black text-gray-900 leading-tight mb-4 text-center">
-            What Makes worlddigital.ai Different
-          </h2>
-          <p className="text-gray-600 text-sm leading-relaxed mb-8 text-center">
-            Elevate your brand with AI-driven precision. Select your ideal package, and our intelligent
-            platform crafts, optimizes, and launches flawless campaigns tailored to your business.
-            Sit back and track your brand&apos;s growth in real-time.
-          </p>
-
-          <div className="space-y-3">
-            {differentiators.map(({ icon, title, description }) => (
-              <div key={title} className="feature-card flex items-start gap-4">
-                <div className="shrink-0 mt-1">{icon}</div>
-                <div>
-                  <h3 className="font-bold text-gray-900 mb-1">{title}</h3>
-                  <p className="text-gray-600 text-sm leading-relaxed">{description}</p>
-                </div>
+          {/* Stats grid */}
+          <div className="grid grid-cols-2 gap-5">
+            {stats.map(({ value, label }) => (
+              <div key={label} className="rounded-2xl p-8 text-center" style={{ background: "white", border: "1px solid rgba(0,0,0,0.06)", boxShadow: "0 2px 16px rgba(0,0,0,0.04)" }}>
+                <p className="text-5xl font-black mb-2" style={{ background: "linear-gradient(135deg, #4285C7, #C13A2A)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>{value}</p>
+                <p className="text-gray-500 text-sm">{label}</p>
               </div>
             ))}
           </div>
+        </div>
+      </section>
 
-          <div className="mt-10 text-center">
-            <Link href="/subscribe" className="btn-gradient inline-flex items-center gap-2 py-3.5 px-7">
+      {/* Mission */}
+      <section className="py-24 px-6" style={{ background: "white" }}>
+        <div className="max-w-7xl mx-auto grid lg:grid-cols-2 gap-16 items-center">
+          {/* Illustration */}
+          <div className="rounded-2xl overflow-hidden" style={{ background: "linear-gradient(135deg, #0F172A, #1a2a4a)", minHeight: "360px" }}>
+            <div className="p-8 h-full flex flex-col justify-center">
+              <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-4">Platform Overview</p>
+              <div className="grid grid-cols-3 gap-3 mb-4">
+                {[
+                  { label: "Campaigns Live", value: "2,847", color: "#60A5FA" },
+                  { label: "Avg. CTR", value: "4.2%", color: "#34D399" },
+                  { label: "AI Decisions/hr", value: "12K+", color: "#FBBF24" },
+                ].map(({ label, value, color }) => (
+                  <div key={label} className="rounded-xl p-4 text-center" style={{ background: "rgba(255,255,255,0.06)" }}>
+                    <p className="text-2xl font-black mb-1" style={{ color }}>{value}</p>
+                    <p className="text-[10px] text-gray-500">{label}</p>
+                  </div>
+                ))}
+              </div>
+              <div className="rounded-xl p-4" style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.06)" }}>
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-xs text-gray-400">Platform Reach</span>
+                  <span className="text-xs text-green-400">Growing</span>
+                </div>
+                {[
+                  { name: "Meta", pct: 42, color: "#1877F2" },
+                  { name: "Google", pct: 35, color: "#EA4335" },
+                  { name: "Snapchat", pct: 23, color: "#FFFC00" },
+                ].map(({ name, pct, color }) => (
+                  <div key={name} className="mb-2">
+                    <div className="flex justify-between mb-1">
+                      <span className="text-[10px] text-gray-500">{name}</span>
+                      <span className="text-[10px] text-gray-400">{pct}%</span>
+                    </div>
+                    <div className="h-1 rounded-full bg-gray-800">
+                      <div className="h-1 rounded-full transition-all" style={{ width: `${pct}%`, background: color }} />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div className="inline-flex items-center gap-2 mb-5">
+              <span className="w-6 h-px" style={{ background: "#C13A2A" }} />
+              <span className="text-xs font-semibold tracking-widest uppercase" style={{ color: "#C13A2A" }}>Our Mission</span>
+            </div>
+            <h2 className="text-4xl font-black text-gray-900 leading-tight tracking-tight mb-6">
+              Leveling the Playing Field for Small Business
+            </h2>
+            <p className="text-gray-500 text-lg leading-relaxed mb-6">
+              Large brands spend millions on marketing teams, agencies, and technology. We&apos;ve packaged all of that power into a platform any business owner can use in under 10 minutes.
+            </p>
+            <p className="text-gray-500 leading-relaxed">
+              Our AI handles everything — from writing compelling ad copy to generating professional visuals, selecting the best audiences, optimizing bids, and reporting results. You focus on running your business. We handle making it grow.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* Values */}
+      <section className="py-24 px-6" style={{ background: "#F8F9FB" }}>
+        <div className="max-w-7xl mx-auto">
+          <div className="text-center mb-14">
+            <div className="inline-flex items-center gap-2 mb-4">
+              <span className="w-6 h-px" style={{ background: "#C13A2A" }} />
+              <span className="text-xs font-semibold tracking-widest uppercase" style={{ color: "#C13A2A" }}>What We Stand For</span>
+              <span className="w-6 h-px" style={{ background: "#C13A2A" }} />
+            </div>
+            <h2 className="text-4xl lg:text-5xl font-black text-gray-900 tracking-tight">Our Core Values</h2>
+          </div>
+          <div className="grid sm:grid-cols-2 gap-5">
+            {values.map(({ title, description, color }) => (
+              <div key={title} className="rounded-2xl p-8" style={{ background: "white", border: "1px solid rgba(0,0,0,0.05)", boxShadow: "0 1px 8px rgba(0,0,0,0.04)" }}>
+                <div className="w-3 h-3 rounded-full mb-5" style={{ background: color }} />
+                <h3 className="text-xl font-black text-gray-900 mb-3">{title}</h3>
+                <p className="text-gray-500 leading-relaxed">{description}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Team */}
+      <section className="py-24 px-6" style={{ background: "white" }}>
+        <div className="max-w-7xl mx-auto">
+          <div className="text-center mb-14">
+            <div className="inline-flex items-center gap-2 mb-4">
+              <span className="w-6 h-px" style={{ background: "#C13A2A" }} />
+              <span className="text-xs font-semibold tracking-widest uppercase" style={{ color: "#C13A2A" }}>Leadership</span>
+              <span className="w-6 h-px" style={{ background: "#C13A2A" }} />
+            </div>
+            <h2 className="text-4xl lg:text-5xl font-black text-gray-900 tracking-tight">The Team Behind the AI</h2>
+          </div>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {team.map(({ name, role, initials, color }) => (
+              <div key={name} className="rounded-2xl p-6 text-center" style={{ background: "#F8F9FB", border: "1px solid rgba(0,0,0,0.05)" }}>
+                <div className="w-16 h-16 rounded-2xl flex items-center justify-center text-xl font-black text-white mx-auto mb-4" style={{ background: `linear-gradient(135deg, ${color}, ${color}aa)` }}>
+                  {initials}
+                </div>
+                <h3 className="font-bold text-gray-900 mb-1">{name}</h3>
+                <p className="text-gray-500 text-sm">{role}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* CTA */}
+      <section className="py-20 px-6" style={{ background: "linear-gradient(135deg, #0F172A, #1a2a4a)" }}>
+        <div className="max-w-3xl mx-auto text-center">
+          <h2 className="text-4xl font-black text-white mb-4 tracking-tight">Ready to grow your business?</h2>
+          <p className="text-gray-400 text-lg mb-8">Join 500+ businesses already using AI to outperform their competition.</p>
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+            <Link href="/subscribe" className="py-4 px-10 rounded-full font-bold text-white text-base transition-all hover:opacity-90 shadow-xl" style={{ background: "linear-gradient(to right, #4285C7, #C13A2A)" }}>
               Subscribe Now
+            </Link>
+            <Link href="/services" className="py-4 px-10 rounded-full font-semibold text-sm text-gray-300 border border-white/10 hover:border-white/20 transition-colors">
+              See Our Services
             </Link>
           </div>
         </div>

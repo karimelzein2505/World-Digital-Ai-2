@@ -6,6 +6,7 @@ import stripeRouter from "./stripe.js";
 import uploadRouter from "./upload.js";
 import healthIntegrationsRouter from "./healthIntegrations.js";
 import careerRouter from "./career.js";
+import enterpriseRouter from "./enterprise.js";
 
 const router: IRouter = Router();
 
@@ -16,5 +17,6 @@ router.use(stripeRouter);
 router.use(uploadRouter);
 router.use(healthIntegrationsRouter);
 router.use(careerRouter);
+router.use(enterpriseRouter);
 
 export default router;

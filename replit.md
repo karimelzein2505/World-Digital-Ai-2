@@ -18,9 +18,9 @@ WorldDigital AI is a production-grade digital marketing SaaS platform that autom
 │   │   ├── career/page.tsx      # Job listings + application form
 │   │   ├── blog/page.tsx        # Blog index + newsletter
 │   │   ├── help/page.tsx        # FAQ accordion + search + support CTA
-│   │   ├── subscribe/page.tsx   # Pricing: Snapchat/Meta/Google $350/mo, All $700/mo
-│   │   ├── login/page.tsx       # JWT login form — wired to API
-│   │   ├── signup/page.tsx      # JWT signup form — wired to API
+│   │   ├── subscribe/page.tsx   # Pricing: 4-plan grid (Single $350, Omnichannel $700, Auto SEO $99, Enterprise + contact modal)
+│   │   ├── login/page.tsx       # JWT login with Google+Apple auth buttons (split layout)
+│   │   ├── signup/page.tsx      # JWT signup with Google+Apple auth buttons (split layout)
 │   │   ├── dashboard/page.tsx   # Auth-gated: subscription status, billing portal
 │   │   ├── generate/page.tsx    # Auth-gated 4-step AI ad generation wizard
 │   │   ├── privacy-policy/page.tsx

@@ -1,0 +1,395 @@
+Implement the new product expansion requirements from the screenshots/messages.
+
+Do NOT rebuild from scratch.
+Keep backend as C++ with Drogon.
+Keep frontend as Next.js + React + Tailwind.
+Use existing Replit Secrets/env variables.
+Do not hardcode secrets.
+Do not expose secrets to frontend.
+
+==================================================
+NEW FEATURES TO ADD
+==================================================
+
+1. AUTO SEO ADD-ON
+Add a new product/package called:
+
+Auto SEO
+
+Concept:
+- $99/month Auto SEO add-on
+- Helps businesses rank on Google, ChatGPT, Perplexity, and AI search engines
+- Generates SEO content and optimization suggestions automatically
+
+Frontend:
+- Add Auto SEO to pricing/subscription page
+- Add a landing section explaining:
+  “Dominate Google, ChatGPT, Perplexity, and AI search with automated SEO.”
+- Add dark-mode analytics preview/mockup
+- Add SEO performance dashboard preview:
+  - traffic growth
+  - keyword rankings
+  - AI search visibility
+  - backlinks/content progress
+- Add CTA: “Start Auto SEO”
+
+Backend:
+- Add subscription/plan support for Auto SEO
+- Add env placeholder support for AUTO_SEO_PRICE_MONTHLY if needed
+- Gate Auto SEO features behind active subscription
+- Add database model fields for SEO subscription/add-on
+
+==================================================
+
+2. PHOTO + REELS + DESCRIPTION GENERATION
+Expand the AI generation feature.
+
+Currently:
+- generate 5 descriptions
+- generate 5 images
+
+Now add:
+- generate photo ads
+- generate video ad reels
+- generate descriptions
+
+User options:
+- user can choose Photo only
+- user can choose Video/Reels only
+- user can choose Photo + Video together
+
+Flow:
+1. User enters business info:
+   - business name
+   - category
+   - subcategory
+   - website URL
+   - location
+   - logo
+2. User selects desired output type:
+   - Photo Ads
+   - Video/Reels Ads
+   - Photo + Video Ads
+3. Backend generates:
+   - 5 descriptions
+   - 5 photo ad concepts/images if photo selected
+   - 5 video/reel concepts if video selected
+4. User picks one or more options.
+5. User can add selected options to cart.
+
+==================================================
+
+3. CART SYSTEM
+Add a cart/selection system.
+
+Users should be able to:
+- select generated photo ads
+- select generated video/reel ads
+- select descriptions
+- add selected items to cart
+- mix platforms and formats
+
+Example:
+- Snapchat Reel Ads
+- Meta Picture Ads
+- Google Picture Ads
+- Meta + Snapchat + Google bundle
+
+Frontend:
+- Add “Add to Cart” button on generated ad options
+- Add cart drawer/page
+- Show selected items clearly
+- Allow remove/edit before checkout
+- Show pricing summary
+- Show selected platforms and formats
+
+Backend:
+- Add cart model
+- Save cart items per user
+- Support:
+  - platform
+  - format: image / video / description / bundle
+  - selected generated asset
+  - price
+  - status
+- Cart must require login
+
+==================================================
+
+4. PLATFORM + FORMAT PICKER
+Add full pick-and-choose options.
+
+Platforms:
+- Meta / Facebook / Instagram
+- Google
+- Snapchat
+
+Future-ready platforms:
+- YouTube Shorts
+- LinkedIn
+- X / Twitter
+- Threads
+
+Formats:
+- Picture ad
+- Video/Reel ad
+- Description/copy
+- Bundle
+
+Frontend:
+- Add clean interactive selector
+- User can pick platform + format combinations
+- Example:
+  - Meta + Picture
+  - Snapchat + Reel
+  - Google + Description
+  - Meta + Google + Snapchat bundle
+
+Backend:
+- Store chosen platforms and formats
+- Do not post live ads automatically
+- Prepare draft campaigns only
+- Require explicit confirmation before posting anything paid
+
+==================================================
+
+5. VIDEO / REELS GENERATION
+Add video/reel generation support.
+
+If real video generation API is not available yet:
+- implement a clean placeholder/stub
+- generate storyboard + scene list + caption + recommended format
+- save it as a “video concept”
+- UI should show it as a reel card
+
+Video prompt behavior:
+Generate 5 short-form ad reel concepts for a business.
+
+Each concept should include:
+- title
+- 1 short description
+- 3-5 scene ideas
+- suggested duration
+- target platform
+- CTA
+
+Reels should be:
+- professional
+- commercial
+- premium
+- social-media ready
+- suitable for Meta, Snapchat, Google/YouTube Shorts
+
+==================================================
+
+6. ENTERPRISE / BUSINESS CONTACT PACKAGE
+Add a separate enterprise/business package.
+
+Requirement:
+- For business and enterprise users, show “Contact us”
+- This is a separate custom package
+- Do not force checkout for enterprise
+- Collect contact lead details
+
+Frontend:
+- Add Enterprise card on pricing page
+- Text: “Custom package for businesses and enterprises”
+- CTA: “Contact Sales”
+- Add form:
+  - company name
+  - contact name
+  - email
+  - phone
+  - monthly ad budget
+  - platforms needed
+  - message
+
+Backend:
+- Save enterprise leads
+- Send SendGrid notification email if SendGrid is configured
+- Send confirmation email to user if possible
+
+==================================================
+
+7. GOOGLE + APPLE AUTHENTICATION
+Add social authentication options.
+
+Auth methods:
+- Email/password
+- Google login
+- Apple login
+
+Frontend:
+- Add “Continue with Google”
+- Add “Continue with Apple”
+- Keep email/password login
+
+Backend:
+- Implement OAuth flow or safe stubs if provider credentials are missing
+- Use environment variables only
+- Never expose client secrets
+- Store user accounts in database
+- Link social accounts to same email when possible
+
+If Apple/Google credentials are not fully configured:
+- show missing env names only
+- do not break normal email login
+
+==================================================
+
+8. DARK MODE ANALYTICS DASHBOARD
+Add advanced dark-mode analytics dashboard.
+
+Dashboard sections:
+- campaign performance
+- spend
+- impressions
+- clicks
+- conversions
+- CTR
+- CPC
+- generated ads
+- selected ads
+- platform breakdown
+- SEO visibility if Auto SEO active
+
+Visual style:
+- dark mode
+- glowing data visualizations
+- premium SaaS dashboard
+- interactive charts/cards
+- clean spacing
+- modern AI platform feel
+
+Use mock data first if real platform data is unavailable.
+
+==================================================
+
+9. PRICING STRUCTURE
+Update pricing display.
+
+Current concept:
+- $350/month for individual channels
+- $700/month for all three channels
+- $99/month Auto SEO add-on
+
+Add interactive pricing toggle:
+- Single Channel
+- Omnichannel Focus
+
+Pricing cards:
+1. Single Channel
+   - Meta OR Google OR Snapchat
+   - $350/month
+   - choose format: photo, video/reel, or both if supported
+
+2. Omnichannel
+   - Meta + Google + Snapchat
+   - $700/month
+   - best value
+   - photo/video bundle options
+
+3. Auto SEO
+   - $99/month
+   - add-on or standalone
+
+4. Enterprise
+   - custom price
+   - contact sales
+
+Keep Stripe integration:
+- use existing Stripe env variables where available
+- if new price IDs are missing, create placeholders and clearly report missing env names
+
+==================================================
+
+10. FUTURE PLATFORM TOKENS
+Prepare system for future integrations:
+- YouTube Shorts
+- LinkedIn
+- X / Twitter
+- Threads
+
+Do NOT require these to work now.
+Create clean placeholder config keys and service stubs only.
+
+Future env placeholders:
+- YOUTUBE_CLIENT_ID
+- YOUTUBE_CLIENT_SECRET
+- YOUTUBE_REFRESH_TOKEN
+- LINKEDIN_CLIENT_ID
+- LINKEDIN_CLIENT_SECRET
+- LINKEDIN_ACCESS_TOKEN
+- X_API_KEY
+- X_API_SECRET
+- X_ACCESS_TOKEN
+- X_ACCESS_SECRET
+- THREADS_ACCESS_TOKEN
+
+Report these as optional missing variables, not critical errors.
+
+==================================================
+SAFETY RULES
+==================================================
+
+- Never launch real ads automatically.
+- Never charge users without explicit checkout confirmation.
+- Never expose private API keys.
+- Never log secret values.
+- Never break existing auth/subscription flow.
+- Use safe test/stub mode when API credentials are missing.
+- All paid ad posting must require final user confirmation.
+
+==================================================
+IMPLEMENTATION ORDER
+==================================================
+
+Phase 1:
+- Add pricing updates: $350, $700, $99 Auto SEO, Enterprise contact
+
+Phase 2:
+- Add platform + format selector
+
+Phase 3:
+- Add cart system
+
+Phase 4:
+- Expand AI generation to photo + reels + descriptions
+
+Phase 5:
+- Add Auto SEO feature section and dashboard preview
+
+Phase 6:
+- Add enterprise contact flow
+
+Phase 7:
+- Add Google + Apple auth buttons and backend support/stubs
+
+Phase 8:
+- Add dark-mode analytics dashboard
+
+Phase 9:
+- Add future platform service stubs
+
+Phase 10:
+- Run full test and report
+
+==================================================
+FINAL REPORT
+==================================================
+
+After implementation, report:
+- files changed
+- new routes/components added
+- APIs connected
+- APIs stubbed
+- env variables used
+- optional env variables missing by NAME ONLY
+- how to test photo generation
+- how to test video/reel generation
+- how to test cart
+- how to test subscriptions
+- how to test Auto SEO
+- how to test enterprise contact
+
+Start now with Phase 1.
