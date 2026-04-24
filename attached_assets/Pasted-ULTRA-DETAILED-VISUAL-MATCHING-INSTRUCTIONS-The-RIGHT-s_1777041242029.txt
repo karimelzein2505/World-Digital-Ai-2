@@ -1,0 +1,175 @@
+ULTRA-DETAILED VISUAL MATCHING INSTRUCTIONS
+
+The RIGHT side of the uploaded screenshots is the published website and must be treated as the exact visual reference.
+
+Do not approximate loosely. Do a strict visual replication pass.
+
+For every page and section, match:
+
+1. COLOR SYSTEM
+- Main background must be light, near white / pale blue.
+- Cards must be white or very pale blue.
+- Header must be pale blue/white.
+- Primary button must be red.
+- Secondary/plan buttons must use blue-to-red gradient.
+- Body text must be dark gray/navy.
+- Subtext must be medium gray.
+- Decorative accents must use soft red and soft blue blur/dot effects.
+- Remove all dark navy/black background sections unless the published RIGHT site shows them.
+
+2. SPACING
+Match the published site’s spacing:
+- generous top/bottom padding per section
+- centered hero text
+- card spacing consistent and airy
+- avoid cramped layouts
+- footer columns aligned with clear gaps
+- menu items vertically spaced with thin separators
+- buttons must not touch other elements
+
+3. HEADER
+Match exactly:
+- logo top left
+- red rounded Log In button top right
+- hamburger icon far right
+- pale header background
+- consistent height across pages
+- sticky/fixed only if it visually matches screenshots
+
+4. MOBILE MENU
+Match exactly:
+- white/light overlay
+- close X top right
+- Home active in red
+- About Us, Services, Career, Blog listed vertically
+- thin divider lines between items
+- Login outline button
+- Subscribe Now solid red button
+- no broken footer showing behind it
+- correct z-index
+
+5. BUTTONS
+Match button style:
+- pill-shaped border radius
+- red Login and Subscribe Now buttons
+- blue-to-red gradient Choose Plan buttons
+- white text
+- subtle shadow
+- centered text
+- consistent height and width
+- hover effect should be subtle only
+
+6. CARDS
+Match published card style:
+- white/pale card background
+- soft rounded corners
+- subtle shadow
+- light border
+- icon top-left
+- heading below icon
+- body text below heading
+- large spacing inside cards
+- no dark glassmorphism cards unless right screenshot shows them
+
+7. HOME PAGE
+Recreate the RIGHT published homepage section-by-section:
+- light hero
+- centered/clean text
+- robot/AI illustration block
+- platform icons
+- Subscribe Now CTA
+- pricing mini icons
+- analytics dashboard preview
+- Your Growth section
+- 5 simple steps cards
+- footer
+
+8. PRICING
+Pricing cards must match RIGHT:
+- white cards
+- platform icon at top
+- title: Snapchat / Meta / Google / Google + Meta + Snapchat
+- subtitle under title
+- price: $350/month or $700/month
+- “What’s Included:” heading
+- bullet list
+- full-width blue-to-red gradient Choose Plan button
+- Monthly/Yearly pill toggle at top
+- red active Monthly state
+
+9. ABOUT PAGE
+Match RIGHT page exactly:
+- About Us centered hero
+- Our Story text block
+- What Makes worlddigital.ai Different grid
+- Mission section
+- Core Values grid
+- Seamless Process timeline/cards
+- Promotions section
+- Team Behind the AI cards
+- light background throughout
+
+10. SERVICES PAGE
+Match RIGHT page:
+- Services hero
+- What We Offer section
+- 4 service cards
+- pricing cards
+- light theme
+- no dark services layout
+
+11. FOOTER
+Footer must match RIGHT:
+- large logo
+- short description
+- Company column
+- Support column
+- Social Media icons row
+- copyright centered/bottom
+- pale background
+- no overlapping
+- no broken layout on mobile
+
+12. TYPOGRAPHY
+Use one modern rounded sans-serif font.
+Headings:
+- bold
+- dark
+- large but not oversized
+Body:
+- readable
+- medium gray
+- consistent line height
+Eyebrow labels:
+- small
+- red
+- centered or left-aligned exactly as section requires
+
+13. RESPONSIVE BEHAVIOR
+Check mobile/tablet/desktop:
+- no overflow
+- no horizontal scroll
+- menu works
+- cards stack correctly
+- pricing cards readable
+- footer columns stack cleanly
+- buttons remain centered and properly spaced
+
+14. COMPARISON METHOD
+For each uploaded screenshot:
+- identify matching page/section
+- compare LEFT current implementation to RIGHT reference
+- list mismatches
+- fix mismatches
+- repeat until visually close
+
+15. DO NOT
+- do not keep the dark Replit design
+- do not invent new visual styles
+- do not simplify sections
+- do not remove published content
+- do not change backend/API logic
+- do not claim completion until every visible section in screenshots has been matched
+
+Final goal:
+The Replit site should visually look like the RIGHT published site, not merely have similar content.

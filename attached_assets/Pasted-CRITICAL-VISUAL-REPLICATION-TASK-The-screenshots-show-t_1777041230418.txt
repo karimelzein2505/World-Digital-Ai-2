@@ -1,0 +1,466 @@
+CRITICAL VISUAL REPLICATION TASK.
+
+The screenshots show two websites side by side:
+- LEFT side = current Replit version that must be changed
+- RIGHT side = old published website that is the source of truth
+
+Your task is to make the LEFT Replit website match the RIGHT published website as closely as possible.
+
+DO NOT redesign.
+DO NOT improve creatively.
+DO NOT keep the dark version.
+DO NOT invent new sections.
+DO NOT prioritize the current left-side design.
+The RIGHT-side published website is the only visual source of truth.
+
+==================================================
+GLOBAL RULES
+==================================================
+
+1. Compare the screenshots one by one.
+2. For every section, recreate the RIGHT website layout, colors, spacing, typography, buttons, cards, icons, backgrounds, and ordering.
+3. Remove or rewrite left-side sections that do not exist on the right-side site.
+4. Keep functionality/backend intact.
+5. Backend must remain C++ Drogon.
+6. Frontend must remain Next.js + React + Tailwind.
+7. Use the uploaded screenshots as primary design reference.
+8. If there is conflict between current code and screenshots, screenshots win.
+9. Do not change API integrations, env variables, auth, Stripe, OpenAI, or database logic unless needed for UI wiring.
+10. Work page by page and section by section.
+
+==================================================
+MAIN VISUAL DIRECTION
+==================================================
+
+The published RIGHT website uses:
+- light theme, not dark theme
+- white / very pale blue backgrounds
+- soft pastel blue decorative shapes
+- red CTA buttons
+- blue-to-red gradient CTA bars/buttons
+- rounded white cards
+- subtle shadows
+- clean SaaS typography
+- lots of whitespace
+- centered headings
+- simple mobile-style header
+- logo on left, red Log In button, hamburger menu on right
+
+The current LEFT dark neon site must be converted to this light published style.
+
+==================================================
+HEADER / NAVBAR
+==================================================
+
+Match the RIGHT website header:
+
+- white / very light blue header
+- worlddigital.ai logo on left
+- red rounded “Log In” button near top right
+- hamburger/menu icon at far right
+- clean spacing
+- no dark/navy header
+- no black background
+- mobile/tablet friendly
+
+Menu overlay must match RIGHT screenshots:
+- white/light background
+- close “X” top right
+- nav items vertically:
+  Home
+  About Us
+  Services
+  Career
+  Blog
+- active item in red
+- thin divider lines between items
+- Login button as outline/light button
+- Subscribe Now as solid red button
+- simple, clean, airy spacing
+
+==================================================
+HOME PAGE
+==================================================
+
+Make current homepage match RIGHT published homepage.
+
+Required sections/order based on screenshots:
+
+1. Hero
+- light/pale background
+- logo/header above
+- headline similar to:
+  “Revolutionizing Digital Marketing with Smart, Automated AI Solutions”
+- small red eyebrow/label above headline, e.g. “About Us” or equivalent visible label
+- paragraph explaining AI-driven automation for SMEs
+- blue rounded CTA button:
+  “Our AI Marketing Plan”
+- robot/AI illustration card below/alongside
+- clean white/light layout, not dark
+
+2. Main marketing hero / campaign section
+- headline:
+  “Effortless Campaigns, Stunning Content, and Real Results All In One Platform”
+- small red text:
+  “Transform Your Business with AI-Driven Marketing”
+- paragraph about 5 simple steps: logo, category, subcategory, website URL, physical location
+- floating platform icons around the section:
+  Snapchat, Facebook, Instagram, Google
+- pricing mini icons / platform icons with $350 and $700
+- red rounded “Subscribe Now” CTA
+- carousel dots/indicator if applicable
+- analytics dashboard preview image/card below
+
+3. Plans / packages
+- section eyebrow:
+  “Special Offer”
+- heading:
+  “Our Plans & Packages”
+- subtitle:
+  “Unlock exclusive deals on AI-driven marketing solutions...”
+- Monthly / Yearly pill toggle
+- cards with white background and soft borders/shadows
+- card structure:
+  icon
+  platform name
+  subtitle
+  price
+  “What’s Included”
+  bullet list
+  large full-width blue-to-red gradient “Choose Plan” button
+
+Pricing cards visible:
+- Snapchat — $350/month
+- Meta — $350/month
+- Google — $350/month
+- Google + Meta + Snapchat — $700/month
+
+Do NOT use dark pricing cards in the final published-style version.
+
+4. Your Growth section
+- eyebrow:
+  “Your Growth”
+- heading:
+  “Boost Your Brand with Our AI-Powered Marketing Plans”
+- paragraph explaining Google Ads, Meta Ads, Snapchat Ads, content generation, AI design, analytics, 24/7 support
+- red/blue CTA button:
+  “Subscribe Now”
+- AI robot illustration card below
+
+5. Simple Steps section
+- eyebrow:
+  “Simple Step”
+- heading:
+  “Streamline Your Marketing in 5 Simple Steps”
+- paragraph explaining 5-step workflow
+- stacked light cards:
+  Upload Logo
+  Select Categories
+  Choose Subcategories
+  Share Website URL
+  Business Physical Location
+- each card has icon, title, short description
+- cards are white/light with subtle shadow
+- preserve exact section order and spacing from right screenshots
+
+6. Footer
+- light background
+- large worlddigital.ai logo
+- description:
+  worlddigital.ai redefines digital marketing by offering AI-driven automation tailored for small and medium businesses
+- columns:
+  Company:
+    About Us
+    Service
+    Career
+    Blog
+  Support:
+    Privacy Policy
+    Terms & Conditions
+    FAQ
+    Cookies
+    Help
+- Social Media icons:
+  Snapchat, X, LinkedIn, Instagram, Facebook, YouTube, TikTok
+- copyright:
+  Copyright ©2026 worlddigital.ai All Rights Reserved.
+- match spacing and icon style from RIGHT website
+
+==================================================
+ABOUT PAGE
+==================================================
+
+Make About page match RIGHT published page.
+
+Required sections visible from screenshots:
+
+1. About hero
+- light background
+- eyebrow:
+  “Smarter Growth with AI”
+- heading:
+  “About Us”
+- paragraph about combining innovation and intelligence to help brands grow effortlessly
+- decorative red/blue blurry dots
+
+2. Our Story
+- eyebrow:
+  “Our Story”
+- heading:
+  “Welcome to worlddigital.ai—Where Innovation Meets Opportunity”
+- long paragraph about founded in 2023, simplifying digital marketing for SMEs, Google Ads, Meta Ads, Snapchat Ads, USA-based mission
+- illustration below or near content
+
+3. What Makes worlddigital.ai Different
+- eyebrow:
+  “About company”
+- heading:
+  “What Makes worlddigital.ai Different”
+- subtitle about AI-driven precision
+- 6 light cards:
+  AI-Driven Marketing
+  End-to-End Automation
+  Cost-Effective Plans
+  No Expertise Needed
+  Real-Time Optimization
+  Performance Insights
+- card layout: 2 columns on desktop/tablet, stacked on mobile
+- white/light cards, soft shadows, small pastel icons
+
+4. Mission / core values area
+- eyebrow:
+  “Our Mission”
+- heading:
+  “Leveling the Playing Field for Small Business”
+- paragraphs:
+  explain large brands spend millions on teams, agencies, technology
+  platform packages that power for any business owner
+  AI handles copy, visuals, audiences, bids, reporting
+
+5. Core Values
+- eyebrow:
+  “What We Stand For”
+- heading:
+  “Our Core Values”
+- cards:
+  Democratizing Digital Marketing
+  AI-First, Always
+  Radical Transparency
+  Built for Business Owners
+
+6. Process
+- eyebrow:
+  “How We Work”
+- heading:
+  “Our Seamless Process”
+- paragraph about automated system from content creation to campaign management
+- vertical timeline style cards:
+  AI-Driven Marketing
+  End-to-End Automation
+  Cost-Effective Plans
+- light cards with large faded numbering 01, 02, 03
+
+7. Promotions
+- eyebrow:
+  “Promotions”
+- heading:
+  “Where Your Brand Shines”
+- paragraph about promoting across Google Ads, Meta Ads, Snapchat Ads
+- Subscribe Now CTA
+
+8. Team section
+- eyebrow:
+  “Leadership”
+- heading:
+  “The Team Behind the AI”
+- team cards:
+  Alex Rivera — CEO & Co-Founder
+  Sarah Chen — CTO & Co-Founder
+  Marcus Johnson — Head of AI/ML
+  Priya Nair — Head of Growth
+- cards with initials circles
+
+Do NOT keep the left-side dark About sections if they conflict with right.
+
+==================================================
+SERVICES PAGE
+==================================================
+
+Make Services page match RIGHT published page.
+
+Required sections:
+
+1. Services hero
+- light background
+- eyebrow:
+  “Intelligence Meets Growth”
+- heading:
+  “Services”
+- paragraph:
+  “Transform your marketing with AI precision...”
+
+2. What We Offer
+- eyebrow:
+  “Our Services”
+- heading:
+  “What We Offer”
+- paragraph describing AI-powered marketing services for SMEs
+- 4 light cards:
+  Smart Customer Engagement
+  Automated Visual Designs
+  Automated Ad Campaigns
+  Automated Content Generation
+- cards with icons, soft shadows, rounded corners
+
+3. Pricing cards on services page
+- same white card style
+- Google $350/month
+- Meta $350/month
+- Snapchat $350/month
+- Google + Meta + Snapchat $700/month
+- each includes:
+  AI-Powered Content Creation
+  Smart Ad Design Automation
+  Data-Driven Campaign Analytics
+  Real-Time Optimization
+  Dedicated 24/7 Support
+- full-width gradient “Choose Plan” button
+
+4. Built-in tools / add-ons section may exist, but if included, style it to match the right published light site.
+If the right published page does not show a dark add-ons section, do not keep it dark.
+
+==================================================
+BLOG PAGE
+==================================================
+
+Match RIGHT blog/footer style:
+- light background
+- blog cards/listing
+- newsletter section:
+  “Get Articles in Your Inbox”
+- subtitle:
+  “Weekly insights on AI marketing, ad platform updates, and growth tactics. No spam.”
+- email placeholder:
+  “you@yourcompany.com”
+- red Subscribe button
+- footer same as site footer
+
+Fix any footer overlap issues.
+
+==================================================
+FOOTER + MENU BUGS TO FIX
+==================================================
+
+The Replit left version currently has footer and menu spacing issues in screenshots.
+
+Fix:
+- footer should not overlap content
+- menu overlay should not reveal broken footer underneath
+- menu should have proper z-index
+- footer should be responsive
+- social icons should align cleanly
+- copyright should stay at bottom with spacing
+- no dark footer if matching right site
+
+==================================================
+VISUAL TOKENS
+==================================================
+
+Use light published-site palette:
+
+Background:
+- #F7FBFF or very pale blue/white
+- #FFFFFF cards
+
+Text:
+- dark navy/charcoal headings
+- gray body text
+
+Accent:
+- red primary CTA
+- blue secondary accent
+- blue-to-red gradient buttons
+
+Buttons:
+- rounded pill
+- red “Log In”
+- red “Subscribe Now”
+- blue/red gradient “Choose Plan”
+- subtle shadow
+- smooth hover
+
+Cards:
+- white/light cards
+- soft rounded corners
+- subtle border
+- subtle shadow
+- generous padding
+
+Typography:
+- rounded modern sans-serif
+- bold headings
+- readable body text
+- match right site scale, not left dark version
+
+==================================================
+STRICT DO-NOT-LIST
+==================================================
+
+Do NOT:
+- keep dark neon landing sections
+- keep “Agency Results. Fraction of the Cost.” if not in right published site
+- keep dark pricing cards
+- keep dark nav/header
+- redesign into a different SaaS style
+- remove published-site content
+- change backend
+- change APIs
+- break Stripe/OpenAI/auth integrations
+
+==================================================
+IMPLEMENTATION PROCESS
+==================================================
+
+Work in this exact order:
+
+1. Audit current pages against uploaded screenshots.
+2. Create a page-by-page mismatch list.
+3. Update global theme/colors/typography.
+4. Rebuild Header/Menu to match right site.
+5. Rebuild Home page to match right site.
+6. Rebuild Pricing/Plans sections to match right site.
+7. Rebuild About page to match right site.
+8. Rebuild Services page to match right site.
+9. Rebuild Blog/newsletter/footer to match right site.
+10. Fix responsive layout and mobile menu.
+11. Compare again against screenshots.
+12. Report exactly what files changed.
+
+For every page, compare:
+- section order
+- heading text
+- button text
+- card layout
+- spacing
+- background color
+- icon placement
+- footer
+- mobile menu
+
+==================================================
+FINAL QUALITY BAR
+==================================================
+
+The Replit site should look like the RIGHT published worlddigital.ai website, not the current LEFT dark redesign.
+
+Target:
+- same page structure
+- same light theme
+- same white cards
+- same red/blue CTA system
+- same footer
+- same mobile menu
+- same pricing layout
+- same About/Services page structure
+
+Start now by auditing current files and then update the theme/header/homepage first.
