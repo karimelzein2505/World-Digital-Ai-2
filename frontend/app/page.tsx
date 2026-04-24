@@ -8,6 +8,7 @@ import { PlatformCoverageSection } from "@/components/home/PlatformCoverageSecti
 import { PremiumHomePlansSection } from "@/components/home/PremiumHomePlansSection";
 import { AnalyticsShowcaseSection } from "@/components/home/AnalyticsShowcaseSection";
 import { PremiumSocialProofSection } from "@/components/home/PremiumSocialProofSection";
+import { HomeFaqSection } from "@/components/home/HomeFaqSection";
 import { FinalCtaSection } from "@/components/home/FinalCtaSection";
 
 export const metadata: Metadata = {
@@ -28,6 +29,7 @@ export default function HomePage() {
       <PremiumHomePlansSection />
       <AnalyticsShowcaseSection />
       <PremiumSocialProofSection />
+      <HomeFaqSection />
       <FinalCtaSection />
     </>
   );

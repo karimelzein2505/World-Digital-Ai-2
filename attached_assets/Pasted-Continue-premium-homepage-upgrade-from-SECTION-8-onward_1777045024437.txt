@@ -1,0 +1,224 @@
+Continue premium homepage upgrade from SECTION 8 onward.
+
+Do not touch backend.
+Do not change APIs.
+Do not change routes.
+Preserve Stripe, OpenAI, auth, cart, and dashboard functionality.
+
+==================================================
+SECTION 8 — PRICING
+==================================================
+
+Upgrade pricing to be clean, trustworthy, and conversion-focused.
+
+Heading:
+Simple plans for every growth stage.
+
+Subheadline:
+Start with one channel or scale across every major ad platform with one AI-powered marketing system.
+
+Pricing toggle:
+- Monthly
+- Yearly
+
+Cards:
+
+1. Single Channel
+Price: $350/month
+For Meta OR Google OR Snapchat
+Includes:
+- AI-powered content creation
+- smart ad design automation
+- campaign analytics
+- real-time optimization
+- dedicated support
+CTA:
+Choose Channel
+
+2. Omnichannel
+Price: $700/month
+Badge:
+Best Value
+For Google + Meta + Snapchat
+Includes:
+- multi-platform campaign generation
+- unified analytics dashboard
+- optimized budget allocation
+- AI-generated visuals and copy
+- dedicated support
+CTA:
+Choose Omnichannel
+
+3. Auto SEO Add-On
+Price: $99/month
+Includes:
+- SEO content automation
+- keyword visibility tracking
+- AI-search optimization
+- Google / ChatGPT / Perplexity visibility focus
+CTA:
+Add Auto SEO
+
+4. Enterprise
+Price:
+Custom
+Includes:
+- custom platform mix
+- higher volume campaigns
+- dedicated onboarding
+- business support
+CTA:
+Contact Sales
+
+Design:
+- white cards
+- one highlighted “Best Value” card
+- no dark pricing cards
+- full-width CTA buttons
+- red primary CTA
+- blue-to-red gradient only for featured plan if needed
+- clear monthly/yearly toggle
+
+==================================================
+SECTION 9 — ANALYTICS SHOWCASE
+==================================================
+
+Add premium analytics showcase.
+
+Heading:
+Know exactly what your campaigns are doing.
+
+Subheadline:
+Track performance, spend, clicks, conversions, and optimization status across every platform from one dashboard.
+
+Show dashboard mockup:
+- impressions
+- clicks
+- CTR
+- CPC
+- spend
+- conversions
+- ROAS
+- platform comparison
+- AI optimization status
+
+Important:
+The page remains light.
+A dark dashboard mockup is allowed inside the section only, like a product screenshot.
+
+Design:
+- Apple/Stripe-style dashboard polish
+- clean chart cards
+- subtle glowing chart lines
+- no clutter
+- premium spacing
+
+==================================================
+SECTION 10 — SOCIAL PROOF
+==================================================
+
+Add credible social proof.
+
+Heading:
+Built for real businesses that need real results.
+
+Stats:
+- 500+ active businesses
+- 3x average ROI
+- $12M+ ad spend managed
+- 94% retention rate
+
+Testimonials:
+- 3 clean testimonial cards
+- short realistic quotes
+- name
+- business type
+- star rating
+- avoid fake exaggerated hype
+
+Design:
+- light background
+- white cards
+- clean typography
+- subtle trust feel
+
+==================================================
+SECTION 11 — FAQ / REASSURANCE
+==================================================
+
+Add homepage FAQ preview.
+
+Heading:
+Questions before you launch?
+
+FAQ items:
+1. Do I need marketing experience?
+2. Can I choose which platforms to advertise on?
+3. Does the AI generate images and copy?
+4. Can I use one channel first?
+5. Do I need a long-term contract?
+
+Design:
+- accordion style
+- white cards
+- clean spacing
+- link to full FAQ page
+
+==================================================
+SECTION 12 — FINAL CTA
+==================================================
+
+Add strong final CTA.
+
+Heading:
+Ready to launch smarter campaigns?
+
+Subheadline:
+Start with one channel, generate your first campaign assets, and grow from one simple AI-powered dashboard.
+
+CTA:
+Start Your First Campaign
+
+Secondary:
+View Plans
+
+Design:
+- premium pale-blue section
+- soft red/blue gradient accents
+- centered layout
+- no clutter
+
+==================================================
+SECTION 13 — FOOTER POLISH
+==================================================
+
+Upgrade footer without changing link structure.
+
+Keep:
+- logo
+- short description
+- Company links
+- Support links
+- Social icons
+- copyright
+
+Improve:
+- spacing
+- alignment
+- subtle top border
+- consistent icon size
+- mobile stacking
+- no overlap
+- premium enterprise feel
+
+FINAL CHECK:
+After implementing these sections, verify:
+- homepage is light, premium, and brand-consistent
+- no weird robot hero
+- no duplicated 5-step block
+- pricing is clear
+- services remain intact
+- CTAs are consistent
+- mobile is clean
+- footer does not overlap
+- no backend functionality changed

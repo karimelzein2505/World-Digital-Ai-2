@@ -5,6 +5,8 @@ const metrics = [
   { label: "Avg CPC", value: "$0.84", change: "-12%", color: "#C93434" },
   { label: "Total Spend", value: "$3,554", change: "On budget", color: "#EA580C" },
   { label: "Conversions", value: "312", change: "+34%", color: "#059669" },
+  { label: "ROAS", value: "4.2×", change: "+0.6×", color: "#1D7FE8" },
+  { label: "AI Status", value: "Active", change: "Optimizing", color: "#34D399" },
 ];
 
 const chartBars = [40, 55, 35, 70, 60, 85, 75, 90, 65, 80, 95, 72];
@@ -21,7 +23,7 @@ export function AnalyticsShowcaseSection() {
               Know exactly what your campaigns are doing.
             </h2>
             <p className="text-lg mb-8 leading-relaxed" style={{ color: "#4B5563" }}>
-              Track impressions, clicks, conversions, and spend across every platform — all in one unified dashboard. Our AI surfaces the insights that matter most and automatically optimizes for performance.
+              Track performance, spend, clicks, conversions, and optimization status across every platform from one dashboard.
             </p>
             <ul className="space-y-3">
               {[
@@ -62,7 +64,7 @@ export function AnalyticsShowcaseSection() {
             </div>
 
             {/* Metric cards */}
-            <div className="grid grid-cols-3 gap-3 mb-6">
+            <div className="grid grid-cols-4 gap-2 mb-6">
               {metrics.map(({ label, value, change, color }) => (
                 <div
                   key={label}
