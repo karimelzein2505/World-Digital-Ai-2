@@ -63,6 +63,15 @@ export function ProblemSolutionSection() {
         </div>
 
         {/* Before / After */}
+        <div className="mb-8">
+          <h3 className="text-2xl lg:text-3xl font-black mb-2" style={{ color: "#111827" }}>
+            One platform.{" "}
+            <span style={{ background: "linear-gradient(90deg,#1D7FE8,#C93434)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>
+              Everything automated.
+            </span>
+          </h3>
+          <p className="text-base" style={{ color: "#6B7280" }}>See what changes when you switch to WorldDigital.ai.</p>
+        </div>
         <div className="grid md:grid-cols-2 gap-6">
           <div
             className="rounded-3xl p-8"

@@ -1,0 +1,161 @@
+Continue from SECTION 2 onward.
+
+Do not touch backend.
+Do not change APIs.
+Do not change routes.
+Keep the current worlddigital.ai light brand style, but upgrade the design to premium billion-dollar SaaS quality.
+
+==================================================
+SECTION 2 — HERO
+==================================================
+
+Upgrade the homepage hero section.
+
+GOAL:
+Replace the current basic/awkward hero with a polished product-company hero that feels Apple/Stripe/Meta-level.
+
+HERO DESIGN:
+- light/pale-blue background
+- premium whitespace
+- strong left-aligned content on desktop
+- product UI mockup on the right
+- mobile stacks cleanly
+- keep brand colors: red, blue, pale blue, white
+- remove weird robot/cartoon hero visuals
+- do not use “About Us” as homepage hero label
+
+EYEBROW:
+AI-Powered Marketing Automation
+
+HEADLINE:
+Your AI marketing team for Google, Meta, and Snapchat.
+
+SUBHEADLINE:
+Create ad copy, generate visuals, launch campaigns, and track performance across every major platform from one simple dashboard.
+
+PRIMARY CTA:
+Start Your First Campaign
+
+SECONDARY CTA:
+View Plans
+
+TRUST LINE:
+No marketing team required. No long contracts. Built for growing businesses.
+
+HERO VISUAL:
+Create a premium product dashboard mockup instead of a robot image.
+
+Mockup should include:
+- campaign dashboard card
+- platform chips/icons: Google, Meta, Snapchat
+- analytics cards: Impressions, Clicks, CTR, Spend
+- AI generation card:
+  “Generating 5 ad descriptions”
+  “Generating 5 visuals”
+- selected campaign preview card
+- soft shadows
+- rounded cards
+- pale blue glass-style panels
+- subtle red/blue accent glow
+
+LAYOUT:
+Desktop:
+- left: text and CTAs
+- right: product mockup
+- max width 1180px–1280px
+- vertical padding 110px–140px
+
+Mobile:
+- text first
+- CTAs stacked/wrapped cleanly
+- product mockup below
+- no horizontal scroll
+
+STYLE:
+- background: #F7FAFC or #F8FBFF
+- heading: #111827
+- body: #4B5563
+- red button: #C93434
+- red hover: #A92C2C
+- blue accent: #1D7FE8
+- cards: #FFFFFF
+- border: #E5EAF2
+- large card radius: 20px–28px
+- button radius: pill
+- button height: around 52px
+
+==================================================
+SECTION 3 — TRUST / PLATFORM STRIP
+==================================================
+
+Add a clean premium strip directly under the hero.
+
+Heading:
+Campaigns built for the platforms your customers use every day
+
+Show icons/chips:
+- Google
+- Meta
+- Facebook
+- Instagram
+- Snapchat
+
+Add stat badges:
+- 5 Ad Variations Generated
+- 5 Visuals Per Campaign
+- AI Optimization
+- Multi-Platform Support
+
+Design:
+- light background
+- centered
+- evenly spaced
+- subtle separators only
+- no clutter
+- premium whitespace
+
+==================================================
+SECTION 4 — PROBLEM → SOLUTION
+==================================================
+
+Add a premium problem/solution section.
+
+Heading:
+Marketing is expensive, fragmented, and slow. We made it automatic.
+
+Problem cards:
+1. Agencies cost too much
+2. Ad platforms are complicated
+3. Content takes too long
+
+Each card:
+- minimal icon
+- title
+- short explanation
+- white card
+- subtle shadow
+
+Solution block:
+Heading:
+One platform. Everything automated.
+
+Comparison:
+
+Before:
+- multiple tools
+- agencies
+- manual setup
+- unclear results
+
+After:
+- one dashboard
+- AI-generated ads
+- automated campaigns
+- real-time analytics
+
+Design:
+- split layout
+- white cards
+- soft borders
+- subtle red/blue accents
+- spacious premium feel

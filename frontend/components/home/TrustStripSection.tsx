@@ -1,10 +1,10 @@
 import { PlatformIcon } from "@/components/PlatformIcon";
 
 const stats = [
-  { value: "5", label: "AI descriptions per campaign" },
-  { value: "5", label: "Ad visuals generated" },
-  { value: "24/7", label: "Real-time optimization" },
-  { value: "1", label: "Unified cross-platform dashboard" },
+  { value: "5", label: "Ad Variations Generated" },
+  { value: "5", label: "Visuals Per Campaign" },
+  { value: "24/7", label: "AI Optimization" },
+  { value: "3", label: "Platforms Supported" },
 ];
 
 export function TrustStripSection() {

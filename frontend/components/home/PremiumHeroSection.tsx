@@ -179,7 +179,7 @@ export function PremiumHeroSection() {
               className="font-black leading-[1.06] tracking-tight mb-6"
               style={{ fontSize: "clamp(2.5rem, 5vw, 3.75rem)", color: "#111827" }}
             >
-              Launch high-performing ad campaigns{" "}
+              Your AI marketing team for{" "}
               <span
                 style={{
                   background: "linear-gradient(90deg, #1D7FE8, #C93434)",
@@ -187,12 +187,12 @@ export function PremiumHeroSection() {
                   WebkitTextFillColor: "transparent",
                 }}
               >
-                in minutes, not weeks.
+                Google, Meta, and Snapchat.
               </span>
             </h1>
 
             <p className="text-lg leading-relaxed mb-8" style={{ color: "#4B5563" }}>
-              WorldDigital.ai helps growing businesses create ads, generate visuals, launch campaigns, and track performance across Google, Meta, and Snapchat — all from one simple dashboard.
+              Create ad copy, generate visuals, launch campaigns, and track performance across every major platform — all from one simple dashboard.
             </p>
 
             <div className="flex flex-wrap items-center gap-3 mb-8">
@@ -216,8 +216,7 @@ export function PremiumHeroSection() {
             </div>
 
             <p className="text-sm" style={{ color: "#9CA3AF" }}>
-              No marketing team required. No long contracts. Starting at{" "}
-              <span className="font-semibold" style={{ color: "#374151" }}>$350/month.</span>
+              No marketing team required. No long contracts. Built for growing businesses.
             </p>
           </div>
 
