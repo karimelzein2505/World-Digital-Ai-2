@@ -92,28 +92,111 @@ const timelineSteps = [
 export default function AboutPage() {
   return (
     <main style={{ background: "#F7FAFC" }}>
-      {/* Hero */}
-      <section
-        className="pt-28 pb-20 px-6 text-center"
-        style={{ background: "linear-gradient(160deg, #F7FAFC 0%, #EEF6FF 60%, #F7FAFC 100%)" }}
-      >
-        <div className="max-w-3xl mx-auto">
-          <div
-            className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-semibold mb-6"
-            style={{ background: "#EEF6FF", color: "#1D7FE8", border: "1px solid #BFDBFE" }}
-          >
-            Our Mission
+
+      {/* Mission Hero — full-bleed, bold */}
+      <section className="relative overflow-hidden pt-32 pb-28 px-6">
+        {/* Layered gradient background */}
+        <div
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            background:
+              "radial-gradient(ellipse 80% 60% at 50% -10%, rgba(29,127,232,0.12) 0%, transparent 70%), radial-gradient(ellipse 60% 50% at 80% 100%, rgba(201,52,52,0.08) 0%, transparent 70%), #F7FAFC",
+          }}
+        />
+        {/* Decorative grid lines */}
+        <div
+          className="absolute inset-0 pointer-events-none opacity-[0.04]"
+          style={{
+            backgroundImage:
+              "linear-gradient(#1D7FE8 1px, transparent 1px), linear-gradient(90deg, #1D7FE8 1px, transparent 1px)",
+            backgroundSize: "80px 80px",
+          }}
+        />
+        {/* Floating accent blobs */}
+        <div
+          className="absolute top-10 right-[8%] w-72 h-72 rounded-full pointer-events-none"
+          style={{ background: "radial-gradient(circle, rgba(29,127,232,0.10) 0%, transparent 70%)" }}
+        />
+        <div
+          className="absolute bottom-0 left-[5%] w-56 h-56 rounded-full pointer-events-none"
+          style={{ background: "radial-gradient(circle, rgba(201,52,52,0.08) 0%, transparent 70%)" }}
+        />
+
+        <div className="relative z-10 max-w-5xl mx-auto">
+          {/* Eyebrow */}
+          <div className="flex justify-center mb-8">
+            <span
+              className="inline-flex items-center gap-2 px-5 py-2 rounded-full text-xs font-bold uppercase tracking-widest"
+              style={{
+                background: "linear-gradient(90deg, rgba(29,127,232,0.1), rgba(201,52,52,0.1))",
+                border: "1px solid rgba(29,127,232,0.2)",
+                color: "#1D7FE8",
+              }}
+            >
+              <span
+                className="w-1.5 h-1.5 rounded-full animate-pulse"
+                style={{ background: "#1D7FE8" }}
+              />
+              Our Mission
+            </span>
           </div>
-          <h1 className="text-5xl lg:text-6xl font-black leading-tight mb-5" style={{ color: "#111827" }}>
-            Marketing intelligence
+
+          {/* Main headline — two-line, max drama */}
+          <h1
+            className="text-center font-black leading-[1.05] tracking-tighter mb-8"
+            style={{ fontSize: "clamp(2.8rem, 7vw, 5.5rem)", color: "#0A0F1E" }}
+          >
+            Every business deserves
             <br />
-            <span style={{ background: "linear-gradient(90deg,#1D7FE8,#C93434)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>
-              for every business.
+            <span
+              style={{
+                background: "linear-gradient(100deg, #1D7FE8 0%, #6B4FE8 45%, #C93434 100%)",
+                WebkitBackgroundClip: "text",
+                WebkitTextFillColor: "transparent",
+              }}
+            >
+              a fighting chance.
             </span>
           </h1>
-          <p className="text-xl leading-relaxed" style={{ color: "#4B5563" }}>
-            We&apos;re on a mission to level the playing field for small and medium businesses — giving them the same AI-powered marketing capabilities as enterprise brands, at a price that makes sense.
+
+          {/* Subtext */}
+          <p
+            className="text-center text-xl leading-relaxed max-w-2xl mx-auto mb-14"
+            style={{ color: "#4B5563" }}
+          >
+            For too long, enterprise-grade marketing has been gated behind big budgets and agency contracts.
+            We built WorldDigital.ai to tear that wall down — putting the same AI firepower in the hands
+            of every ambitious founder, retailer, and local business.
           </p>
+
+          {/* Three bold stat pills */}
+          <div className="flex flex-wrap justify-center gap-4">
+            {[
+              { label: "Businesses served", value: "500+", color: "#1D7FE8" },
+              { label: "Ad spend managed", value: "$12M+", color: "#6B4FE8" },
+              { label: "Average client ROI", value: "3×", color: "#C93434" },
+            ].map(({ label, value, color }) => (
+              <div
+                key={label}
+                className="flex items-center gap-3 px-6 py-3 rounded-2xl"
+                style={{
+                  background: "white",
+                  border: "1px solid #E5EAF2",
+                  boxShadow: "0 2px 12px rgba(0,0,0,0.04)",
+                }}
+              >
+                <span
+                  className="text-2xl font-black"
+                  style={{ color }}
+                >
+                  {value}
+                </span>
+                <span className="text-sm font-medium" style={{ color: "#6B7280" }}>
+                  {label}
+                </span>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 

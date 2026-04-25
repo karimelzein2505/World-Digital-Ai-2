@@ -185,66 +185,109 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* Approach Section */}
-      <section id="approach" className="py-32 bg-card relative overflow-hidden">
-        <div className="absolute right-0 top-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-primary/5 rounded-full blur-[120px] pointer-events-none" />
-        <div className="absolute left-0 bottom-0 w-[600px] h-[600px] bg-secondary/5 rounded-full blur-[100px] pointer-events-none" />
-        
+      {/* Mission Section */}
+      <section id="approach" className="py-32 relative overflow-hidden bg-background">
+        {/* Background orbs */}
+        <div className="absolute -top-40 -right-40 w-[700px] h-[700px] bg-primary/8 rounded-full blur-[130px] pointer-events-none" />
+        <div className="absolute -bottom-40 -left-40 w-[600px] h-[600px] bg-secondary/8 rounded-full blur-[110px] pointer-events-none" />
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[400px] h-[400px] bg-accent/5 rounded-full blur-[90px] pointer-events-none" />
+
         <div className="container relative z-10 mx-auto px-6">
-          <div className="grid lg:grid-cols-2 gap-16 items-center">
-            <div>
-              <h2 className="text-4xl md:text-5xl font-bold mb-8 leading-tight">
-                We Engineer <br />
-                <span className="text-primary">Unfair Advantages</span>
-              </h2>
-              <div className="space-y-6 text-lg text-muted-foreground">
-                <p>
-                  Generic marketing is a tax on the uncreative. We don't do generic. We build precision-engineered digital engines that systematically capture market share.
-                </p>
-                <p>
-                  From technical SEO that outsmarts algorithms to creative campaigns that hijack attention, our methodology is built on data, powered by AI, and executed by elite operators.
-                </p>
+
+          {/* Top eyebrow label */}
+          <div className="flex justify-center mb-10">
+            <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-primary/25 bg-primary/8 text-primary text-xs font-semibold uppercase tracking-widest">
+              <Zap className="w-3.5 h-3.5" />
+              Our Mission
+            </span>
+          </div>
+
+          {/* Big bold statement */}
+          <div className="text-center mb-20 max-w-4xl mx-auto">
+            <h2 className="text-5xl md:text-7xl font-extrabold tracking-tighter leading-[1.05] mb-6">
+              We exist to make{" "}
+              <span className="relative inline-block">
+                <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-secondary to-accent">
+                  ordinary brands
+                </span>
+                {/* Underline decoration */}
+                <span className="absolute -bottom-2 left-0 w-full h-[3px] bg-gradient-to-r from-primary via-secondary to-accent rounded-full opacity-60" />
+              </span>
+              {" "}impossible to ignore.
+            </h2>
+            <p className="text-xl text-muted-foreground leading-relaxed max-w-2xl mx-auto">
+              We fuse creative intelligence with data precision — building brands that don't just compete, they redefine the category entirely.
+            </p>
+          </div>
+
+          {/* Three pillar cards */}
+          <div className="grid md:grid-cols-3 gap-6 mb-20">
+            {[
+              {
+                icon: <Target className="w-7 h-7" />,
+                color: "primary",
+                headline: "Ruthlessly Precise",
+                body: "Every dollar, every word, every pixel is placed with intention. We eliminate waste and engineer campaigns that hit with surgical accuracy."
+              },
+              {
+                icon: <Zap className="w-7 h-7" />,
+                color: "secondary",
+                headline: "AI-Augmented Speed",
+                body: "Our proprietary AI stack cuts strategy-to-launch time by 70%. While others plan, you're already capturing market share."
+              },
+              {
+                icon: <Globe className="w-7 h-7" />,
+                color: "accent",
+                headline: "Built to Scale",
+                body: "From a single campaign to a global domination strategy — our systems grow as fast as your ambition does."
+              }
+            ].map((card, i) => (
+              <div
+                key={i}
+                className="relative group rounded-2xl border border-border/60 bg-card/60 backdrop-blur-sm p-8 hover:border-primary/40 hover:-translate-y-1 transition-all duration-500 overflow-hidden"
+              >
+                <div className={`absolute inset-0 bg-gradient-to-br from-${card.color}/6 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none`} />
+                <div className={`w-14 h-14 rounded-xl bg-${card.color}/10 flex items-center justify-center text-${card.color} mb-6 group-hover:scale-110 transition-transform duration-500`}>
+                  {card.icon}
+                </div>
+                <h3 className="text-xl font-bold mb-3">{card.headline}</h3>
+                <p className="text-muted-foreground leading-relaxed text-sm">{card.body}</p>
               </div>
-              <div className="mt-10 flex gap-4">
-                <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center">
-                    <Globe className="w-6 h-6 text-primary" />
-                  </div>
-                  <div className="font-semibold">Global Reach</div>
-                </div>
-                <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 rounded-full bg-secondary/10 flex items-center justify-center">
-                    <Activity className="w-6 h-6 text-secondary" />
-                  </div>
-                  <div className="font-semibold">Real-Time Data</div>
-                </div>
+            ))}
+          </div>
+
+          {/* Bold quote stripe */}
+          <div className="relative rounded-3xl overflow-hidden border border-border/40">
+            <div className="absolute inset-0 bg-gradient-to-r from-primary/15 via-secondary/10 to-accent/15" />
+            <div className="absolute top-0 left-0 w-full h-[1px] bg-gradient-to-r from-primary/60 via-secondary/40 to-accent/60" />
+            <div className="relative z-10 px-10 py-12 md:px-20 flex flex-col md:flex-row items-center justify-between gap-8">
+              <div className="md:max-w-xl">
+                <div className="text-xs uppercase tracking-widest text-muted-foreground mb-4 font-semibold">The Worlddigital Promise</div>
+                <blockquote className="text-2xl md:text-3xl font-bold leading-snug">
+                  "Generic marketing is a{" "}
+                  <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-secondary">
+                    tax on the uncreative.
+                  </span>
+                  {" "}We refuse to pay it."
+                </blockquote>
               </div>
-            </div>
-            <div className="relative">
-              <div className="aspect-square rounded-2xl border border-border bg-background p-8 relative overflow-hidden shadow-2xl">
-                <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-20 mix-blend-overlay"></div>
-                <div className="h-full w-full border border-primary/20 rounded-xl relative flex flex-col items-center justify-center">
-                  <div className="absolute top-4 left-4 w-2 h-2 rounded-full bg-primary animate-pulse" />
-                  <div className="absolute top-4 right-4 text-xs font-mono text-primary/50">SYS.ONLINE</div>
-                  <div className="text-center">
-                    <div className="text-6xl font-mono font-bold text-transparent bg-clip-text bg-gradient-to-b from-primary to-secondary mb-2">
-                      98.4%
+              <div className="flex flex-col gap-5 shrink-0">
+                {[
+                  { value: "4.8×", label: "Average client ROI" },
+                  { value: "98%", label: "Retention rate" },
+                  { value: "72h", label: "Average time to launch" }
+                ].map((m, i) => (
+                  <div key={i} className="flex items-center gap-4">
+                    <div className="text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-primary to-secondary">
+                      {m.value}
                     </div>
-                    <div className="text-sm font-mono text-muted-foreground uppercase tracking-widest">
-                      Growth Velocity Index
-                    </div>
+                    <div className="text-sm text-muted-foreground leading-tight">{m.label}</div>
                   </div>
-                  
-                  {/* Decorative graph bars */}
-                  <div className="absolute bottom-0 left-0 w-full h-32 flex items-end gap-2 px-8 opacity-40">
-                    {[40, 60, 45, 80, 55, 90, 70, 100].map((h, i) => (
-                      <div key={i} className="flex-1 bg-gradient-to-t from-primary/50 to-primary/0" style={{ height: `${h}%` }} />
-                    ))}
-                  </div>
-                </div>
+                ))}
               </div>
             </div>
           </div>
+
         </div>
       </section>
 
@@ -289,8 +332,8 @@ export default function LandingPage() {
                     <Input id="email" type="email" placeholder="john@company.com" className="bg-background border-border/50 focus:border-primary" />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="message">Mission Objectives</Label>
-                    <Textarea id="message" placeholder="What are we scaling?" className="min-h-[120px] bg-background border-border/50 focus:border-primary" />
+                    <Label htmlFor="message">What are you trying to conquer?</Label>
+                    <Textarea id="message" placeholder="Tell us your goal — traffic, leads, brand awareness, all of the above..." className="min-h-[120px] bg-background border-border/50 focus:border-primary" />
                   </div>
                   <Button className="w-full h-12 text-md shadow-[0_0_15px_rgba(0,240,255,0.2)] hover:shadow-[0_0_25px_rgba(0,240,255,0.4)]">
                     Transmit Request
