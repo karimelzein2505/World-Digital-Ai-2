@@ -13,6 +13,15 @@ export function getStripe(): Stripe {
   return stripe;
 }
 
+/** Returns "test", "live", or "unknown" based on the key prefix. */
+export function getStripeMode(): "test" | "live" | "unknown" | "not_set" {
+  const key = process.env["STRIPE_SECRET_KEY"];
+  if (!key) return "not_set";
+  if (key.startsWith("sk_test_")) return "test";
+  if (key.startsWith("sk_live_")) return "live";
+  return "unknown";
+}
+
 export const PLAN_KEYS = [
   "meta-monthly", "meta-yearly",
   "google-monthly", "google-yearly",
@@ -23,23 +32,23 @@ export const PLAN_KEYS = [
 
 export type PlanKey = typeof PLAN_KEYS[number];
 
-const priceEnvMap: Record<PlanKey, string> = {
-  "meta-monthly": "PRICE_META_MONTHLY",
-  "meta-yearly": "PRICE_META_YEARLY",
-  "google-monthly": "PRICE_GOOGLE_MONTHLY",
-  "google-yearly": "PRICE_GOOGLE_YEARLY",
+export const priceEnvMap: Record<PlanKey, string> = {
+  "meta-monthly":        "PRICE_META_MONTHLY",
+  "meta-yearly":         "PRICE_META_YEARLY",
+  "google-monthly":      "PRICE_GOOGLE_MONTHLY",
+  "google-yearly":       "PRICE_GOOGLE_YEARLY",
   "meta-google-monthly": "PRICE_META_GOOGLE_MONTHLY",
-  "meta-google-yearly": "PRICE_META_GOOGLE_YEARLY",
-  "snapchat-monthly": "PRICE_SNAPCHAT_MONTHLY",
-  "snapchat-yearly": "PRICE_SNAPCHAT_YEARLY",
-  "all-monthly": "PRICE_META_GOOGLE_SNAPCHAT_MONTHLY",
-  "all-yearly": "PRICE_META_GOOGLE_SNAPCHAT_YEARLY",
+  "meta-google-yearly":  "PRICE_META_GOOGLE_YEARLY",
+  "snapchat-monthly":    "PRICE_SNAPCHAT_MONTHLY",
+  "snapchat-yearly":     "PRICE_SNAPCHAT_YEARLY",
+  "all-monthly":         "PRICE_META_GOOGLE_SNAPCHAT_MONTHLY",
+  "all-yearly":          "PRICE_META_GOOGLE_SNAPCHAT_YEARLY",
 };
 
 export function getPriceId(plan: PlanKey): string {
-  const key = priceEnvMap[plan];
-  const priceId = process.env[key];
-  if (!priceId) throw new Error(`Price ID for plan "${plan}" (${key}) is not configured`);
+  const envKey = priceEnvMap[plan];
+  const priceId = process.env[envKey];
+  if (!priceId) throw new Error(`Price ID for plan "${plan}" (${envKey}) is not configured`);
   return priceId;
 }
 
@@ -52,18 +61,32 @@ export async function createCheckoutSession(opts: {
 }): Promise<Stripe.Checkout.Session> {
   const stripe = getStripe();
   const priceId = getPriceId(opts.plan);
+  const mode = getStripeMode();
 
-  const session = await stripe.checkout.sessions.create({
-    mode: "subscription",
-    customer_email: opts.email,
-    line_items: [{ price: priceId, quantity: 1 }],
-    success_url: opts.successUrl,
-    cancel_url: opts.cancelUrl,
-    metadata: { userId: opts.userId, plan: opts.plan },
-  });
+  try {
+    const session = await stripe.checkout.sessions.create({
+      mode: "subscription",
+      customer_email: opts.email,
+      line_items: [{ price: priceId, quantity: 1 }],
+      success_url: opts.successUrl,
+      cancel_url: opts.cancelUrl,
+      metadata: { userId: opts.userId, plan: opts.plan },
+    });
 
-  logger.info({ userId: opts.userId, plan: opts.plan }, "Stripe checkout session created");
-  return session;
+    logger.info({ userId: opts.userId, plan: opts.plan, priceId, stripeMode: mode }, "Stripe checkout session created");
+    return session;
+  } catch (err: unknown) {
+    // Log safe diagnostic info — never log the secret key itself
+    const errorMessage = err instanceof Error ? err.message : String(err);
+    logger.error({
+      plan: opts.plan,
+      priceId,
+      stripeMode: mode,
+      envKey: priceEnvMap[opts.plan],
+      stripeError: errorMessage,
+    }, "Stripe checkout session creation failed");
+    throw err;
+  }
 }
 
 export async function createBillingPortalSession(opts: {
@@ -92,4 +115,76 @@ export async function pingStripe(): Promise<boolean> {
   } catch {
     return false;
   }
+}
+
+/**
+ * Checks every configured price ID against Stripe and returns a safe
+ * diagnostic object for the /v1/stripe/debug endpoint.
+ */
+export async function auditPrices(): Promise<{
+  stripe_mode: string;
+  prices_checked: Array<{
+    secret_name: string;
+    price_id: string | null;
+    exists_in_current_mode: boolean;
+    active: boolean | null;
+    amount: number | null;
+    currency: string | null;
+    error: string | null;
+  }>;
+}> {
+  const stripe = createClient();
+  const mode = getStripeMode();
+  const results = [];
+
+  for (const [plan, envKey] of Object.entries(priceEnvMap) as [PlanKey, string][]) {
+    const priceId = process.env[envKey] || null;
+    if (!priceId || !stripe) {
+      results.push({
+        secret_name: envKey,
+        price_id: null,
+        exists_in_current_mode: false,
+        active: null,
+        amount: null,
+        currency: null,
+        error: priceId ? "Stripe not configured" : "Secret not set",
+      });
+      continue;
+    }
+
+    // Mask the middle of the price ID so it's safe but identifiable
+    const masked = priceId.length > 12
+      ? priceId.slice(0, 8) + "****" + priceId.slice(-4)
+      : priceId;
+
+    try {
+      const p = await stripe.prices.retrieve(priceId);
+      results.push({
+        secret_name: envKey,
+        price_id: masked,
+        exists_in_current_mode: true,
+        active: p.active,
+        amount: p.unit_amount,
+        currency: p.currency,
+        error: null,
+      });
+    } catch (e: unknown) {
+      const msg = e instanceof Error ? e.message : String(e);
+      // Detect mode mismatch explicitly
+      const isModeError = msg.includes("a similar object exists in");
+      results.push({
+        secret_name: envKey,
+        price_id: masked,
+        exists_in_current_mode: false,
+        active: null,
+        amount: null,
+        currency: null,
+        error: isModeError
+          ? `Price exists in ${mode === "test" ? "live" : "test"} mode but key is ${mode} mode — mode mismatch`
+          : msg,
+      });
+    }
+  }
+
+  return { stripe_mode: mode, prices_checked: results };
 }

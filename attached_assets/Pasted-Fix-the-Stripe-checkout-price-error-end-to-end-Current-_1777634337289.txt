@@ -1,0 +1,82 @@
+Fix the Stripe checkout price error end-to-end.
+
+Current error:
+"No such price: price_...; a similar object exists in live mode, but a test mode key was used to make this request."
+
+This means the app is using a Stripe test secret key with live Stripe price IDs, or live price IDs with a test key.
+
+Tasks:
+
+1. Inspect all Stripe-related secrets and config:
+- STRIPE_SECRET_KEY
+- STRIPE_WEBHOOK_SECRET
+- all PRICE_* secrets
+- all hardcoded price IDs in code
+
+2. Detect Stripe mode:
+- If STRIPE_SECRET_KEY starts with sk_test, mode is test
+- If STRIPE_SECRET_KEY starts with sk_live, mode is live
+
+3. For every plan button, verify the price ID exists in the same Stripe mode as the secret key.
+
+4. Fix checkout so it never mixes test and live:
+- If using sk_test, use only test mode price IDs
+- If using sk_live, use only live mode price IDs
+
+5. If the correct price IDs are missing, do not guess.
+Tell me exactly:
+- which price secret is wrong
+- which price ID is live but key is test
+- which price ID is test but key is live
+- what value I need to replace in Replit Secrets
+
+6. Improve frontend error messages:
+Instead of showing raw Stripe error to users, show:
+"Payment setup issue. Please contact support."
+
+7. Log the real Stripe error safely in backend logs:
+- key mode test/live
+- price ID used
+- plan selected
+- exact Stripe error
+Do not print secret keys.
+
+8. Add a debug endpoint:
+GET /api/stripe/debug
+
+Return safe JSON:
+{
+  "stripe_mode": "test or live",
+  "prices_checked": [
+    {
+      "secret_name": "PRICE_META_GOOGLE_MONTHLY",
+      "price_id": "price_****abcd",
+      "exists_in_current_mode": true,
+      "error": null
+    }
+  ]
+}
+
+9. Run live tests against Stripe after fixing:
+- Single Channel checkout
+- Google + Meta checkout
+- Omnichannel checkout
+- Monthly and yearly if both exist
+
+10. Final response in chat:
+WORKING:
+- list working Stripe plans
+
+BROKEN:
+- list broken price IDs and exact reason
+
+MISSING:
+- list missing price secrets
+
+FIX NEEDED IN REPLIT SECRETS:
+- exact secret names I need to update
+- whether I need test price IDs or live secret key
+
+Do not create real charges.
+Do not expose full secret keys.
+Fix it if possible. If it cannot be fixed from code because the wrong Stripe secrets are in Replit, tell me exactly which secrets the owner must update.

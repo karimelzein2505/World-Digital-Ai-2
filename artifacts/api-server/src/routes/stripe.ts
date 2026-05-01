@@ -4,6 +4,7 @@ import {
   createCheckoutSession,
   createBillingPortalSession,
   constructWebhookEvent,
+  auditPrices,
   type PlanKey,
   PLAN_KEYS,
 } from "../lib/stripe.js";
@@ -40,9 +41,22 @@ router.post("/v1/stripe/checkout", requireAuth, async (req: AuthRequest, res: Re
 
     res.json({ url: session.url });
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : "Failed to create checkout";
-    logger.error({ err }, "Stripe checkout error");
-    res.status(500).json({ message });
+    // createCheckoutSession already logs full diagnostic details (mode, priceId, plan, error).
+    // Expose only a safe generic message to the client — never the raw Stripe error.
+    res.status(500).json({ message: "Payment setup issue. Please contact support." });
+  }
+});
+
+// ─── Stripe Debug Endpoint ────────────────────────────────────────────────────
+// GET /v1/stripe/debug
+// Returns safe diagnostic info about Stripe config — no secret keys exposed.
+router.get("/v1/stripe/debug", async (_req: Request, res: Response) => {
+  try {
+    const report = await auditPrices();
+    res.json(report);
+  } catch (err) {
+    logger.error({ err }, "Stripe debug audit failed");
+    res.status(500).json({ error: "Audit failed — check server logs" });
   }
 });
 
