@@ -1,0 +1,88 @@
+My backend is C++, not Node.js.
+
+I already have a floating chatbot widget on my website. It appears bottom-right, but when I send a message it says:
+
+“Unable to reach the server. Please try again.”
+
+Fix the chatbot end-to-end using my existing C++ backend.
+
+Important:
+- I am using Replit.
+- My OpenAI API key is stored in Replit Secrets as:
+CHAT_BOT
+- Do not hardcode the API key.
+- Keep my existing chatbot design. Only fix the connection and backend logic.
+
+Requirements:
+
+1. Find the current C++ backend/server file.
+
+2. Add or fix this POST endpoint:
+POST /api/chat
+
+3. The frontend must send chat messages to:
+/api/chat
+
+Do not use localhost in the frontend fetch call.
+
+4. In C++, read the API key from Replit Secrets using:
+std::getenv("CHAT_BOT")
+
+5. If CHAT_BOT is missing, return a clear JSON error.
+
+6. Use OpenAI’s API with an HTTP request from C++.
+
+Endpoint:
+https://api.openai.com/v1/chat/completions
+
+Model:
+gpt-4o-mini
+
+Request body format:
+{
+  "model": "gpt-4o-mini",
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a helpful AI assistant for WorldDigital.ai. Help users with digital marketing, plans, pricing, and getting started."
+    },
+    {
+      "role": "user",
+      "content": "USER_MESSAGE_HERE"
+    }
+  ]
+}
+
+7. Add this debug route:
+GET /api/debug
+
+It should return:
+{
+  "chat_bot_exists": true,
+  "server_working": true
+}
+
+8. Fix CORS if needed.
+
+9. Fix the frontend fetch call so it sends:
+{
+  "message": "user message here"
+}
+
+10. The frontend must read the assistant response from the backend and display it in the chat.
+
+11. Add proper error handling so if OpenAI fails, the backend returns the real error in JSON instead of crashing.
+
+12. Add simple console logs so I can see:
+- when /api/chat is hit
+- if CHAT_BOT exists
+- if OpenAI returns an error
+
+Goal:
+Make the chatbot reply using OpenAI instead of showing:
+“Unable to reach the server. Please try again.”
+
+Output:
+- Give me the full fixed code.
+- Tell me exactly which files you changed.
+- Tell me exactly how to run/test it in Replit.

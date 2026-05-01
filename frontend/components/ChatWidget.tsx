@@ -7,7 +7,10 @@ interface Message {
   content: string;
 }
 
-const API_BASE = process.env["NEXT_PUBLIC_API_URL"] || "/api";
+// Always use a relative path so it routes correctly through the Replit proxy.
+// Never read from NEXT_PUBLIC_API_URL here — that secret may point to localhost
+// which is unreachable from the user's browser.
+const CHAT_ENDPOINT = "/api/chat";
 
 export default function ChatWidget() {
   const [open, setOpen] = useState(false);
@@ -36,30 +39,39 @@ export default function ChatWidget() {
     if (!text || loading) return;
 
     const userMsg: Message = { role: "user", content: text };
-    const nextMessages = [...messages, userMsg];
-    setMessages(nextMessages);
+    setMessages((prev) => [...prev, userMsg]);
     setInput("");
     setLoading(true);
 
     try {
-      const res = await fetch(`${API_BASE}/chat`, {
+      const res = await fetch(CHAT_ENDPOINT, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: nextMessages }),
+        // Send simple { message } format as required by the C++ backend
+        body: JSON.stringify({ message: text }),
       });
-      const data = await res.json();
-      const reply: string =
-        data.reply ?? data.error ?? "Sorry, something went wrong.";
+
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error((err as { error?: string }).error ?? `HTTP ${res.status}`);
+      }
+
+      const data = (await res.json()) as { reply?: string; error?: string };
+      const reply = data.reply ?? data.error ?? "Sorry, I couldn't get a response.";
       setMessages((prev) => [...prev, { role: "assistant", content: reply }]);
-    } catch {
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "Unknown error";
       setMessages((prev) => [
         ...prev,
-        { role: "assistant", content: "Unable to reach the server. Please try again." },
+        {
+          role: "assistant",
+          content: `⚠️ ${msg}. Please try again.`,
+        },
       ]);
     } finally {
       setLoading(false);
     }
-  }, [input, loading, messages]);
+  }, [input, loading]);
 
   const handleKey = (e: React.KeyboardEvent) => {
     if (e.key === "Enter" && !e.shiftKey) {
@@ -120,7 +132,7 @@ export default function ChatWidget() {
           >
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
               <path
-                d="M12 2C6.48 2 2 6.48 2 12c0 1.85.5 3.58 1.37 5.07L2 22l5.27-1.34C8.64 21.54 10.27 22 12 22c5.52 0 10-4.48 10-10S17.52 2 12 2z"
+                d="M20 2H4C2.9 2 2 2.9 2 4v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"
                 fill="white"
               />
             </svg>
@@ -301,9 +313,8 @@ export default function ChatWidget() {
               transition: "background 150ms, transform 100ms",
             }}
             onMouseDown={(e) => {
-              if (!loading && input.trim()) {
+              if (!loading && input.trim())
                 (e.currentTarget as HTMLButtonElement).style.transform = "scale(0.92)";
-              }
             }}
             onMouseUp={(e) => {
               (e.currentTarget as HTMLButtonElement).style.transform = "scale(1)";
@@ -348,7 +359,6 @@ export default function ChatWidget() {
             "0 4px 20px rgba(29,127,232,0.45), 0 2px 8px rgba(0,0,0,0.12)";
         }}
       >
-        {/* Chat icon when closed, X when open */}
         <svg
           width="24"
           height="24"
@@ -384,7 +394,6 @@ export default function ChatWidget() {
         </svg>
       </button>
 
-      {/* Bounce animation */}
       <style>{`
         @keyframes chatBounce {
           0%, 80%, 100% { transform: translateY(0); }
