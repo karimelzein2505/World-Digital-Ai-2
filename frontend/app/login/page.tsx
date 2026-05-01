@@ -1,8 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
+
+// Apple Sign In requires APPLE_CLIENT_ID, APPLE_TEAM_ID, APPLE_KEY_ID and
+// APPLE_CLIENT_SECRET — none are configured yet, so the button is hidden.
+const APPLE_ENABLED = false;
 
 function WDLogo() {
   return (
@@ -35,10 +40,17 @@ function AppleIcon() {
 
 export default function LoginPage() {
   const { login } = useAuth();
+  const searchParams = useSearchParams();
   const [form, setForm] = useState({ email: "", password: "" });
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  // Show OAuth errors returned via ?error= query param (e.g. from Google callback).
+  useEffect(() => {
+    const oauthError = searchParams.get("error");
+    if (oauthError) setError(oauthError);
+  }, [searchParams]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -104,20 +116,22 @@ export default function LoginPage() {
               type="button"
               className="w-full flex items-center justify-center gap-3 py-3 rounded-xl text-sm font-medium transition-all hover:shadow-sm active:scale-[0.98]"
               style={{ background: "white", border: "1px solid #e5e7eb", color: "#374151" }}
-              onClick={() => alert("Google OAuth coming soon — configure GOOGLE_CLIENT_ID to enable.")}
+              onClick={() => { window.location.href = "/api/v1/auth/google"; }}
             >
               <GoogleIcon />
               Continue with Google
             </button>
-            <button
-              type="button"
-              className="w-full flex items-center justify-center gap-3 py-3 rounded-xl text-sm font-medium transition-all hover:shadow-sm active:scale-[0.98]"
-              style={{ background: "#111827", border: "1px solid #111827", color: "white" }}
-              onClick={() => alert("Apple Sign In coming soon — configure APPLE_CLIENT_ID to enable.")}
-            >
-              <AppleIcon />
-              Continue with Apple
-            </button>
+            {APPLE_ENABLED && (
+              <button
+                type="button"
+                className="w-full flex items-center justify-center gap-3 py-3 rounded-xl text-sm font-medium transition-all hover:shadow-sm active:scale-[0.98]"
+                style={{ background: "#111827", border: "1px solid #111827", color: "white" }}
+                onClick={() => { window.location.href = "/api/v1/auth/apple"; }}
+              >
+                <AppleIcon />
+                Continue with Apple
+              </button>
+            )}
           </div>
 
           {/* Divider */}

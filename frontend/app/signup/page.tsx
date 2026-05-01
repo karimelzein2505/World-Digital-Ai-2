@@ -4,6 +4,8 @@ import { useState } from "react";
 import Link from "next/link";
 import { useAuth } from "@/context/AuthContext";
 
+const APPLE_ENABLED = false;
+
 function WDLogo() {
   return (
     <svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -113,20 +115,22 @@ export default function SignupPage() {
               type="button"
               className="w-full flex items-center justify-center gap-3 py-3 rounded-xl text-sm font-medium transition-all hover:shadow-sm active:scale-[0.98]"
               style={{ background: "white", border: "1px solid #e5e7eb", color: "#374151" }}
-              onClick={() => alert("Google OAuth coming soon — configure GOOGLE_CLIENT_ID to enable.")}
+              onClick={() => { window.location.href = "/api/v1/auth/google"; }}
             >
               <GoogleIcon />
               Sign up with Google
             </button>
-            <button
-              type="button"
-              className="w-full flex items-center justify-center gap-3 py-3 rounded-xl text-sm font-medium transition-all hover:shadow-sm active:scale-[0.98]"
-              style={{ background: "#111827", border: "1px solid #111827", color: "white" }}
-              onClick={() => alert("Apple Sign In coming soon — configure APPLE_CLIENT_ID to enable.")}
-            >
-              <AppleIcon />
-              Sign up with Apple
-            </button>
+            {APPLE_ENABLED && (
+              <button
+                type="button"
+                className="w-full flex items-center justify-center gap-3 py-3 rounded-xl text-sm font-medium transition-all hover:shadow-sm active:scale-[0.98]"
+                style={{ background: "#111827", border: "1px solid #111827", color: "white" }}
+                onClick={() => { window.location.href = "/api/v1/auth/apple"; }}
+              >
+                <AppleIcon />
+                Sign up with Apple
+              </button>
+            )}
           </div>
 
           <div className="flex items-center gap-3 mb-6">
