@@ -1,6 +1,9 @@
 "use client";
 
-const API_BASE = process.env["NEXT_PUBLIC_API_URL"] || "/api";
+// Always use a relative URL so requests go through the same-origin proxy.
+// NEXT_PUBLIC_API_URL is intentionally ignored — it is set to a localhost
+// value in Replit Secrets which breaks browser requests.
+const API_BASE = "/api";
 
 function getToken(): string | null {
   if (typeof window === "undefined") return null;

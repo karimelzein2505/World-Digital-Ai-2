@@ -30,6 +30,32 @@ router.get("/v1/health", (_req, res) => {
   });
 });
 
+// GET /api/v1/auth/debug — safe health check for auth layer (no secrets exposed)
+router.get("/v1/auth/debug", async (_req, res) => {
+  const mongoUri = process.env["MONGODB_URI"] || "";
+  const mongoUriValid = mongoUri.startsWith("mongodb://") || mongoUri.startsWith("mongodb+srv://");
+  let mongoConnected = false;
+  if (mongoUriValid) {
+    try {
+      const { pingMongo } = await import("../lib/mongo.js");
+      mongoConnected = await pingMongo();
+    } catch { mongoConnected = false; }
+  }
+  res.json({
+    server_working: true,
+    mongodb_uri_exists: !!mongoUri,
+    mongodb_uri_valid_scheme: mongoUriValid,
+    mongodb_uri_issue: !mongoUriValid ? "URI does not start with mongodb:// or mongodb+srv:// — check the MONGODB_URI secret" : null,
+    mongodb_connected: mongoConnected,
+    session_secret_exists: !!process.env["SESSION_SECRET"],
+    access_token_secret_exists: !!process.env["ACCESS_TOKEN_SECRET"],
+    cors_ok: true,
+    next_public_api_url: process.env["NEXT_PUBLIC_API_URL"] || "(not set — using relative /api)",
+    frontend_url: process.env["FRONTEND_URL"] || "(not set)",
+    auth_routes: ["/api/v1/auth/signup", "/api/v1/auth/login", "/api/v1/auth/logout", "/api/v1/auth/me"],
+  });
+});
+
 router.post("/v1/auth/signup", async (req: Request, res: Response) => {
   const { email, password, name, recaptchaToken } = req.body ?? {};
 

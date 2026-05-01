@@ -1,0 +1,102 @@
+The chatbot is fixed, but authentication is still broken.
+
+Problem:
+- I cannot sign in or create an account.
+- Google button says: "Google OAuth coming soon — configure GOOGLE_CLIENT_ID to enable."
+- Apple button says: "Apple Sign In coming soon — configure APPLE_CLIENT_ID to enable."
+- Email signup says: "Unable to connect to the server. Please check your connection."
+
+Fix ALL authentication end-to-end.
+
+Tasks:
+
+1. Find all auth routes used by the frontend:
+- login
+- signup/register
+- logout
+- current user/session
+- Google OAuth
+- Apple OAuth if present
+
+2. Fix email/password signup and login first.
+This must work even if Google/Apple OAuth are not configured.
+
+3. Fix frontend API URLs:
+- Do not use localhost in browser code.
+- Use relative URLs like /api/auth/register, /api/auth/login, /api/auth/me.
+- Ignore broken NEXT_PUBLIC_API_URL if it points to localhost.
+
+4. Fix CORS for auth routes too:
+Allow:
+- *.replit.dev
+- *.repl.co
+- localhost
+- undefined origin
+
+Use credentials: true.
+
+5. Fix cookies/session:
+- Make cookies work on Replit HTTPS preview.
+- Use sameSite: "none" and secure: true when on replit.dev.
+- Use sameSite: "lax" and secure: false for localhost.
+- Make sure fetch uses credentials: "include".
+
+6. Fix backend auth handlers:
+- Register should create user in MongoDB.
+- Login should verify password.
+- Return JSON success/failure.
+- Do not crash with generic "Unable to connect".
+- Return real safe error messages.
+
+7. Check required secrets:
+- MONGODB_URI
+- SESSION_SECRET
+- ACCESS_TOKEN_SECRET
+- CLIENT_URL
+- FRONTEND_URL
+- CORS_ORIGIN
+
+8. Add auth debug endpoint:
+GET /api/auth/debug
+
+Return safe JSON:
+{
+  "server_working": true,
+  "mongodb_connected": true,
+  "session_secret_exists": true,
+  "access_token_secret_exists": true,
+  "cors_ok": true,
+  "cookies_configured": true
+}
+
+Do not expose secret values.
+
+9. Add console logs for:
+- register route hit
+- login route hit
+- MongoDB connection success/failure
+- cookie/session creation success/failure
+- exact backend error
+
+10. For Google and Apple:
+- If OAuth is not fully implemented or missing secrets, do not block email signup/login.
+- Show a cleaner message: "Google sign-in is not enabled yet."
+- Show a cleaner message: "Apple sign-in is not enabled yet."
+- Do not crash the auth page.
+
+11. Test everything:
+- /api/auth/debug
+- email signup
+- email login
+- logout
+- reload page and confirm user stays logged in
+
+Goal:
+Email/password account creation and login must work on the Replit live preview URL.
+Google/Apple can stay disabled if secrets are incomplete, but they must not break normal signup/login.
+
+Output:
+- Fix the code.
+- Tell me exactly which files changed.
+- Tell me what auth secrets are missing or broken.
+- Tell me exactly how to test signup/login.
