@@ -7,16 +7,44 @@ import { generalLimiter } from "./middlewares/rateLimit.js";
 
 const app: Express = express();
 
-const allowedOrigins = (process.env["CORS_ORIGIN"] || "*").split(",").map((o) => o.trim());
+// Trust Replit's reverse proxy so rate-limit sees real IPs.
+app.set("trust proxy", 1);
+
+// ── CORS ─────────────────────────────────────────────────────────────────────
+// Always allow Replit preview/dev/prod domains + whatever is in CORS_ORIGIN.
+const configuredOrigins = (process.env["CORS_ORIGIN"] || "")
+  .split(",")
+  .map((o) => o.trim())
+  .filter(Boolean);
+
+function isAllowedOrigin(origin: string): boolean {
+  // Replit preview/dev/production domains are always permitted.
+  if (
+    origin.endsWith(".replit.dev") ||
+    origin.endsWith(".replit.app") ||
+    origin.endsWith(".repl.co")
+  ) return true;
+
+  // Wildcard in the env var means any origin.
+  if (configuredOrigins.includes("*")) return true;
+
+  // Explicit list from env var.
+  if (configuredOrigins.includes(origin)) return true;
+
+  // In development, allow all origins.
+  if (process.env["NODE_ENV"] !== "production" && configuredOrigins.length === 0) return true;
+
+  return false;
+}
 
 app.use(
   cors({
     origin: (origin, cb) => {
-      if (!origin || allowedOrigins.includes("*") || allowedOrigins.includes(origin)) {
-        cb(null, true);
-      } else {
-        cb(new Error(`CORS: origin ${origin} not allowed`), false);
-      }
+      // No origin header = same-origin or server-to-server — always allow.
+      if (!origin) return cb(null, true);
+      if (isAllowedOrigin(origin)) return cb(null, true);
+      logger.warn({ origin }, "CORS: origin rejected");
+      cb(new Error(`CORS: origin ${origin} not allowed`), false);
     },
     credentials: true,
     methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
