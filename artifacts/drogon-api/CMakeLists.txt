@@ -43,6 +43,7 @@ set(CTRL_SRC
   src/controllers/UploadCtrl.cc
   src/controllers/CareerCtrl.cc
   src/controllers/EnterpriseCtrl.cc
+  src/controllers/ChatCtrl.cc
 )
 
 add_executable(worlddigitalai_api

@@ -8,6 +8,8 @@ file(REMOVE_RECURSE
   "CMakeFiles/worlddigitalai_api.dir/src/controllers/AuthCtrl.cc.o.d"
   "CMakeFiles/worlddigitalai_api.dir/src/controllers/CareerCtrl.cc.o"
   "CMakeFiles/worlddigitalai_api.dir/src/controllers/CareerCtrl.cc.o.d"
+  "CMakeFiles/worlddigitalai_api.dir/src/controllers/ChatCtrl.cc.o"
+  "CMakeFiles/worlddigitalai_api.dir/src/controllers/ChatCtrl.cc.o.d"
   "CMakeFiles/worlddigitalai_api.dir/src/controllers/EnterpriseCtrl.cc.o"
   "CMakeFiles/worlddigitalai_api.dir/src/controllers/EnterpriseCtrl.cc.o.d"
   "CMakeFiles/worlddigitalai_api.dir/src/controllers/HealthCtrl.cc.o"

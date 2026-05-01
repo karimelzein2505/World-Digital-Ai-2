@@ -225,6 +225,30 @@ src/controllers/CareerCtrl.cc.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/worlddigitalai_api.dir/build.make CMakeFiles/worlddigitalai_api.dir/src/controllers/CareerCtrl.cc.s
 .PHONY : src/controllers/CareerCtrl.cc.s
 
+src/controllers/ChatCtrl.o: src/controllers/ChatCtrl.cc.o
+.PHONY : src/controllers/ChatCtrl.o
+
+# target to build an object file
+src/controllers/ChatCtrl.cc.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/worlddigitalai_api.dir/build.make CMakeFiles/worlddigitalai_api.dir/src/controllers/ChatCtrl.cc.o
+.PHONY : src/controllers/ChatCtrl.cc.o
+
+src/controllers/ChatCtrl.i: src/controllers/ChatCtrl.cc.i
+.PHONY : src/controllers/ChatCtrl.i
+
+# target to preprocess a source file
+src/controllers/ChatCtrl.cc.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/worlddigitalai_api.dir/build.make CMakeFiles/worlddigitalai_api.dir/src/controllers/ChatCtrl.cc.i
+.PHONY : src/controllers/ChatCtrl.cc.i
+
+src/controllers/ChatCtrl.s: src/controllers/ChatCtrl.cc.s
+.PHONY : src/controllers/ChatCtrl.s
+
+# target to generate assembly for a file
+src/controllers/ChatCtrl.cc.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/worlddigitalai_api.dir/build.make CMakeFiles/worlddigitalai_api.dir/src/controllers/ChatCtrl.cc.s
+.PHONY : src/controllers/ChatCtrl.cc.s
+
 src/controllers/EnterpriseCtrl.o: src/controllers/EnterpriseCtrl.cc.o
 .PHONY : src/controllers/EnterpriseCtrl.o
 
@@ -582,6 +606,9 @@ help:
 	@echo "... src/controllers/CareerCtrl.o"
 	@echo "... src/controllers/CareerCtrl.i"
 	@echo "... src/controllers/CareerCtrl.s"
+	@echo "... src/controllers/ChatCtrl.o"
+	@echo "... src/controllers/ChatCtrl.i"
+	@echo "... src/controllers/ChatCtrl.s"
 	@echo "... src/controllers/EnterpriseCtrl.o"
 	@echo "... src/controllers/EnterpriseCtrl.i"
 	@echo "... src/controllers/EnterpriseCtrl.s"

@@ -20,6 +20,7 @@ worlddigitalai_api: \
   CMakeFiles/worlddigitalai_api.dir/src/controllers/UploadCtrl.cc.o \
   CMakeFiles/worlddigitalai_api.dir/src/controllers/CareerCtrl.cc.o \
   CMakeFiles/worlddigitalai_api.dir/src/controllers/EnterpriseCtrl.cc.o \
+  CMakeFiles/worlddigitalai_api.dir/src/controllers/ChatCtrl.cc.o \
   /nix/store/rjk27zblijkzpn6fcrb4lpzicmclmwcy-drogon-1.9.10/lib/libdrogon.a \
   /nix/store/nvr6ypw7byvbbbw5byad8lfwnsy6rgr5-mongocxx-4.0.0/lib/libmongocxx.so.4.0.0 \
   /nix/store/nvr6ypw7byvbbbw5byad8lfwnsy6rgr5-mongocxx-4.0.0/lib/libbsoncxx.so.4.0.0 \
@@ -127,6 +128,8 @@ CMakeFiles/worlddigitalai_api.dir/src/controllers/UploadCtrl.cc.o:
 CMakeFiles/worlddigitalai_api.dir/src/controllers/CareerCtrl.cc.o:
 
 CMakeFiles/worlddigitalai_api.dir/src/controllers/EnterpriseCtrl.cc.o:
+
+CMakeFiles/worlddigitalai_api.dir/src/controllers/ChatCtrl.cc.o:
 
 /nix/store/rjk27zblijkzpn6fcrb4lpzicmclmwcy-drogon-1.9.10/lib/libdrogon.a:
 
