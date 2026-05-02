@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { CSSProperties } from "react";
 import { PlatformIcon } from "@/components/PlatformIcon";
 import { DashboardShowcase } from "@/components/home/DashboardShowcase";
@@ -8,64 +9,45 @@ import { DashboardShowcase } from "@/components/home/DashboardShowcase";
 type Platform = "snapchat" | "meta" | "instagram" | "facebook" | "google";
 
 type FloatingIcon = {
-  platform: Platform;
+  platform?: Platform;
+  imgSrc?: string;
   size: number;
-  /** position - we use vw/% for responsive */
   top?: string;
   bottom?: string;
   left?: string;
   right?: string;
   rotate: number;
   opacity: number;
-  blur: number;       // px of CSS blur for depth
-  animClass: string;  // float-1 .. float-6
-  hideBelow?: "sm" | "md" | "lg"; // tailwind breakpoint to hide-below
+  blur: number;
+  animClass: string;
+  hideBelow?: "sm" | "md" | "lg";
 };
 
 const FLOATING_ICONS: FloatingIcon[] = [
-  // ── Foreground (sharp) — visible on mobile ──
-  {
-    platform: "snapchat", size: 64, top: "12%", left: "8%",
-    rotate: -10, opacity: 0.85, blur: 0, animClass: "float-1",
-  },
-  {
-    platform: "google",   size: 60, top: "18%", right: "9%",
-    rotate: 8,   opacity: 0.85, blur: 0, animClass: "float-2",
-  },
-  {
-    platform: "meta",     size: 56, bottom: "18%", right: "7%",
-    rotate: -6,  opacity: 0.85, blur: 0, animClass: "float-3",
-    hideBelow: "sm",
-  },
+  // ── Foreground (sharp) — visible on mobile ──────────────────────────────
+  { platform: "snapchat", size: 64, top: "12%",    left: "8%",    rotate: -10, opacity: 0.85, blur: 0,   animClass: "float-1" },
+  { platform: "google",   size: 60, top: "18%",    right: "9%",   rotate: 8,   opacity: 0.85, blur: 0,   animClass: "float-2" },
+  { platform: "meta",     size: 56, bottom: "18%", right: "7%",   rotate: -6,  opacity: 0.85, blur: 0,   animClass: "float-3", hideBelow: "sm" },
 
-  // ── Mid-depth (slight blur) — sm+ ──
-  {
-    platform: "instagram", size: 50, bottom: "26%", left: "6%",
-    rotate: 12,  opacity: 0.7, blur: 1, animClass: "float-4",
-    hideBelow: "sm",
-  },
-  {
-    platform: "facebook",  size: 48, top: "44%", left: "3%",
-    rotate: -4,  opacity: 0.65, blur: 1.5, animClass: "float-5",
-    hideBelow: "md",
-  },
+  // ── Mid-depth (slight blur) — sm+ ───────────────────────────────────────
+  { platform: "instagram", size: 50, bottom: "26%", left: "6%",   rotate: 12,  opacity: 0.70, blur: 1,   animClass: "float-4", hideBelow: "sm" },
+  { platform: "facebook",  size: 48, top: "44%",    left: "3%",   rotate: -4,  opacity: 0.65, blur: 1.5, animClass: "float-5", hideBelow: "md" },
 
-  // ── Background (deep blur, low opacity) — lg+ ──
-  {
-    platform: "meta",      size: 80, top: "8%",  left: "30%",
-    rotate: 15,  opacity: 0.35, blur: 4, animClass: "float-6",
-    hideBelow: "lg",
-  },
-  {
-    platform: "snapchat",  size: 72, bottom: "10%", right: "32%",
-    rotate: -12, opacity: 0.4, blur: 3.5, animClass: "float-2",
-    hideBelow: "lg",
-  },
-  {
-    platform: "instagram", size: 70, top: "42%", right: "18%",
-    rotate: 18,  opacity: 0.35, blur: 4, animClass: "float-4",
-    hideBelow: "lg",
-  },
+  // New mid-depth: LinkedIn + YouTube Shorts — sm+ ─────────────────────────
+  { imgSrc: "/icons/linkedin.png",       size: 52, top: "34%",    right: "5%",  rotate: 7,   opacity: 0.75, blur: 1,   animClass: "float-3", hideBelow: "sm" },
+  { imgSrc: "/icons/youtube-shorts.png", size: 50, bottom: "14%", left: "18%",  rotate: -8,  opacity: 0.70, blur: 1.5, animClass: "float-5", hideBelow: "md" },
+  { imgSrc: "/icons/youtube.png",        size: 54, top: "56%",    right: "4%",  rotate: 5,   opacity: 0.70, blur: 1,   animClass: "float-1", hideBelow: "md" },
+  { imgSrc: "/icons/instagram.jpeg",     size: 48, top: "9%",     left: "42%",  rotate: -14, opacity: 0.60, blur: 2,   animClass: "float-6", hideBelow: "md" },
+
+  // ── Background (deep blur, low opacity) — lg+ ───────────────────────────
+  { platform: "meta",      size: 80, top: "8%",     left: "30%",  rotate: 15,  opacity: 0.35, blur: 4,   animClass: "float-6", hideBelow: "lg" },
+  { platform: "snapchat",  size: 72, bottom: "10%", right: "32%", rotate: -12, opacity: 0.40, blur: 3.5, animClass: "float-2", hideBelow: "lg" },
+  { platform: "instagram", size: 70, top: "42%",    right: "18%", rotate: 18,  opacity: 0.35, blur: 4,   animClass: "float-4", hideBelow: "lg" },
+
+  // New background: LinkedIn + YouTube — lg+ ──────────────────────────────
+  { imgSrc: "/icons/linkedin.png",       size: 74, bottom: "32%", left: "27%",  rotate: -9,  opacity: 0.30, blur: 4.5, animClass: "float-5", hideBelow: "lg" },
+  { imgSrc: "/icons/youtube.png",        size: 68, top: "60%",    right: "24%", rotate: 11,  opacity: 0.30, blur: 4,   animClass: "float-3", hideBelow: "lg" },
+  { imgSrc: "/icons/youtube-shorts.png", size: 64, top: "22%",    left: "18%",  rotate: -6,  opacity: 0.30, blur: 5,   animClass: "float-1", hideBelow: "lg" },
 ];
 
 const platformChips: Array<{ platform: Platform; label: string; descriptor: string }> = [
@@ -92,7 +74,7 @@ export function PremiumHeroSection() {
         paddingTop: 80,
       }}
     >
-      {/* ── Decorative blur blobs (depth backdrop) ──────────────────────────── */}
+      {/* ── Decorative blur blobs ─────────────────────────────────────────── */}
       <div
         className="absolute pointer-events-none"
         style={{
@@ -118,7 +100,7 @@ export function PremiumHeroSection() {
         }}
       />
 
-      {/* ── Floating platform icons ─────────────────────────────────────────── */}
+      {/* ── Floating platform icons ──────────────────────────────────────── */}
       {FLOATING_ICONS.map((icon, i) => {
         const style: CSSProperties = {
           top: icon.top,
@@ -127,14 +109,13 @@ export function PremiumHeroSection() {
           right: icon.right,
           opacity: icon.opacity,
           filter: icon.blur > 0 ? `blur(${icon.blur}px)` : undefined,
-          // pass rotation to the keyframe via CSS variable
           // @ts-expect-error - CSS custom property
           "--rot": `${icon.rotate}deg`,
           transform: `rotate(${icon.rotate}deg)`,
         };
         return (
           <div
-            key={`fi-${i}-${icon.platform}`}
+            key={`fi-${i}`}
             className={`absolute pointer-events-none float-icon ${icon.animClass} ${hideClass(icon.hideBelow)}`}
             style={style}
             aria-hidden="true"
@@ -145,15 +126,29 @@ export function PremiumHeroSection() {
                 boxShadow: icon.blur === 0
                   ? "0 12px 32px rgba(15,23,42,0.18), 0 0 24px rgba(66,133,199,0.18)"
                   : "0 8px 24px rgba(15,23,42,0.10)",
+                overflow: "hidden",
+                width: icon.size,
+                height: icon.size,
               }}
             >
-              <PlatformIcon platform={icon.platform} size={icon.size} rounded="rounded-2xl" />
+              {icon.imgSrc ? (
+                <Image
+                  src={icon.imgSrc}
+                  alt=""
+                  width={icon.size}
+                  height={icon.size}
+                  className="object-cover w-full h-full"
+                  style={{ borderRadius: 20 }}
+                />
+              ) : (
+                <PlatformIcon platform={icon.platform!} size={icon.size} rounded="rounded-2xl" />
+              )}
             </div>
           </div>
         );
       })}
 
-      {/* ── Hero text ───────────────────────────────────────────────────────── */}
+      {/* ── Hero text ─────────────────────────────────────────────────────── */}
       <div className="relative z-10 max-w-4xl mx-auto px-6 pt-16 pb-10 text-center">
         <p
           className="text-sm font-semibold mb-5 tracking-wide"
@@ -183,7 +178,7 @@ export function PremiumHeroSection() {
           effortlessly.
         </p>
 
-        {/* Platform descriptor chips (NO PRICING) */}
+        {/* Platform descriptor chips */}
         <div className="flex flex-wrap items-center justify-center gap-3 mb-9">
           {platformChips.map(({ platform, label, descriptor }) => (
             <div
@@ -203,7 +198,7 @@ export function PremiumHeroSection() {
               </div>
             </div>
           ))}
-          {/* Omnichannel chip (no pricing) */}
+          {/* Omnichannel chip */}
           <div
             className="flex items-center gap-2.5 pl-2 pr-4 py-2 rounded-full"
             style={{
@@ -240,7 +235,7 @@ export function PremiumHeroSection() {
         </Link>
       </div>
 
-      {/* ── Dashboard carousel ───────────────────────────────────────────────── */}
+      {/* ── Dashboard carousel ────────────────────────────────────────────── */}
       <div className="relative z-10 max-w-2xl mx-auto px-6 pb-16">
         <DashboardShowcase />
       </div>
