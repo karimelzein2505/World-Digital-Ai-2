@@ -1,0 +1,163 @@
+We are implementing a complete social media icon system across the website.
+
+This includes:
+1. Floating animated icons on the homepage hero
+2. Context-aware icons used in the correct sections (modules, pricing, packages, etc.)
+
+IMPORTANT:
+I have uploaded social media icons (Facebook, TikTok, YouTube, LinkedIn, Google, Meta, Snapchat, X, etc.)
+
+You must:
+- Actually locate these uploaded image files in the project
+- Move them if needed into a structured folder
+- Use them consistently across the UI
+
+----------------------------------
+STEP 1 — ORGANIZE ICON FILES
+----------------------------------
+
+Find all uploaded icon images.
+
+Move them into:
+→ /public/assets/icons/social/
+
+Rename cleanly:
+- facebook.png
+- instagram.png
+- meta.png
+- google.png
+- youtube.png
+- youtube-shorts.png (if exists)
+- tiktok.png
+- linkedin.png
+- snapchat.png
+- x.png
+
+Make sure paths are correct and usable in frontend.
+
+----------------------------------
+STEP 2 — HOMEPAGE FLOATING ICONS
+----------------------------------
+
+Add floating animated icons in the hero section.
+
+Include ALL platforms:
+- Facebook
+- Instagram
+- Meta
+- Google
+- YouTube
+- TikTok
+- LinkedIn
+- Snapchat
+- X
+
+Rules:
+- Different sizes (small, medium, large)
+- Some blurred (background)
+- Some sharp (foreground)
+- Slow floating animation (up/down, slight drift)
+- Do NOT align in a row
+- Do NOT overlap text or CTA
+- Keep layout clean and premium
+- Reduce icons on mobile (max 3–4 visible)
+
+Use real uploaded icons, NOT placeholders.
+
+----------------------------------
+STEP 3 — CONTEXT-AWARE ICON USAGE
+----------------------------------
+
+Use icons intelligently across the site.
+
+RULE:
+Every platform-related section MUST show its correct icon.
+
+Examples:
+
+1. Platform Modules (Services / Platform page)
+
+Google Ads → show Google icon  
+Meta Ads → show Meta icon  
+Facebook Ads → show Facebook icon  
+Instagram Ads → show Instagram icon  
+Snapchat Ads → show Snapchat icon  
+TikTok Ads → show TikTok icon  
+LinkedIn Ads → show LinkedIn icon  
+YouTube Shorts → show YouTube or Shorts icon  
+X Ads → show X icon  
+
+2. Pricing / Packages page
+
+If a plan includes multiple platforms:
+- Show a row of icons (Google + Meta + Snapchat etc.)
+
+Example:
+[Google icon] [Meta icon] [Snapchat icon]
+
+NOT text-only.
+
+3. Omnichannel / Full system
+
+Show multiple icons grouped:
+- Google + Meta + TikTok + Snapchat
+
+----------------------------------
+STEP 4 — ICON STYLE RULES
+----------------------------------
+
+- All icons must have consistent size (24–40px depending context)
+- Use subtle background circle or soft container if needed
+- Keep spacing consistent
+- Do NOT stretch icons
+- Maintain aspect ratio
+- Use slight opacity for background icons
+- Add hover effect for interactive icons (scale + glow)
+
+----------------------------------
+STEP 5 — FIX PREVIOUS ISSUE
+----------------------------------
+
+Previously icons did not appear.
+
+You must:
+- Verify image paths are correct
+- Verify images are actually rendered in components
+- Check if using correct import or public path
+- Confirm icons are visible on page (not broken or missing)
+- Confirm they load in browser (not just in code)
+
+----------------------------------
+STEP 6 — MOBILE OPTIMIZATION
+----------------------------------
+
+- Reduce floating icons count
+- Prevent overlap
+- Keep hero clean
+- Ensure icons do not push layout or overflow screen
+
+----------------------------------
+FINAL CHECK
+----------------------------------
+
+Confirm:
+
+1. Floating icons visible on homepage
+2. All social platforms included
+3. Icons are not placeholders (real uploaded files used)
+4. Icons appear correctly in:
+   - platform/modules page
+   - pricing/packages page
+   - omnichannel sections
+5. No broken image links
+6. Clean UI (no clutter)
+
+----------------------------------
+REPORT BACK:
+----------------------------------
+
+- List all icon file paths used
+- Where icons were placed
+- Which components were modified
+- Confirm floating animation is working
+- Confirm mobile behavior
