@@ -89,6 +89,7 @@ interface UserDoc {
   subscriptionStatus: "none" | "active" | "paused" | "cancelled";
   stripeCustomerId?: string;
   stripePriceId?: string;
+  subscriptionPlan?: string;
   subscriptionCurrentPeriodEnd?: Date;
   createdAt: Date;
 }
@@ -120,6 +121,7 @@ router.get("/v1/dashboard/account", requireAuth, async (req: AuthRequest, res: R
       phone: user.phone || null,
       role: user.role,
       subscriptionStatus: user.subscriptionStatus,
+      subscriptionPlan: user.subscriptionPlan || null,
       stripeCustomerId: user.stripeCustomerId ? "connected" : null,
       createdAt: user.createdAt,
     });

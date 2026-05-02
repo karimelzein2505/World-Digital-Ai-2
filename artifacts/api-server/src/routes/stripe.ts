@@ -161,7 +161,7 @@ router.post(
           if (userId && customerId) {
             await users.updateOne(
               { _id: new ObjectId(userId) },
-              { $set: { stripeCustomerId: customerId, subscriptionStatus: "active" } }
+              { $set: { stripeCustomerId: customerId, subscriptionStatus: "active", ...(plan ? { subscriptionPlan: plan } : {}) } }
             );
             const user = await users.findOne({ _id: new ObjectId(userId) });
             if (user) {
