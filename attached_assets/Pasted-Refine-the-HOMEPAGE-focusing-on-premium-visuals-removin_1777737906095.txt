@@ -1,0 +1,218 @@
+Refine the HOMEPAGE (/), focusing on premium visuals, removing pricing exposure, and improving conversion flow.
+
+--------------------------------
+1. HERO SECTION – FLOATING ICON SYSTEM (HIGH PRIORITY)
+--------------------------------
+
+Currently:
+- Only one floating Snapchat icon exists
+- Feels empty and unbalanced
+
+Fix:
+Create a dynamic floating icon system around the hero area.
+
+Add floating icons for:
+- Snapchat
+- Meta (Facebook + Instagram logo style)
+- Instagram
+- Facebook
+- Google
+
+Behavior:
+- Icons should float slowly (subtle animation)
+- Use different speeds and directions
+- Add slight blur to some icons (depth effect)
+- Some icons should be sharp (foreground), some blurred (background)
+
+Styling:
+- Opacity: 0.4 – 0.8 depending on depth
+- Add soft glow or gradient tint (very subtle)
+- Avoid clutter — keep it clean and premium
+
+Positioning:
+- Distribute around hero text (left, right, corners)
+- Do NOT overlap main headline or CTA
+- Keep responsive on mobile (reduce count if needed)
+
+Goal:
+Make the hero feel alive, high-tech, and visually rich.
+
+--------------------------------
+2. REMOVE PRICING FROM HERO PLATFORM TAGS
+--------------------------------
+
+Current issue:
+Below hero text you show:
+- Snapchat $350/mo
+- Meta $350/mo
+- Google $350/mo
+- Omnichannel $700/mo
+
+This immediately exposes pricing → BAD for conversion.
+
+Fix:
+Remove ALL pricing from these tags.
+
+Replace with:
+- Snapchat
+- Meta
+- Google
+- Omnichannel
+
+Optional enhancement:
+Add small descriptors instead of price:
+- Snapchat → “Gen Z Campaigns”
+- Meta → “Facebook + Instagram”
+- Google → “Search & Display”
+- Omnichannel → “All Platforms Unified”
+
+Keep them as clean pills/badges.
+
+--------------------------------
+3. HERO DASHBOARD IMAGE REPLACEMENT
+--------------------------------
+
+Current:
+- Using placeholder / old screenshot
+
+Fix:
+Replace ALL dashboard images with the NEW cropped images I will upload.
+
+Requirements:
+- Maintain consistent aspect ratio
+- Add soft shadow + rounded corners
+- Slight floating/parallax effect optional
+- Ensure crisp rendering (no blur/compression)
+
+If carousel exists:
+- Keep smooth auto-transition (4–5 seconds)
+- Include:
+  - Snapchat dashboard
+  - Meta dashboard
+  - Google dashboard
+  - Combined dashboard
+
+--------------------------------
+4. REMOVE ALL PRICING FROM HOMEPAGE
+--------------------------------
+
+Critical rule:
+NO pricing should appear anywhere on homepage.
+
+Remove:
+- Any $ values
+- Monthly pricing mentions
+- Package pricing previews
+
+Homepage is for:
+→ positioning
+→ value
+→ visuals
+→ trust
+
+NOT pricing.
+
+--------------------------------
+5. REMOVE PACKAGE/Pricing SECTIONS FROM HOMEPAGE
+--------------------------------
+
+Current:
+Homepage includes plans/packages previews
+
+Fix:
+REMOVE:
+- Any pricing cards
+- Any package breakdowns
+- Any “plans” sections
+
+Replace with:
+A SINGLE clean section:
+
+Section Title:
+“Explore Our Packages”
+
+Content:
+Short premium text:
+“Discover AI-powered marketing solutions tailored for every business.”
+
+CTA Button:
+“Explore Packages”
+
+--------------------------------
+6. CTA FLOW (VERY IMPORTANT)
+--------------------------------
+
+All homepage CTAs should lead to:
+
+/subscribe
+
+Examples:
+- “Explore Packages” → /subscribe
+- “Get Started” → /subscribe
+- “View Plans” → /subscribe
+
+No intermediate steps.
+
+--------------------------------
+7. CLEAN SCROLL EXPERIENCE
+--------------------------------
+
+Homepage should follow this structure:
+
+1. Hero (with floating icons + dashboard)
+2. About / Value Proposition
+3. What We Offer (services overview)
+4. Explore Packages (CTA section)
+5. Footer
+
+Remove:
+- Redundant sections
+- Any pricing previews
+- Any confusing flows
+
+--------------------------------
+8. VISUAL POLISH (IMPORTANT)
+--------------------------------
+
+Add subtle premium effects:
+- Soft gradients in background
+- Light blur blobs behind sections
+- Smooth scroll transitions
+- Slight hover effects on buttons
+
+Keep everything:
+- minimal
+- clean
+- high-end
+
+--------------------------------
+9. MOBILE OPTIMIZATION
+--------------------------------
+
+On mobile:
+- Reduce number of floating icons (avoid clutter)
+- Keep 2–3 icons max
+- Maintain smooth performance
+- Ensure dashboard image scales correctly
+
+--------------------------------
+10. FINAL CHECK
+--------------------------------
+
+Ensure:
+- NO pricing visible on homepage
+- Floating icons feel balanced (not random)
+- Dashboard images updated correctly
+- CTA always leads to /subscribe
+- UI feels premium, not crowded
+
+--------------------------------
+FINAL REPORT:
+--------------------------------
+Tell me:
+1. Which icons were added and where
+2. How floating animation was implemented
+3. What pricing elements were removed
+4. Where dashboard images were replaced
+5. What sections were removed from homepage
+6. How mobile layout was adjusted
