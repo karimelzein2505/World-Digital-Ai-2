@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import { PlatformIcon } from "@/components/PlatformIcon";
 
@@ -48,7 +48,7 @@ const DASHBOARDS = [
   },
 ] as const;
 
-const INTERVAL = 4500;
+const INTERVAL = 5000;
 
 /* ── Combined icon ──────────────────────────────────────────────────────────── */
 function CombinedPlatformIcon({ size = 32 }: { size?: number }) {
@@ -77,48 +77,43 @@ function CombinedPlatformIcon({ size = 32 }: { size?: number }) {
 export function DashboardShowcase() {
   const [active, setActive] = useState(0);
   const [visible, setVisible] = useState(true);
-  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const activeRef = useRef(0);
   const pauseRef = useRef(false);
-  const [reduced, setReduced] = useState(false);
+  const reducedRef = useRef(false);
 
   useEffect(() => {
     if (typeof window !== "undefined") {
-      setReduced(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+      reducedRef.current = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     }
   }, []);
 
-  const goTo = useCallback(
-    (idx: number, fromDot = false) => {
-      if (idx === active) return;
-      if (fromDot) {
-        pauseRef.current = true;
-        setTimeout(() => { pauseRef.current = false; }, 6000);
-      }
-      if (reduced) {
-        setActive(idx);
-        return;
-      }
-      setVisible(false);
-      setTimeout(() => {
-        setActive(idx);
-        setVisible(true);
-      }, 280);
-    },
-    [active, reduced]
-  );
+  const goTo = (idx: number, fromDot = false) => {
+    if (idx === activeRef.current) return;
+    if (fromDot) {
+      pauseRef.current = true;
+      setTimeout(() => { pauseRef.current = false; }, 8000);
+    }
+    activeRef.current = idx;
+    if (reducedRef.current) {
+      setActive(idx);
+      return;
+    }
+    setVisible(false);
+    setTimeout(() => {
+      setActive(idx);
+      setVisible(true);
+    }, 280);
+  };
 
   useEffect(() => {
-    const schedule = () => {
-      timerRef.current = setTimeout(() => {
-        if (!pauseRef.current) {
-          goTo((active + 1) % DASHBOARDS.length);
-        }
-        schedule();
-      }, INTERVAL);
-    };
-    schedule();
-    return () => { if (timerRef.current) clearTimeout(timerRef.current); };
-  }, [active, goTo]);
+    const interval = setInterval(() => {
+      if (!pauseRef.current) {
+        const next = (activeRef.current + 1) % DASHBOARDS.length;
+        goTo(next);
+      }
+    }, INTERVAL);
+    return () => clearInterval(interval);
+  }, []);
 
   const current = DASHBOARDS[active];
 
@@ -138,7 +133,7 @@ export function DashboardShowcase() {
           className="h-1 w-full"
           style={{
             background: `linear-gradient(to right, ${current.accent}, ${current.accent}80)`,
-            transition: reduced ? "none" : "background 0.4s ease",
+            transition: reducedRef.current ? "none" : "background 0.4s ease",
           }}
         />
 
@@ -160,7 +155,7 @@ export function DashboardShowcase() {
           </div>
           <div className="flex items-center gap-1.5">
             <span
-              className={`w-2 h-2 rounded-full bg-green-400 ${reduced ? "" : "animate-pulse"}`}
+              className={`w-2 h-2 rounded-full bg-green-400 ${reducedRef.current ? "" : "animate-pulse"}`}
             />
             <span className="text-[10px] font-semibold text-green-600 hidden sm:block">Live</span>
           </div>
@@ -172,7 +167,7 @@ export function DashboardShowcase() {
           style={{
             opacity: visible ? 1 : 0,
             transform: visible ? "translateY(0)" : "translateY(6px)",
-            transition: reduced
+            transition: reducedRef.current
               ? "none"
               : "opacity 0.28s ease, transform 0.28s ease",
           }}
@@ -212,7 +207,7 @@ export function DashboardShowcase() {
                     height: 5,
                     width: i === active ? 22 : 5,
                     background: i === active ? current.accent : "#CBD5E1",
-                    transition: reduced
+                    transition: reducedRef.current
                       ? "none"
                       : "width 0.35s cubic-bezier(0.4,0,0.2,1), background 0.35s ease",
                   }}
@@ -228,7 +223,7 @@ export function DashboardShowcase() {
         className="mt-3 text-xs sm:text-sm font-semibold text-gray-500 text-center"
         style={{
           opacity: visible ? 1 : 0,
-          transition: reduced ? "none" : "opacity 0.28s ease",
+          transition: reducedRef.current ? "none" : "opacity 0.28s ease",
         }}
       >
         {current.title}
