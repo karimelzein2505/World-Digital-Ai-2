@@ -1,0 +1,107 @@
+Do a targeted UI + pricing + asset integration upgrade.
+
+I will upload multiple images (icons/screens). You must use them correctly and replace any existing placeholder icons with these uploaded assets.
+
+IMAGE USAGE (VERY IMPORTANT):
+- Each uploaded image corresponds to a specific feature card or step.
+- Detect each image visually (icon style + meaning) and match it to the correct section based on meaning, not filename.
+
+Map them like this:
+
+1. Magnifying glass / gear icon → "Smart Customer Engagement"
+2. Lightbulb / hand icon → "Automated Visual Designs"
+3. Megaphone icon → "Automated Ad Campaigns"
+4. AI / sparkle icon → "AI-Driven Marketing"
+5. Gear system icon → "End-to-End Automation"
+6. Target / growth icon → "Real-Time Optimization"
+7. Analytics / report icon → "Performance Insights"
+8. Document/content icon → "Automated Content Generation"
+
+RULES:
+- Icons must be placed top-left inside each card
+- Icons must be consistent size across all cards
+- Use proper padding (not touching edges)
+- Do NOT stretch or distort images
+- Maintain retina quality (sharp, not blurry)
+
+PRICING FIX (CRITICAL):
+Right now pricing is wrong.
+
+Fix logic:
+
+- YEARLY plans:
+  Show full price ONLY
+  Example:
+  $4200 / year
+  $8000 / year
+
+  DO NOT divide into monthly
+  DO NOT show "/mo"
+  DO NOT calculate anything
+
+- MONTHLY plans:
+  Show monthly price ONLY
+  Example:
+  $350 / month
+
+- Toggle behavior:
+  Monthly toggle → shows monthly pricing
+  Yearly toggle → shows full yearly pricing (NOT monthly equivalent)
+
+- Remove any logic that converts yearly into monthly (this is currently broken)
+
+UI FIXES (BASED ON SCREENSHOTS):
+
+Fix the following issues across mobile:
+
+- Text overflowing cards → must wrap properly
+- Cards inconsistent padding → standardize spacing
+- Buttons not perfectly centered → fix alignment
+- Icons slightly misaligned → align vertically with titles
+- Card heights inconsistent → normalize using flex/grid
+- Timeline section (01, 02, 03):
+  - Center the vertical line perfectly
+  - Ensure dots are exactly centered
+  - Ensure cards align left/right cleanly
+- Remove any floating/random “worlddigital.ai” badges overlapping UI
+- Fix any element overlapping (especially mobile)
+- Ensure no horizontal scroll exists
+- Ensure all text stays inside containers
+
+DESIGN QUALITY:
+Make the design feel premium:
+
+- Consistent border radius across all cards
+- Consistent shadow (soft, subtle)
+- Perfect spacing between sections
+- Typography hierarchy:
+  - Titles bold and clear
+  - Body text slightly muted
+- Buttons:
+  - Smooth gradient
+  - Centered text
+  - No overflow
+
+RESPONSIVENESS:
+Test and fix on:
+- 375px (iPhone)
+- 430px
+- 768px
+- Desktop
+
+Make sure:
+- Cards stack cleanly
+- Pricing cards look centered and balanced
+- Toggle switch looks clean and clickable
+- No element breaks at any width
+
+FINAL OUTPUT:
+After changes, give me:
+
+1. What UI issues were fixed
+2. What pricing logic was fixed
+3. Which images were mapped to which sections
+4. Any remaining issues (if any)
+
+Do not leave anything “almost good”.
+Everything must be pixel-perfect, aligned, clean, and production-level.

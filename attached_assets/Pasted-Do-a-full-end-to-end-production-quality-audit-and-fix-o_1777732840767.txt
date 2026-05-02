@@ -1,0 +1,230 @@
+Do a full end-to-end production quality audit and fix of the entire website.
+
+This is not a small cleanup. Treat this like a trillion-dollar company website. I want every API, every feature, every page, every pixel, every word, every button, every layout, every mobile view, every desktop view, every error message, every animation, and every integration tested and fixed.
+
+Main goals:
+1. Test the entire website end-to-end.
+2. Fix anything broken.
+3. Make the UI perfect, clean, aligned, responsive, polished, premium, and structured.
+4. Tell me clearly what works and what does not.
+5. Do not guess. Actually test everything.
+
+Important current issues:
+- Stripe was failing because test key was used with live prices. I updated Stripe to live key. Verify checkout now.
+- Some dashboard metric text is overflowing outside its field/cards, like “Impressions” not fitting properly.
+- I want all text to stay inside its card or section on all screen sizes.
+- The whole website must look professional on mobile and desktop.
+- No raw technical errors should be shown to users.
+- Every CTA button should work.
+- Every login/signup/payment/chat/dashboard flow should be tested.
+
+Full test list:
+
+AUTH:
+- Test email signup.
+- Test email login.
+- Test logout.
+- Test session persistence after refresh.
+- Test duplicate email error.
+- Test wrong password error.
+- Test protected routes.
+- Test Google login if configured.
+- Apple login should be hidden or cleanly disabled if not configured.
+- No broken popups.
+
+PAYMENTS / STRIPE:
+- Test every pricing button.
+- Test every plan:
+  - Single Channel monthly
+  - Single Channel yearly
+  - Google monthly
+  - Google yearly
+  - Meta monthly
+  - Meta yearly
+  - Snapchat monthly
+  - Snapchat yearly
+  - Meta + Google monthly
+  - Meta + Google yearly
+  - Omnichannel monthly
+  - Omnichannel yearly
+- Confirm Stripe is using live key with live prices.
+- Confirm no test/live mismatch.
+- Confirm checkout page opens successfully.
+- Confirm webhook secret exists.
+- Do not create real charges.
+- If a price is broken, tell me exactly which PRICE_* secret is wrong.
+
+CHATBOT:
+- Test chatbot opens/closes.
+- Test chatbot sends a message.
+- Test OpenAI replies.
+- Test mobile layout.
+- Test loading state.
+- Test error state.
+- Make sure it does not cover important buttons too badly on mobile.
+- Make responses clean and helpful.
+
+API / SECRETS:
+Run a complete backend health check for:
+- OpenAI
+- MongoDB
+- Stripe
+- Stripe webhook
+- SendGrid
+- AWS/S3
+- Google OAuth
+- Google Ads
+- Meta/Facebook
+- Instagram
+- Snapchat
+- reCAPTCHA
+- CORS
+- frontend/backend URL config
+- session/cookies
+- auth tokens
+
+For each service, report:
+WORKING / BROKEN / MISSING / NOT CONFIGURED / UNTESTABLE
+Exact reason
+Exact fix
+Do not expose secret values.
+
+UI / PIXEL PERFECT AUDIT:
+Go through every page and component:
+- homepage
+- login
+- signup
+- pricing
+- dashboard
+- subscribe page
+- onboarding
+- campaign creation pages
+- settings/account pages
+- chatbot
+- admin/health pages if present
+- mobile menu
+- footer
+- cards
+- forms
+- modals
+- alerts
+- loading states
+- error states
+
+Fix:
+- text overflow
+- words outside cards
+- buttons too large/small
+- inconsistent spacing
+- bad mobile layout
+- broken alignment
+- cut-off text
+- horizontal scrolling
+- elements overlapping
+- chatbot covering CTAs
+- headings too big on mobile
+- cards not equal height
+- icons misaligned
+- dark/light contrast issues
+- unreadable text
+- inconsistent border radius
+- inconsistent shadows
+- inconsistent fonts
+- inconsistent colors
+- broken animations
+- ugly alerts
+- raw browser alerts
+- unprofessional copy
+
+Specific UI requirement:
+All cards must handle long text gracefully:
+- no overflow outside cards
+- use responsive font sizes
+- use flex/grid correctly
+- use min-width: 0 where needed
+- use word-break or wrapping where needed
+- use clamp() for responsive font sizes where appropriate
+- metric cards should stay clean even on narrow mobile screens
+
+MOBILE REQUIREMENTS:
+Test on:
+- iPhone width 375px
+- iPhone Pro Max width 430px
+- tablet width 768px
+- desktop width 1440px
+
+Fix all mobile issues:
+- no horizontal scroll
+- navbar fits
+- buttons fit
+- pricing cards fit
+- dashboard cards fit
+- charts fit
+- forms fit
+- chatbot fits
+- text stays inside containers
+
+DESKTOP REQUIREMENTS:
+- layout should look premium and spacious
+- no weird empty gaps
+- no stretched cards
+- no awkward alignment
+- all sections should look intentional
+
+COPY / WORDING:
+Make all user-facing text professional, clear, and polished.
+Replace generic errors like:
+- “Signup failed”
+- “Unable to connect”
+- raw Stripe errors
+with clean user-friendly messages.
+Keep detailed errors only in backend logs.
+
+SECURITY:
+- Do not expose secret keys.
+- Do not print full API keys.
+- Do not expose internal stack traces to users.
+- Make sure admin/debug pages are protected or not public.
+- Make sure Stripe secret key is never on frontend.
+- Make sure OpenAI key is never on frontend.
+
+PERFORMANCE:
+- Check slow pages.
+- Optimize heavy images if possible.
+- Avoid unnecessary re-renders.
+- Make loading states smooth.
+- Make buttons disable while loading to prevent double clicks.
+
+FINAL REPORT:
+After fixing and testing, reply in chat with:
+
+WORKING:
+- list all working features/services
+
+FIXED:
+- list all code/UI/API fixes made
+
+BROKEN:
+- list anything still broken and why
+
+MISSING:
+- list missing secrets/configs
+
+NEEDS OWNER ACTION:
+- exact things the owner must do, if any
+
+FILES CHANGED:
+- list every file changed
+
+TEST RESULTS:
+- signup
+- login
+- chatbot
+- Stripe checkout
+- dashboard
+- mobile layout
+- desktop layout
+- every integration health result
+
+Do not just say “looks good.”
+Actually test it, fix it, and give me the full detailed report.

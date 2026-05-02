@@ -160,12 +160,16 @@ After rebuilding, restart the workflow. The `start.sh` script now runs the binar
 
 ## Pricing Plans
 
-| Plan | Monthly | Yearly (÷12) |
-|---|---|---|
-| Snapchat Ads | $350/mo | ~$292/mo |
-| Meta Ads | $350/mo | ~$292/mo |
-| Google Ads | $350/mo | ~$292/mo |
-| All Platforms | $700/mo | ~$583/mo |
+| Plan | Monthly | Yearly (÷12) | Price ID Secret |
+|---|---|---|---|
+| Snapchat Ads | $350/mo | ~$292/mo | PRICE_SNAP_MONTHLY / PRICE_SNAP_YEARLY |
+| Meta Ads | $350/mo | ~$292/mo | PRICE_META_MONTHLY / PRICE_META_YEARLY |
+| Google Ads | $350/mo | ~$292/mo | PRICE_GOOGLE_MONTHLY / PRICE_GOOGLE_YEARLY |
+| Google + Meta Bundle | $500/mo | ~$417/mo | PRICE_META_GOOGLE_MONTHLY / PRICE_META_GOOGLE_YEARLY |
+| Omnichannel (all 3) | $700/mo | ~$583/mo | PRICE_ALL_MONTHLY / PRICE_ALL_YEARLY |
+| Auto SEO Add-on | $99/mo | ~$83/mo | PRICE_AUTO_SEO_MONTHLY / PRICE_AUTO_SEO_YEARLY |
+
+**Status (live mode):** 9/10 plans working. `PRICE_META_MONTHLY` is set to a test-mode price ID — owner must update with live price.
 
 ---
 
@@ -180,12 +184,28 @@ Brand tokens:
 
 ---
 
-## Known Issues / Setup Required
+## Known Issues / Owner Actions Required
 
-1. **MONGODB_URI** secret must be a valid `mongodb://` or `mongodb+srv://` URI. Current value is malformed — auth and database features will fail until corrected. The C++ backend logs a warning and continues running without DB.
-2. **Ad platform wrappers** (Meta, Google, Snapchat) are in **draft-only mode** — real ad launches require explicit user confirmation and valid ad account credentials.
-3. **Stripe Price IDs** must be set in secrets (`STRIPE_PRICE_SNAPCHAT_MONTHLY`, etc.) — display prices are hardcoded, checkout uses Price IDs from secrets.
-4. **Old Express backend** (`artifacts/api-server/`) is superseded by the C++ Drogon API. Its workflow (`artifacts/api-server: API Server`) should remain stopped.
+### Broken (secrets needed)
+
+| Secret | Current Value | Required Fix |
+|---|---|---|
+| `PRICE_META_MONTHLY` | Test-mode price ID | Replace with live-mode Stripe price ID |
+| `SENDGRID_FROM_EMAIL` | Not set | Set to verified sender email |
+| `SENDGRID_TEMPLATE_WELCOME_ID` | Not set | Set to welcome email template ID |
+| `AWS_S3_BUCKET` | Not set | Set to S3 bucket name for uploads |
+| `SNAP_ACCESS_TOKEN` | Set to a URL (wrong) | Replace with actual Snapchat access token |
+| `GOOGLE_REDIRECT_URI` | localhost:8000 | Change to: `https://<your-replit-domain>/api/v1/auth/google/callback` |
+| `FRONTEND_URL` | localhost:3000 | Change to: `https://<your-replit-domain>` |
+| `CLIENT_URL` | localhost:8000 | Change to: `https://<your-replit-domain>` |
+| `ADMIN_HEALTH_TOKEN` | Not set | Set any secure random string to protect `/admin/secret-health` |
+
+### Architecture notes
+
+- **C++ Drogon** (`artifacts/drogon-api/`) is the active backend on port 8000.
+- **Express** (`artifacts/api-server/`) is the Node.js proxy on port 8080 — routes `/api/*` to Drogon and `/api/chat` to OpenAI, handles OAuth helpers.
+- Both must run simultaneously.
+- **Ad platform wrappers** (Meta, Google, Snapchat) are in draft-only mode.
 
 ---
 

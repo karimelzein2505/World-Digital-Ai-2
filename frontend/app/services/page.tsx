@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Image from "next/image";
 import { PlatformIcon } from "@/components/PlatformIcon";
 
 export const metadata: Metadata = {
@@ -9,81 +10,39 @@ export const metadata: Metadata = {
 
 const services = [
   {
-    icon: (
-      <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
-        <path strokeLinecap="round" strokeLinejoin="round" d="M17 8h2a2 2 0 012 2v6a2 2 0 01-2 2h-2v4l-4-4H9a1.994 1.994 0 01-1.414-.586m0 0L11 14h4a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2v4l.586-.586z" />
-      </svg>
-    ),
+    imgSrc: "/icons/icon-search-gear2.png",
     title: "Smart Customer Engagement",
     desc: "AI analyzes your audience and delivers personalized messaging at the right time, on the right platform — maximizing every touchpoint.",
-    color: "#1D7FE8",
-    bg: "#EEF6FF",
   },
   {
-    icon: (
-      <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
-        <path strokeLinecap="round" strokeLinejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-      </svg>
-    ),
+    imgSrc: "/icons/icon-lightbulb.png",
     title: "Automated Visual Design",
     desc: "Generate five professional ad visuals per campaign — brand-consistent, platform-optimized, and ready to run without a designer.",
-    color: "#7C3AED",
-    bg: "#F5F3FF",
   },
   {
-    icon: (
-      <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
-        <path strokeLinecap="round" strokeLinejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
-      </svg>
-    ),
+    imgSrc: "/icons/icon-megaphone.png",
     title: "Automated Ad Campaigns",
     desc: "From campaign structure to bid strategy to targeting — our AI sets it all up and optimizes continuously to maximize your return.",
-    color: "#C93434",
-    bg: "#FEF2F2",
   },
   {
-    icon: (
-      <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
-        <path strokeLinecap="round" strokeLinejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-      </svg>
-    ),
+    imgSrc: "/icons/icon-content.png",
     title: "Automated Content Generation",
     desc: "Five distinct ad copy variations per campaign, tailored to your business voice, industry, and the platform you're advertising on.",
-    color: "#059669",
-    bg: "#ECFDF5",
   },
   {
-    icon: (
-      <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
-        <path strokeLinecap="round" strokeLinejoin="round" d="M15 10l4.553-2.069A1 1 0 0121 8.87v6.26a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
-      </svg>
-    ),
+    imgSrc: "/icons/icon-sparkle.png",
     title: "AI Video & Reel Concepts",
     desc: "Get AI-generated storyboard concepts for short-form video ads — ideal for Snapchat Stories, Instagram Reels, and more.",
-    color: "#EA580C",
-    bg: "#FFF7ED",
   },
   {
-    icon: (
-      <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
-        <path strokeLinecap="round" strokeLinejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-      </svg>
-    ),
+    imgSrc: "/icons/icon-analytics-time.png",
     title: "Analytics Dashboard",
     desc: "Unified cross-platform performance reporting. Track impressions, clicks, CTR, CPC, conversions, and ROAS — all in one place.",
-    color: "#0891B2",
-    bg: "#ECFEFF",
   },
   {
-    icon: (
-      <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
-        <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-      </svg>
-    ),
+    imgSrc: "/icons/icon-performance.png",
     title: "Auto SEO Add-On",
     desc: "Automated SEO content, keyword tracking, and AI-search optimization for Google, ChatGPT, and Perplexity visibility. Available as a $99/month add-on.",
-    color: "#059669",
-    bg: "#ECFDF5",
     badge: "Add-On $99/mo",
   },
 ];
@@ -172,11 +131,16 @@ export default function ServicesPage() {
             </h2>
           </div>
           <div className="grid md:grid-cols-3 gap-5">
-            {services.map(({ icon, title, desc, color, bg, badge }) => (
+            {services.map(({ imgSrc, title, desc, badge }) => (
               <div
                 key={title}
-                className="rounded-3xl p-7 relative transition-all hover:-translate-y-0.5"
-                style={{ background: "#F7FAFC", border: "1px solid #E5EAF2", boxShadow: "0 2px 12px rgba(15,23,42,0.04)" }}
+                className="rounded-3xl p-7 relative flex flex-col transition-all hover:-translate-y-0.5"
+                style={{
+                  background: "#F7FAFC",
+                  border: "1px solid #E5EAF2",
+                  boxShadow: "0 2px 12px rgba(15,23,42,0.04)",
+                  minHeight: "220px",
+                }}
               >
                 {badge && (
                   <span
@@ -186,14 +150,18 @@ export default function ServicesPage() {
                     {badge}
                   </span>
                 )}
-                <div
-                  className="w-12 h-12 rounded-2xl flex items-center justify-center mb-5"
-                  style={{ background: bg, color }}
-                >
-                  {icon}
+                <div className="mb-5 shrink-0">
+                  <Image
+                    src={imgSrc}
+                    alt={title}
+                    width={52}
+                    height={52}
+                    className="object-contain"
+                    style={{ imageRendering: "auto" }}
+                  />
                 </div>
-                <h3 className="text-base font-bold mb-2" style={{ color: "#111827" }}>{title}</h3>
-                <p className="text-sm leading-relaxed" style={{ color: "#6B7280" }}>{desc}</p>
+                <h3 className="text-base font-bold mb-2 leading-snug" style={{ color: "#111827" }}>{title}</h3>
+                <p className="text-sm leading-relaxed flex-1" style={{ color: "#6B7280" }}>{desc}</p>
               </div>
             ))}
           </div>
@@ -209,7 +177,7 @@ export default function ServicesPage() {
               Choose your channel or run them all.
             </h2>
           </div>
-          <div className="grid md:grid-cols-4 gap-5">
+          <div className="grid sm:grid-cols-2 md:grid-cols-4 gap-5">
             {platforms.map(({ platform, name, desc, price, color, bg, isBundle }) => (
               <div
                 key={name}
@@ -221,18 +189,18 @@ export default function ServicesPage() {
                 }}
               >
                 <div
-                  className="w-12 h-12 rounded-2xl flex items-center justify-center mb-4"
+                  className="w-12 h-12 rounded-2xl flex items-center justify-center mb-4 shrink-0"
                   style={{ background: bg }}
                 >
                   <PlatformIcon platform={platform} size={32} rounded="rounded-xl" />
                 </div>
-                <h3 className="font-bold mb-1.5" style={{ color: "#111827" }}>{name}</h3>
+                <h3 className="font-bold mb-1.5 leading-snug" style={{ color: "#111827" }}>{name}</h3>
                 <p className="text-sm leading-relaxed mb-4 flex-1" style={{ color: "#6B7280" }}>{desc}</p>
                 <div className="flex items-center justify-between pt-4 border-t" style={{ borderColor: "#E5EAF2" }}>
                   <span className="text-base font-black" style={{ color: "#111827" }}>{price}</span>
                   <Link
                     href="/subscribe"
-                    className="text-xs font-bold px-3 py-1.5 rounded-full transition-all hover:opacity-90"
+                    className="text-xs font-bold px-3 py-1.5 rounded-full transition-all hover:opacity-90 shrink-0"
                     style={{
                       background: isBundle ? "#C93434" : bg,
                       color: isBundle ? "white" : color,

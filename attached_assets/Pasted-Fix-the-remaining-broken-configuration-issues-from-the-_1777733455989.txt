@@ -1,0 +1,60 @@
+Fix the remaining broken configuration issues from the health report.
+
+Current remaining problems:
+1. PRICE_META_MONTHLY is a test-mode Stripe price while STRIPE_SECRET_KEY is now live mode.
+2. GOOGLE_REDIRECT_URI still points to localhost:8000.
+3. FRONTEND_URL still points to localhost:3000.
+4. CLIENT_URL still points to localhost:8000.
+5. SENDGRID_FROM_EMAIL is missing.
+6. SENDGRID_TEMPLATE_WELCOME_ID is missing.
+7. AWS_S3_BUCKET is missing.
+8. SNAP_ACCESS_TOKEN is set to a URL, not a real Snapchat token.
+9. ADMIN_HEALTH_TOKEN is missing, so /admin/secret-health may be unprotected.
+
+Tasks:
+- Do not guess secret values.
+- Fix anything possible in code.
+- For secrets that must be changed in Replit, tell me the exact secret name and exact type of value needed.
+- Make the app use safe fallback behavior if optional services are missing.
+- Make user-facing errors clean.
+- Make admin/debug pages protected if ADMIN_HEALTH_TOKEN exists, otherwise disable them.
+- Re-test checkout, auth, chatbot, and health after changes.
+
+Stripe:
+- Verify all PRICE_* secrets match live mode.
+- Specifically check PRICE_META_MONTHLY.
+- If it is test mode, tell me to replace it with the live Stripe price ID.
+- Do not use test prices with live secret key.
+
+URLs:
+- Replace localhost defaults with the current Replit production/preview URL.
+- GOOGLE_REDIRECT_URI should be:
+https://CURRENT_REPLIT_DOMAIN/api/v1/auth/google/callback
+- FRONTEND_URL should be:
+https://CURRENT_REPLIT_DOMAIN
+- CLIENT_URL should be:
+https://CURRENT_REPLIT_DOMAIN
+- Also tell me what redirect URL must be added in Google Cloud Console.
+
+SendGrid:
+- If SENDGRID_FROM_EMAIL is missing, tell me exactly what verified sender email is needed.
+- If welcome template is missing, make welcome email optional instead of breaking signup.
+
+AWS/S3:
+- If AWS_S3_BUCKET is missing but S3_BUCKET_NAME exists, use S3_BUCKET_NAME as fallback.
+- If neither exists, make uploads fail gracefully with a clean message.
+
+Snapchat:
+- If SNAP_ACCESS_TOKEN is a URL, mark Snapchat Ads as not configured.
+- Do not let it break the main app.
+
+Admin health:
+- If ADMIN_HEALTH_TOKEN is missing, disable public access to /admin/secret-health or require the token before showing anything.
+
+Final response:
+WORKING:
+FIXED:
+STILL NEEDS REPLIT SECRET UPDATE:
+NEEDS OWNER ACTION:
+FILES CHANGED:
+TEST RESULTS:

@@ -10,6 +10,7 @@ export default function DashboardPage() {
   const [history, setHistory] = useState<AdHistoryItem[]>([]);
   const [historyLoading, setHistoryLoading] = useState(false);
   const [portalLoading, setPortalLoading] = useState(false);
+  const [portalError, setPortalError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!loading && !user) {
@@ -36,11 +37,12 @@ export default function DashboardPage() {
 
   const openBillingPortal = async () => {
     setPortalLoading(true);
+    setPortalError(null);
     const res = await api.stripe.portal();
     if (res.ok && res.data.url) {
       window.location.href = res.data.url;
     } else {
-      alert(res.error || "Could not open billing portal");
+      setPortalError(res.error || "Could not open billing portal. Please try again.");
       setPortalLoading(false);
     }
   };
@@ -110,9 +112,12 @@ export default function DashboardPage() {
                   className="px-4 py-2.5 rounded-xl text-sm font-semibold border text-gray-700 hover:bg-gray-50 disabled:opacity-60"
                   style={{ border: "1px solid rgba(0,0,0,0.12)" }}
                 >
-                  {portalLoading ? "Opening..." : "Manage Billing"}
+                  {portalLoading ? "Opening…" : "Manage Billing"}
                 </button>
               </div>
+              {portalError && (
+                <p className="text-xs text-red-600 rounded-lg px-3 py-2 border border-red-100 bg-red-50">{portalError}</p>
+              )}
             </div>
           ) : (
             <div className="space-y-3">
