@@ -45,7 +45,7 @@ const categories = [
       },
       {
         q: "Do you offer refunds?",
-        a: "We offer a 14-day free trial so you can verify results before being charged. After the trial, subscriptions are non-refundable for the current billing period.",
+        a: "Subscriptions are non-refundable for the current billing period. If you have concerns before subscribing, contact us — we're happy to walk you through what to expect.",
       },
     ],
   },

@@ -80,7 +80,7 @@ export function ValueSection() {
               className="inline-flex items-center gap-2 py-4 px-8 rounded-full font-bold text-base text-white transition-all hover:scale-[1.02] shadow-2xl"
               style={{ background: "linear-gradient(135deg, #4285C7, #C13A2A)", boxShadow: "0 8px 32px rgba(66,133,199,0.3)" }}
             >
-              Get Started Free
+              View Plans
               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}><path strokeLinecap="round" strokeLinejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" /></svg>
             </Link>
           </div>

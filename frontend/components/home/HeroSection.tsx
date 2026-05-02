@@ -53,7 +53,7 @@ export function HeroSection() {
                 className="inline-flex items-center gap-2 py-4 px-8 rounded-full font-bold text-base text-white transition-all hover:scale-[1.02] active:scale-[0.98] shadow-2xl"
                 style={{ background: "linear-gradient(135deg, #4285C7, #C13A2A)", boxShadow: "0 8px 32px rgba(66,133,199,0.4)" }}
               >
-                Start for Free
+                Start Your First Campaign
                 <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}><path strokeLinecap="round" strokeLinejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" /></svg>
               </Link>
               <Link href="/services" className="inline-flex items-center gap-2 text-sm font-semibold text-gray-300 hover:text-white transition-colors py-4 px-6 rounded-full" style={{ border: "1px solid rgba(255,255,255,0.12)", background: "rgba(255,255,255,0.04)" }}>
