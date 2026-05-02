@@ -70,13 +70,17 @@ async function testChatBot(): Promise<SecretResult> {
 }
 
 async function testOpenAI(): Promise<SecretResult> {
-  const name = "OPENAI_API_KEY";
-  const key = process.env[name];
-  if (!key) return { name, service: "OpenAI (ad generation key)", exists: false, format_valid: false, live_test: "skipped", error: null, fix: "Add OPENAI_API_KEY for ad copy / image generation" };
-  const valid = key.startsWith("sk-");
-  if (!valid) return { name, service: "OpenAI (ad generation key)", exists: true, format_valid: false, live_test: "fail", error: "Key does not start with 'sk-'", fix: "Check the OPENAI_API_KEY value" };
-  const ok = await pingOpenAI();
-  return { name, service: "OpenAI (ad generation key)", exists: true, format_valid: true, live_test: ok ? "pass" : "fail", error: ok ? null : "Models list call failed — key may be invalid or quota exceeded", fix: ok ? undefined : "Regenerate at platform.openai.com or check billing" };
+  // OPENAI_API_KEY is no longer used — all AI features now use CHAT_BOT.
+  // This entry is kept for health-report completeness.
+  return {
+    name: "OPENAI_API_KEY",
+    service: "OpenAI (legacy — not required)",
+    exists: !!process.env["OPENAI_API_KEY"],
+    format_valid: true,
+    live_test: "skipped",
+    error: null,
+    fix: "This key is no longer required. All AI features now use CHAT_BOT.",
+  };
 }
 
 async function testMongoDB(): Promise<SecretResult> {
@@ -371,7 +375,7 @@ router.get("/health/integrations", requireAdminApiKey, async (_req: Request, res
   const [mongoResult, openaiResult, stripeResult, s3Result, sendgridResult, metaResult, googleResult, snapResult] =
     await Promise.allSettled([
       pingMongo().then((ok): IntegrationCheck => ({ name: "MongoDB", status: ok ? "reachable" : (process.env["MONGODB_URI"] ? "failed" : "missing") })),
-      pingOpenAI().then((ok): IntegrationCheck => ({ name: "OpenAI", status: ok ? "reachable" : (process.env["OPENAI_API_KEY"] ? "failed" : "missing") })),
+      pingOpenAI().then((ok): IntegrationCheck => ({ name: "AI (CHAT_BOT)", status: ok ? "reachable" : (process.env["CHAT_BOT"] ? "failed" : "missing") })),
       pingStripe().then((ok): IntegrationCheck => ({ name: "Stripe", status: ok ? "reachable" : (process.env["STRIPE_SECRET_KEY"] ? "failed" : "missing") })),
       pingS3().then((ok): IntegrationCheck => ({ name: "AWS S3", status: ok ? "reachable" : (process.env["S3_BUCKET_NAME"] ? "failed" : "missing") })),
       checkSendGridOld(),

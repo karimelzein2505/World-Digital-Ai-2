@@ -13,6 +13,7 @@ import dashboardRouter from "./dashboard.js";
 import adminRouter from "./admin.js";
 import blogRouter from "./blog.js";
 import demoRouter from "./demo.js";
+import aiDebugRouter from "./aiDebug.js";
 
 const router: IRouter = Router();
 
@@ -30,5 +31,6 @@ router.use(dashboardRouter);
 router.use(adminRouter);
 router.use(blogRouter);
 router.use(demoRouter);
+router.use(aiDebugRouter);
 
 export default router;

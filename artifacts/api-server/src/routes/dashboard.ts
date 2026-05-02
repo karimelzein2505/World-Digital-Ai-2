@@ -313,7 +313,7 @@ router.post("/v1/dashboard/content/generate", requireAuth, async (req: AuthReque
     res.json({
       id: result.insertedId.toString(),
       ...contentDoc,
-      aiAvailable: !!process.env["OPENAI_API_KEY"],
+      aiAvailable: !!process.env["CHAT_BOT"],
     });
   } catch (err) {
     logger.error({ err }, "POST /dashboard/content/generate error");
@@ -668,7 +668,7 @@ router.get("/v1/dashboard/analytics", requireAuth, async (req: AuthRequest, res:
       overview: { totalContent, published, drafts, approved, queued },
       postMetrics: { totalPublishedPosts, totalImpressions, totalClicks, avgEngagementRate, bestPlatform, topPost },
       platformCounts,
-      aiAvailable: !!process.env["OPENAI_API_KEY"],
+      aiAvailable: !!process.env["CHAT_BOT"],
       socialPlatformsConfigured: {
         meta: !!(process.env["META_PAGE_ACCESS_TOKEN"] && process.env["META_PAGE_ID"]),
         instagram: !!(process.env["META_PAGE_ACCESS_TOKEN"] && process.env["INSTAGRAM_BUSINESS_ACCOUNT_ID"]),
@@ -869,12 +869,11 @@ router.post("/v1/dashboard/strategy/generate", requireAuth, async (req: AuthRequ
       return res.status(422).json({ message: "Please complete your business profile before generating a strategy." });
     }
 
-    const { openaiConfig: oaConfig } = await import("../lib/config.js");
-    const apiKey = oaConfig.apiKey;
+    const { callAIJson, isAIReady } = await import("../lib/ai.js");
 
     let strategyData: Omit<StrategyReport, "_id" | "userId" | "createdAt">;
 
-    if (apiKey) {
+    if (isAIReady()) {
       try {
         const prompt = `You are a senior digital marketing strategist. Create a comprehensive AI growth strategy report for:
 
@@ -898,29 +897,12 @@ Return a JSON object with exactly these fields:
 
 Return only valid JSON.`;
 
-        const aiRes = await fetch("https://api.openai.com/v1/chat/completions", {
-          method: "POST",
-          headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
-          body: JSON.stringify({
-            model: "gpt-4o-mini",
-            messages: [{ role: "user", content: prompt }],
-            response_format: { type: "json_object" },
-            max_tokens: 1200,
-            temperature: 0.7,
-          }),
-        });
+        const aiResult = await callAIJson<Omit<StrategyReport, "_id" | "userId" | "createdAt">>(
+          [{ role: "user", content: prompt }],
+          { maxTokens: 1200, temperature: 0.7 }
+        );
 
-        if (aiRes.ok) {
-          const aiData = await aiRes.json() as { choices: { message: { content: string } }[] };
-          const content = aiData.choices?.[0]?.message?.content;
-          if (content) {
-            strategyData = JSON.parse(content) as Omit<StrategyReport, "_id" | "userId" | "createdAt">;
-          } else {
-            strategyData = buildStrategyTemplate(profile.businessName, profile.category, "Grow the business");
-          }
-        } else {
-          strategyData = buildStrategyTemplate(profile.businessName, profile.category, "Grow the business");
-        }
+        strategyData = aiResult ?? buildStrategyTemplate(profile.businessName, profile.category, "Grow the business");
       } catch (aiErr) {
         logger.warn({ aiErr }, "Strategy AI generation failed — using template");
         strategyData = buildStrategyTemplate(profile.businessName, profile.category, "Grow the business");

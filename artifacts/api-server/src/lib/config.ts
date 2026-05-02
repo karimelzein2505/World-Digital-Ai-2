@@ -64,9 +64,9 @@ export const stripeConfig = {
   },
 } as const;
 
-// ── OpenAI ───────────────────────────────────────────────────────────────────
+// ── AI (shared key — used by all AI features) ────────────────────────────────
 export const openaiConfig = {
-  apiKey: loadEnv("OPENAI_API_KEY"),
+  apiKey: loadEnv("CHAT_BOT"),
 } as const;
 
 // ── AWS S3 ───────────────────────────────────────────────────────────────────
@@ -142,7 +142,7 @@ const REQUIRED_VARS = [
   "MONGODB_URI",
   "STRIPE_SECRET_KEY",
   "STRIPE_WEBHOOK_SECRET",
-  "OPENAI_API_KEY",
+  "CHAT_BOT",
   "AWS_ACCESS_KEY_ID",
   "AWS_SECRET_ACCESS_KEY",
   "S3_BUCKET_NAME",
@@ -181,8 +181,8 @@ export function getConfigSummary(): Record<string, "configured" | "missing"> {
     "PRICE_META_GOOGLE_MONTHLY", "PRICE_META_GOOGLE_YEARLY",
     "PRICE_SNAPCHAT_MONTHLY", "PRICE_SNAPCHAT_YEARLY",
     "PRICE_META_GOOGLE_SNAPCHAT_MONTHLY", "PRICE_META_GOOGLE_SNAPCHAT_YEARLY",
-    // OpenAI
-    "OPENAI_API_KEY",
+    // AI (CHAT_BOT key — all features)
+    "CHAT_BOT",
     // AWS S3
     "AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY", "AWS_REGION", "S3_BUCKET_NAME",
     // SendGrid

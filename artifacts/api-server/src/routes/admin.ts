@@ -375,7 +375,7 @@ router.get("/v1/admin/integrations", async (req: Request, res: Response) => {
       { name: "Stripe Secret Key", key: "STRIPE_SECRET_KEY", value: mask(process.env["STRIPE_SECRET_KEY"]), status: !!process.env["STRIPE_SECRET_KEY"] ? "connected" : "missing", note: process.env["STRIPE_SECRET_KEY"]?.startsWith("sk_live") ? "live mode" : process.env["STRIPE_SECRET_KEY"]?.startsWith("sk_test") ? "test mode" : "unknown" },
       { name: "Stripe Webhook", key: "STRIPE_WEBHOOK_SECRET", value: mask(process.env["STRIPE_WEBHOOK_SECRET"]), status: !!process.env["STRIPE_WEBHOOK_SECRET"] ? "connected" : "missing" },
       { name: "SendGrid API Key", key: "SENDGRID_API_KEY", value: mask(process.env["SENDGRID_API_KEY"]), status: !!process.env["SENDGRID_API_KEY"] ? "connected" : "missing", warning: "Sender support@worlddigital.ai not yet verified — check SendGrid inbox" },
-      { name: "OpenAI", key: "OPENAI_API_KEY", value: mask(process.env["OPENAI_API_KEY"]), status: !!process.env["OPENAI_API_KEY"] ? "connected" : "missing" },
+      { name: "AI (CHAT_BOT)", key: "CHAT_BOT", value: mask(process.env["CHAT_BOT"]), status: !!process.env["CHAT_BOT"] ? "connected" : "missing" },
       { name: "Meta/Facebook Page", key: "FB_ACCESS_TOKEN", value: mask(process.env["FB_ACCESS_TOKEN"]), status: !!process.env["FB_ACCESS_TOKEN"] ? "connected" : "missing" },
       { name: "Snapchat Ads", key: "SNAP_ACCESS_TOKEN", value: mask(process.env["SNAP_ACCESS_TOKEN"]), status: !!process.env["SNAP_ACCESS_TOKEN"] ? "connected" : "missing" },
       { name: "Google OAuth", key: "GOOGLE_CLIENT_ID", value: mask(process.env["GOOGLE_CLIENT_ID"]), status: !!process.env["GOOGLE_CLIENT_ID"] ? "connected" : "missing", warning: "Add Replit domain to Google Console authorized redirect URIs" },

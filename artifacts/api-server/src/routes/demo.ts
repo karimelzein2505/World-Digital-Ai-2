@@ -1,5 +1,5 @@
 import { Router, type IRouter, type Request, type Response } from "express";
-import { openaiConfig } from "../lib/config.js";
+import { callAIJson, isAIReady } from "../lib/ai.js";
 import { logger } from "../lib/logger.js";
 
 const router: IRouter = Router();
@@ -107,9 +107,7 @@ router.post("/v1/demo/generate", async (req: Request, res: Response) => {
       return res.status(400).json({ error: "Business category is required" });
     }
 
-    // Try AI generation if OpenAI is available
-    const apiKey = openaiConfig.apiKey;
-    if (apiKey) {
+    if (isAIReady()) {
       try {
         const prompt = `Generate a premium social media marketing demo for:
 Business: ${businessName || "A local business"}
@@ -132,32 +130,19 @@ Return a JSON object with exactly these fields:
 
 Return only valid JSON.`;
 
-        const aiRes = await fetch("https://api.openai.com/v1/chat/completions", {
-          method: "POST",
-          headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
-          body: JSON.stringify({
-            model: "gpt-4o-mini",
-            messages: [{ role: "user", content: prompt }],
-            response_format: { type: "json_object" },
-            max_tokens: 600,
-            temperature: 0.7,
-          }),
-        });
+        const aiResult = await callAIJson<DemoResult>(
+          [{ role: "user", content: prompt }],
+          { maxTokens: 600, temperature: 0.7 }
+        );
 
-        if (aiRes.ok) {
-          const aiData = await aiRes.json() as { choices: { message: { content: string } }[] };
-          const content = aiData.choices?.[0]?.message?.content;
-          if (content) {
-            const parsed = JSON.parse(content) as DemoResult;
-            return res.json(parsed);
-          }
+        if (aiResult) {
+          return res.json(aiResult);
         }
       } catch (aiErr) {
         logger.warn({ aiErr }, "Demo AI generation failed — using template");
       }
     }
 
-    // Fall back to template
     const result = buildTemplate(businessName, category, goal);
     return res.json(result);
   } catch (err) {

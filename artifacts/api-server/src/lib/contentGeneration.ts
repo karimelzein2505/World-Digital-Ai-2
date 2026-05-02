@@ -1,4 +1,4 @@
-import { openaiConfig } from "./config.js";
+import { callAI, isAIReady } from "./ai.js";
 import { logger } from "./logger.js";
 
 export interface BusinessProfileInput {
@@ -64,7 +64,7 @@ CAMPAIGN REQUEST:
 - Audience: ${input.audience}
 ${input.extraInstructions ? `- Extra Instructions: ${input.extraInstructions}` : ""}
 
-IMPORTANT: 
+IMPORTANT:
 - All content promotes ${bp.businessName}, not WorldDigital.ai
 - The CTA link MUST be: ${dest}
 - Content is published FROM WorldDigital.ai's social accounts but promotes ${bp.businessName}
@@ -123,40 +123,20 @@ function fallbackContent(input: ContentGenerationInput): GeneratedContent {
 }
 
 export async function generateContent(input: ContentGenerationInput): Promise<GeneratedContent> {
-  const apiKey = openaiConfig.apiKey;
-
-  if (!apiKey) {
-    logger.warn("OPENAI_API_KEY not configured — using fallback content");
+  if (!isAIReady()) {
+    logger.warn("CHAT_BOT not configured — using fallback content");
     return fallbackContent(input);
   }
 
   try {
-    const response = await fetch("https://api.openai.com/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${apiKey}`,
-      },
-      body: JSON.stringify({
-        model: "gpt-4o-mini",
-        messages: [
-          { role: "system", content: "You are a premium AI marketing content creator. Always respond with valid JSON only." },
-          { role: "user", content: buildPrompt(input) },
-        ],
-        temperature: 0.8,
-        max_tokens: 1500,
-        response_format: { type: "json_object" },
-      }),
-    });
+    const raw = await callAI(
+      [
+        { role: "system", content: "You are a premium AI marketing content creator. Always respond with valid JSON only." },
+        { role: "user", content: buildPrompt(input) },
+      ],
+      { temperature: 0.8, maxTokens: 1500, jsonMode: true }
+    );
 
-    if (!response.ok) {
-      const err = await response.text();
-      logger.error({ status: response.status, err }, "OpenAI API error");
-      return fallbackContent(input);
-    }
-
-    const data = (await response.json()) as { choices: Array<{ message: { content: string } }> };
-    const raw = data.choices[0]?.message?.content;
     if (!raw) return fallbackContent(input);
 
     const parsed = JSON.parse(raw) as GeneratedContent;
