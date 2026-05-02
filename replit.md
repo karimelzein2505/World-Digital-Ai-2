@@ -14,7 +14,8 @@ WorldDigital AI is a production-grade digital marketing SaaS platform that autom
 │   ├── app/                     # App Router pages
 │   │   ├── page.tsx             # Home — 10 premium sections
 │   │   ├── about/page.tsx       # About — Hero, Story, Differentiators, Values, Process, CTA
-│   │   ├── services/page.tsx    # Services — Hero, 7 service cards, Platform breakdown, CTA
+│   │   ├── services/page.tsx    # Platform — 12-module grid (Ad Management + AI Tools), no pricing
+│   │   ├── services/[slug]/page.tsx # Dynamic module detail pages (12 routes)
 │   │   ├── career/page.tsx      # Job listings + application form
 │   │   ├── blog/page.tsx        # Blog index + newsletter
 │   │   ├── help/page.tsx        # FAQ accordion + search + support CTA
@@ -34,7 +35,8 @@ WorldDigital AI is a production-grade digital marketing SaaS platform that autom
 │   │   └── AuthContext.tsx      # JWT auth state: user, login, signup, logout, refresh
 │   └── lib/
 │       ├── api.ts               # Typed API client
-│       └── config.ts            # NEXT_PUBLIC_* env vars
+│       ├── config.ts            # NEXT_PUBLIC_* env vars
+│       └── modules.ts           # All 12 module definitions (data, copy, icons)
 │
 ├── artifacts/
 │   ├── worlddigitalai/          # Vite/React frontend artifact (port assigned by Replit)

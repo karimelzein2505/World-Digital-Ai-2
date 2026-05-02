@@ -205,6 +205,9 @@ export default function HomePage() {
               <path strokeLinecap="round" strokeLinejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
             </svg>
           </Link>
+          <p className="mt-5 text-sm font-semibold" style={{ color: "#C13A2A" }}>
+            Plans start at $350/month
+          </p>
         </div>
       </section>
     </>

@@ -1,0 +1,136 @@
+We are refining the platform to include pricing correctly WITHOUT breaking premium positioning.
+
+----------------------------------
+PRICING STRATEGY (IMPORTANT)
+----------------------------------
+
+We WILL keep pricing.
+
+But follow strict rules:
+
+1. DO NOT show pricing per platform/module
+   ❌ No "Snapchat $350"
+   ❌ No "Google $350"
+
+2. DO NOT show pricing inside:
+   - icons
+   - module cards
+   - platform grid
+   - floating UI elements
+
+3. ONLY show pricing in:
+   ✔ /subscribe page (full pricing)
+   ✔ optional small text on homepage:
+      "Plans start at $350/month"
+
+4. Yearly pricing:
+   ✔ Show full yearly price
+   ✔ Example: $4200/year
+   ❌ Do NOT divide into monthly
+
+----------------------------------
+HOMEPAGE
+----------------------------------
+
+- Keep floating icons (Snapchat, Meta, Google, TikTok, LinkedIn, YouTube, X)
+- Keep dashboard carousel
+- REMOVE all pricing from icons and cards
+
+Add ONLY ONE pricing reference:
+
+Small text near CTA:
+👉 "Plans start at $350/month"
+
+----------------------------------
+PLATFORM PAGE
+----------------------------------
+
+Add ALL modules including:
+
+- Google Ads
+- Meta Ads
+- Snapchat Ads
+- TikTok Ads
+- LinkedIn Ads
+- YouTube Shorts Ads
+- X Ads
+- AI SEO
+- Keyword Research
+- Content Marketing
+- Image Generator
+- Reels Generator
+
+Display them as:
+👉 system modules (NOT products)
+
+Each card:
+- icon
+- title
+- short description
+- 3 bullets
+- Learn More button
+
+❌ NO pricing on this page
+
+----------------------------------
+MODULE DETAIL PAGES
+----------------------------------
+
+Use uploaded documents as content.
+
+Structure:
+- headline
+- problem
+- how it works
+- features
+- ROI
+- integration
+- CTA
+
+CTA:
+👉 "Get Access to the System"
+
+----------------------------------
+SUBSCRIBE PAGE
+----------------------------------
+
+This is the ONLY place for full pricing.
+
+Include:
+- Monthly pricing
+- Yearly pricing
+- Toggle
+- Stripe checkout
+
+----------------------------------
+IMPORTANT UX RULE
+----------------------------------
+
+User journey:
+
+Homepage →
+Platform →
+Module →
+Subscribe
+
+NOT:
+Homepage → pricing dump
+
+----------------------------------
+FINAL CHECK
+----------------------------------
+
+Confirm:
+- pricing NOT tied to individual services
+- pricing only appears where intended
+- all modules added (including YouTube + X)
+- UI still premium
+- no clutter
+
+----------------------------------
+REPORT BACK:
+----------------------------------
+
+- where pricing appears
+- which modules added
+- whether any pricing leaks exist
