@@ -18,8 +18,9 @@ export function ClientShell({ children }: { children: React.ReactNode }) {
   const isAuth = AUTH_PATHS.some(
     (p) => pathname === p || pathname.startsWith(p + "?")
   );
+  const isAdmin = pathname === "/admin" || pathname.startsWith("/admin/");
 
-  if (isAuth) {
+  if (isAuth || isAdmin) {
     return <main>{children}</main>;
   }
 

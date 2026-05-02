@@ -183,6 +183,9 @@ export function Footer() {
                 {label}
               </Link>
             ))}
+            <Link href="/admin" className="text-xs transition-colors hover:text-gray-500" style={{ color: "#CBD5E1" }}>
+              Admin Portal
+            </Link>
           </div>
         </div>
       </div>

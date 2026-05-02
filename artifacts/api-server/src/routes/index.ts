@@ -10,6 +10,8 @@ import careerRouter from "./career.js";
 import enterpriseRouter from "./enterprise.js";
 import chatRouter from "./chat.js";
 import dashboardRouter from "./dashboard.js";
+import adminRouter from "./admin.js";
+import blogRouter from "./blog.js";
 
 const router: IRouter = Router();
 
@@ -24,5 +26,7 @@ router.use(careerRouter);
 router.use(enterpriseRouter);
 router.use(chatRouter);
 router.use(dashboardRouter);
+router.use(adminRouter);
+router.use(blogRouter);
 
 export default router;

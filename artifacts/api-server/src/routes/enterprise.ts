@@ -3,7 +3,7 @@ import type { Request, Response } from "express";
 
 const router = Router();
 
-router.post("/api/v1/enterprise/contact", async (req: Request, res: Response) => {
+router.post("/v1/enterprise/contact", async (req: Request, res: Response) => {
   try {
     const { company, name, email, phone, budget, platforms, message } = req.body;
 

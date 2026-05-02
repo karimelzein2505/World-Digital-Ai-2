@@ -1,0 +1,439 @@
+Fix everything that can be fixed in code automatically, and leave only true manual external-account work as clear admin warnings.
+
+Do not ask me questions. Diagnose, fix, test, and report.
+
+PART 1 — FIX CODE-FIXABLE ISSUES
+
+1. Enterprise contact form double /api bug
+Current problem:
+The Express router is mounted at /api but the enterprise route is registered as /api/v1/enterprise/contact, causing /api/api/v1/enterprise/contact.
+
+Fix:
+Change backend route to /v1/enterprise/contact.
+Make sure frontend calls /api/v1/enterprise/contact.
+Test the contact form route.
+
+2. Google OAuth code fallback
+Manual Google Console work may still be needed, but fix the code side.
+
+Fix:
+Make Google OAuth callback dynamically use:
+https://CURRENT_HOST/api/v1/auth/google/callback
+
+Do not use localhost.
+Do not use Drogon route.
+Do not hardcode old Replit URLs.
+
+If GOOGLE_REDIRECT_URI exists and is wrong, ignore it or only use it if it matches the current valid callback path.
+
+Add a debug endpoint:
+GET /api/v1/auth/google/debug
+
+It should show:
+- current computed callback URL
+- whether GOOGLE_CLIENT_ID is set
+- whether GOOGLE_CLIENT_SECRET is set
+- whether GOOGLE_REDIRECT_URI is set
+- warning if GOOGLE_REDIRECT_URI points to localhost or wrong path
+
+Do not expose secret values.
+
+3. Stripe price mode mismatch handling
+Manual secret update is still needed for bad Stripe price IDs, but fix the code behavior.
+
+Fix:
+When Stripe returns a price mode mismatch or “No such price”, catch it and return a clean admin-safe error:
+“Stripe setup issue: this plan price ID does not match the current Stripe account mode.”
+
+Do not show raw Stripe errors to normal users.
+
+Add Stripe debug endpoint:
+GET /api/v1/stripe/debug
+
+It should safely show:
+- STRIPE_SECRET_KEY mode: live/test/missing
+- each configured PRICE_* secret name
+- whether each price exists in Stripe
+- whether each price mode matches current Stripe mode
+- which exact Replit secret needs updating
+- do not expose full secret values
+
+4. Blog dead end
+Fix now in code.
+
+Create a real admin-editable blog system instead of leaving blank CMS placeholder pages.
+
+If database exists, store blogs in DB.
+If DB model structure exists, use it.
+If not, create a simple BlogPost model.
+
+BlogPost fields:
+- title
+- slug
+- excerpt
+- coverImageUrl
+- content
+- author
+- status: draft/published
+- tags
+- createdAt
+- updatedAt
+- publishedAt
+
+Public routes:
+- /blog shows only published posts
+- /blog/[slug] shows full article
+- If there are no posts, show polished empty state, not broken CMS text.
+
+Seed 3 polished default published posts:
+- AI Marketing Automation for Small Businesses
+- How Multi-Platform Ads Improve Growth
+- Why AI Content and Analytics Matter
+
+5. /build page
+Check /build.
+If broken or useless, redirect it to the custom package builder or /subscribe.
+If kept, make it a polished landing route for the custom package builder.
+
+6. Navigation cleanup
+Make sure public nav and mobile menu contain:
+- Home
+- Services
+- Packages
+- About
+- Blog
+- My Account
+
+If logged out:
+My Account goes to /login?redirect=/dashboard/account
+
+If logged in:
+My Account goes to /dashboard/account
+
+Login button should become My Account when logged in.
+
+PART 2 — BUILD ADMIN PORTAL
+
+Create a protected admin portal.
+
+Routes:
+- /admin
+- /admin/overview
+- /admin/blogs
+- /admin/blogs/new
+- /admin/blogs/[id]
+- /admin/sales
+- /admin/purchases
+- /admin/customers
+- /admin/content
+- /admin/publishing
+- /admin/analytics
+- /admin/integrations
+- /admin/settings
+
+Admin access:
+Use existing user role if available.
+If role system exists, only users with role admin can access.
+If no role system exists, create admin protection using ADMIN_EMAILS secret as comma-separated allowed emails.
+Also support ADMIN_HEALTH_TOKEN only for diagnostics, not normal admin login.
+
+If user is not admin:
+redirect to /dashboard or show 403.
+
+Do not expose API keys or secrets in frontend.
+
+ADMIN OVERVIEW
+
+Create premium admin dashboard showing:
+- total users
+- active subscriptions
+- monthly revenue if Stripe data available
+- total purchases
+- pending publishing jobs
+- generated content count
+- published posts count
+- top services purchased
+- integration health summary
+
+Use beautiful cards, clean tables, charts if chart library exists.
+
+ADMIN BLOG MANAGEMENT
+
+Create blog editor.
+
+Admin can:
+- create blog post
+- edit blog post
+- upload/add cover image URL
+- write content
+- save draft
+- publish
+- unpublish
+- delete
+
+Blog list shows:
+- title
+- status
+- author
+- created date
+- published date
+- edit button
+
+Public blog updates immediately after publish.
+
+ADMIN SALES
+
+Show sales/revenue dashboard.
+
+If Stripe is connected:
+Fetch and show:
+- recent checkout sessions
+- successful payments
+- failed payments
+- active subscriptions
+- canceled subscriptions
+- revenue totals
+- customer emails
+- purchased plan/service
+- amount
+- date
+- Stripe session/subscription/payment IDs masked
+
+If Stripe API cannot fetch something:
+show “Stripe data unavailable” but keep page working.
+
+ADMIN PURCHASES
+
+Show all purchases from app database and Stripe where possible.
+
+Table columns:
+- customer name
+- email
+- purchased package/services
+- amount
+- billing interval
+- status
+- Stripe checkout/session/subscription ID masked
+- created date
+
+For custom package purchases:
+show all selected services and total.
+
+ADMIN CUSTOMERS
+
+Show all users/customers:
+- name
+- email
+- business name
+- package/subscription
+- credits used
+- content generated
+- published posts
+- created date
+
+Click customer to view detail:
+- account info
+- business profile
+- purchases
+- usage
+- generated content
+- publishing jobs
+- analytics
+
+ADMIN CONTENT
+
+Show all customer-generated content:
+- customer
+- business promoted
+- content type
+- platforms
+- status
+- created date
+- approve/reject/edit actions
+
+ADMIN PUBLISHING
+
+Show publishing queue:
+- customer
+- business promoted
+- destination URL
+- platform
+- status
+- scheduled date
+- publish now
+- retry failed
+- mark manual complete
+
+Important:
+Posts publish from WorldDigital.ai socials but promote customer businesses.
+Show destination URL clearly.
+
+ADMIN ANALYTICS
+
+Show platform/content performance:
+- total posts
+- impressions
+- reach
+- likes
+- comments
+- shares
+- clicks
+- CTR
+- engagement rate
+- best platform
+- best customer campaign
+- top posts
+
+If social analytics APIs are not connected:
+show placeholder empty state and integration warnings.
+
+ADMIN INTEGRATIONS
+
+Create a clean integrations health page.
+
+Show status for:
+- Stripe
+- SendGrid
+- MongoDB
+- OpenAI
+- S3
+- Meta/Facebook/Instagram
+- TikTok
+- YouTube
+- LinkedIn
+- X/Twitter
+- Snapchat
+- Google OAuth
+- reCAPTCHA
+
+For each integration show:
+- Connected / Missing / Misconfigured
+- What secret names are needed
+- What can be tested automatically
+- What requires manual external setup
+
+Never show full secret values.
+Mask values like sk_live_...abcd.
+
+PART 3 — DATA MODELS
+
+Add or update models as needed:
+
+BlogPost
+- title
+- slug
+- excerpt
+- coverImageUrl
+- content
+- authorId
+- authorName
+- status
+- tags
+- createdAt
+- updatedAt
+- publishedAt
+
+Purchase
+- userId
+- customerEmail
+- services
+- packageId
+- amount
+- currency
+- billingInterval
+- stripeSessionId
+- stripeSubscriptionId
+- status
+- createdAt
+- updatedAt
+
+AdminAuditLog
+- adminUserId
+- action
+- targetType
+- targetId
+- metadata
+- createdAt
+
+IntegrationStatus can be computed dynamically, no need to store unless easier.
+
+PART 4 — API ROUTES
+
+Create secure admin API routes:
+
+GET /api/admin/overview
+GET /api/admin/blogs
+POST /api/admin/blogs
+PUT /api/admin/blogs/:id
+DELETE /api/admin/blogs/:id
+
+GET /api/admin/sales
+GET /api/admin/purchases
+GET /api/admin/customers
+GET /api/admin/customers/:id
+GET /api/admin/content
+GET /api/admin/publishing
+POST /api/admin/publishing/:id/approve
+POST /api/admin/publishing/:id/retry
+GET /api/admin/analytics
+GET /api/admin/integrations
+
+All admin APIs must require admin auth.
+
+PART 5 — UI QUALITY
+
+Make the admin portal premium and clean:
+- sidebar navigation
+- responsive layout
+- cards
+- tables
+- filters
+- search
+- status badges
+- loading states
+- empty states
+- clean error states
+
+Mobile should work but desktop can be primary.
+
+PART 6 — FINAL TESTS
+
+Run and report these tests:
+
+Public:
+- homepage loads
+- services loads
+- packages/subscribe loads
+- blog list loads
+- blog article loads
+- enterprise contact route works
+- /build works or redirects
+- mobile nav shows My Account
+
+Auth:
+- logged out My Account redirects to login
+- logged in My Account goes to dashboard/account
+
+Admin:
+- non-admin blocked
+- admin can access /admin
+- admin blogs create/edit/publish works
+- admin sales page loads
+- admin purchases page loads
+- admin integrations page loads
+
+Stripe:
+- fixed plan checkout
+- custom package checkout
+- debug endpoint identifies any wrong price secret
+
+Final report:
+1. What was fixed automatically
+2. What admin portal pages were created
+3. What API routes were created
+4. What database models were added
+5. What still requires manual external account work
+6. Exact secrets still missing or misconfigured
+7. Exact steps I need to do manually
+8. Files changed
+9. How to test
