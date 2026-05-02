@@ -43,7 +43,7 @@ function ResetPasswordForm() {
     setLoading(true);
     const res = await apiFetch<{ message: string }>("/v1/auth/reset-password", {
       method: "POST",
-      body: JSON.stringify({ token, password: form.password }),
+      body: { token, password: form.password },
     });
     setLoading(false);
     if (res.ok) {

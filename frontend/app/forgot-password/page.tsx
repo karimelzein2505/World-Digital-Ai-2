@@ -26,7 +26,7 @@ export default function ForgotPasswordPage() {
     setLoading(true);
     const res = await apiFetch<{ message: string }>("/v1/auth/forgot-password", {
       method: "POST",
-      body: JSON.stringify({ email: email.trim().toLowerCase() }),
+      body: { email: email.trim().toLowerCase() },
     });
     setLoading(false);
     if (res.ok) {
