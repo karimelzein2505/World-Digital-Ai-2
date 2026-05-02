@@ -1,0 +1,78 @@
+Fix the /subscribe or pricing page structure.
+
+The custom package builder is currently showing as its own separate section. That is wrong.
+
+It should be displayed as ONE package card/option inside the existing Packages / Plans section.
+
+Goal:
+The page should show package options like:
+
+1. Snapchat Package
+2. Meta Package
+3. Google Package
+4. Omnichannel Package
+5. Custom Package
+
+The Custom Package card should behave like a premium “Build Your Own Package” option.
+
+Do NOT show the full custom builder immediately as its own standalone section.
+
+Correct behavior:
+- User sees normal package cards.
+- One card is called “Custom Package” or “Build Your Own Package”.
+- The Custom Package card has a CTA:
+  “Customize Package”
+- When user clicks it, THEN open/show the custom builder.
+- The builder can open as:
+  - an expandable section under the Custom Package card, or
+  - a premium modal/drawer, or
+  - a dedicated /subscribe/custom route
+Choose the cleanest Apple-level UX.
+
+Custom Package card content:
+Title:
+Custom Package
+
+Subtitle:
+Build your own AI marketing stack
+
+Description:
+Choose the exact services and platforms you want. Your monthly total updates automatically based on your selections.
+
+CTA:
+Customize Package
+
+Inside the builder:
+- Show selectable services like Google, Meta, Snapchat, TikTok, LinkedIn, YouTube, X, Auto SEO, AI Content Generation, AI Image Generator, Reels Generator, etc.
+- Each service keeps its own price.
+- User selects multiple services.
+- Total updates live.
+- Checkout goes through existing Stripe integration.
+
+Important:
+- The sticky checkout bar should only appear after the user opens the Custom Package builder.
+- Do not show “No services selected $0/mo” on the main pricing page before they choose Custom Package.
+- Do not make the custom builder the first thing users see.
+- Keep regular packages visible first.
+- Custom Package should feel like one premium option among the plans.
+
+Pricing page order:
+1. Page header: Our Plans & Packages
+2. Monthly / Yearly toggle if still used for fixed packages
+3. Fixed package cards
+4. Custom Package card
+5. If Custom Package is clicked, reveal custom builder
+
+UI requirements:
+- Custom Package card should visually stand out but not overpower everything.
+- Use premium gradient border or “Flexible” badge.
+- Keep mobile clean.
+- No horizontal scroll.
+- No checkout bar overlapping content until builder is active.
+
+Final report:
+1. Where custom builder was moved
+2. How user opens it
+3. Whether fixed packages still work
+4. Whether custom checkout works
+5. Files changed
