@@ -144,7 +144,7 @@ export function Navbar() {
       {isMobileOpen && (
         <div
           className="md:hidden"
-          style={{ background: "white", borderTop: "1px solid #E5EAF2", boxShadow: "0 8px 32px rgba(0,0,0,0.08)" }}
+          style={{ background: "white", borderTop: "1px solid #E5EAF2", boxShadow: "0 8px 32px rgba(0,0,0,0.08)", position: "relative", zIndex: 9999 }}
         >
           <div className="px-5 py-4">
             <div className="space-y-0.5 mb-5">

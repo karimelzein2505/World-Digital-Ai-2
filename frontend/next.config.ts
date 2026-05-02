@@ -4,7 +4,7 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   devIndicators: false,
-  allowedDevOrigins: ["*.riker.replit.dev", "*.repl.co", "*.replit.dev"],
+  allowedDevOrigins: ["*.riker.replit.dev", "*.repl.co", "*.replit.dev", "*.sisko.replit.dev", "*.replit.app"],
   images: {
     remotePatterns: [
       { protocol: "https", hostname: "oaidalleapiprodscus.blob.core.windows.net" },
