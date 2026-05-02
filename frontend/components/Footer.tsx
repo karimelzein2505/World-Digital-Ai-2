@@ -5,21 +5,28 @@ const CURRENT_YEAR = new Date().getFullYear();
 
 const company = [
   { href: "/about", label: "About Us" },
-  { href: "/services", label: "Services" },
-  { href: "/subscribe", label: "Pricing" },
+  { href: "/services", label: "Service" },
   { href: "/career", label: "Career" },
   { href: "/blog", label: "Blog" },
 ];
 
 const support = [
-  { href: "/help", label: "Help Center" },
-  { href: "/help#faq", label: "FAQ" },
   { href: "/privacy-policy", label: "Privacy Policy" },
-  { href: "/terms-and-conditions", label: "Terms of Service" },
-  { href: "/cookies-policy", label: "Cookie Policy" },
+  { href: "/terms-and-conditions", label: "Terms & Conditions" },
+  { href: "/help#faq", label: "FAQ" },
+  { href: "/cookies-policy", label: "Cookies" },
 ];
 
 const socialIcons = [
+  {
+    href: "https://snapchat.com/add/worlddigitalai",
+    label: "Snapchat",
+    icon: (
+      <svg className="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M12.166.006c.165-.009.33-.006.495-.006C14.44.0 17.68.74 19.29 3.18c.7 1.047 1.044 2.283 1.044 3.76V8.2c0 .406.053.814.157 1.213.082.316.205.623.365.907l.09.152c.29.48.667.91 1.102 1.268.208.169.42.327.634.476a.48.48 0 01.21.45.48.48 0 01-.276.396c-.465.198-.946.353-1.438.461a3.614 3.614 0 00-.734.232 1.146 1.146 0 00-.392.297c-.087.12-.13.265-.126.413.043.388.135.768.274 1.13.094.263.127.37.134.455a.48.48 0 01-.355.5c-.133.037-.271.04-.406.01a9.527 9.527 0 01-1.484-.508c-.347-.16-.675-.35-.98-.567a.964.964 0 00-.555-.175 1.153 1.153 0 00-.347.055c-.425.146-.865.254-1.313.322a8.636 8.636 0 01-1.295.1 8.636 8.636 0 01-1.294-.1 7.547 7.547 0 01-1.314-.322 1.153 1.153 0 00-.347-.055.964.964 0 00-.554.175c-.305.217-.634.407-.98.567a9.527 9.527 0 01-1.485.508.48.48 0 01-.406-.01.48.48 0 01-.355-.5c.007-.086.04-.192.134-.455.14-.362.23-.742.274-1.13a.55.55 0 00-.126-.413 1.146 1.146 0 00-.392-.297 3.614 3.614 0 00-.734-.232 9.494 9.494 0 01-1.438-.461.48.48 0 01-.277-.396.48.48 0 01.21-.45c.215-.149.427-.307.635-.476A5.524 5.524 0 003.05 10.48l.09-.152c.16-.284.283-.59.365-.907.104-.399.157-.807.157-1.213V6.94c0-1.477.344-2.713 1.045-3.76C6.317.74 9.56 0 11.338 0c.276 0 .554.003.828.006z"/>
+      </svg>
+    ),
+  },
   {
     href: "https://x.com/worlddigitalai",
     label: "X / Twitter",
@@ -65,29 +72,39 @@ const socialIcons = [
       </svg>
     ),
   },
+  {
+    href: "https://tiktok.com/@worlddigitalai",
+    label: "TikTok",
+    icon: (
+      <svg className="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1V9.01a6.33 6.33 0 00-.79-.05 6.34 6.34 0 00-6.34 6.34 6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.33-6.34V8.69a8.23 8.23 0 004.81 1.54V6.78a4.85 4.85 0 01-1.04-.09z" />
+      </svg>
+    ),
+  },
 ];
 
 export function Footer() {
   return (
     <footer style={{ background: "white", borderTop: "1px solid #E5EAF2" }}>
-      <div className="max-w-6xl mx-auto px-6 pt-16 pb-10">
+      <div className="max-w-6xl mx-auto px-6 pt-14 pb-10">
         <div className="grid md:grid-cols-4 gap-10 mb-12">
+
           {/* Brand */}
           <div className="md:col-span-1">
             <Link href="/" className="inline-flex items-center gap-2.5 mb-4" aria-label="worlddigital.ai">
               <Image
                 src="/icons/wdlogo.jpeg"
                 alt="WorldDigital.ai"
-                width={36}
-                height={36}
+                width={40}
+                height={40}
                 className="rounded-xl object-cover"
               />
               <span className="font-black text-gray-900 text-[15px]">worlddigital.ai</span>
             </Link>
             <p className="text-sm leading-relaxed mb-5" style={{ color: "#6B7280" }}>
-              AI-powered marketing automation built for growing businesses. Google, Meta, and Snapchat campaigns — no agency required.
+              worlddigital.ai redefines digital marketing by offering AI-driven automation tailored for small and medium businesses.
             </p>
-            <div className="flex gap-2.5 flex-wrap">
+            <div className="flex gap-2 flex-wrap">
               {socialIcons.map(({ href, label, icon }) => (
                 <a
                   key={href}
@@ -95,7 +112,7 @@ export function Footer() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={label}
-                  className="w-9 h-9 rounded-xl flex items-center justify-center transition-all hover:border-gray-300 hover:text-gray-700"
+                  className="w-8 h-8 rounded-xl flex items-center justify-center transition-all hover:text-gray-700"
                   style={{ border: "1.5px solid #E5EAF2", color: "#9CA3AF" }}
                 >
                   {icon}
@@ -110,11 +127,7 @@ export function Footer() {
             <ul className="space-y-3">
               {company.map(({ href, label }) => (
                 <li key={href}>
-                  <Link
-                    href={href}
-                    className="text-sm transition-colors hover:text-gray-900"
-                    style={{ color: "#6B7280" }}
-                  >
+                  <Link href={href} className="text-sm transition-colors hover:text-gray-900" style={{ color: "#6B7280" }}>
                     {label}
                   </Link>
                 </li>
@@ -128,11 +141,7 @@ export function Footer() {
             <ul className="space-y-3">
               {support.map(({ href, label }) => (
                 <li key={href}>
-                  <Link
-                    href={href}
-                    className="text-sm transition-colors hover:text-gray-900"
-                    style={{ color: "#6B7280" }}
-                  >
+                  <Link href={href} className="text-sm transition-colors hover:text-gray-900" style={{ color: "#6B7280" }}>
                     {label}
                   </Link>
                 </li>
@@ -140,16 +149,16 @@ export function Footer() {
             </ul>
           </div>
 
-          {/* CTA */}
+          {/* Social Media label col */}
           <div>
-            <h3 className="text-sm font-bold mb-4" style={{ color: "#111827" }}>Get Started</h3>
+            <h3 className="text-sm font-bold mb-4" style={{ color: "#111827" }}>Social Media</h3>
             <p className="text-sm mb-4" style={{ color: "#6B7280" }}>
-              Launch your first AI-powered campaign today. Plans starting at $350/month.
+              Plans starting at $350/month. No contracts, no setup fees.
             </p>
             <Link
               href="/subscribe"
               className="inline-block px-5 py-2.5 rounded-full text-sm font-bold text-white transition-all hover:opacity-90"
-              style={{ background: "#C93434" }}
+              style={{ background: "#C13A2A" }}
             >
               View Plans
             </Link>
@@ -170,12 +179,7 @@ export function Footer() {
               { href: "/terms-and-conditions", label: "Terms" },
               { href: "/cookies-policy", label: "Cookies" },
             ].map(({ href, label }) => (
-              <Link
-                key={href}
-                href={href}
-                className="text-sm transition-colors hover:text-gray-700"
-                style={{ color: "#9CA3AF" }}
-              >
+              <Link key={href} href={href} className="text-sm transition-colors hover:text-gray-700" style={{ color: "#9CA3AF" }}>
                 {label}
               </Link>
             ))}

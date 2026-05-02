@@ -8,10 +8,10 @@ import { useAuth } from "@/context/AuthContext";
 
 const navLinks = [
   { href: "/", label: "Home" },
+  { href: "/about", label: "About Us" },
   { href: "/services", label: "Services" },
-  { href: "/about", label: "About" },
+  { href: "/career", label: "Career" },
   { href: "/blog", label: "Blog" },
-  { href: "/help", label: "Help" },
 ];
 
 export function Navbar() {
@@ -38,10 +38,10 @@ export function Navbar() {
     <header
       className="fixed top-0 inset-x-0 z-50 transition-all duration-300"
       style={{
-        background: isScrolled ? "rgba(255,255,255,0.98)" : "rgba(255,255,255,0.88)",
-        backdropFilter: "blur(24px)",
-        borderBottom: isScrolled ? "1px solid #E5EAF2" : "1px solid transparent",
-        boxShadow: isScrolled ? "0 1px 24px rgba(15,23,42,0.06)" : "none",
+        background: isScrolled ? "rgba(255,255,255,0.97)" : "rgba(255,255,255,0.82)",
+        backdropFilter: "blur(20px)",
+        borderBottom: isScrolled ? "1px solid rgba(0,0,0,0.08)" : "1px solid transparent",
+        boxShadow: isScrolled ? "0 1px 16px rgba(0,0,0,0.06)" : "none",
       }}
     >
       <div className="max-w-7xl mx-auto px-5 lg:px-8 flex items-center justify-between h-16">
@@ -50,8 +50,8 @@ export function Navbar() {
           <Image
             src="/icons/wdlogo.jpeg"
             alt="WorldDigital.ai"
-            width={34}
-            height={34}
+            width={36}
+            height={36}
             className="rounded-xl object-cover"
           />
           <span className="font-black text-gray-900 text-[15px] tracking-tight">worlddigital.ai</span>
@@ -65,8 +65,7 @@ export function Navbar() {
               href={href}
               className="px-4 py-2 rounded-full text-sm transition-all duration-150"
               style={{
-                color: isActive(href) ? "#C93434" : "#374151",
-                background: isActive(href) ? "rgba(201,52,52,0.06)" : "transparent",
+                color: isActive(href) ? "#C13A2A" : "#374151",
                 fontWeight: isActive(href) ? 700 : 500,
               }}
             >
@@ -76,7 +75,7 @@ export function Navbar() {
         </nav>
 
         {/* Desktop auth */}
-        <div className="hidden md:flex items-center gap-2.5">
+        <div className="hidden md:flex items-center gap-3">
           {user ? (
             <>
               <Link
@@ -89,7 +88,7 @@ export function Navbar() {
               <button
                 onClick={logout}
                 className="text-sm font-bold px-5 py-2.5 rounded-full text-white hover:opacity-90 transition-all"
-                style={{ background: "#C93434" }}
+                style={{ background: "#C13A2A" }}
               >
                 Sign Out
               </button>
@@ -101,14 +100,14 @@ export function Navbar() {
                 className="text-sm font-semibold px-4 py-2 rounded-full hover:bg-gray-50 transition-all"
                 style={{ color: "#374151" }}
               >
-                Log In
+                Login
               </Link>
               <Link
                 href="/subscribe"
                 className="text-sm font-bold text-white px-5 py-2.5 rounded-full transition-all hover:opacity-90 active:scale-[0.98]"
-                style={{ background: "#C93434", boxShadow: "0 4px 16px rgba(201,52,52,0.25)" }}
+                style={{ background: "#C13A2A", boxShadow: "0 4px 14px rgba(193,58,42,0.3)" }}
               >
-                Get Started
+                Subscribe Now
               </Link>
             </>
           )}
@@ -120,9 +119,9 @@ export function Navbar() {
             <Link
               href="/login"
               className="text-sm font-bold px-4 py-2 rounded-full text-white hover:opacity-90 transition-all"
-              style={{ background: "#C93434" }}
+              style={{ background: "#C13A2A" }}
             >
-              Log In
+              Login
             </Link>
           )}
           <button
@@ -145,7 +144,7 @@ export function Navbar() {
       {isMobileOpen && (
         <div
           className="md:hidden"
-          style={{ background: "white", borderTop: "1px solid #E5EAF2", boxShadow: "0 8px 32px rgba(15,23,42,0.08)" }}
+          style={{ background: "white", borderTop: "1px solid #E5EAF2", boxShadow: "0 8px 32px rgba(0,0,0,0.08)" }}
         >
           <div className="px-5 py-4">
             <div className="space-y-0.5 mb-5">
@@ -153,11 +152,11 @@ export function Navbar() {
                 <Link
                   key={href}
                   href={href}
-                  className="flex items-center px-4 py-3.5 rounded-2xl text-sm font-medium transition-colors"
+                  className="flex items-center px-4 py-3.5 rounded-2xl text-sm transition-colors"
                   style={{
-                    color: isActive(href) ? "#C93434" : "#374151",
+                    color: isActive(href) ? "#C13A2A" : "#374151",
                     fontWeight: isActive(href) ? 700 : 500,
-                    background: isActive(href) ? "rgba(201,52,52,0.05)" : "transparent",
+                    background: isActive(href) ? "rgba(193,58,42,0.05)" : "transparent",
                   }}
                 >
                   {label}
@@ -168,12 +167,12 @@ export function Navbar() {
               {user ? (
                 <>
                   <Link href="/dashboard" className="block w-full text-center py-3.5 rounded-2xl text-sm font-semibold border" style={{ color: "#374151", borderColor: "#E5EAF2" }}>Dashboard</Link>
-                  <button onClick={logout} className="w-full py-3.5 rounded-2xl text-sm font-bold text-white" style={{ background: "#C93434" }}>Sign Out</button>
+                  <button onClick={logout} className="w-full py-3.5 rounded-2xl text-sm font-bold text-white" style={{ background: "#C13A2A" }}>Sign Out</button>
                 </>
               ) : (
                 <>
-                  <Link href="/login" className="block w-full text-center py-3.5 rounded-2xl text-sm font-semibold border" style={{ color: "#374151", borderColor: "#E5EAF2" }}>Log In</Link>
-                  <Link href="/subscribe" className="block w-full text-center py-3.5 rounded-2xl text-sm font-bold text-white" style={{ background: "#C93434" }}>Get Started</Link>
+                  <Link href="/login" className="block w-full text-center py-3.5 rounded-2xl text-sm font-semibold border" style={{ color: "#374151", borderColor: "#E5EAF2" }}>Login</Link>
+                  <Link href="/subscribe" className="block w-full text-center py-3.5 rounded-2xl text-sm font-bold text-white" style={{ background: "#C13A2A" }}>Subscribe Now</Link>
                 </>
               )}
             </div>
