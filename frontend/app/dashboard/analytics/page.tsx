@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { apiFetch } from "@/lib/api";
+import { PlatformIcon } from "@/components/PlatformIcon";
 
 interface AnalyticsOverview {
   overview: { totalContent: number; published: number; drafts: number; approved: number; queued: number };
@@ -19,15 +20,15 @@ interface AnalyticsOverview {
   socialPlatformsConfigured: Record<string, boolean>;
 }
 
-const PLATFORM_META: Record<string, { label: string; color: string; icon: string }> = {
-  facebook:      { label: "Facebook",      color: "#1877F2", icon: "🔵" },
-  meta:          { label: "Facebook",      color: "#1877F2", icon: "🔵" },
-  instagram:     { label: "Instagram",     color: "#E1306C", icon: "📸" },
-  tiktok:        { label: "TikTok",        color: "#6366F1", icon: "🎵" },
-  linkedin:      { label: "LinkedIn",      color: "#0A66C2", icon: "💼" },
-  x:             { label: "X / Twitter",  color: "#374151", icon: "✖️" },
-  youtube_shorts:{ label: "YouTube",       color: "#FF0000", icon: "▶️" },
-  snapchat:      { label: "Snapchat",      color: "#CA8A04", icon: "👻" },
+const PLATFORM_META: Record<string, { label: string; color: string }> = {
+  facebook:      { label: "Facebook",      color: "#1877F2" },
+  meta:          { label: "Facebook",      color: "#1877F2" },
+  instagram:     { label: "Instagram",     color: "#E1306C" },
+  tiktok:        { label: "TikTok",        color: "#6366F1" },
+  linkedin:      { label: "LinkedIn",      color: "#0A66C2" },
+  x:             { label: "X / Twitter",  color: "#374151" },
+  youtube_shorts:{ label: "YouTube",       color: "#FF0000" },
+  snapchat:      { label: "Snapchat",      color: "#CA8A04" },
 };
 
 function Stat({ label, value, color, sub }: { label: string; value: string | number; color: string; sub?: string }) {
@@ -78,7 +79,6 @@ export default function AnalyticsOverviewPage() {
 
   return (
     <div className="max-w-5xl mx-auto space-y-6">
-      {/* Header */}
       <div className="flex items-start justify-between gap-4">
         <div>
           <h1 className="text-2xl font-black" style={{ color: "#111827" }}>Analytics Overview</h1>
@@ -100,7 +100,6 @@ export default function AnalyticsOverviewPage() {
         </div>
       )}
 
-      {/* Content stats */}
       <div>
         <p className="text-xs font-black uppercase tracking-wider mb-3" style={{ color: "#9CA3AF" }}>CONTENT</p>
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
@@ -112,7 +111,6 @@ export default function AnalyticsOverviewPage() {
         </div>
       </div>
 
-      {/* Post performance stats */}
       <div>
         <p className="text-xs font-black uppercase tracking-wider mb-3" style={{ color: "#9CA3AF" }}>PERFORMANCE</p>
         {hasPostMetrics ? (
@@ -124,7 +122,11 @@ export default function AnalyticsOverviewPage() {
           </div>
         ) : (
           <div className="rounded-2xl p-8 text-center bg-white" style={{ border: "2px dashed rgba(0,0,0,0.1)" }}>
-            <span className="text-3xl block mb-2">📊</span>
+            <div className="w-14 h-14 rounded-2xl mx-auto mb-3 flex items-center justify-center" style={{ background: "rgba(66,133,199,0.08)" }}>
+              <svg className="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="#4285C7" strokeWidth={1.6}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+              </svg>
+            </div>
             <p className="text-sm font-bold" style={{ color: "#111827" }}>No published posts yet</p>
             <p className="text-xs mt-1 mb-4" style={{ color: "#6B7280" }}>Performance metrics will appear here once you publish and sync analytics.</p>
             <div className="flex gap-3 justify-center">
@@ -135,14 +137,13 @@ export default function AnalyticsOverviewPage() {
         )}
       </div>
 
-      {/* Best platform + top post */}
       {hasPostMetrics && (data.postMetrics.bestPlatform || data.postMetrics.topPost) && (
         <div className="grid sm:grid-cols-2 gap-4">
           {data.postMetrics.bestPlatform && (
             <div className="rounded-2xl p-5 bg-white" style={{ border: "1px solid rgba(0,0,0,0.07)" }}>
               <p className="text-xs font-black uppercase tracking-wider mb-2" style={{ color: "#9CA3AF" }}>Best Platform</p>
               <div className="flex items-center gap-3">
-                <span className="text-2xl">{PLATFORM_META[data.postMetrics.bestPlatform]?.icon || "🏆"}</span>
+                <PlatformIcon platform={data.postMetrics.bestPlatform} size={36} rounded="rounded-xl" />
                 <div>
                   <p className="text-lg font-black" style={{ color: "#111827" }}>{PLATFORM_META[data.postMetrics.bestPlatform]?.label || data.postMetrics.bestPlatform}</p>
                   <p className="text-xs" style={{ color: "#6B7280" }}>Highest engagement rate</p>
@@ -154,7 +155,7 @@ export default function AnalyticsOverviewPage() {
             <div className="rounded-2xl p-5 bg-white" style={{ border: "1px solid rgba(0,0,0,0.07)" }}>
               <p className="text-xs font-black uppercase tracking-wider mb-2" style={{ color: "#9CA3AF" }}>Top Performing Post</p>
               <div className="flex items-center gap-3">
-                <span className="text-2xl">{PLATFORM_META[data.postMetrics.topPost.platform]?.icon || "⭐"}</span>
+                <PlatformIcon platform={data.postMetrics.topPost.platform} size={36} rounded="rounded-xl" />
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-bold truncate" style={{ color: "#111827" }}>{data.postMetrics.topPost.businessName}</p>
                   <p className="text-xs" style={{ color: "#6B7280" }}>{data.postMetrics.topPost.impressions.toLocaleString()} impressions · {data.postMetrics.topPost.engagementRate}% engagement</p>
@@ -169,7 +170,6 @@ export default function AnalyticsOverviewPage() {
       )}
 
       <div className="grid sm:grid-cols-2 gap-6">
-        {/* Platform breakdown */}
         <div className="rounded-2xl p-5 bg-white" style={{ border: "1px solid rgba(0,0,0,0.07)" }}>
           <div className="flex items-center justify-between mb-4">
             <p className="text-sm font-black" style={{ color: "#111827" }}>Published by Platform</p>
@@ -177,7 +177,11 @@ export default function AnalyticsOverviewPage() {
           </div>
           {totalPlatformPosts === 0 ? (
             <div className="text-center py-8">
-              <p className="text-2xl mb-2">📡</p>
+              <div className="w-10 h-10 rounded-xl mx-auto mb-2 flex items-center justify-center" style={{ background: "rgba(0,0,0,0.04)" }}>
+                <svg className="w-5 h-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.6}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+                </svg>
+              </div>
               <p className="text-sm" style={{ color: "#9CA3AF" }}>No posts published yet</p>
             </div>
           ) : (
@@ -188,8 +192,11 @@ export default function AnalyticsOverviewPage() {
                 const color = meta?.color || "#6B7280";
                 return (
                   <div key={platform}>
-                    <div className="flex justify-between text-xs mb-1">
-                      <span className="font-medium" style={{ color: "#374151" }}>{meta?.icon} {meta?.label || platform}</span>
+                    <div className="flex items-center justify-between text-xs mb-1">
+                      <span className="flex items-center gap-1.5 font-medium" style={{ color: "#374151" }}>
+                        <PlatformIcon platform={platform} size={16} rounded="rounded-sm" />
+                        {meta?.label || platform}
+                      </span>
                       <span className="font-bold" style={{ color: "#111827" }}>{count} post{count !== 1 ? "s" : ""}</span>
                     </div>
                     <div className="h-2.5 rounded-full overflow-hidden" style={{ background: "rgba(0,0,0,0.06)" }}>
@@ -202,7 +209,6 @@ export default function AnalyticsOverviewPage() {
           )}
         </div>
 
-        {/* Platform connections */}
         <div className="rounded-2xl p-5 bg-white" style={{ border: "1px solid rgba(0,0,0,0.07)" }}>
           <div className="flex items-center justify-between mb-4">
             <p className="text-sm font-black" style={{ color: "#111827" }}>Platform Connections</p>
@@ -213,7 +219,10 @@ export default function AnalyticsOverviewPage() {
               const meta = PLATFORM_META[platform];
               return (
                 <div key={platform} className="flex items-center justify-between">
-                  <span className="text-sm" style={{ color: "#374151" }}>{meta?.icon} {meta?.label || platform}</span>
+                  <span className="flex items-center gap-2 text-sm" style={{ color: "#374151" }}>
+                    <PlatformIcon platform={platform} size={20} rounded="rounded-md" />
+                    {meta?.label || platform}
+                  </span>
                   <span className="text-[10px] font-bold px-2 py-0.5 rounded-full" style={{
                     background: connected ? "rgba(22,163,74,0.1)" : "rgba(0,0,0,0.05)",
                     color: connected ? "#16A34A" : "#9CA3AF",

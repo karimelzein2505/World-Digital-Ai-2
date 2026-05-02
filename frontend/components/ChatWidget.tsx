@@ -18,7 +18,7 @@ export default function ChatWidget() {
     {
       role: "assistant",
       content:
-        "Hi! I'm the WorldDigital.ai assistant. Ask me anything about digital marketing, our plans, or how to get started. 🚀",
+        "Hi! I'm the WorldDigital.ai assistant. Ask me anything about digital marketing, our plans, or how to get started.",
     },
   ]);
   const [input, setInput] = useState("");
@@ -65,7 +65,7 @@ export default function ChatWidget() {
         ...prev,
         {
           role: "assistant",
-          content: `⚠️ ${msg}. Please try again.`,
+          content: `Error: ${msg}. Please try again.`,
         },
       ]);
     } finally {

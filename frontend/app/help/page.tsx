@@ -6,7 +6,7 @@ const categories = [
   {
     id: "getting-started",
     title: "Getting Started",
-    icon: "🚀",
+    icon: "M13 10V3L4 14h7v7l9-11h-7z",
     faqs: [
       {
         q: "How do I get started with worlddigital.ai?",
@@ -29,7 +29,7 @@ const categories = [
   {
     id: "billing",
     title: "Billing & Plans",
-    icon: "💳",
+    icon: "M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z",
     faqs: [
       {
         q: "What's included in each plan?",
@@ -52,7 +52,7 @@ const categories = [
   {
     id: "campaigns",
     title: "Campaigns & Performance",
-    icon: "📊",
+    icon: "M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z",
     faqs: [
       {
         q: "How does the AI optimize my campaigns?",
@@ -114,7 +114,11 @@ export default function HelpPage() {
           {categories.map(({ id, title, icon, faqs }) => (
             <div key={id} id={id}>
               <div className="flex items-center gap-3 mb-5">
-                <span className="text-xl" aria-hidden="true">{icon}</span>
+                <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style={{ background: "rgba(193,58,42,0.1)" }}>
+                  <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="#C13A2A" strokeWidth={1.8} aria-hidden="true">
+                    <path strokeLinecap="round" strokeLinejoin="round" d={icon} />
+                  </svg>
+                </div>
                 <h2 className="text-xl font-black text-gray-900">{title}</h2>
               </div>
               <div className="space-y-3">

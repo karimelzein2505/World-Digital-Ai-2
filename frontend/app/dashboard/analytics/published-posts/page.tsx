@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { apiFetch } from "@/lib/api";
+import { PlatformIcon } from "@/components/PlatformIcon";
 
 interface PostAnalytic {
   id: string;
@@ -29,15 +30,15 @@ interface PostsResponse {
   total: number;
 }
 
-const PLATFORM_META: Record<string, { label: string; color: string; icon: string }> = {
-  facebook:      { label: "Facebook",      color: "#1877F2", icon: "🔵" },
-  meta:          { label: "Facebook",      color: "#1877F2", icon: "🔵" },
-  instagram:     { label: "Instagram",     color: "#E1306C", icon: "📸" },
-  tiktok:        { label: "TikTok",        color: "#000",    icon: "🎵" },
-  linkedin:      { label: "LinkedIn",      color: "#0A66C2", icon: "💼" },
-  x:             { label: "X / Twitter",  color: "#000",    icon: "✖️" },
-  youtube_shorts:{ label: "YouTube",       color: "#FF0000", icon: "▶️" },
-  snapchat:      { label: "Snapchat",      color: "#FFFC00", icon: "👻" },
+const PLATFORM_META: Record<string, { label: string; color: string }> = {
+  facebook:      { label: "Facebook",      color: "#1877F2" },
+  meta:          { label: "Facebook",      color: "#1877F2" },
+  instagram:     { label: "Instagram",     color: "#E1306C" },
+  tiktok:        { label: "TikTok",        color: "#000" },
+  linkedin:      { label: "LinkedIn",      color: "#0A66C2" },
+  x:             { label: "X / Twitter",  color: "#000" },
+  youtube_shorts:{ label: "YouTube",       color: "#FF0000" },
+  snapchat:      { label: "Snapchat",      color: "#FFFC00" },
 };
 
 function Pill({ value, color, label }: { value: string | number; color: string; label: string }) {
@@ -101,27 +102,30 @@ export default function PublishedPostsPage() {
         </button>
       </div>
 
-      {/* Platform filter */}
       {platforms.length > 0 && (
         <div className="flex gap-2 flex-wrap">
           <button onClick={() => setFilterPlatform("all")} className="px-3 py-1.5 rounded-full text-xs font-semibold transition-all" style={{ background: filterPlatform === "all" ? "#111827" : "white", color: filterPlatform === "all" ? "white" : "#374151", border: "1px solid rgba(0,0,0,0.1)" }}>
             All platforms
           </button>
           {platforms.map(p => {
-            const meta = PLATFORM_META[p] || { label: p, color: "#6B7280", icon: "📡" };
+            const meta = PLATFORM_META[p] || { label: p, color: "#6B7280" };
             return (
-              <button key={p} onClick={() => setFilterPlatform(p)} className="px-3 py-1.5 rounded-full text-xs font-semibold transition-all" style={{ background: filterPlatform === p ? meta.color : "white", color: filterPlatform === p ? "white" : "#374151", border: "1px solid rgba(0,0,0,0.1)" }}>
-                {meta.icon} {meta.label}
+              <button key={p} onClick={() => setFilterPlatform(p)} className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-all" style={{ background: filterPlatform === p ? meta.color : "white", color: filterPlatform === p ? "white" : "#374151", border: "1px solid rgba(0,0,0,0.1)" }}>
+                {filterPlatform !== p && <PlatformIcon platform={p} size={14} rounded="rounded-sm" />}
+                {meta.label}
               </button>
             );
           })}
         </div>
       )}
 
-      {/* Posts list */}
       {filtered.length === 0 ? (
         <div className="rounded-2xl p-12 text-center" style={{ background: "white", border: "2px dashed rgba(0,0,0,0.1)" }}>
-          <span className="text-4xl block mb-3">📭</span>
+          <div className="w-14 h-14 rounded-2xl mx-auto mb-4 flex items-center justify-center" style={{ background: "rgba(66,133,199,0.08)" }}>
+            <svg className="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="#4285C7" strokeWidth={1.6}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+            </svg>
+          </div>
           <p className="text-sm font-bold" style={{ color: "#111827" }}>No published posts yet</p>
           <p className="text-xs mt-1 mb-6" style={{ color: "#6B7280" }}>
             Once content is approved and published from your queue, it will appear here with full analytics.
@@ -133,15 +137,13 @@ export default function PublishedPostsPage() {
       ) : (
         <div className="space-y-3">
           {filtered.map(post => {
-            const meta = PLATFORM_META[post.platform] || { label: post.platform, color: "#6B7280", icon: "📡" };
+            const meta = PLATFORM_META[post.platform] || { label: post.platform, color: "#6B7280" };
             const isLive = post.analyticsStatus === "live";
             return (
               <div key={post.id} className="rounded-2xl p-5 bg-white" style={{ border: "1px solid rgba(0,0,0,0.07)" }}>
                 <div className="flex items-start justify-between gap-4 mb-4">
                   <div className="flex items-center gap-3">
-                    <div className="w-9 h-9 rounded-xl flex items-center justify-center text-base shrink-0" style={{ background: `${meta.color}18` }}>
-                      {meta.icon}
-                    </div>
+                    <PlatformIcon platform={post.platform} size={36} rounded="rounded-xl" />
                     <div>
                       <div className="flex items-center gap-2">
                         <p className="text-sm font-bold" style={{ color: "#111827" }}>{meta.label}</p>
@@ -167,7 +169,6 @@ export default function PublishedPostsPage() {
                   </div>
                 </div>
 
-                {/* Metrics grid */}
                 <div className="grid grid-cols-5 sm:grid-cols-9 gap-3 p-4 rounded-xl" style={{ background: "#F8FBFE", border: "1px solid rgba(0,0,0,0.05)" }}>
                   <Pill value={post.impressions.toLocaleString()} color="#4285C7" label="Impressions" />
                   <Pill value={post.reach.toLocaleString()} color="#7C3AED" label="Reach" />
@@ -180,11 +181,9 @@ export default function PublishedPostsPage() {
                   <Pill value={`${post.engagementRate}%`} color="#16A34A" label="Engagement" />
                 </div>
 
-                {/* Destination URL */}
                 <div className="mt-3 flex items-center gap-2 text-xs" style={{ color: "#9CA3AF" }}>
                   <svg className="w-3 h-3 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101" />
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M14.828 14.828a4 4 0 015.656 0l4 4a4 4 0 01-5.656 5.656l-1.102-1.101" />
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101M14.828 14.828a4 4 0 015.656 0l4 4a4 4 0 01-5.656 5.656l-1.102-1.101" />
                   </svg>
                   <span>Traffic destination: </span>
                   <a href={post.destinationUrl} target="_blank" rel="noopener noreferrer" className="font-medium hover:underline" style={{ color: "#4285C7" }}>{post.destinationUrl}</a>

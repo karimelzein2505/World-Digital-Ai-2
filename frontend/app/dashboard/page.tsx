@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useAuth } from "@/context/AuthContext";
 import { apiFetch } from "@/lib/api";
+import { PlatformIcon } from "@/components/PlatformIcon";
 
 interface AnalyticsData {
   overview: { totalContent: number; published: number; drafts: number; approved: number; queued: number };
@@ -23,10 +24,6 @@ interface AnalyticsData {
 interface BusinessProfile { businessName: string; destinationUrl: string; category: string; }
 interface UsageCredits { captionsLimit: number; captionsUsed: number; socialPostsLimit: number; socialPostsUsed: number; packageId: string; }
 
-const PLATFORM_ICONS: Record<string, string> = {
-  facebook: "🔵", meta: "🔵", instagram: "📸", tiktok: "🎵",
-  linkedin: "💼", x: "✖️", youtube_shorts: "▶️", snapchat: "👻",
-};
 const PLATFORM_LABELS: Record<string, string> = {
   facebook: "Facebook", meta: "Facebook", instagram: "Instagram", tiktok: "TikTok",
   linkedin: "LinkedIn", x: "X / Twitter", youtube_shorts: "YouTube", snapchat: "Snapchat",
@@ -39,6 +36,14 @@ const QUICK_LINKS = [
   { href: "/dashboard/publishing", label: "Publishing Queue", icon: "M12 19l9 2-9-18-9 18 9-2zm0 0v-8", grad: "linear-gradient(135deg,#059669,#4285C7)" },
   { href: "/dashboard/analytics", label: "Analytics", icon: "M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z", grad: "linear-gradient(135deg,#D97706,#C13A2A)" },
 ];
+
+function IconSvg({ d }: { d: string }) {
+  return (
+    <svg className="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
+      <path strokeLinecap="round" strokeLinejoin="round" d={d} />
+    </svg>
+  );
+}
 
 export default function DashboardOverviewPage() {
   const { user } = useAuth();
@@ -87,7 +92,11 @@ export default function DashboardOverviewPage() {
       {/* Setup prompts */}
       {!profile && (
         <div className="rounded-2xl p-5 flex items-center gap-4" style={{ background: "white", border: "2px dashed rgba(193,58,42,0.25)" }}>
-          <span className="text-2xl shrink-0">📋</span>
+          <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style={{ background: "rgba(193,58,42,0.08)" }}>
+            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="#C13A2A" strokeWidth={1.8}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+            </svg>
+          </div>
           <div className="flex-1">
             <p className="text-sm font-bold" style={{ color: "#111827" }}>Complete your business profile</p>
             <p className="text-xs" style={{ color: "#6B7280" }}>Required before generating AI content</p>
@@ -100,7 +109,11 @@ export default function DashboardOverviewPage() {
 
       {user?.subscriptionStatus !== "active" && (
         <div className="rounded-2xl p-5 flex items-center gap-4" style={{ background: "white", border: "2px dashed rgba(66,133,199,0.3)" }}>
-          <span className="text-2xl shrink-0">⚡</span>
+          <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style={{ background: "rgba(66,133,199,0.08)" }}>
+            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="#4285C7" strokeWidth={1.8}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+            </svg>
+          </div>
           <div className="flex-1">
             <p className="text-sm font-bold" style={{ color: "#111827" }}>Activate your subscription</p>
             <p className="text-xs" style={{ color: "#6B7280" }}>Subscribe to unlock full content generation and publishing</p>
@@ -149,11 +162,10 @@ export default function DashboardOverviewPage() {
             ))}
           </div>
 
-          {/* Best platform + top post */}
           <div className="grid sm:grid-cols-2 gap-4 mt-4">
             {analytics!.postMetrics.bestPlatform && (
               <div className="rounded-2xl p-4 flex items-center gap-3" style={{ background: "white", border: "1px solid rgba(0,0,0,0.07)" }}>
-                <span className="text-xl">{PLATFORM_ICONS[analytics!.postMetrics.bestPlatform] || "🏆"}</span>
+                <PlatformIcon platform={analytics!.postMetrics.bestPlatform} size={32} rounded="rounded-xl" />
                 <div>
                   <p className="text-[10px] font-black uppercase tracking-wider" style={{ color: "#9CA3AF" }}>Best Platform</p>
                   <p className="text-sm font-black" style={{ color: "#111827" }}>{PLATFORM_LABELS[analytics!.postMetrics.bestPlatform] || analytics!.postMetrics.bestPlatform}</p>
@@ -162,11 +174,11 @@ export default function DashboardOverviewPage() {
             )}
             {analytics!.postMetrics.topPost && (
               <div className="rounded-2xl p-4 flex items-center gap-3" style={{ background: "white", border: "1px solid rgba(0,0,0,0.07)" }}>
-                <span className="text-xl">⭐</span>
+                <PlatformIcon platform={analytics!.postMetrics.topPost.platform} size={32} rounded="rounded-xl" />
                 <div className="flex-1 min-w-0">
                   <p className="text-[10px] font-black uppercase tracking-wider" style={{ color: "#9CA3AF" }}>Top Post</p>
                   <p className="text-sm font-bold truncate" style={{ color: "#111827" }}>
-                    {PLATFORM_ICONS[analytics!.postMetrics.topPost.platform]} {analytics!.postMetrics.topPost.impressions.toLocaleString()} impressions
+                    {analytics!.postMetrics.topPost.impressions.toLocaleString()} impressions
                   </p>
                   <p className="text-xs" style={{ color: "#6B7280" }}>{analytics!.postMetrics.topPost.engagementRate}% engagement</p>
                 </div>
@@ -186,9 +198,7 @@ export default function DashboardOverviewPage() {
           {QUICK_LINKS.map(({ href, label, icon, grad }) => (
             <Link key={href} href={href} className="rounded-2xl p-4 flex flex-col gap-2.5 transition-all hover:shadow-md hover:-translate-y-0.5" style={{ background: "white", border: "1px solid rgba(0,0,0,0.07)" }}>
               <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ background: grad }}>
-                <svg className="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d={icon} />
-                </svg>
+                <IconSvg d={icon} />
               </div>
               <p className="text-sm font-bold" style={{ color: "#111827" }}>{label}</p>
             </Link>
@@ -219,7 +229,12 @@ export default function DashboardOverviewPage() {
               </div>
             ))}
             {(captionPct >= 80 || postPct >= 80) && (
-              <p className="text-[11px] mt-2" style={{ color: "#C13A2A" }}>⚠ Approaching limit — <Link href="/subscribe" className="underline">upgrade plan</Link></p>
+              <p className="text-[11px] mt-2 flex items-center gap-1" style={{ color: "#C13A2A" }}>
+                <svg className="w-3 h-3 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                </svg>
+                Approaching limit — <Link href="/subscribe" className="underline">upgrade plan</Link>
+              </p>
             )}
           </div>
         )}
@@ -234,8 +249,9 @@ export default function DashboardOverviewPage() {
             <div className="space-y-2">
               {Object.entries(analytics.socialPlatformsConfigured).map(([platform, on]) => (
                 <div key={platform} className="flex items-center justify-between py-0.5">
-                  <span className="text-xs" style={{ color: "#374151" }}>
-                    {PLATFORM_ICONS[platform] || "📡"} {PLATFORM_LABELS[platform] || platform}
+                  <span className="flex items-center gap-2 text-xs" style={{ color: "#374151" }}>
+                    <PlatformIcon platform={platform} size={18} rounded="rounded-md" />
+                    {PLATFORM_LABELS[platform] || platform}
                   </span>
                   <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full" style={{
                     background: on ? "rgba(22,163,74,0.1)" : "rgba(0,0,0,0.05)",

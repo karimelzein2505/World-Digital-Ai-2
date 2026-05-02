@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { apiFetch } from "@/lib/api";
+import { PlatformIcon } from "@/components/PlatformIcon";
 
 interface PlatformPerf {
   platform: string;
@@ -41,15 +42,15 @@ interface PerformanceData {
   };
 }
 
-const PLATFORM_META: Record<string, { label: string; color: string; icon: string }> = {
-  facebook:      { label: "Facebook",      color: "#1877F2", icon: "🔵" },
-  meta:          { label: "Facebook",      color: "#1877F2", icon: "🔵" },
-  instagram:     { label: "Instagram",     color: "#E1306C", icon: "📸" },
-  tiktok:        { label: "TikTok",        color: "#6366F1", icon: "🎵" },
-  linkedin:      { label: "LinkedIn",      color: "#0A66C2", icon: "💼" },
-  x:             { label: "X / Twitter",  color: "#374151", icon: "✖️" },
-  youtube_shorts:{ label: "YouTube",       color: "#FF0000", icon: "▶️" },
-  snapchat:      { label: "Snapchat",      color: "#CA8A04", icon: "👻" },
+const PLATFORM_META: Record<string, { label: string; color: string }> = {
+  facebook:      { label: "Facebook",      color: "#1877F2" },
+  meta:          { label: "Facebook",      color: "#1877F2" },
+  instagram:     { label: "Instagram",     color: "#E1306C" },
+  tiktok:        { label: "TikTok",        color: "#6366F1" },
+  linkedin:      { label: "LinkedIn",      color: "#0A66C2" },
+  x:             { label: "X / Twitter",  color: "#374151" },
+  youtube_shorts:{ label: "YouTube",       color: "#FF0000" },
+  snapchat:      { label: "Snapchat",      color: "#CA8A04" },
 };
 
 function BigStat({ label, value, sub, color }: { label: string; value: string | number; sub?: string; color: string }) {
@@ -93,7 +94,11 @@ export default function PerformancePage() {
 
       {noData ? (
         <div className="rounded-2xl p-12 text-center" style={{ background: "white", border: "2px dashed rgba(0,0,0,0.1)" }}>
-          <span className="text-4xl block mb-3">📈</span>
+          <div className="w-16 h-16 rounded-2xl mx-auto mb-4 flex items-center justify-center" style={{ background: "rgba(66,133,199,0.08)" }}>
+            <svg className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="#4285C7" strokeWidth={1.5}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+            </svg>
+          </div>
           <p className="text-sm font-bold" style={{ color: "#111827" }}>No performance data yet</p>
           <p className="text-xs mt-1" style={{ color: "#6B7280" }}>
             Publish your first post and sync analytics to see performance metrics here.
@@ -101,7 +106,6 @@ export default function PerformancePage() {
         </div>
       ) : (
         <>
-          {/* Top-level totals */}
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
             <BigStat label="Total Posts" value={data!.totals.totalPosts} color="#111827" />
             <BigStat label="Impressions" value={data!.totals.impressions.toLocaleString()} color="#4285C7" />
@@ -111,10 +115,9 @@ export default function PerformancePage() {
             <BigStat label="Avg Engagement" value={`${data!.totals.avgEngagementRate}%`} color="#16A34A" sub="rate" />
           </div>
 
-          {/* Best platform badge */}
           {data!.bestPlatform && (
             <div className="rounded-xl px-5 py-4 flex items-center gap-4" style={{ background: "linear-gradient(135deg,rgba(66,133,199,0.08),rgba(193,58,42,0.06))", border: "1px solid rgba(66,133,199,0.2)" }}>
-              <span className="text-2xl">{PLATFORM_META[data!.bestPlatform]?.icon || "🏆"}</span>
+              <PlatformIcon platform={data!.bestPlatform} size={40} rounded="rounded-xl" />
               <div>
                 <p className="text-xs font-black uppercase tracking-wider" style={{ color: "#9CA3AF" }}>Best Performing Platform</p>
                 <p className="text-lg font-black" style={{ color: "#111827" }}>{PLATFORM_META[data!.bestPlatform]?.label || data!.bestPlatform}</p>
@@ -128,15 +131,12 @@ export default function PerformancePage() {
             </div>
           )}
 
-          {/* Top performing post */}
           {data!.topPost && (
             <div className="rounded-2xl p-5 bg-white" style={{ border: "1px solid rgba(0,0,0,0.07)" }}>
               <p className="text-xs font-black uppercase tracking-wider mb-3" style={{ color: "#9CA3AF" }}>Top Performing Post</p>
               <div className="flex items-start justify-between gap-4">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl flex items-center justify-center text-lg" style={{ background: `${PLATFORM_META[data!.topPost.platform]?.color ?? "#4285C7"}15` }}>
-                    {PLATFORM_META[data!.topPost.platform]?.icon || "📡"}
-                  </div>
+                  <PlatformIcon platform={data!.topPost.platform} size={40} rounded="rounded-xl" />
                   <div>
                     <p className="text-sm font-bold" style={{ color: "#111827" }}>{data!.topPost.businessName}</p>
                     <p className="text-xs" style={{ color: "#9CA3AF" }}>Published {new Date(data!.topPost.publishedAt).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}</p>
@@ -163,19 +163,18 @@ export default function PerformancePage() {
             </div>
           )}
 
-          {/* Per-platform breakdown */}
           {data!.byPlatform.length > 0 && (
             <div className="rounded-2xl p-5 bg-white" style={{ border: "1px solid rgba(0,0,0,0.07)" }}>
               <p className="text-sm font-black mb-4" style={{ color: "#111827" }}>Performance by Platform</p>
               <div className="space-y-4">
                 {data!.byPlatform.map(p => {
-                  const meta = PLATFORM_META[p.platform] || { label: p.platform, color: "#6B7280", icon: "📡" };
+                  const meta = PLATFORM_META[p.platform] || { label: p.platform, color: "#6B7280" };
                   const maxImpressions = Math.max(...data!.byPlatform.map(x => x.totalImpressions), 1);
                   const barPct = Math.round((p.totalImpressions / maxImpressions) * 100);
                   return (
                     <div key={p.platform}>
                       <div className="flex items-center gap-3 mb-2">
-                        <span className="text-base">{meta.icon}</span>
+                        <PlatformIcon platform={p.platform} size={24} rounded="rounded-lg" />
                         <span className="text-sm font-semibold flex-1" style={{ color: "#111827" }}>{meta.label}</span>
                         <span className="text-xs font-semibold" style={{ color: "#6B7280" }}>{p.postCount} post{p.postCount !== 1 ? "s" : ""}</span>
                       </div>

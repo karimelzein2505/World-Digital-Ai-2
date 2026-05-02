@@ -1,6 +1,8 @@
 import Image from "next/image";
 
-export type Platform = "facebook" | "instagram" | "snapchat" | "meta" | "google" | "tiktok" | "x";
+export type Platform =
+  | "facebook" | "instagram" | "snapchat" | "meta" | "google"
+  | "tiktok" | "x" | "linkedin" | "youtube" | "youtube_shorts";
 
 type Config = {
   src: string;
@@ -47,10 +49,25 @@ const PLATFORM_CONFIG: Record<Platform, Config> = {
     imgClass: "w-full h-full object-cover scale-[1.05]",
     wrapClass: "overflow-hidden",
   },
+  linkedin: {
+    src: "/icons/linkedin.png",
+    imgClass: "w-full h-full object-cover",
+    wrapClass: "overflow-hidden",
+  },
+  youtube: {
+    src: "/icons/youtube.png",
+    imgClass: "w-full h-full object-cover",
+    wrapClass: "overflow-hidden",
+  },
+  youtube_shorts: {
+    src: "/icons/youtube-shorts.png",
+    imgClass: "w-full h-full object-cover",
+    wrapClass: "overflow-hidden",
+  },
 };
 
 type PlatformIconProps = {
-  platform: Platform;
+  platform: string;
   size?: number;
   rounded?: string;
   className?: string;
@@ -64,7 +81,9 @@ export function PlatformIcon({
   className = "",
   style = {},
 }: PlatformIconProps) {
-  const { src, imgClass, wrapClass, wrapStyle } = PLATFORM_CONFIG[platform];
+  const cfg = PLATFORM_CONFIG[platform as Platform];
+  if (!cfg) return null;
+  const { src, imgClass, wrapClass, wrapStyle } = cfg;
 
   return (
     <div

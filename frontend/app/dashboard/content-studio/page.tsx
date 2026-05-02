@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { apiFetch } from "@/lib/api";
+import { PlatformIcon } from "@/components/PlatformIcon";
 
 interface BusinessProfile {
   businessName: string;
@@ -33,22 +34,22 @@ interface GeneratedContent {
 }
 
 const CONTENT_TYPES = [
-  { value: "caption", label: "Caption Only", icon: "✍️" },
-  { value: "image_post", label: "Image Post", icon: "🖼️" },
-  { value: "full_social_post", label: "Full Social Post", icon: "📱" },
-  { value: "reel_script", label: "Reel Script", icon: "🎬" },
-  { value: "ad_creative", label: "Ad Creative Pack", icon: "⚡" },
-  { value: "campaign_pack", label: "Full Campaign Pack", icon: "🚀" },
+  { value: "caption",          label: "Caption Only",        d: "M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" },
+  { value: "image_post",       label: "Image Post",          d: "M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" },
+  { value: "full_social_post", label: "Full Social Post",    d: "M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" },
+  { value: "reel_script",      label: "Reel Script",         d: "M7 4v16M17 4v16M3 8h4m10 0h4M3 12h18M3 16h4m10 0h4M4 20h16a1 1 0 001-1V5a1 1 0 00-1-1H4a1 1 0 00-1 1v14a1 1 0 001 1z" },
+  { value: "ad_creative",      label: "Ad Creative Pack",    d: "M13 10V3L4 14h7v7l9-11h-7z" },
+  { value: "campaign_pack",    label: "Full Campaign Pack",  d: "M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" },
 ];
 
 const PLATFORMS = [
-  { value: "instagram", label: "Instagram", color: "#E1306C" },
-  { value: "facebook", label: "Facebook", color: "#1877F2" },
-  { value: "tiktok", label: "TikTok", color: "#000000" },
-  { value: "linkedin", label: "LinkedIn", color: "#0A66C2" },
-  { value: "x", label: "X / Twitter", color: "#000000" },
-  { value: "youtube_shorts", label: "YouTube Shorts", color: "#FF0000" },
-  { value: "snapchat", label: "Snapchat", color: "#FFFC00" },
+  { value: "instagram",      label: "Instagram",       color: "#E1306C" },
+  { value: "facebook",       label: "Facebook",        color: "#1877F2" },
+  { value: "tiktok",         label: "TikTok",          color: "#000000" },
+  { value: "linkedin",       label: "LinkedIn",        color: "#0A66C2" },
+  { value: "x",              label: "X / Twitter",     color: "#000000" },
+  { value: "youtube_shorts", label: "YouTube Shorts",  color: "#FF0000" },
+  { value: "snapchat",       label: "Snapchat",        color: "#FFFC00" },
 ];
 
 const TONES = ["Professional", "Friendly", "Energetic", "Playful", "Luxurious", "Bold", "Casual", "Inspirational"];
@@ -121,7 +122,7 @@ export default function ContentStudioPage() {
       body: { status: "approved" },
     });
     if (res.ok) {
-      setSavedMsg("✓ Content approved and moved to library");
+      setSavedMsg("Content approved and moved to library");
       setTimeout(() => setSavedMsg(""), 4000);
     }
     setApproving(false);
@@ -167,14 +168,12 @@ export default function ContentStudioPage() {
       )}
 
       <div className="grid lg:grid-cols-2 gap-6">
-        {/* ── Left: Form ───────────────────────────────────────────────────────── */}
         <div className="space-y-5">
-
           {/* Content type */}
           <div className="rounded-2xl p-5" style={{ background: "white", border: "1px solid rgba(0,0,0,0.07)" }}>
             <p className="text-xs font-black mb-3" style={{ color: "#111827" }}>1. CONTENT TYPE</p>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-              {CONTENT_TYPES.map(({ value, label, icon }) => (
+              {CONTENT_TYPES.map(({ value, label, d }) => (
                 <button
                   key={value}
                   onClick={() => setContentType(value)}
@@ -185,7 +184,9 @@ export default function ContentStudioPage() {
                     color: contentType === value ? "#C13A2A" : "#6B7280",
                   }}
                 >
-                  <span className="text-lg">{icon}</span>
+                  <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.7}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d={d} />
+                  </svg>
                   {label}
                 </button>
               ))}
@@ -202,13 +203,14 @@ export default function ContentStudioPage() {
                   <button
                     key={value}
                     onClick={() => togglePlatform(value)}
-                    className="px-3 py-1.5 rounded-full text-xs font-semibold transition-all"
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-all"
                     style={{
                       background: on ? "rgba(193,58,42,0.1)" : "rgba(0,0,0,0.04)",
                       border: `1.5px solid ${on ? "#C13A2A" : "rgba(0,0,0,0.1)"}`,
                       color: on ? "#C13A2A" : "#6B7280",
                     }}
                   >
+                    <PlatformIcon platform={value} size={16} rounded="rounded-sm" />
                     {on ? "✓ " : ""}{label}
                   </button>
                 );
@@ -219,7 +221,6 @@ export default function ContentStudioPage() {
           {/* Campaign details */}
           <div className="rounded-2xl p-5 space-y-4" style={{ background: "white", border: "1px solid rgba(0,0,0,0.07)" }}>
             <p className="text-xs font-black" style={{ color: "#111827" }}>3. CAMPAIGN DETAILS</p>
-
             <div>
               <label className="block text-xs font-bold mb-1.5" style={{ color: "#374151" }}>Campaign Goal <span className="text-red-500">*</span></label>
               <input className={inputClass} style={inputStyle} placeholder="e.g. Drive orders to our new lunch menu" value={campaignGoal} onChange={e => setCampaignGoal(e.target.value)} />
@@ -253,26 +254,36 @@ export default function ContentStudioPage() {
           <button
             onClick={handleGenerate}
             disabled={generating || !profile}
-            className="w-full py-4 rounded-xl text-sm font-black text-white transition-all hover:opacity-90 disabled:opacity-40"
+            className="w-full py-4 rounded-xl text-sm font-black text-white transition-all hover:opacity-90 disabled:opacity-40 flex items-center justify-center gap-2"
             style={{ background: "linear-gradient(135deg, #4285C7, #C13A2A)", boxShadow: "0 8px 24px rgba(193,58,42,0.28)" }}
           >
             {generating ? (
-              <span className="flex items-center justify-center gap-2">
+              <>
                 <svg className="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
                   <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
                   <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
                 </svg>
                 Generating with AI…
-              </span>
-            ) : "✨ Generate Content"}
+              </>
+            ) : (
+              <>
+                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+                </svg>
+                Generate Content
+              </>
+            )}
           </button>
         </div>
 
-        {/* ── Right: Result ─────────────────────────────────────────────────── */}
         <div>
           {!result && !generating && (
             <div className="rounded-2xl h-full min-h-64 flex flex-col items-center justify-center p-8 text-center" style={{ background: "white", border: "2px dashed rgba(0,0,0,0.1)" }}>
-              <div className="text-4xl mb-3">✨</div>
+              <div className="w-14 h-14 rounded-2xl mb-3 flex items-center justify-center" style={{ background: "rgba(66,133,199,0.08)" }}>
+                <svg className="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="#4285C7" strokeWidth={1.6}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+                </svg>
+              </div>
               <p className="text-sm font-semibold" style={{ color: "#111827" }}>Your generated content will appear here</p>
               <p className="text-xs mt-1" style={{ color: "#9CA3AF" }}>Fill in the form and click Generate</p>
             </div>
@@ -291,7 +302,6 @@ export default function ContentStudioPage() {
 
           {result && (
             <div className="rounded-2xl overflow-hidden" style={{ background: "white", border: "1px solid rgba(0,0,0,0.07)" }}>
-              {/* Header */}
               <div className="px-5 py-4 border-b" style={{ borderColor: "rgba(0,0,0,0.06)" }}>
                 <div className="flex items-start justify-between gap-3">
                   <div>
@@ -308,7 +318,6 @@ export default function ContentStudioPage() {
                 </div>
               </div>
 
-              {/* Tabs */}
               <div className="flex border-b" style={{ borderColor: "rgba(0,0,0,0.06)" }}>
                 {(["caption", "platforms", "reel", "image"] as const).map((tab) => (
                   <button
@@ -325,7 +334,6 @@ export default function ContentStudioPage() {
                 ))}
               </div>
 
-              {/* Tab content */}
               <div className="p-5 space-y-4 max-h-96 overflow-y-auto">
                 {activeTab === "caption" && (
                   <>
@@ -398,7 +406,6 @@ export default function ContentStudioPage() {
                 )}
               </div>
 
-              {/* Actions */}
               {savedMsg && (
                 <div className="mx-5 mb-3 px-3 py-2 rounded-xl text-xs font-medium text-green-800 bg-green-50 border border-green-200">{savedMsg}</div>
               )}

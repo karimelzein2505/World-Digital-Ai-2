@@ -16,7 +16,7 @@ type ServiceItem = {
   desc: string;
 } & (
   | { iconType: "img"; iconSrc: string; contain?: boolean }
-  | { iconType: "emoji"; iconEmoji: string; emojiColor: string }
+  | { iconType: "svg"; iconSvgD: string; iconBg: string; iconStroke: string }
 );
 
 // ── Fixed plan data ───────────────────────────────────────────────────────────
@@ -105,10 +105,10 @@ const SERVICES: ServiceItem[] = [
   { id: "tiktok-ads",      name: "TikTok Ads",            price: 350, category: "Ad Management", iconType: "img",   iconSrc: "/icons/tiktok.jpeg",   desc: "Short-form video ads optimized by AI" },
   { id: "linkedin-ads",    name: "LinkedIn Ads",          price: 350, category: "Ad Management", iconType: "img",   iconSrc: "/icons/linkedin.png",  desc: "B2B lead generation and professional targeting" },
   { id: "x-ads",           name: "X Ads",                 price: 350, category: "Ad Management", iconType: "img",   iconSrc: "/icons/x.png",         desc: "Real-time trend targeting on X (Twitter)" },
-  { id: "auto-seo",        name: "Auto SEO",              price: 99,  category: "AI Tools",      iconType: "emoji", iconEmoji: "🔍", emojiColor: "rgba(16,185,129,0.12)", desc: "AI-powered SEO for Google, ChatGPT & AI Search" },
-  { id: "ai-content",      name: "AI Content Generation", price: 149, category: "AI Tools",      iconType: "emoji", iconEmoji: "✍️", emojiColor: "rgba(99,102,241,0.12)",  desc: "Captions, copy and content created on auto-pilot" },
-  { id: "image-generator", name: "AI Image Generator",    price: 79,  category: "AI Tools",      iconType: "emoji", iconEmoji: "🎨", emojiColor: "rgba(245,158,11,0.12)", desc: "On-brand visual assets generated automatically" },
-  { id: "reels-generator", name: "Reels Generator",       price: 149, category: "AI Tools",      iconType: "emoji", iconEmoji: "🎬", emojiColor: "rgba(239,68,68,0.12)",  desc: "Short-form video content for all platforms" },
+  { id: "auto-seo",        name: "Auto SEO",              price: 99,  category: "AI Tools",      iconType: "svg", iconSvgD: "M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z",                                                                                                                                   iconBg: "rgba(16,185,129,0.12)",  iconStroke: "#10B981", desc: "AI-powered SEO for Google, ChatGPT & AI Search" },
+  { id: "ai-content",      name: "AI Content Generation", price: 149, category: "AI Tools",      iconType: "svg", iconSvgD: "M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z",                                                       iconBg: "rgba(99,102,241,0.12)",  iconStroke: "#6366F1", desc: "Captions, copy and content created on auto-pilot" },
+  { id: "image-generator", name: "AI Image Generator",    price: 79,  category: "AI Tools",      iconType: "svg", iconSvgD: "M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z",               iconBg: "rgba(245,158,11,0.12)",  iconStroke: "#F59E0B", desc: "On-brand visual assets generated automatically" },
+  { id: "reels-generator", name: "Reels Generator",       price: 149, category: "AI Tools",      iconType: "svg", iconSvgD: "M7 4v16M17 4v16M3 8h4m10 0h4M3 12h18M3 16h4m10 0h4M4 20h16a1 1 0 001-1V5a1 1 0 00-1-1H4a1 1 0 00-1 1v14a1 1 0 001 1z",                                                   iconBg: "rgba(239,68,68,0.12)",   iconStroke: "#EF4444", desc: "Short-form video content for all platforms" },
 ];
 
 const AD_SERVICES = SERVICES.filter((s) => s.category === "Ad Management");
@@ -140,10 +140,12 @@ function ServiceIcon({ svc, size = 40 }: { svc: ServiceItem; size?: number }) {
   }
   return (
     <div
-      className="rounded-xl flex items-center justify-center shrink-0 text-xl"
-      style={{ width: size, height: size, background: svc.emojiColor }}
+      className="rounded-xl flex items-center justify-center shrink-0"
+      style={{ width: size, height: size, background: svc.iconBg }}
     >
-      {svc.iconEmoji}
+      <svg width={size * 0.5} height={size * 0.5} fill="none" viewBox="0 0 24 24" stroke={svc.iconStroke} strokeWidth={1.8}>
+        <path strokeLinecap="round" strokeLinejoin="round" d={svc.iconSvgD} />
+      </svg>
     </div>
   );
 }

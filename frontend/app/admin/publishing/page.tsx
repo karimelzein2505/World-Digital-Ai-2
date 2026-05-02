@@ -91,7 +91,11 @@ export default function AdminPublishing() {
           </div>
         ) : filtered.length === 0 ? (
           <div className="text-center py-16">
-            <p className="text-4xl mb-3">📡</p>
+            <div className="w-14 h-14 rounded-2xl mx-auto mb-4 flex items-center justify-center" style={{ background: "rgba(6,182,212,0.08)" }}>
+              <svg className="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="#06B6D4" strokeWidth={1.6}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+              </svg>
+            </div>
             <p className="font-semibold" style={{ color: "#0F172A" }}>No {filter !== "all" ? filter : ""} jobs</p>
           </div>
         ) : (

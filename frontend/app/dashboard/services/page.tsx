@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useAuth } from "@/context/AuthContext";
 import { apiFetch } from "@/lib/api";
+import { PlatformIcon } from "@/components/PlatformIcon";
 
 interface AccountData {
   subscriptionStatus: string;
@@ -35,72 +36,17 @@ interface PlanDefinition {
 }
 
 const PLAN_MAP: Record<string, PlanDefinition> = {
-  "snapchat-monthly": {
-    name: "Snapchat Ads", tagline: "Snapchat advertising for your business",
-    platforms: ["Snapchat"],
-    aiTools: ["AI Caption Generation", "Content Studio", "Publishing Queue"],
-    monthlyPrice: "$350/mo", color: "#FFFC00", gradient: "linear-gradient(135deg,#FFFC00,#FF6B00)",
-  },
-  "snapchat-yearly": {
-    name: "Snapchat Ads", tagline: "Snapchat advertising — annual plan",
-    platforms: ["Snapchat"],
-    aiTools: ["AI Caption Generation", "Content Studio", "Publishing Queue"],
-    monthlyPrice: "~$292/mo", color: "#FFFC00", gradient: "linear-gradient(135deg,#FFFC00,#FF6B00)",
-  },
-  "meta-monthly": {
-    name: "Meta Ads", tagline: "Facebook & Instagram advertising",
-    platforms: ["Facebook", "Instagram"],
-    aiTools: ["AI Caption Generation", "Content Studio", "Publishing Queue", "Platform Previews"],
-    monthlyPrice: "$350/mo", color: "#1877F2", gradient: "linear-gradient(135deg,#1877F2,#E1306C)",
-  },
-  "meta-yearly": {
-    name: "Meta Ads", tagline: "Facebook & Instagram — annual plan",
-    platforms: ["Facebook", "Instagram"],
-    aiTools: ["AI Caption Generation", "Content Studio", "Publishing Queue", "Platform Previews"],
-    monthlyPrice: "~$292/mo", color: "#1877F2", gradient: "linear-gradient(135deg,#1877F2,#E1306C)",
-  },
-  "google-monthly": {
-    name: "Google Ads", tagline: "Google Search & Display advertising",
-    platforms: ["Google Search", "Google Display"],
-    aiTools: ["AI Caption Generation", "Content Studio", "Publishing Queue", "Ad Creative Pack"],
-    monthlyPrice: "$350/mo", color: "#4285F4", gradient: "linear-gradient(135deg,#4285F4,#34A853)",
-  },
-  "google-yearly": {
-    name: "Google Ads", tagline: "Google Search & Display — annual plan",
-    platforms: ["Google Search", "Google Display"],
-    aiTools: ["AI Caption Generation", "Content Studio", "Publishing Queue", "Ad Creative Pack"],
-    monthlyPrice: "~$292/mo", color: "#4285F4", gradient: "linear-gradient(135deg,#4285F4,#34A853)",
-  },
-  "meta-google-monthly": {
-    name: "Meta + Google", tagline: "Facebook, Instagram & Google advertising",
-    platforms: ["Facebook", "Instagram", "Google Search", "Google Display"],
-    aiTools: ["AI Caption Generation", "Content Studio", "Publishing Queue", "Ad Creative Pack", "Platform Previews"],
-    monthlyPrice: "$500/mo", color: "#4285F4", gradient: "linear-gradient(135deg,#1877F2,#4285F4)",
-  },
-  "meta-google-yearly": {
-    name: "Meta + Google", tagline: "Facebook, Instagram & Google — annual plan",
-    platforms: ["Facebook", "Instagram", "Google Search", "Google Display"],
-    aiTools: ["AI Caption Generation", "Content Studio", "Publishing Queue", "Ad Creative Pack", "Platform Previews"],
-    monthlyPrice: "~$417/mo", color: "#4285F4", gradient: "linear-gradient(135deg,#1877F2,#4285F4)",
-  },
-  "all-monthly": {
-    name: "Omnichannel", tagline: "All platforms — maximum reach",
-    platforms: ["Facebook", "Instagram", "Google Search", "Google Display", "Snapchat", "TikTok", "LinkedIn", "X/Twitter", "YouTube Shorts"],
-    aiTools: ["AI Caption Generation", "Reel Scripts", "Full Campaign Pack", "Content Studio", "Publishing Queue", "Ad Creative Pack", "Platform Previews", "Analytics"],
-    monthlyPrice: "$700/mo", color: "#C13A2A", gradient: "linear-gradient(135deg,#4285C7,#C13A2A)",
-  },
-  "all-yearly": {
-    name: "Omnichannel", tagline: "All platforms — annual plan",
-    platforms: ["Facebook", "Instagram", "Google Search", "Google Display", "Snapchat", "TikTok", "LinkedIn", "X/Twitter", "YouTube Shorts"],
-    aiTools: ["AI Caption Generation", "Reel Scripts", "Full Campaign Pack", "Content Studio", "Publishing Queue", "Ad Creative Pack", "Platform Previews", "Analytics"],
-    monthlyPrice: "~$583/mo", color: "#C13A2A", gradient: "linear-gradient(135deg,#4285C7,#C13A2A)",
-  },
-  "custom": {
-    name: "Custom Package", tagline: "Your selected services",
-    platforms: ["Selected platforms"],
-    aiTools: ["AI Caption Generation", "Content Studio", "Publishing Queue"],
-    monthlyPrice: "Custom", color: "#7C3AED", gradient: "linear-gradient(135deg,#7C3AED,#4285C7)",
-  },
+  "snapchat-monthly": { name: "Snapchat Ads", tagline: "Snapchat advertising for your business", platforms: ["Snapchat"], aiTools: ["AI Caption Generation", "Content Studio", "Publishing Queue"], monthlyPrice: "$350/mo", color: "#FFFC00", gradient: "linear-gradient(135deg,#FFFC00,#FF6B00)" },
+  "snapchat-yearly":  { name: "Snapchat Ads", tagline: "Snapchat advertising — annual plan",      platforms: ["Snapchat"], aiTools: ["AI Caption Generation", "Content Studio", "Publishing Queue"], monthlyPrice: "~$292/mo", color: "#FFFC00", gradient: "linear-gradient(135deg,#FFFC00,#FF6B00)" },
+  "meta-monthly":     { name: "Meta Ads", tagline: "Facebook & Instagram advertising",             platforms: ["Facebook", "Instagram"], aiTools: ["AI Caption Generation", "Content Studio", "Publishing Queue", "Platform Previews"], monthlyPrice: "$350/mo", color: "#1877F2", gradient: "linear-gradient(135deg,#1877F2,#E1306C)" },
+  "meta-yearly":      { name: "Meta Ads", tagline: "Facebook & Instagram — annual plan",            platforms: ["Facebook", "Instagram"], aiTools: ["AI Caption Generation", "Content Studio", "Publishing Queue", "Platform Previews"], monthlyPrice: "~$292/mo", color: "#1877F2", gradient: "linear-gradient(135deg,#1877F2,#E1306C)" },
+  "google-monthly":   { name: "Google Ads", tagline: "Google Search & Display advertising",        platforms: ["Google Search", "Google Display"], aiTools: ["AI Caption Generation", "Content Studio", "Publishing Queue", "Ad Creative Pack"], monthlyPrice: "$350/mo", color: "#4285F4", gradient: "linear-gradient(135deg,#4285F4,#34A853)" },
+  "google-yearly":    { name: "Google Ads", tagline: "Google Search & Display — annual plan",       platforms: ["Google Search", "Google Display"], aiTools: ["AI Caption Generation", "Content Studio", "Publishing Queue", "Ad Creative Pack"], monthlyPrice: "~$292/mo", color: "#4285F4", gradient: "linear-gradient(135deg,#4285F4,#34A853)" },
+  "meta-google-monthly": { name: "Meta + Google", tagline: "Facebook, Instagram & Google advertising", platforms: ["Facebook", "Instagram", "Google Search", "Google Display"], aiTools: ["AI Caption Generation", "Content Studio", "Publishing Queue", "Ad Creative Pack", "Platform Previews"], monthlyPrice: "$500/mo", color: "#4285F4", gradient: "linear-gradient(135deg,#1877F2,#4285F4)" },
+  "meta-google-yearly":  { name: "Meta + Google", tagline: "Facebook, Instagram & Google — annual plan", platforms: ["Facebook", "Instagram", "Google Search", "Google Display"], aiTools: ["AI Caption Generation", "Content Studio", "Publishing Queue", "Ad Creative Pack", "Platform Previews"], monthlyPrice: "~$417/mo", color: "#4285F4", gradient: "linear-gradient(135deg,#1877F2,#4285F4)" },
+  "all-monthly": { name: "Omnichannel", tagline: "All platforms — maximum reach", platforms: ["Facebook", "Instagram", "Google Search", "Google Display", "Snapchat", "TikTok", "LinkedIn", "X/Twitter", "YouTube Shorts"], aiTools: ["AI Caption Generation", "Reel Scripts", "Full Campaign Pack", "Content Studio", "Publishing Queue", "Ad Creative Pack", "Platform Previews", "Analytics"], monthlyPrice: "$700/mo", color: "#C13A2A", gradient: "linear-gradient(135deg,#4285C7,#C13A2A)" },
+  "all-yearly":  { name: "Omnichannel", tagline: "All platforms — annual plan",   platforms: ["Facebook", "Instagram", "Google Search", "Google Display", "Snapchat", "TikTok", "LinkedIn", "X/Twitter", "YouTube Shorts"], aiTools: ["AI Caption Generation", "Reel Scripts", "Full Campaign Pack", "Content Studio", "Publishing Queue", "Ad Creative Pack", "Platform Previews", "Analytics"], monthlyPrice: "~$583/mo", color: "#C13A2A", gradient: "linear-gradient(135deg,#4285C7,#C13A2A)" },
+  "custom": { name: "Custom Package", tagline: "Your selected services", platforms: ["Selected platforms"], aiTools: ["AI Caption Generation", "Content Studio", "Publishing Queue"], monthlyPrice: "Custom", color: "#7C3AED", gradient: "linear-gradient(135deg,#7C3AED,#4285C7)" },
 };
 
 const DEFAULT_PLAN: PlanDefinition = {
@@ -109,11 +55,19 @@ const DEFAULT_PLAN: PlanDefinition = {
   monthlyPrice: "—", color: "#9CA3AF", gradient: "linear-gradient(135deg,#9CA3AF,#6B7280)",
 };
 
-const PLATFORM_ICONS: Record<string, string> = {
-  "Facebook": "🔵", "Instagram": "📸", "Google Search": "🔍",
-  "Google Display": "🖼️", "Snapchat": "👻", "TikTok": "🎵",
-  "LinkedIn": "💼", "X/Twitter": "✖️", "YouTube Shorts": "▶️",
-  "Selected platforms": "⚡",
+const PLATFORM_KEY_MAP: Record<string, string> = {
+  "Facebook": "facebook", "Instagram": "instagram", "Google Search": "google",
+  "Google Display": "google", "Snapchat": "snapchat", "TikTok": "tiktok",
+  "LinkedIn": "linkedin", "X/Twitter": "x", "YouTube Shorts": "youtube_shorts",
+  "Selected platforms": "",
+};
+
+const CREDIT_SVG: Record<string, string> = {
+  captions: "M17 8h2a2 2 0 012 2v6a2 2 0 01-2 2h-2v4l-4-4H9a1.994 1.994 0 01-1.414-.586m0 0L11 14h4a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2v4l.586-.586z",
+  image:    "M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z",
+  reel:     "M7 4v16M17 4v16M3 8h4m10 0h4M3 12h18M3 16h4m10 0h4M4 20h16a1 1 0 001-1V5a1 1 0 00-1-1H4a1 1 0 00-1 1v14a1 1 0 001 1z",
+  video:    "M15 10l4.553-2.069A1 1 0 0121 8.868v6.264a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z",
+  publish:  "M12 19l9 2-9-18-9 18 9-2zm0 0v-8",
 };
 
 export default function ServicesPage() {
@@ -139,11 +93,11 @@ export default function ServicesPage() {
   const plan = PLAN_MAP[planKey] || (isActive ? { ...DEFAULT_PLAN, name: "Active Subscription", tagline: "Your subscription is active" } : DEFAULT_PLAN);
 
   const CREDIT_ROWS = credits ? [
-    { label: "AI Captions / month", value: credits.captionsLimit, used: credits.captionsUsed, icon: "✍️" },
-    { label: "Image Posts / month", value: credits.imagePostsLimit, used: credits.imagePostsUsed, icon: "🖼️" },
-    { label: "Reels & Scripts / month", value: credits.reelsLimit, used: credits.reelsUsed, icon: "🎬" },
-    { label: "Video Ads / month", value: credits.videoAdsLimit, used: credits.videoAdsUsed, icon: "📹" },
-    { label: "Published Posts / month", value: credits.socialPostsLimit, used: credits.socialPostsUsed, icon: "🚀" },
+    { label: "AI Captions / month",    value: credits.captionsLimit,    used: credits.captionsUsed,    svgKey: "captions" },
+    { label: "Image Posts / month",    value: credits.imagePostsLimit,  used: credits.imagePostsUsed,  svgKey: "image" },
+    { label: "Reels & Scripts / month",value: credits.reelsLimit,       used: credits.reelsUsed,       svgKey: "reel" },
+    { label: "Video Ads / month",      value: credits.videoAdsLimit,    used: credits.videoAdsUsed,    svgKey: "video" },
+    { label: "Published Posts / month",value: credits.socialPostsLimit, used: credits.socialPostsUsed, svgKey: "publish" },
   ] : [];
 
   return (
@@ -161,10 +115,8 @@ export default function ServicesPage() {
         </span>
       </div>
 
-      {/* Plan card */}
       {isActive ? (
         <div className="rounded-2xl overflow-hidden" style={{ border: "1px solid rgba(0,0,0,0.07)" }}>
-          {/* Header gradient */}
           <div className="px-6 py-5 text-white" style={{ background: plan.gradient }}>
             <div className="flex items-start justify-between">
               <div>
@@ -180,22 +132,23 @@ export default function ServicesPage() {
           </div>
 
           <div className="bg-white p-6">
-            {/* Platforms included */}
             {plan.platforms.length > 0 && (
               <div className="mb-6">
                 <p className="text-xs font-black uppercase tracking-wider mb-3" style={{ color: "#9CA3AF" }}>Advertising Platforms</p>
                 <div className="flex flex-wrap gap-2">
-                  {plan.platforms.map((p) => (
-                    <div key={p} className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-semibold" style={{ background: "rgba(66,133,199,0.07)", border: "1px solid rgba(66,133,199,0.15)", color: "#1D4ED8" }}>
-                      <span>{PLATFORM_ICONS[p] || "📡"}</span>
-                      {p}
-                    </div>
-                  ))}
+                  {plan.platforms.map((p) => {
+                    const platformKey = PLATFORM_KEY_MAP[p] || "";
+                    return (
+                      <div key={p} className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-semibold" style={{ background: "rgba(66,133,199,0.07)", border: "1px solid rgba(66,133,199,0.15)", color: "#1D4ED8" }}>
+                        {platformKey && <PlatformIcon platform={platformKey} size={18} rounded="rounded-md" />}
+                        {p}
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
             )}
 
-            {/* AI tools */}
             {plan.aiTools.length > 0 && (
               <div className="mb-6">
                 <p className="text-xs font-black uppercase tracking-wider mb-3" style={{ color: "#9CA3AF" }}>AI Tools & Features</p>
@@ -210,17 +163,18 @@ export default function ServicesPage() {
               </div>
             )}
 
-            {/* Monthly credits */}
             {CREDIT_ROWS.length > 0 && (
               <div className="mb-6">
                 <p className="text-xs font-black uppercase tracking-wider mb-3" style={{ color: "#9CA3AF" }}>Monthly Limits</p>
                 <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                  {CREDIT_ROWS.map(({ label, value, used, icon }) => {
+                  {CREDIT_ROWS.map(({ label, value, used, svgKey }) => {
                     const pct = Math.min(Math.round((used / Math.max(value, 1)) * 100), 100);
                     return (
                       <div key={label} className="p-3 rounded-xl" style={{ background: "#F8FBFE", border: "1px solid rgba(0,0,0,0.06)" }}>
                         <div className="flex items-center gap-1.5 mb-1">
-                          <span className="text-base">{icon}</span>
+                          <svg className="w-4 h-4 text-blue-400 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.7}>
+                            <path strokeLinecap="round" strokeLinejoin="round" d={CREDIT_SVG[svgKey]} />
+                          </svg>
                           <span className="text-xs font-semibold" style={{ color: "#374151" }}>{label}</span>
                         </div>
                         <p className="text-lg font-black" style={{ color: "#111827" }}>{value}<span className="text-xs font-normal text-gray-400"> / mo</span></p>
@@ -235,7 +189,6 @@ export default function ServicesPage() {
               </div>
             )}
 
-            {/* Actions */}
             <div className="flex gap-3 flex-wrap pt-2 border-t" style={{ borderColor: "rgba(0,0,0,0.06)" }}>
               <button onClick={openPortal} disabled={portalLoading} className="px-5 py-2.5 rounded-xl text-sm font-bold text-white hover:opacity-90 disabled:opacity-60 transition-all" style={{ background: "linear-gradient(to right,#4285C7,#C13A2A)" }}>
                 {portalLoading ? "Opening…" : "Manage Subscription"}
@@ -247,11 +200,12 @@ export default function ServicesPage() {
           </div>
         </div>
       ) : (
-        /* No active subscription */
         <div className="rounded-2xl overflow-hidden" style={{ border: "2px dashed rgba(0,0,0,0.12)" }}>
           <div className="p-8 text-center" style={{ background: "white" }}>
             <div className="w-16 h-16 rounded-2xl mx-auto mb-4 flex items-center justify-center" style={{ background: "rgba(193,58,42,0.08)" }}>
-              <span className="text-3xl">🚀</span>
+              <svg className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="#C13A2A" strokeWidth={1.6}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+              </svg>
             </div>
             <p className="text-lg font-black mb-1" style={{ color: "#111827" }}>No Active Plan</p>
             <p className="text-sm mb-6" style={{ color: "#6B7280" }}>Subscribe to start publishing AI-generated content for your business across all social platforms.</p>
@@ -281,18 +235,20 @@ export default function ServicesPage() {
         </div>
       )}
 
-      {/* Publishing model info */}
       <div className="rounded-xl px-4 py-3 text-xs" style={{ background: "rgba(66,133,199,0.06)", border: "1px solid rgba(66,133,199,0.15)", color: "#1E40AF" }}>
         <strong>How your service works:</strong> WorldDigital.ai publishes content from our social accounts to promote your business. Every post sends traffic to your destination URL. You approve all content before it goes live.
       </div>
 
-      {/* Add-ons placeholder */}
       <div className="rounded-2xl p-5" style={{ background: "white", border: "1px solid rgba(0,0,0,0.07)" }}>
         <p className="text-sm font-black mb-1" style={{ color: "#111827" }}>Add-ons</p>
         <p className="text-xs mb-4" style={{ color: "#6B7280" }}>Extend your plan with additional services</p>
         <div className="flex items-center justify-between p-4 rounded-xl" style={{ background: "#F9FAFB", border: "1px solid rgba(0,0,0,0.08)" }}>
           <div className="flex items-center gap-3">
-            <span className="text-xl">🔍</span>
+            <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ background: "rgba(16,185,129,0.1)" }}>
+              <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="#10B981" strokeWidth={1.8}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
+            </div>
             <div>
               <p className="text-sm font-bold" style={{ color: "#111827" }}>Auto SEO</p>
               <p className="text-xs" style={{ color: "#6B7280" }}>AI-powered SEO optimization for your content</p>

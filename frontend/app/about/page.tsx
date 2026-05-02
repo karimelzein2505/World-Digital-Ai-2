@@ -35,9 +35,9 @@ const differentiators = [
 ];
 
 const perks = [
-  { icon: "🏆", title: "Reward & Recognition", desc: "Celebrate outstanding contributions with programs that value and reward hard work." },
-  { icon: "🏠", title: "Flexible Remote Work",  desc: "Work from anywhere with flexible remote options for better work-life balance." },
-  { icon: "💰", title: "Competitive Compensation", desc: "We offer attractive, industry-aligned salaries to attract and retain top talent." },
+  { img: "/icons/career-award.png",    title: "Reward & Recognition",     desc: "Celebrate outstanding contributions with programs that value and reward hard work." },
+  { img: "/icons/career-flexible.png", title: "Flexible Remote Work",     desc: "Work from anywhere with flexible remote options for better work-life balance." },
+  { img: "/icons/career-salary.png",   title: "Competitive Compensation", desc: "We offer attractive, industry-aligned salaries to attract and retain top talent." },
 ];
 
 export default function AboutPage() {
@@ -211,9 +211,11 @@ export default function AboutPage() {
             </h2>
           </div>
           <div className="grid sm:grid-cols-3 gap-5">
-            {perks.map(({ icon, title, desc }) => (
+            {perks.map(({ img, title, desc }) => (
               <div key={title} className="card text-center">
-                <div className="text-3xl mb-4">{icon}</div>
+                <div className="w-16 h-16 mx-auto mb-4">
+                  <Image src={img} alt={title} width={64} height={64} className="w-full h-full object-contain" />
+                </div>
                 <h3 className="font-bold mb-2" style={{ color: "#111827" }}>{title}</h3>
                 <p className="text-sm leading-relaxed" style={{ color: "#6B7280" }}>{desc}</p>
               </div>

@@ -8,15 +8,23 @@ interface AdminAuthCtx { token: string | null; logout: () => void; }
 const AdminAuthContext = createContext<AdminAuthCtx>({ token: null, logout: () => {} });
 export const useAdminAuth = () => useContext(AdminAuthContext);
 
+function NavSvg({ d }: { d: string }) {
+  return (
+    <svg className="w-4 h-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
+      <path strokeLinecap="round" strokeLinejoin="round" d={d} />
+    </svg>
+  );
+}
+
 const nav = [
-  { href: "/admin/overview",     label: "Overview",      icon: "📊" },
-  { href: "/admin/blogs",        label: "Blog Posts",    icon: "✍️" },
-  { href: "/admin/sales",        label: "Sales",         icon: "💰" },
-  { href: "/admin/customers",    label: "Customers",     icon: "👥" },
-  { href: "/admin/content",      label: "Content",       icon: "🎨" },
-  { href: "/admin/publishing",   label: "Publishing",    icon: "📡" },
-  { href: "/admin/analytics",    label: "Analytics",     icon: "📈" },
-  { href: "/admin/integrations", label: "Integrations",  icon: "🔌" },
+  { href: "/admin/overview",     label: "Overview",      d: "M18 20V10M12 20V4M6 20v-6" },
+  { href: "/admin/blogs",        label: "Blog Posts",    d: "M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" },
+  { href: "/admin/sales",        label: "Sales",         d: "M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" },
+  { href: "/admin/customers",    label: "Customers",     d: "M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" },
+  { href: "/admin/content",      label: "Content",       d: "M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" },
+  { href: "/admin/publishing",   label: "Publishing",    d: "M12 19l9 2-9-18-9 18 9-2zm0 0v-8" },
+  { href: "/admin/analytics",    label: "Analytics",     d: "M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" },
+  { href: "/admin/integrations", label: "Integrations",  d: "M11 4a2 2 0 114 0v1a1 1 0 001 1h3a1 1 0 011 1v3a1 1 0 01-1 1h-1a2 2 0 100 4h1a1 1 0 011 1v3a1 1 0 01-1 1h-3a1 1 0 01-1-1v-1a2 2 0 10-4 0v1a1 1 0 01-1 1H7a1 1 0 01-1-1v-3a1 1 0 00-1-1H4a2 2 0 110-4h1a1 1 0 001-1V7a1 1 0 011-1h3a1 1 0 001-1V4z" },
 ];
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
@@ -128,17 +136,14 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   return (
     <AdminAuthContext.Provider value={{ token, logout }}>
       <div className="min-h-screen flex" style={{ background: "#F1F5F9" }}>
-        {/* Mobile overlay */}
         {sidebarOpen && (
           <div className="fixed inset-0 z-20 bg-black/50 lg:hidden" onClick={() => setSidebarOpen(false)} />
         )}
 
-        {/* Sidebar */}
         <aside
           className={`fixed top-0 left-0 h-full z-30 w-64 flex flex-col transition-transform lg:translate-x-0 lg:static lg:z-auto ${sidebarOpen ? "translate-x-0" : "-translate-x-full"}`}
           style={{ background: "#0F172A", minHeight: "100vh" }}
         >
-          {/* Logo */}
           <div className="px-6 py-5 border-b border-slate-700/50">
             <div className="flex items-center gap-3">
               <div className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0" style={{ background: "linear-gradient(135deg,#4285C7,#C13A2A)" }}>
@@ -151,9 +156,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             </div>
           </div>
 
-          {/* Nav */}
           <nav className="flex-1 px-3 py-4 space-y-0.5 overflow-y-auto">
-            {nav.map(({ href, label, icon }) => {
+            {nav.map(({ href, label, d }) => {
               const active = pathname === href || pathname.startsWith(href + "/");
               return (
                 <Link
@@ -167,30 +171,33 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                     borderLeft: active ? "3px solid #4285C7" : "3px solid transparent",
                   }}
                 >
-                  <span className="text-base">{icon}</span>
+                  <NavSvg d={d} />
                   {label}
                 </Link>
               );
             })}
           </nav>
 
-          {/* Bottom */}
           <div className="px-3 py-4 border-t border-slate-700/50 space-y-1">
             <Link href="/" className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-slate-500 hover:text-slate-300 transition-colors">
-              <span>🌐</span> View Website
+              <svg className="w-4 h-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9" />
+              </svg>
+              View Website
             </Link>
             <button
               onClick={logout}
               className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-slate-500 hover:text-red-400 transition-colors"
             >
-              <span>🚪</span> Sign Out
+              <svg className="w-4 h-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+              </svg>
+              Sign Out
             </button>
           </div>
         </aside>
 
-        {/* Main content */}
         <div className="flex-1 flex flex-col min-w-0">
-          {/* Top bar */}
           <header className="sticky top-0 z-10 flex items-center gap-4 px-6 py-4 border-b" style={{ background: "white", borderColor: "#E2E8F0" }}>
             <button className="lg:hidden p-2 rounded-lg hover:bg-slate-100" onClick={() => setSidebarOpen(true)}>
               <svg className="w-5 h-5 text-slate-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
