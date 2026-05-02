@@ -13,14 +13,17 @@ const valueProps = [
   {
     title: "AI-Driven, Always-On",
     desc: "Our platform learns your brand, generates creative, and optimizes campaigns 24/7 — no manual setup required.",
+    iconSrc: "/icons/feature-ai.png",
   },
   {
     title: "End-to-End Automation",
     desc: "From logo upload to live campaign in minutes. Skip the agencies, the briefs, and the back-and-forth.",
+    iconSrc: "/icons/feature-automation.png",
   },
   {
     title: "Built for SMBs",
     desc: "Enterprise-grade marketing tools at a fraction of the cost. Designed for business owners, not marketers.",
+    iconSrc: "/icons/feature-smb.png",
   },
 ];
 
@@ -89,18 +92,9 @@ export default function HomePage() {
           </p>
 
           <div className="grid sm:grid-cols-3 gap-6">
-            {valueProps.map(({ title, desc }) => (
+            {valueProps.map(({ title, desc, iconSrc }) => (
               <div key={title} className="feature-card text-left">
-                <div
-                  className="w-11 h-11 rounded-xl flex items-center justify-center mb-4"
-                  style={{
-                    background: "linear-gradient(135deg, rgba(66,133,199,0.15), rgba(193,58,42,0.12))",
-                  }}
-                >
-                  <svg className="w-5 h-5" viewBox="0 0 20 20" fill="none">
-                    <path d="M16.7 5.3a1 1 0 010 1.4l-8 8a1 1 0 01-1.4 0l-4-4a1 1 0 011.4-1.4L8 12.6l7.3-7.3a1 1 0 011.4 0z" fill="#C13A2A" />
-                  </svg>
-                </div>
+                <Image src={iconSrc} alt={title} width={44} height={44} className="object-contain mb-4" />
                 <h3 className="font-bold mb-2" style={{ color: "#111827" }}>{title}</h3>
                 <p className="text-sm leading-relaxed" style={{ color: "#6B7280" }}>{desc}</p>
               </div>
