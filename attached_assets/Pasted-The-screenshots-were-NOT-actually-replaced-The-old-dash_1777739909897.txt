@@ -1,0 +1,65 @@
+The screenshots were NOT actually replaced. The old dashboard/homepage screenshot is still showing on the homepage.
+
+Do not just say it was changed. Actually find and replace the image source being rendered.
+
+Task:
+Replace the old screenshot currently visible in the homepage hero/dashboard section with the NEW cropped images I uploaded.
+
+Important:
+- Search the whole project for the current image being displayed.
+- Search in:
+  - public folder
+  - assets folder
+  - components
+  - homepage files
+  - carousel/dashboard components
+  - CSS/background-image references
+- Find the exact file path currently used for the old dashboard screenshot.
+- Replace that import/src/background-image with the latest uploaded cropped images.
+
+Do this step-by-step:
+
+1. First list all image files in the project:
+   - public
+   - public/assets
+   - src/assets
+   - attached_assets
+   - any uploads folder
+
+2. Identify which image is currently rendering in the homepage dashboard preview.
+
+3. Replace it with the new uploaded cropped dashboard images.
+
+4. If there is a carousel, replace every slide:
+   - Snapchat dashboard slide → new cropped Snapchat image
+   - Meta dashboard slide → new cropped Meta image
+   - Google dashboard slide → new cropped Google image
+   - Combined dashboard slide → new cropped Combined image
+
+5. If the uploaded images are not in the project folder, move/copy them into:
+   public/assets/dashboard/
+
+6. Update the code to use the new paths directly, for example:
+   /assets/dashboard/snapchat-dashboard-cropped.png
+   /assets/dashboard/meta-dashboard-cropped.png
+   /assets/dashboard/google-dashboard-cropped.png
+   /assets/dashboard/combined-dashboard-cropped.png
+
+7. Delete or stop referencing the old dashboard screenshot.
+
+8. Also remove prices from the floating platform bubbles in the homepage hero.
+   They should show only:
+   - Snapchat
+   - Meta
+   - Google
+   - Omnichannel
+   No $350, no $700, no /month.
+
+9. Test the homepage after changes and confirm the new cropped images are visible.
+
+Final response:
+- Tell me the old image path that was being used
+- Tell me the new image paths used
+- Tell me which file was changed
+- Confirm the homepage now shows the new uploaded cropped images
+- If you cannot find the uploaded images, tell me exactly where to upload them and what filenames to use
