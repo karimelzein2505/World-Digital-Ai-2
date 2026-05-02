@@ -1,59 +1,160 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
+import { CSSProperties } from "react";
 import { PlatformIcon } from "@/components/PlatformIcon";
 import { DashboardShowcase } from "@/components/home/DashboardShowcase";
 
-const pricingChips = [
-  { platform: "snapchat" as const, label: "Snapchat", price: "$350/mo" },
-  { platform: "meta" as const,     label: "Meta",     price: "$350/mo" },
-  { platform: "google" as const,   label: "Google",   price: "$350/mo" },
+type Platform = "snapchat" | "meta" | "instagram" | "facebook" | "google";
+
+type FloatingIcon = {
+  platform: Platform;
+  size: number;
+  /** position - we use vw/% for responsive */
+  top?: string;
+  bottom?: string;
+  left?: string;
+  right?: string;
+  rotate: number;
+  opacity: number;
+  blur: number;       // px of CSS blur for depth
+  animClass: string;  // float-1 .. float-6
+  hideBelow?: "sm" | "md" | "lg"; // tailwind breakpoint to hide-below
+};
+
+const FLOATING_ICONS: FloatingIcon[] = [
+  // ── Foreground (sharp) — visible on mobile ──
+  {
+    platform: "snapchat", size: 64, top: "12%", left: "8%",
+    rotate: -10, opacity: 0.85, blur: 0, animClass: "float-1",
+  },
+  {
+    platform: "google",   size: 60, top: "18%", right: "9%",
+    rotate: 8,   opacity: 0.85, blur: 0, animClass: "float-2",
+  },
+  {
+    platform: "meta",     size: 56, bottom: "18%", right: "7%",
+    rotate: -6,  opacity: 0.85, blur: 0, animClass: "float-3",
+    hideBelow: "sm",
+  },
+
+  // ── Mid-depth (slight blur) — sm+ ──
+  {
+    platform: "instagram", size: 50, bottom: "26%", left: "6%",
+    rotate: 12,  opacity: 0.7, blur: 1, animClass: "float-4",
+    hideBelow: "sm",
+  },
+  {
+    platform: "facebook",  size: 48, top: "44%", left: "3%",
+    rotate: -4,  opacity: 0.65, blur: 1.5, animClass: "float-5",
+    hideBelow: "md",
+  },
+
+  // ── Background (deep blur, low opacity) — lg+ ──
+  {
+    platform: "meta",      size: 80, top: "8%",  left: "30%",
+    rotate: 15,  opacity: 0.35, blur: 4, animClass: "float-6",
+    hideBelow: "lg",
+  },
+  {
+    platform: "snapchat",  size: 72, bottom: "10%", right: "32%",
+    rotate: -12, opacity: 0.4, blur: 3.5, animClass: "float-2",
+    hideBelow: "lg",
+  },
+  {
+    platform: "instagram", size: 70, top: "42%", right: "18%",
+    rotate: 18,  opacity: 0.35, blur: 4, animClass: "float-4",
+    hideBelow: "lg",
+  },
 ];
+
+const platformChips: Array<{ platform: Platform; label: string; descriptor: string }> = [
+  { platform: "snapchat", label: "Snapchat", descriptor: "Gen Z Campaigns" },
+  { platform: "meta",     label: "Meta",     descriptor: "Facebook + Instagram" },
+  { platform: "google",   label: "Google",   descriptor: "Search & Display" },
+];
+
+const hideClass = (b?: "sm" | "md" | "lg") => {
+  if (!b) return "";
+  if (b === "sm") return "hidden sm:block";
+  if (b === "md") return "hidden md:block";
+  return "hidden lg:block";
+};
 
 export function PremiumHeroSection() {
   return (
     <section
       className="relative overflow-hidden"
       style={{
-        background: "linear-gradient(135deg, #A8DAFF 0%, #C8EEFF 20%, #EEF9FF 45%, #FFF0EA 75%, #FFD9CC 100%)",
+        background:
+          "linear-gradient(135deg, #A8DAFF 0%, #C8EEFF 20%, #EEF9FF 45%, #FFF0EA 75%, #FFD9CC 100%)",
         minHeight: "100svh",
         paddingTop: 80,
       }}
     >
-      {/* ── Decorative blobs ────────────────────────────────────────────────── */}
-      {/* Pink/red blob top-right */}
+      {/* ── Decorative blur blobs (depth backdrop) ──────────────────────────── */}
       <div
-        className="absolute top-16 right-10 w-20 h-20 rounded-full pointer-events-none"
-        style={{ background: "radial-gradient(circle, rgba(193,58,42,0.35) 0%, rgba(193,58,42,0.1) 60%, transparent 80%)", filter: "blur(2px)" }}
+        className="absolute pointer-events-none"
+        style={{
+          top: "-10%", right: "-10%", width: 380, height: 380, borderRadius: "50%",
+          background: "radial-gradient(circle, rgba(193,58,42,0.18) 0%, transparent 65%)",
+          filter: "blur(40px)",
+        }}
       />
-      {/* Blue dot left middle */}
       <div
-        className="absolute top-1/2 left-12 w-10 h-10 rounded-full pointer-events-none"
-        style={{ background: "radial-gradient(circle, rgba(66,133,199,0.55) 0%, rgba(66,133,199,0.2) 60%, transparent 80%)", transform: "translateY(-50%)" }}
+        className="absolute pointer-events-none"
+        style={{
+          bottom: "-15%", left: "-10%", width: 420, height: 420, borderRadius: "50%",
+          background: "radial-gradient(circle, rgba(66,133,199,0.22) 0%, transparent 65%)",
+          filter: "blur(50px)",
+        }}
+      />
+      <div
+        className="absolute pointer-events-none hidden md:block"
+        style={{
+          top: "30%", left: "45%", width: 280, height: 280, borderRadius: "50%",
+          background: "radial-gradient(circle, rgba(255,255,255,0.5) 0%, transparent 70%)",
+          filter: "blur(40px)", transform: "translate(-50%, -50%)",
+        }}
       />
 
       {/* ── Floating platform icons ─────────────────────────────────────────── */}
-      {/* Snapchat — top left */}
-      <div className="absolute top-28 left-[6vw] hidden sm:block pointer-events-none" style={{ transform: "rotate(-8deg)" }}>
-        <PlatformIcon platform="snapchat" size={56} rounded="rounded-2xl" />
-      </div>
-      {/* Instagram — bottom left */}
-      <div className="absolute bottom-32 left-[5vw] hidden sm:block pointer-events-none" style={{ transform: "rotate(6deg)" }}>
-        <PlatformIcon platform="instagram" size={56} rounded="rounded-2xl" />
-      </div>
-      {/* Facebook — right middle */}
-      <div className="absolute top-1/2 right-[7vw] hidden lg:block pointer-events-none" style={{ transform: "translateY(-80px) rotate(5deg)" }}>
-        <PlatformIcon platform="facebook" size={60} rounded="rounded-2xl" />
-      </div>
-      {/* Google — right lower */}
-      <div className="absolute top-1/2 right-[6vw] hidden lg:block pointer-events-none" style={{ transform: "translateY(40px) rotate(-4deg)" }}>
-        <PlatformIcon platform="google" size={56} rounded="rounded-2xl" />
-      </div>
+      {FLOATING_ICONS.map((icon, i) => {
+        const style: CSSProperties = {
+          top: icon.top,
+          bottom: icon.bottom,
+          left: icon.left,
+          right: icon.right,
+          opacity: icon.opacity,
+          filter: icon.blur > 0 ? `blur(${icon.blur}px)` : undefined,
+          // pass rotation to the keyframe via CSS variable
+          // @ts-expect-error - CSS custom property
+          "--rot": `${icon.rotate}deg`,
+          transform: `rotate(${icon.rotate}deg)`,
+        };
+        return (
+          <div
+            key={`fi-${i}-${icon.platform}`}
+            className={`absolute pointer-events-none float-icon ${icon.animClass} ${hideClass(icon.hideBelow)}`}
+            style={style}
+            aria-hidden="true"
+          >
+            <div
+              style={{
+                borderRadius: 20,
+                boxShadow: icon.blur === 0
+                  ? "0 12px 32px rgba(15,23,42,0.18), 0 0 24px rgba(66,133,199,0.18)"
+                  : "0 8px 24px rgba(15,23,42,0.10)",
+              }}
+            >
+              <PlatformIcon platform={icon.platform} size={icon.size} rounded="rounded-2xl" />
+            </div>
+          </div>
+        );
+      })}
 
       {/* ── Hero text ───────────────────────────────────────────────────────── */}
       <div className="relative z-10 max-w-4xl mx-auto px-6 pt-16 pb-10 text-center">
-        {/* Red tagline */}
         <p
           className="text-sm font-semibold mb-5 tracking-wide"
           style={{ color: "#C13A2A" }}
@@ -61,7 +162,6 @@ export function PremiumHeroSection() {
           Transform Your Business with AI-Driven Marketing
         </p>
 
-        {/* Main headline */}
         <h1
           className="font-black leading-tight mb-7"
           style={{
@@ -73,7 +173,6 @@ export function PremiumHeroSection() {
           Effortless Campaigns, Stunning Content, and Real Results All In One Platform
         </h1>
 
-        {/* Body */}
         <p
           className="text-base sm:text-lg leading-relaxed mb-8 mx-auto"
           style={{ color: "#374151", maxWidth: 600 }}
@@ -84,48 +183,54 @@ export function PremiumHeroSection() {
           effortlessly.
         </p>
 
-        {/* Platform pricing chips */}
-        <div className="flex flex-wrap items-center justify-center gap-3 mb-8">
-          {pricingChips.map(({ platform, label, price }) => (
+        {/* Platform descriptor chips (NO PRICING) */}
+        <div className="flex flex-wrap items-center justify-center gap-3 mb-9">
+          {platformChips.map(({ platform, label, descriptor }) => (
             <div
               key={label}
-              className="flex flex-col items-center gap-1.5 px-5 py-3 rounded-2xl"
+              className="flex items-center gap-2.5 pl-2 pr-4 py-2 rounded-full"
               style={{
-                background: "rgba(255,255,255,0.75)",
-                border: "1px solid rgba(255,255,255,0.9)",
+                background: "rgba(255,255,255,0.85)",
+                border: "1px solid rgba(255,255,255,0.95)",
                 backdropFilter: "blur(12px)",
                 boxShadow: "0 2px 12px rgba(0,0,0,0.06)",
               }}
             >
-              <PlatformIcon platform={platform} size={32} rounded="rounded-xl" />
-              <span className="text-[10px] font-bold text-gray-500">{price}</span>
+              <PlatformIcon platform={platform} size={26} rounded="rounded-full" />
+              <div className="text-left leading-tight">
+                <p className="text-[11px] font-bold" style={{ color: "#111827" }}>{label}</p>
+                <p className="text-[9px] font-medium" style={{ color: "#6B7280" }}>{descriptor}</p>
+              </div>
             </div>
           ))}
-          {/* Omnichannel chip */}
+          {/* Omnichannel chip (no pricing) */}
           <div
-            className="flex flex-col items-center gap-1.5 px-5 py-3 rounded-2xl"
+            className="flex items-center gap-2.5 pl-2 pr-4 py-2 rounded-full"
             style={{
-              background: "rgba(255,255,255,0.75)",
-              border: "1px solid rgba(255,255,255,0.9)",
+              background: "rgba(255,255,255,0.85)",
+              border: "1px solid rgba(255,255,255,0.95)",
               backdropFilter: "blur(12px)",
               boxShadow: "0 2px 12px rgba(0,0,0,0.06)",
             }}
           >
-            <div className="flex -space-x-1.5">
+            <div className="flex -space-x-2">
               {(["google", "meta", "snapchat"] as const).map((p) => (
-                <div key={p} className="rounded-lg overflow-hidden border border-white" style={{ width: 20, height: 20 }}>
-                  <PlatformIcon platform={p} size={20} rounded="rounded-none" />
+                <div key={p} className="rounded-full overflow-hidden border-2 border-white" style={{ width: 22, height: 22 }}>
+                  <PlatformIcon platform={p} size={18} rounded="rounded-none" />
                 </div>
               ))}
             </div>
-            <span className="text-[10px] font-bold text-gray-500">$700/mo</span>
+            <div className="text-left leading-tight">
+              <p className="text-[11px] font-bold" style={{ color: "#111827" }}>Omnichannel</p>
+              <p className="text-[9px] font-medium" style={{ color: "#6B7280" }}>All Platforms Unified</p>
+            </div>
           </div>
         </div>
 
         {/* CTA */}
         <Link
           href="/subscribe"
-          className="inline-flex items-center justify-center px-10 py-4 rounded-full text-base font-bold text-white transition-all hover:opacity-90 active:scale-[0.98]"
+          className="inline-flex items-center justify-center px-10 py-4 rounded-full text-base font-bold text-white transition-all hover:opacity-90 hover:-translate-y-0.5 active:scale-[0.98]"
           style={{
             background: "#C13A2A",
             boxShadow: "0 8px 28px rgba(193,58,42,0.35)",

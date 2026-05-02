@@ -217,3 +217,43 @@
     }
   }
 }
+
+/* ─── Floating icon animations (hero) ────────────────── */
+
+@keyframes float-slow {
+  0%, 100% { transform: translate(0, 0) rotate(var(--rot, 0deg)); }
+  50%      { transform: translate(0, -18px) rotate(calc(var(--rot, 0deg) + 3deg)); }
+}
+
+@keyframes float-medium {
+  0%, 100% { transform: translate(0, 0) rotate(var(--rot, 0deg)); }
+  33%      { transform: translate(8px, -12px) rotate(calc(var(--rot, 0deg) - 4deg)); }
+  66%      { transform: translate(-6px, -20px) rotate(calc(var(--rot, 0deg) + 2deg)); }
+}
+
+@keyframes float-fast {
+  0%, 100% { transform: translate(0, 0) rotate(var(--rot, 0deg)); }
+  50%      { transform: translate(-10px, -14px) rotate(calc(var(--rot, 0deg) - 5deg)); }
+}
+
+@keyframes drift-diagonal {
+  0%, 100% { transform: translate(0, 0) rotate(var(--rot, 0deg)); }
+  50%      { transform: translate(12px, -22px) rotate(calc(var(--rot, 0deg) + 6deg)); }
+}
+
+.float-icon {
+  will-change: transform;
+}
+
+.float-1 { animation: float-slow      9s ease-in-out infinite; }
+.float-2 { animation: float-medium   11s ease-in-out infinite; }
+.float-3 { animation: float-fast      7s ease-in-out infinite; }
+.float-4 { animation: drift-diagonal 13s ease-in-out infinite; }
+.float-5 { animation: float-slow     10s ease-in-out infinite 1s; }
+.float-6 { animation: float-medium    8s ease-in-out infinite 0.5s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .float-1, .float-2, .float-3, .float-4, .float-5, .float-6 {
+    animation: none;
+  }
+}
