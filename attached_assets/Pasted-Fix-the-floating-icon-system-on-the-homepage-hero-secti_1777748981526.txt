@@ -1,0 +1,119 @@
+Fix the floating icon system on the homepage hero section.
+
+Right now only 2 icons are visible and they are static.
+We need a FULL floating animation system like a premium SaaS landing page.
+
+----------------------------------
+GOAL
+----------------------------------
+
+Create multiple floating social/media icons that move continuously in the background.
+
+----------------------------------
+ICONS TO INCLUDE
+----------------------------------
+
+Use all uploaded icons:
+- Google
+- Meta (Facebook/Instagram)
+- Snapchat
+- TikTok
+- LinkedIn
+- YouTube
+- any other platform icons uploaded
+
+----------------------------------
+IMPLEMENTATION
+----------------------------------
+
+Create a floating-icons container inside the hero section:
+
+- position: absolute
+- top: 0
+- left: 0
+- width: 100%
+- height: 100%
+- pointer-events: none
+- overflow: hidden
+
+----------------------------------
+
+Each icon should:
+
+- be absolutely positioned
+- have random starting positions (top/left %)
+- have different sizes (40px–90px)
+- have different opacity (0.2 to 0.8)
+- some should be blurred (background effect)
+
+----------------------------------
+
+ANIMATION
+
+Create a floating animation:
+
+- slow vertical movement (up/down)
+- slight horizontal drift
+- smooth infinite loop
+
+Example:
+
+@keyframes float {
+  0% { transform: translateY(0px) translateX(0px); }
+  50% { transform: translateY(-30px) translateX(10px); }
+  100% { transform: translateY(0px) translateX(0px); }
+}
+
+----------------------------------
+
+Apply animation:
+
+- duration: random between 6s–20s
+- animation: float infinite ease-in-out
+
+----------------------------------
+
+DEPTH EFFECT
+
+Split icons into 3 layers:
+
+1. Background:
+   - very low opacity
+   - blurred
+   - slower movement
+
+2. Mid layer:
+   - medium opacity
+   - normal size
+
+3. Foreground:
+   - sharp
+   - slightly bigger
+   - faster movement
+
+----------------------------------
+
+IMPORTANT FIXES
+
+- Ensure at least 8–12 icons render
+- Ensure icons are NOT overlapping text heavily
+- Ensure icons stay behind text (z-index lower than content)
+- Ensure responsive behavior on mobile
+
+----------------------------------
+
+RESULT
+
+Hero should feel alive:
+- icons slowly floating everywhere
+- different speeds
+- subtle movement
+- premium “Apple-level” polish
+
+----------------------------------
+
+REPORT BACK
+
+- how many icons are rendered
+- how animation is applied
+- where the floating container is located

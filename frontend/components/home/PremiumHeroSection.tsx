@@ -8,9 +8,13 @@ import { DashboardShowcase } from "@/components/home/DashboardShowcase";
 
 type Platform = "snapchat" | "meta" | "instagram" | "facebook" | "google";
 
-type FloatingIcon = {
-  platform?: Platform;
-  imgSrc?: string;
+// ── Icon definitions ─────────────────────────────────────────────────────────
+// outer: absolute position + opacity + blur + float animation
+// inner: static rotation + shadow + overflow clip
+// This separation fixes the CSS transform conflict between animation and rotate.
+
+type FIcon = {
+  src: string;
   size: number;
   top?: string;
   bottom?: string;
@@ -20,56 +24,49 @@ type FloatingIcon = {
   opacity: number;
   blur: number;
   animClass: string;
-  hideBelow?: "sm" | "md" | "lg";
+  hide?: "sm" | "md" | "lg";   // hidden below this breakpoint
+  contain?: boolean;            // use object-contain + white bg (Meta, Google)
 };
 
-const FLOATING_ICONS: FloatingIcon[] = [
-  // ── Foreground (sharp) — visible on mobile ──────────────────────────────
-  { platform: "snapchat", size: 64, top: "12%",    left: "8%",    rotate: -10, opacity: 0.85, blur: 0,   animClass: "float-1" },
-  { platform: "google",   size: 60, top: "18%",    right: "9%",   rotate: 8,   opacity: 0.85, blur: 0,   animClass: "float-2" },
-  { platform: "meta",     size: 56, bottom: "18%", right: "7%",   rotate: -6,  opacity: 0.85, blur: 0,   animClass: "float-3", hideBelow: "sm" },
+const ICONS: FIcon[] = [
+  // ── Foreground – sharp, always visible ──────────────────────────────────
+  { src: "/icons/snapchat.jpeg",  size: 64, top:    "9%",  left:   "5%",  rotate: -10, opacity: 0.90, blur: 0,   animClass: "float-1" },
+  { src: "/icons/google.webp",    size: 60, top:    "11%", right:  "6%",  rotate:   8, opacity: 0.90, blur: 0,   animClass: "float-2", contain: true },
+  { src: "/icons/tiktok.jpeg",    size: 56, bottom: "20%", left:   "5%",  rotate:   7, opacity: 0.88, blur: 0,   animClass: "float-3" },
+  { src: "/icons/x.png",          size: 54, bottom: "18%", right:  "5%",  rotate:  -6, opacity: 0.85, blur: 0,   animClass: "float-4" },
 
-  // ── Mid-depth (slight blur) — sm+ ───────────────────────────────────────
-  { platform: "instagram", size: 50, bottom: "26%", left: "6%",   rotate: 12,  opacity: 0.70, blur: 1,   animClass: "float-4", hideBelow: "sm" },
-  { platform: "facebook",  size: 48, top: "44%",    left: "3%",   rotate: -4,  opacity: 0.65, blur: 1.5, animClass: "float-5", hideBelow: "md" },
+  // ── Mid-depth – sm+ ─────────────────────────────────────────────────────
+  { src: "/icons/linkedin.png",         size: 52, top:    "40%", right:  "5%",  rotate:   7,  opacity: 0.75, blur: 1,   animClass: "float-5", hide: "sm" },
+  { src: "/icons/instagram.jpeg",       size: 50, top:    "38%", left:   "4%",  rotate: -12,  opacity: 0.72, blur: 1,   animClass: "float-6", hide: "sm" },
+  { src: "/icons/facebook.jpeg",        size: 48, top:    "22%", left:   "7%",  rotate:   5,  opacity: 0.68, blur: 1.5, animClass: "float-2", hide: "sm" },
+  { src: "/icons/youtube.png",          size: 52, top:    "58%", right:  "5%",  rotate:   4,  opacity: 0.72, blur: 1,   animClass: "float-1", hide: "sm" },
 
-  // New mid-depth: LinkedIn + YouTube Shorts — sm+ ─────────────────────────
-  { imgSrc: "/icons/linkedin.png",       size: 52, top: "34%",    right: "5%",  rotate: 7,   opacity: 0.75, blur: 1,   animClass: "float-3", hideBelow: "sm" },
-  { imgSrc: "/icons/youtube-shorts.png", size: 50, bottom: "14%", left: "18%",  rotate: -8,  opacity: 0.70, blur: 1.5, animClass: "float-5", hideBelow: "md" },
-  { imgSrc: "/icons/youtube.png",        size: 54, top: "56%",    right: "4%",  rotate: 5,   opacity: 0.70, blur: 1,   animClass: "float-1", hideBelow: "md" },
-  { imgSrc: "/icons/instagram.jpeg",     size: 48, top: "9%",     left: "42%",  rotate: -14, opacity: 0.60, blur: 2,   animClass: "float-6", hideBelow: "md" },
+  // ── Mid-depth – md+ ─────────────────────────────────────────────────────
+  { src: "/icons/meta.png",             size: 48, top:    "8%",  left:  "41%",  rotate: -14,  opacity: 0.62, blur: 2,   animClass: "float-3", hide: "md", contain: true },
+  { src: "/icons/youtube-shorts.png",   size: 50, bottom: "14%", left:  "18%",  rotate:  -8,  opacity: 0.70, blur: 1.5, animClass: "float-4", hide: "md" },
+  { src: "/icons/instagram.jpeg",       size: 46, top:    "10%", left:  "23%",  rotate:   9,  opacity: 0.58, blur: 2,   animClass: "float-6", hide: "md" },
 
-  // TikTok — mid-depth sm+ ────────────────────────────────────────────────
-  { imgSrc: "/icons/tiktok.jpeg", size: 52, bottom: "42%", left: "5%",   rotate: 6,   opacity: 0.72, blur: 1.5, animClass: "float-2", hideBelow: "sm" },
-
-  // X — mid-depth sm+ ──────────────────────────────────────────────────────
-  { imgSrc: "/icons/x.png", size: 48, top: "68%", left: "7%", rotate: -7, opacity: 0.70, blur: 1.5, animClass: "float-4", hideBelow: "sm" },
-
-  // ── Background (deep blur, low opacity) — lg+ ───────────────────────────
-  { platform: "meta",      size: 80, top: "8%",     left: "30%",  rotate: 15,  opacity: 0.35, blur: 4,   animClass: "float-6", hideBelow: "lg" },
-  { platform: "snapchat",  size: 72, bottom: "10%", right: "32%", rotate: -12, opacity: 0.40, blur: 3.5, animClass: "float-2", hideBelow: "lg" },
-  { platform: "instagram", size: 70, top: "42%",    right: "18%", rotate: 18,  opacity: 0.35, blur: 4,   animClass: "float-4", hideBelow: "lg" },
-
-  // New background: LinkedIn + YouTube + TikTok — lg+ ──────────────────────
-  { imgSrc: "/icons/linkedin.png",       size: 74, bottom: "32%", left: "27%",  rotate: -9,  opacity: 0.30, blur: 4.5, animClass: "float-5", hideBelow: "lg" },
-  { imgSrc: "/icons/youtube.png",        size: 68, top: "60%",    right: "24%", rotate: 11,  opacity: 0.30, blur: 4,   animClass: "float-3", hideBelow: "lg" },
-  { imgSrc: "/icons/youtube-shorts.png", size: 64, top: "22%",    left: "18%",  rotate: -6,  opacity: 0.30, blur: 5,   animClass: "float-1", hideBelow: "lg" },
-  { imgSrc: "/icons/tiktok.jpeg", size: 70, top: "74%",    right: "30%", rotate: 8,   opacity: 0.28, blur: 4.5, animClass: "float-6", hideBelow: "lg" },
-  { imgSrc: "/icons/x.png",       size: 66, top: "48%",    left: "28%",  rotate: -10, opacity: 0.25, blur: 5,   animClass: "float-3", hideBelow: "lg" },
+  // ── Background – deep blur, large, lg+ ──────────────────────────────────
+  { src: "/icons/meta.png",             size: 80, top:    "7%",  left:  "28%",  rotate:  16,  opacity: 0.32, blur: 5,   animClass: "float-6", hide: "lg", contain: true },
+  { src: "/icons/snapchat.jpeg",        size: 74, bottom:  "8%", right: "28%",  rotate: -13,  opacity: 0.35, blur: 4,   animClass: "float-2", hide: "lg" },
+  { src: "/icons/youtube.png",          size: 70, top:    "62%", right: "22%",  rotate:  11,  opacity: 0.28, blur: 4.5, animClass: "float-5", hide: "lg" },
+  { src: "/icons/tiktok.jpeg",          size: 68, top:    "72%", left:  "24%",  rotate:   9,  opacity: 0.28, blur: 5,   animClass: "float-3", hide: "lg" },
+  { src: "/icons/x.png",               size: 64, top:    "45%", left:  "26%",  rotate: -11,  opacity: 0.22, blur: 5.5, animClass: "float-4", hide: "lg" },
+  { src: "/icons/linkedin.png",         size: 72, bottom: "30%", left:  "22%",  rotate:  -8,  opacity: 0.28, blur: 4.5, animClass: "float-1", hide: "lg" },
 ];
+
+const hideClass = (h?: "sm" | "md" | "lg") => {
+  if (!h) return "";
+  if (h === "sm") return "hidden sm:block";
+  if (h === "md") return "hidden md:block";
+  return "hidden lg:block";
+};
 
 const platformChips: Array<{ platform: Platform; label: string; descriptor: string }> = [
   { platform: "snapchat", label: "Snapchat", descriptor: "Gen Z Campaigns" },
   { platform: "meta",     label: "Meta",     descriptor: "Facebook + Instagram" },
   { platform: "google",   label: "Google",   descriptor: "Search & Display" },
 ];
-
-const hideClass = (b?: "sm" | "md" | "lg") => {
-  if (!b) return "";
-  if (b === "sm") return "hidden sm:block";
-  if (b === "md") return "hidden md:block";
-  return "hidden lg:block";
-};
 
 export function PremiumHeroSection() {
   return (
@@ -109,48 +106,53 @@ export function PremiumHeroSection() {
       />
 
       {/* ── Floating platform icons ──────────────────────────────────────── */}
-      {FLOATING_ICONS.map((icon, i) => {
-        const style: CSSProperties = {
+      {ICONS.map((icon, i) => {
+        const outerStyle: CSSProperties = {
+          position: "absolute",
           top: icon.top,
           bottom: icon.bottom,
           left: icon.left,
           right: icon.right,
           opacity: icon.opacity,
           filter: icon.blur > 0 ? `blur(${icon.blur}px)` : undefined,
-          // @ts-expect-error - CSS custom property
-          "--rot": `${icon.rotate}deg`,
-          transform: `rotate(${icon.rotate}deg)`,
+          pointerEvents: "none",
         };
+
+        const innerStyle: CSSProperties = {
+          width: icon.size,
+          height: icon.size,
+          borderRadius: 20,
+          overflow: "hidden",
+          transform: `rotate(${icon.rotate}deg)`,
+          boxShadow: icon.blur === 0
+            ? "0 12px 32px rgba(15,23,42,0.18), 0 0 0 1px rgba(255,255,255,0.3)"
+            : "0 6px 20px rgba(15,23,42,0.10)",
+          background: icon.contain ? "white" : undefined,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+        };
+
         return (
           <div
             key={`fi-${i}`}
-            className={`absolute pointer-events-none float-icon ${icon.animClass} ${hideClass(icon.hideBelow)}`}
-            style={style}
+            className={`float-icon ${icon.animClass} ${hideClass(icon.hide)}`}
+            style={outerStyle}
             aria-hidden="true"
           >
-            <div
-              style={{
-                borderRadius: 20,
-                boxShadow: icon.blur === 0
-                  ? "0 12px 32px rgba(15,23,42,0.18), 0 0 24px rgba(66,133,199,0.18)"
-                  : "0 8px 24px rgba(15,23,42,0.10)",
-                overflow: "hidden",
-                width: icon.size,
-                height: icon.size,
-              }}
-            >
-              {icon.imgSrc ? (
-                <Image
-                  src={icon.imgSrc}
-                  alt=""
-                  width={icon.size}
-                  height={icon.size}
-                  className="object-cover w-full h-full"
-                  style={{ borderRadius: 20 }}
-                />
-              ) : (
-                <PlatformIcon platform={icon.platform!} size={icon.size} rounded="rounded-2xl" />
-              )}
+            <div style={innerStyle}>
+              <Image
+                src={icon.src}
+                alt=""
+                width={icon.size}
+                height={icon.size}
+                className={
+                  icon.contain
+                    ? "w-[72%] h-[72%] object-contain"
+                    : "w-full h-full object-cover"
+                }
+                style={{ display: "block" }}
+              />
             </div>
           </div>
         );
