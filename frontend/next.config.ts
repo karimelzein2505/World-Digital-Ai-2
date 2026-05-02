@@ -6,6 +6,8 @@ const nextConfig: NextConfig = {
   devIndicators: false,
   allowedDevOrigins: ["*.riker.replit.dev", "*.repl.co", "*.replit.dev", "*.sisko.replit.dev", "*.replit.app"],
   images: {
+    formats: ["image/avif", "image/webp"],
+    minimumCacheTTL: 86400,
     remotePatterns: [
       { protocol: "https", hostname: "oaidalleapiprodscus.blob.core.windows.net" },
       { protocol: "https", hostname: "*.blob.core.windows.net" },

@@ -61,7 +61,7 @@ export default function CareerPage() {
       <section className="relative pt-32 pb-16 px-6 text-center overflow-hidden">
         <div
           className="absolute top-8 right-12 w-24 h-24 rounded-full pointer-events-none"
-          style={{ background: "radial-gradient(circle, rgba(193,58,42,0.30) 0%, transparent 70%)", filter: "blur(4px)" }}
+          style={{ background: "radial-gradient(circle, rgba(193,58,42,0.18) 0%, transparent 65%)" }}
         />
         <div
           className="absolute bottom-0 left-10 w-16 h-16 rounded-full pointer-events-none"

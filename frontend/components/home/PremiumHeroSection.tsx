@@ -24,15 +24,15 @@ type FIcon = {
   imgScale?: number;        // zoom the image to crop edge whitespace (Snapchat)
 };
 
-// ── 10 platform icons, all visible sm+, foreground 4 visible everywhere ───────
+// ── 8 platform icons — foreground 4 always visible, mid-depth 4 always visible
 const ICONS: FIcon[] = [
 
-  // ── FOREGROUND — sharp, no blur, always visible ──────────────────────────
+  // ── FOREGROUND — sharp, always visible ───────────────────────────────────
   {
     src: "/icons/snapchat.jpeg", size: 60,
     top: "7%",  left: "3%",
     rotate: -10, opacity: 0.92, blur: 0, animClass: "float-1",
-    imgScale: 1.28,           // crops the grey/white border in the JPEG
+    imgScale: 1.28,
   },
   {
     src: "/icons/google.webp", size: 58,
@@ -52,86 +52,28 @@ const ICONS: FIcon[] = [
     rotate: -6, opacity: 0.85, blur: 0, animClass: "float-4",
   },
 
-  // ── MID-DEPTH — slight blur, always visible ───────────────────────────────
+  // ── MID-DEPTH — opacity only for depth, no blur ───────────────────────────
   {
     src: "/icons/linkedin.png", size: 50,
     top: "42%", right: "3%",
-    rotate: 9,  opacity: 0.78, blur: 1.5, animClass: "float-5",
+    rotate: 9,  opacity: 0.60, blur: 0, animClass: "float-5",
   },
   {
     src: "/icons/instagram.jpeg", size: 50,
     top: "40%", left: "3%",
-    rotate: -12, opacity: 0.75, blur: 1.5, animClass: "float-6",
+    rotate: -12, opacity: 0.58, blur: 0, animClass: "float-6",
     imgScale: 1.1,
   },
   {
     src: "/icons/facebook.jpeg", size: 46,
     top: "24%", left: "4%",
-    rotate: 6,  opacity: 0.70, blur: 2, animClass: "float-2",
+    rotate: 6,  opacity: 0.55, blur: 0, animClass: "float-2",
     imgScale: 1.1,
   },
   {
     src: "/icons/youtube.png", size: 50,
     top: "58%", right: "3%",
-    rotate: 5,  opacity: 0.75, blur: 1.5, animClass: "float-1",
-  },
-
-  // ── MID-DEPTH — hide on small mobile only (md+) ───────────────────────────
-  {
-    src: "/icons/meta.png", size: 46,
-    top: "7%",  left: "38%",
-    rotate: -14, opacity: 0.65, blur: 2.5, animClass: "float-3",
-    hide: "md", contain: true,
-  },
-  {
-    src: "/icons/youtube-shorts.png", size: 48,
-    top: "80%", left: "20%",
-    rotate: -8,  opacity: 0.72, blur: 2, animClass: "float-4",
-    hide: "md",
-  },
-  {
-    src: "/icons/facebook.jpeg", size: 44,
-    top: "25%", right: "4%",
-    rotate: -5,  opacity: 0.65, blur: 2, animClass: "float-5",
-    hide: "md", imgScale: 1.1,
-  },
-
-  // ── BACKGROUND — heavy blur, large, lg+ only ──────────────────────────────
-  {
-    src: "/icons/meta.png", size: 80,
-    top: "6%",  left: "26%",
-    rotate: 16,  opacity: 0.28, blur: 5, animClass: "float-6",
-    hide: "lg", contain: true,
-  },
-  {
-    src: "/icons/snapchat.jpeg", size: 74,
-    top: "82%", right: "26%",
-    rotate: -13, opacity: 0.30, blur: 4.5, animClass: "float-2",
-    hide: "lg", imgScale: 1.28,
-  },
-  {
-    src: "/icons/youtube.png", size: 70,
-    top: "64%", right: "20%",
-    rotate: 11,  opacity: 0.25, blur: 5, animClass: "float-5",
-    hide: "lg",
-  },
-  {
-    src: "/icons/tiktok.jpeg", size: 68,
-    top: "74%", left: "23%",
-    rotate: 9,   opacity: 0.25, blur: 5.5, animClass: "float-3",
-    hide: "lg", imgScale: 1.15,
-  },
-  {
-    src: "/icons/x.png", size: 64,
-    top: "46%", left: "25%",
-    rotate: -11, opacity: 0.20, blur: 6, animClass: "float-4",
-    hide: "lg",
-  },
-  {
-    src: "/icons/linkedin.png", size: 72,
-    top: "50%", right: "18%",
-    rotate: -7,  opacity: 0.22, blur: 5.5, animClass: "float-1",
-    hide: "lg",
+    rotate: 5,  opacity: 0.58, blur: 0, animClass: "float-1",
   },
 ];
 
@@ -163,16 +105,14 @@ export function PremiumHeroSection() {
         className="absolute pointer-events-none"
         style={{
           top: "-10%", right: "-10%", width: 380, height: 380, borderRadius: "50%",
-          background: "radial-gradient(circle, rgba(193,58,42,0.18) 0%, transparent 65%)",
-          filter: "blur(40px)",
+          background: "radial-gradient(circle, rgba(193,58,42,0.12) 0%, transparent 60%)",
         }}
       />
       <div
         className="absolute pointer-events-none"
         style={{
           bottom: "-15%", left: "-10%", width: 420, height: 420, borderRadius: "50%",
-          background: "radial-gradient(circle, rgba(66,133,199,0.22) 0%, transparent 65%)",
-          filter: "blur(50px)",
+          background: "radial-gradient(circle, rgba(66,133,199,0.13) 0%, transparent 60%)",
         }}
       />
 
@@ -184,7 +124,6 @@ export function PremiumHeroSection() {
           left: icon.left,
           right: icon.right,
           opacity: icon.opacity,
-          filter: icon.blur > 0 ? `blur(${icon.blur}px)` : undefined,
           pointerEvents: "none",
           zIndex: 1,
         };
@@ -195,9 +134,7 @@ export function PremiumHeroSection() {
           borderRadius: 18,
           overflow: "hidden",
           transform: `rotate(${icon.rotate}deg)`,
-          boxShadow: icon.blur === 0
-            ? "0 10px 30px rgba(15,23,42,0.20), 0 0 0 1px rgba(255,255,255,0.25)"
-            : "0 4px 16px rgba(15,23,42,0.08)",
+          boxShadow: "0 10px 30px rgba(15,23,42,0.20), 0 0 0 1px rgba(255,255,255,0.25)",
           background: icon.contain ? "#ffffff" : undefined,
           display: "flex",
           alignItems: "center",
@@ -268,9 +205,8 @@ export function PremiumHeroSection() {
               key={label}
               className="flex items-center gap-2.5 pl-2 pr-4 py-2 rounded-full"
               style={{
-                background: "rgba(255,255,255,0.85)",
-                border: "1px solid rgba(255,255,255,0.95)",
-                backdropFilter: "blur(12px)",
+                background: "#FFFFFF",
+                border: "1px solid rgba(0,0,0,0.07)",
                 boxShadow: "0 2px 12px rgba(0,0,0,0.06)",
               }}
             >
@@ -284,9 +220,8 @@ export function PremiumHeroSection() {
           <div
             className="flex items-center gap-2.5 pl-2 pr-4 py-2 rounded-full"
             style={{
-              background: "rgba(255,255,255,0.85)",
-              border: "1px solid rgba(255,255,255,0.95)",
-              backdropFilter: "blur(12px)",
+              background: "#FFFFFF",
+              border: "1px solid rgba(0,0,0,0.07)",
               boxShadow: "0 2px 12px rgba(0,0,0,0.06)",
             }}
           >

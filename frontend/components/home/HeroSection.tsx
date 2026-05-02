@@ -87,10 +87,10 @@ export function HeroSection() {
 
           {/* Right — dark analytics dashboard */}
           <div className="relative hidden lg:block">
-            <div className="absolute inset-0 rounded-3xl opacity-40 blur-3xl -z-10" style={{ background: "linear-gradient(135deg, #4285C7, #8B5CF6, #C13A2A)" }} />
+            <div className="absolute inset-0 rounded-3xl opacity-20 -z-10" style={{ background: "linear-gradient(135deg, #4285C7, #8B5CF6, #C13A2A)" }} />
             <div
               className="rounded-2xl overflow-hidden"
-              style={{ background: "rgba(10,22,40,0.95)", border: "1px solid rgba(255,255,255,0.08)", backdropFilter: "blur(20px)" }}
+              style={{ background: "rgba(10,22,40,0.97)", border: "1px solid rgba(255,255,255,0.08)" }}
             >
               {/* Top bar */}
               <div className="flex items-center justify-between px-5 py-3.5" style={{ borderBottom: "1px solid rgba(255,255,255,0.06)" }}>

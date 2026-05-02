@@ -73,8 +73,8 @@ export function AnalyticsShowcaseSection() {
             {/* Background glow */}
             <div className="relative w-full max-w-[560px]">
               <div
-                className="absolute inset-0 -z-10 scale-110 blur-3xl opacity-20 rounded-full pointer-events-none"
-                style={{ background: "linear-gradient(135deg, #BFDBFE, #FECACA)" }}
+                className="absolute inset-0 -z-10 scale-110 opacity-15 rounded-full pointer-events-none"
+                style={{ background: "radial-gradient(circle, rgba(191,219,254,0.6) 0%, rgba(254,202,202,0.4) 60%, transparent 80%)" }}
               />
               <DashboardShowcase />
             </div>

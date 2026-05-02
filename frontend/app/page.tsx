@@ -69,16 +69,14 @@ export default function HomePage() {
           className="absolute pointer-events-none"
           style={{
             top: "10%", right: "-8%", width: 300, height: 300, borderRadius: "50%",
-            background: "radial-gradient(circle, rgba(66,133,199,0.18) 0%, transparent 70%)",
-            filter: "blur(40px)",
+            background: "radial-gradient(circle, rgba(66,133,199,0.12) 0%, transparent 65%)",
           }}
         />
         <div
           className="absolute pointer-events-none"
           style={{
             bottom: "5%", left: "-6%", width: 260, height: 260, borderRadius: "50%",
-            background: "radial-gradient(circle, rgba(193,58,42,0.15) 0%, transparent 70%)",
-            filter: "blur(40px)",
+            background: "radial-gradient(circle, rgba(193,58,42,0.10) 0%, transparent 65%)",
           }}
         />
 
@@ -116,8 +114,7 @@ export default function HomePage() {
           className="absolute pointer-events-none"
           style={{
             top: "20%", left: "-8%", width: 300, height: 300, borderRadius: "50%",
-            background: "radial-gradient(circle, rgba(255,255,255,0.6) 0%, transparent 70%)",
-            filter: "blur(40px)",
+            background: "radial-gradient(circle, rgba(255,255,255,0.45) 0%, transparent 65%)",
           }}
         />
 
@@ -171,16 +168,14 @@ export default function HomePage() {
           className="absolute pointer-events-none"
           style={{
             top: "-10%", left: "20%", width: 360, height: 360, borderRadius: "50%",
-            background: "radial-gradient(circle, rgba(66,133,199,0.2) 0%, transparent 65%)",
-            filter: "blur(60px)",
+            background: "radial-gradient(circle, rgba(66,133,199,0.13) 0%, transparent 60%)",
           }}
         />
         <div
           className="absolute pointer-events-none"
           style={{
             bottom: "-15%", right: "10%", width: 320, height: 320, borderRadius: "50%",
-            background: "radial-gradient(circle, rgba(193,58,42,0.2) 0%, transparent 65%)",
-            filter: "blur(60px)",
+            background: "radial-gradient(circle, rgba(193,58,42,0.13) 0%, transparent 60%)",
           }}
         />
 

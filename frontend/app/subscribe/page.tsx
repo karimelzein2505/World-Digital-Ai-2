@@ -311,7 +311,7 @@ export default function SubscribePage() {
 
       {/* ── HERO ──────────────────────────────────────────────────────────────── */}
       <section className="relative pt-32 pb-12 px-6 text-center overflow-hidden">
-        <div className="absolute top-8 right-12 w-24 h-24 rounded-full pointer-events-none" style={{ background: "radial-gradient(circle, rgba(193,58,42,0.30) 0%, transparent 70%)", filter: "blur(4px)" }} />
+        <div className="absolute top-8 right-12 w-24 h-24 rounded-full pointer-events-none" style={{ background: "radial-gradient(circle, rgba(193,58,42,0.18) 0%, transparent 65%)" }} />
         <div className="absolute bottom-0 left-10 w-16 h-16 rounded-full pointer-events-none" style={{ background: "radial-gradient(circle, rgba(66,133,199,0.45) 0%, transparent 70%)" }} />
         <div className="relative z-10 max-w-2xl mx-auto">
           <p className="text-sm font-semibold mb-4" style={{ color: "#C13A2A" }}>Special Offer</p>

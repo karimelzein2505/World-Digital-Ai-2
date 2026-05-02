@@ -8,12 +8,12 @@ export function FinalCtaSection() {
     >
       {/* Soft accent orbs */}
       <div
-        className="absolute top-0 right-0 w-96 h-96 rounded-full blur-3xl opacity-30 pointer-events-none"
-        style={{ background: "#1D7FE8", transform: "translate(40%, -40%)" }}
+        className="absolute top-0 right-0 w-96 h-96 rounded-full opacity-10 pointer-events-none"
+        style={{ background: "radial-gradient(circle, #1D7FE8 0%, transparent 70%)", transform: "translate(40%, -40%)" }}
       />
       <div
-        className="absolute bottom-0 left-0 w-72 h-72 rounded-full blur-3xl opacity-20 pointer-events-none"
-        style={{ background: "#C93434", transform: "translate(-40%, 40%)" }}
+        className="absolute bottom-0 left-0 w-72 h-72 rounded-full opacity-10 pointer-events-none"
+        style={{ background: "radial-gradient(circle, #C93434 0%, transparent 70%)", transform: "translate(-40%, 40%)" }}
       />
 
       <div className="max-w-3xl mx-auto text-center relative z-10">

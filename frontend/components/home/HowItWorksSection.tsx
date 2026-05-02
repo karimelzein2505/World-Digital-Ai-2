@@ -114,9 +114,8 @@ export function HowItWorksSection({ id = "how-it-works" }: HowItWorksSectionProp
               key={num}
               className="group relative rounded-3xl p-6 flex flex-col overflow-hidden hover:-translate-y-1 transition-transform duration-300 cursor-default"
               style={{
-                background: "rgba(255,255,255,0.03)",
+                background: "rgba(255,255,255,0.06)",
                 border: `1px solid ${color}20`,
-                backdropFilter: "blur(10px)",
               }}
             >
               {/* Hover glow */}
