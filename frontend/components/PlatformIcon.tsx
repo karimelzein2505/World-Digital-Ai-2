@@ -22,8 +22,9 @@ const PLATFORM_CONFIG: Record<Platform, Config> = {
   },
   snapchat: {
     src: "/icons/snapchat.jpeg",
-    imgClass: "w-full h-full object-cover scale-[1.22]",
+    imgClass: "w-full h-full object-cover scale-[1.35]",
     wrapClass: "overflow-hidden",
+    wrapStyle: { background: "#FFFC00" },
   },
   meta: {
     src: "/icons/meta.png",
