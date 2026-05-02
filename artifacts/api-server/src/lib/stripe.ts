@@ -89,6 +89,54 @@ export async function createCheckoutSession(opts: {
   }
 }
 
+export async function createCustomCheckoutSession(opts: {
+  userId: string;
+  email: string;
+  services: Array<{ id: string; name: string; price: number }>;
+  successUrl: string;
+  cancelUrl: string;
+}): Promise<Stripe.Checkout.Session> {
+  const stripe = getStripe();
+  const mode = getStripeMode();
+
+  const lineItems: Stripe.Checkout.SessionCreateParams.LineItem[] = opts.services.map((s) => ({
+    price_data: {
+      currency: "usd",
+      unit_amount: Math.round(s.price * 100),
+      recurring: { interval: "month" },
+      product_data: {
+        name: s.name,
+        description: `WorldDigital.ai — ${s.name}`,
+      },
+    },
+    quantity: 1,
+  }));
+
+  try {
+    const session = await stripe.checkout.sessions.create({
+      mode: "subscription",
+      customer_email: opts.email,
+      line_items: lineItems,
+      success_url: opts.successUrl,
+      cancel_url: opts.cancelUrl,
+      metadata: {
+        userId: opts.userId,
+        services: opts.services.map((s) => s.id).join(","),
+      },
+    });
+
+    logger.info(
+      { userId: opts.userId, services: opts.services.map((s) => s.id), stripeMode: mode },
+      "Custom Stripe checkout session created"
+    );
+    return session;
+  } catch (err: unknown) {
+    const errorMessage = err instanceof Error ? err.message : String(err);
+    logger.error({ stripeMode: mode, stripeError: errorMessage }, "Custom checkout session creation failed");
+    throw err;
+  }
+}
+
 export async function createBillingPortalSession(opts: {
   customerId: string;
   returnUrl: string;

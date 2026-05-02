@@ -2,6 +2,7 @@ import { Router, type IRouter, type Request, type Response } from "express";
 import { ObjectId } from "mongodb";
 import {
   createCheckoutSession,
+  createCustomCheckoutSession,
   createBillingPortalSession,
   constructWebhookEvent,
   auditPrices,
@@ -57,6 +58,48 @@ router.get("/v1/stripe/debug", async (_req: Request, res: Response) => {
   } catch (err) {
     logger.error({ err }, "Stripe debug audit failed");
     res.status(500).json({ error: "Audit failed — check server logs" });
+  }
+});
+
+const VALID_SERVICE_IDS = new Set([
+  "google-ads", "meta-ads", "snapchat-ads", "tiktok-ads",
+  "linkedin-ads", "x-ads", "auto-seo", "ai-content",
+  "image-generator", "reels-generator",
+]);
+
+router.post("/v1/stripe/checkout-custom", requireAuth, async (req: AuthRequest, res: Response) => {
+  const { services } = req.body ?? {};
+
+  if (!Array.isArray(services) || services.length === 0) {
+    res.status(400).json({ message: "At least one service must be selected" });
+    return;
+  }
+
+  for (const svc of services) {
+    if (!svc.id || !svc.name || typeof svc.price !== "number" || svc.price <= 0) {
+      res.status(400).json({ message: "Invalid service format" });
+      return;
+    }
+    if (!VALID_SERVICE_IDS.has(svc.id)) {
+      res.status(400).json({ message: `Unknown service: ${svc.id}` });
+      return;
+    }
+  }
+
+  const frontendUrl = process.env["FRONTEND_URL"] || process.env["CLIENT_URL"] || "http://localhost:3000";
+
+  try {
+    const session = await createCustomCheckoutSession({
+      userId: req.user!.userId,
+      email: req.user!.email,
+      services,
+      successUrl: `${frontendUrl}/dashboard?subscription=success`,
+      cancelUrl: `${frontendUrl}/build?cancelled=1`,
+    });
+    res.json({ url: session.url });
+  } catch (err: unknown) {
+    logger.error({ err }, "Custom checkout session creation failed");
+    res.status(500).json({ message: "Payment setup issue. Please contact support." });
   }
 });
 

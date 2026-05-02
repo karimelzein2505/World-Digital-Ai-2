@@ -98,6 +98,8 @@ export const api = {
   stripe: {
     checkout: (plan: string) =>
       apiFetch<{ url: string }>("/v1/stripe/checkout", { method: "POST", body: { plan } }),
+    customCheckout: (services: Array<{ id: string; name: string; price: number }>) =>
+      apiFetch<{ url: string }>("/v1/stripe/checkout-custom", { method: "POST", body: { services } }),
     portal: () => apiFetch<{ url: string }>("/v1/stripe/portal", { method: "POST" }),
   },
   ads: {

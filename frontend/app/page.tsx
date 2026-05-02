@@ -193,20 +193,20 @@ export default function HomePage() {
           </p>
 
           <Link
-            href="/subscribe"
+            href="/build"
             className="inline-flex items-center gap-2 px-12 py-4 rounded-full text-base font-bold text-white transition-all hover:opacity-90 hover:-translate-y-0.5 active:scale-[0.98]"
             style={{
               background: "linear-gradient(to right, #4285C7, #C13A2A)",
               boxShadow: "0 10px 32px rgba(193,58,42,0.3)",
             }}
           >
-            Explore Packages
+            Build Your System
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
             </svg>
           </Link>
           <p className="mt-5 text-sm font-semibold" style={{ color: "#C13A2A" }}>
-            Plans start at $350/month
+            Plans start at $79/month — pay only for what you use
           </p>
         </div>
       </section>

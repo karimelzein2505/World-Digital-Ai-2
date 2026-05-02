@@ -1,0 +1,214 @@
+We are building a premium “Custom AI Marketing Stack Builder” with dynamic pricing and Stripe checkout.
+
+This is NOT a pricing table. This is a shopping + configuration experience like Apple or Shopify cart.
+
+----------------------------------
+CORE CONCEPT
+----------------------------------
+
+Users can:
+- select multiple services
+- build their own bundle
+- see real-time total price
+- checkout via Stripe
+
+Each service has its own price (NOT fixed bundles).
+
+----------------------------------
+SERVICES DATA STRUCTURE
+----------------------------------
+
+Create a centralized services array:
+
+Each service includes:
+- id
+- name
+- price (monthly)
+- icon
+- category
+- description
+
+Example services:
+
+- Google Ads ($350)
+- Meta Ads ($350)
+- Snapchat Ads ($350)
+- TikTok Ads ($350)
+- LinkedIn Ads ($350)
+- SEO Add-on ($99)
+- AI Content Generation ($149)
+- Analytics Dashboard ($79)
+
+----------------------------------
+UI — MAIN SECTION
+
+Create section:
+
+👉 “Build Your AI Marketing System”
+
+----------------------------------
+
+STEP 1 — SERVICE GRID
+
+Display all services as premium cards.
+
+Each card includes:
+- icon
+- name
+- short description
+- price (small text, not dominant)
+
+Interaction:
+- click = add/remove from bundle
+
+Selected state:
+- highlighted border
+- glow effect
+- checkmark
+
+----------------------------------
+
+STEP 2 — LIVE CART (IMPORTANT)
+
+On right side (desktop) or bottom (mobile):
+
+Create a “Your Stack” panel.
+
+Show:
+- selected services list
+- each item:
+  - icon
+  - name
+  - price
+
+----------------------------------
+
+STEP 3 — TOTAL PRICE
+
+At bottom of cart:
+
+👉 Total: $XXX / month
+
+Updates instantly when selecting/removing items.
+
+----------------------------------
+
+STEP 4 — ADD TO CART EXPERIENCE
+
+When user clicks a service:
+- smooth animation into cart
+- micro interaction (scale + fade)
+
+----------------------------------
+
+STEP 5 — CHECKOUT BUTTON
+
+Button:
+
+👉 “Checkout”
+
+Disabled if no services selected.
+
+----------------------------------
+
+STEP 6 — STRIPE INTEGRATION
+
+We already have Stripe integrated.
+
+Implement dynamic checkout:
+
+Create API route:
+
+POST /api/create-checkout
+
+Send:
+- selected services
+- total price
+
+Backend:
+- create Stripe checkout session
+- dynamically calculate total
+- pass line_items based on selected services
+
+Each service should be a line item in Stripe.
+
+----------------------------------
+
+STEP 7 — NAVIGATION CHANGE
+
+REMOVE:
+- static pricing sections
+- static packages
+
+REPLACE with:
+- “Explore Packages” → scroll to builder
+- OR separate page /packages
+
+----------------------------------
+
+STEP 8 — HOMEPAGE CHANGE
+
+Homepage should NOT show pricing tables.
+
+Instead:
+- show hero
+- floating icons (all platforms)
+- CTA: “Build Your System”
+
+Click → scroll to builder
+
+----------------------------------
+
+STEP 9 — FLOATING ICON SYSTEM
+
+Add floating social icons:
+- Google
+- Meta
+- Snapchat
+- TikTok
+- LinkedIn
+- YouTube
+
+Behavior:
+- slow floating animation
+- different speeds
+- some blurred in background
+- some sharp in foreground
+
+----------------------------------
+
+STEP 10 — UX DETAILS
+
+- smooth transitions
+- no lag
+- premium spacing
+- minimal UI
+- mobile optimized
+
+----------------------------------
+
+MOBILE VERSION
+
+- cart becomes sticky bottom panel
+- expandable drawer
+- total + checkout always visible
+
+----------------------------------
+
+FINAL CHECK
+
+Ensure:
+- services can be selected/deselected
+- total updates correctly
+- cart displays properly
+- Stripe checkout works with correct total
+- UI feels premium
+
+----------------------------------
+
+REPORT BACK
+
+- where services data is stored
+- how pricing is calculated
+- how Stripe checkout is created
+- which files were modified
