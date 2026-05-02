@@ -9,6 +9,7 @@ import healthIntegrationsRouter from "./healthIntegrations.js";
 import careerRouter from "./career.js";
 import enterpriseRouter from "./enterprise.js";
 import chatRouter from "./chat.js";
+import dashboardRouter from "./dashboard.js";
 
 const router: IRouter = Router();
 
@@ -22,5 +23,6 @@ router.use(healthIntegrationsRouter);
 router.use(careerRouter);
 router.use(enterpriseRouter);
 router.use(chatRouter);
+router.use(dashboardRouter);
 
 export default router;

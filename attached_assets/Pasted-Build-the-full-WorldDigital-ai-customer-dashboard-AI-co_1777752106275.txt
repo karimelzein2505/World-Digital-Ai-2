@@ -1,0 +1,786 @@
+Build the full WorldDigital.ai customer dashboard, AI content studio, posting system, credit system, business profile system, and analytics system properly from A to Z.
+
+This is a major product feature.
+
+Core idea:
+Customers log in to WorldDigital.ai, add their business details, generate AI content for their business, approve it, and then the approved content gets published from OUR WorldDigital.ai social accounts. The posts promote the customer’s business, and every CTA/link sends traffic to the customer’s website or landing page, not WorldDigital.ai.
+
+Do not auto-post without approval.
+
+Do not post to the customer’s own socials.
+
+Posts should be published from:
+- WorldDigital.ai Instagram
+- WorldDigital.ai Facebook
+- WorldDigital.ai TikTok
+- WorldDigital.ai LinkedIn
+- WorldDigital.ai YouTube Shorts
+- WorldDigital.ai X/Twitter
+- Snapchat/manual if API is not available
+
+The customer business gets promoted through our accounts.
+
+Example:
+Published by: WorldDigital.ai
+Promoted business: Murfreesboro Kabob
+CTA: Learn More
+Destination URL: Murfreesboro Kabob website
+Caption: about Murfreesboro Kabob
+Image/video: generated for Murfreesboro Kabob
+
+----------------------------------
+MAIN DASHBOARD STRUCTURE
+----------------------------------
+
+Create or upgrade the logged-in dashboard with these sections:
+
+/dashboard/account
+/dashboard/business
+/dashboard/billing
+/dashboard/usage
+/dashboard/content-studio
+/dashboard/content-library
+/dashboard/publishing
+/dashboard/analytics
+
+All dashboard pages must require login.
+
+Users can only see their own account, content, usage, and analytics.
+
+----------------------------------
+ACCOUNT PAGE
+----------------------------------
+
+Route:
+/dashboard/account
+
+Show and allow editing:
+
+- Full name
+- Email
+- Password change option
+- Phone number optional
+- Account created date
+- Subscription/package
+- Billing status
+- Profile completion status
+
+Do not expose sensitive data.
+
+----------------------------------
+BUSINESS PROFILE PAGE
+----------------------------------
+
+Route:
+/dashboard/business
+
+This is very important.
+
+Create a business profile form where customers enter all business details used for AI content and posting links.
+
+Fields:
+
+Required:
+- Business name
+- Website URL
+- Main destination URL
+- Business category
+- Business description
+- Target audience
+- Location/city/country
+- Main offer/service
+- Brand tone
+
+Optional:
+- Logo upload
+- Brand colors
+- Instagram URL
+- Facebook URL
+- TikTok URL
+- LinkedIn URL
+- YouTube URL
+- X URL
+- Phone number
+- Email
+- Booking/order link
+- Google Maps link
+- Extra notes
+
+The Main Destination URL must be used automatically in generated posts as the CTA link.
+
+Every generated post must include:
+- customer business name
+- customer website/destination URL
+- campaign CTA
+- platform-specific caption
+
+Before publishing, always show:
+“Publishing from: WorldDigital.ai socials”
+“Promoting: CUSTOMER BUSINESS NAME”
+“Traffic goes to: CUSTOMER DESTINATION URL”
+
+Do not allow publish if business profile is incomplete or destination URL is missing.
+
+----------------------------------
+BILLING PAGE
+----------------------------------
+
+Route:
+/dashboard/billing
+
+Show:
+- current package
+- subscription status
+- renewal date if available
+- Stripe customer/subscription connection status
+- manage billing button if Stripe billing portal exists
+- upgrade/change package placeholder
+
+This should be ready to connect to Stripe subscription data.
+
+----------------------------------
+PACKAGE AND CREDIT SYSTEM
+----------------------------------
+
+Build a flexible credit/entitlement system.
+
+Each package gives monthly limits such as:
+
+- imagePostsLimit
+- imagePostsUsed
+- reelsLimit
+- reelsUsed
+- captionsLimit
+- captionsUsed
+- videoAdsLimit
+- videoAdsUsed
+- socialPostsLimit
+- socialPostsUsed
+
+Example placeholder package rules:
+
+Starter:
+- 10 image posts/month
+- 5 reels/month
+- 20 captions/month
+- 5 published posts/month
+
+Growth:
+- 25 image posts/month
+- 10 reels/month
+- 50 captions/month
+- 15 published posts/month
+
+Custom:
+- limits should be calculated later from selected services/packages
+
+Important:
+Do not hardcode business rules too deeply. Make it easy to change later.
+
+Create functions:
+- getUserEntitlements(userId)
+- canGenerate(userId, contentType)
+- consumeCredit(userId, contentType)
+- canPublish(userId, platform)
+- consumePublishCredit(userId)
+- resetMonthlyCreditsIfNeeded(userId)
+
+Do not consume credits if generation or publishing fails.
+
+Reset credits monthly based on billing cycle or resetDate.
+
+----------------------------------
+USAGE PAGE
+----------------------------------
+
+Route:
+/dashboard/usage
+
+Show:
+- image posts used / allowed
+- reels used / allowed
+- captions used / allowed
+- video ads used / allowed
+- published posts used / allowed
+
+Use progress bars or rings.
+
+Show warnings:
+- 80 percent used
+- limit reached
+
+If limit reached:
+Disable generation/publishing for that type and show upgrade CTA.
+
+----------------------------------
+CONTENT STUDIO
+----------------------------------
+
+Route:
+/dashboard/content-studio
+
+Build a premium AI Content Studio.
+
+User flow:
+
+1. Customer selects content type:
+- Caption only
+- Image post
+- Full social post
+- Reel script
+- Short video concept
+- Ad creative package
+- Full campaign content pack
+
+2. Customer selects platforms:
+- Instagram
+- Facebook
+- TikTok
+- LinkedIn
+- X
+- YouTube Shorts
+- Snapchat
+
+3. Customer enters:
+- campaign goal
+- offer/product/service
+- tone/style
+- target audience
+- extra instructions
+
+Auto-fill from Business Profile:
+- business name
+- website URL
+- destination URL
+- industry
+- location
+- business description
+- logo if uploaded
+- brand tone
+
+4. AI generates:
+- main caption
+- short caption
+- long caption
+- hashtags
+- CTA
+- image prompt
+- reel script
+- video shot list
+- platform-specific versions
+- suggested posting time
+- final destination URL
+
+5. Customer can:
+- edit
+- regenerate
+- save draft
+- approve
+- send to publishing queue
+
+Do not auto-post.
+
+----------------------------------
+AI GENERATION API
+----------------------------------
+
+Use existing OpenAI integration if available.
+
+Create route:
+POST /api/content/generate
+
+Input:
+{
+  contentType,
+  platforms,
+  campaignGoal,
+  offer,
+  tone,
+  audience,
+  extraInstructions,
+  businessProfile
+}
+
+Return structured JSON:
+{
+  title,
+  caption,
+  shortCaption,
+  longCaption,
+  hashtags,
+  cta,
+  destinationUrl,
+  imagePrompt,
+  reelScript,
+  shotList,
+  platformVersions,
+  suggestedPostingTime
+}
+
+If image generation is connected:
+POST /api/content/generate-image
+
+If video generation is connected:
+POST /api/content/generate-video
+
+If image/video API keys are missing:
+Do not break.
+Show “Image/video generation API not connected yet” and still generate captions/scripts/prompts.
+
+----------------------------------
+CONTENT PREVIEWS
+----------------------------------
+
+Show platform-style previews before approval.
+
+Preview types:
+- Instagram post/ad preview
+- Facebook post/ad preview
+- TikTok/Reels preview
+- LinkedIn post preview
+- X post preview
+- YouTube Shorts preview
+
+Each preview must clearly show:
+- published by WorldDigital.ai
+- customer business promoted
+- CTA button such as Learn More, Book Now, Order Now, Contact Us
+- destination URL going to customer website
+
+CTA logic:
+- Restaurant: Order Now / Learn More
+- Service business: Book Now / Contact Us
+- Ecommerce: Shop Now
+- General: Learn More
+
+Default CTA:
+Learn More
+
+----------------------------------
+CONTENT LIBRARY
+----------------------------------
+
+Route:
+/dashboard/content-library
+
+Show all generated content.
+
+Filters:
+- Draft
+- Approved
+- Queued
+- Published
+- Failed
+- Platform
+- Content type
+- Date
+
+Each content card shows:
+- preview
+- caption snippet
+- platforms
+- destination URL
+- status
+- created date
+- actions:
+  - edit
+  - duplicate
+  - approve
+  - queue
+  - delete
+
+----------------------------------
+PUBLISHING QUEUE
+----------------------------------
+
+Route:
+/dashboard/publishing
+
+Approved content goes here before publishing.
+
+Show:
+- customer business
+- platforms selected
+- caption
+- media preview
+- destination URL
+- scheduled time
+- status
+
+Actions:
+- Publish now
+- Schedule
+- Cancel
+- Edit
+- Retry if failed
+
+Important:
+Since content posts from OUR socials, add admin-safe layer.
+
+If admin roles exist:
+- customer approval sends to admin review
+- admin publishes
+
+If admin roles do not exist:
+- build status system now
+- leave admin review as ready-to-connect
+- do not let random customers directly publish without protection if unsafe
+
+----------------------------------
+SOCIAL PUBLISHING ARCHITECTURE
+----------------------------------
+
+Create publisher services:
+
+/services/social/metaPublisher.ts
+/services/social/tiktokPublisher.ts
+/services/social/youtubePublisher.ts
+/services/social/linkedinPublisher.ts
+/services/social/xPublisher.ts
+/services/social/snapchatPublisher.ts
+
+Each exposes:
+
+publishPost({
+  caption,
+  mediaUrl,
+  destinationUrl,
+  platform,
+  scheduledFor,
+  customerBusinessName
+})
+
+Return:
+{
+  success,
+  platform,
+  postId,
+  postUrl,
+  error
+}
+
+If credentials are missing:
+Return cleanly:
+{
+  success: false,
+  error: "API credentials not configured"
+}
+
+Do not crash.
+
+----------------------------------
+SOCIAL API SECRETS TO SUPPORT
+----------------------------------
+
+Prepare the code to use these Replit Secrets later.
+
+Meta/Facebook/Instagram:
+- META_APP_ID
+- META_APP_SECRET
+- META_PAGE_ID
+- META_PAGE_ACCESS_TOKEN
+- INSTAGRAM_BUSINESS_ACCOUNT_ID
+
+TikTok:
+- TIKTOK_CLIENT_KEY
+- TIKTOK_CLIENT_SECRET
+- TIKTOK_ACCESS_TOKEN
+- TIKTOK_REFRESH_TOKEN
+
+YouTube:
+- GOOGLE_CLIENT_ID
+- GOOGLE_CLIENT_SECRET
+- YOUTUBE_REFRESH_TOKEN
+- YOUTUBE_CHANNEL_ID
+
+LinkedIn:
+- LINKEDIN_CLIENT_ID
+- LINKEDIN_CLIENT_SECRET
+- LINKEDIN_ACCESS_TOKEN
+- LINKEDIN_ORGANIZATION_ID
+
+X/Twitter:
+- X_API_KEY
+- X_API_SECRET
+- X_ACCESS_TOKEN
+- X_ACCESS_TOKEN_SECRET
+- X_BEARER_TOKEN
+
+Snapchat:
+- SNAP_CLIENT_ID
+- SNAP_CLIENT_SECRET
+- SNAP_ACCESS_TOKEN
+- SNAP_REFRESH_TOKEN
+- SNAP_PROFILE_ID
+
+AI:
+- OPENAI_API_KEY or existing OpenAI key
+- IMAGE_GENERATION_API_KEY if separate
+- VIDEO_GENERATION_API_KEY if separate
+
+Storage:
+- AWS_ACCESS_KEY_ID
+- AWS_SECRET_ACCESS_KEY
+- AWS_REGION
+- S3_BUCKET_NAME
+
+----------------------------------
+MEDIA STORAGE
+----------------------------------
+
+Generated images/videos need public URLs for publishing APIs.
+
+Use existing S3 if configured.
+
+Create abstraction:
+storeMedia(fileOrUrl) → publicMediaUrl
+
+If S3 is not configured:
+- allow draft generation
+- show warning: “Public media storage not configured. Publishing media requires S3 or another public storage provider.”
+
+----------------------------------
+ANALYTICS DASHBOARD
+----------------------------------
+
+Route:
+/dashboard/analytics
+
+Track analytics for posts generated by customers and published on WorldDigital.ai socials.
+
+Show:
+- total published posts
+- impressions
+- reach
+- likes
+- comments
+- shares
+- saves
+- clicks
+- CTR
+- best platform
+- best content type
+- top-performing posts
+
+Filters:
+- date range
+- platform
+- content type
+- customer campaign
+
+Create route:
+GET /api/content/analytics
+
+Create analytics services:
+- metaAnalytics.ts
+- tiktokAnalytics.ts
+- youtubeAnalytics.ts
+- linkedinAnalytics.ts
+- xAnalytics.ts
+
+If API connected:
+Fetch real analytics.
+
+If missing:
+Show clean “analytics integration not connected yet.”
+
+Store snapshots in DB.
+
+----------------------------------
+DATABASE MODELS
+----------------------------------
+
+Create/update these models using existing DB style:
+
+BusinessProfile:
+- userId
+- businessName
+- websiteUrl
+- destinationUrl
+- category
+- description
+- targetAudience
+- location
+- mainOffer
+- brandTone
+- logoUrl
+- brandColors
+- socialLinks
+- phone
+- email
+- bookingUrl
+- googleMapsUrl
+- notes
+- createdAt
+- updatedAt
+
+UsageCredits:
+- userId
+- packageId
+- imagePostsLimit
+- imagePostsUsed
+- reelsLimit
+- reelsUsed
+- captionsLimit
+- captionsUsed
+- videoAdsLimit
+- videoAdsUsed
+- socialPostsLimit
+- socialPostsUsed
+- resetDate
+- createdAt
+- updatedAt
+
+GeneratedContent:
+- userId
+- businessProfileId
+- contentType
+- platforms
+- campaignGoal
+- promptInput
+- generatedCaption
+- shortCaption
+- longCaption
+- hashtags
+- cta
+- destinationUrl
+- imagePrompt
+- imageUrl
+- videoPrompt
+- videoUrl
+- reelScript
+- shotList
+- platformVersions
+- status: draft / approved / queued / published / failed
+- createdAt
+- updatedAt
+
+PublishingJob:
+- userId
+- businessProfileId
+- generatedContentId
+- platforms
+- caption
+- mediaUrls
+- destinationUrl
+- scheduledFor
+- status: draft / queued / publishing / published / failed
+- platformResults
+- publishedUrls
+- error
+- createdAt
+- updatedAt
+
+PostAnalytics:
+- userId
+- publishingJobId
+- platform
+- postId
+- postUrl
+- impressions
+- reach
+- likes
+- comments
+- shares
+- saves
+- clicks
+- ctr
+- updatedAt
+
+----------------------------------
+DASHBOARD UI QUALITY
+----------------------------------
+
+Make it premium, clean, Apple-level.
+
+Dashboard should include:
+- sidebar navigation
+- account card
+- business profile card
+- usage cards
+- content studio
+- library table/cards
+- publishing queue
+- analytics charts
+
+Mobile:
+- responsive
+- no horizontal scrolling
+- sticky action buttons only when useful
+- no overlap with chat bubble
+
+Design:
+- soft gradients
+- clean cards
+- subtle shadows
+- rounded corners
+- polished empty states
+- loading states
+- error states
+
+----------------------------------
+SECURITY
+----------------------------------
+
+- All dashboard pages require login.
+- Users only access their own data.
+- API keys never exposed to frontend.
+- Social tokens never exposed to frontend.
+- OpenAI key never exposed.
+- Stripe secrets never exposed.
+- Publishing endpoints protected.
+- Admin publishing should require admin role if available.
+
+----------------------------------
+ERROR HANDLING
+----------------------------------
+
+If AI API missing:
+Show clean message.
+
+If social API missing:
+Allow draft/manual export but disable direct publish.
+
+If user has no credits:
+Block generation/publishing and show upgrade CTA.
+
+If generation fails:
+Do not consume credits.
+
+If publishing fails:
+Mark failed, save error internally, allow retry.
+
+----------------------------------
+DO NOT BREAK EXISTING FEATURES
+----------------------------------
+
+Do not break:
+- login/signup
+- Stripe checkout
+- existing subscribe page
+- chatbot
+- homepage
+- existing package builder
+- existing dashboard routes
+
+Integrate cleanly.
+
+----------------------------------
+FINAL REPORT
+----------------------------------
+
+After implementation, report:
+
+1. Pages created
+2. Dashboard sections added
+3. Business profile fields added
+4. Credit system details
+5. AI generation routes created
+6. Publishing flow created
+7. Which social platforms are ready
+8. Which social APIs still need secrets
+9. Analytics system status
+10. Files changed
+11. How to test everything
+
+Be clear what works now and what is waiting for API keys.

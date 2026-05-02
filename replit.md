@@ -149,6 +149,65 @@ After rebuilding, restart the workflow. The `start.sh` script now runs the binar
 | POST | `/v1/career/apply` | Career application → SendGrid |
 | POST | `/v1/enterprise/contact` | Enterprise contact → SendGrid |
 
+### Dashboard API Endpoints (Express, auth-gated)
+
+| Method | Path | Description |
+|---|---|---|
+| GET | `/api/v1/dashboard/account` | Get full account details |
+| PUT | `/api/v1/dashboard/account` | Update name/phone |
+| GET | `/api/v1/dashboard/business` | Get business profile |
+| PUT | `/api/v1/dashboard/business` | Upsert business profile |
+| GET | `/api/v1/dashboard/usage` | Get monthly credit usage |
+| POST | `/api/v1/dashboard/content/generate` | Generate AI content (consumes caption credit) |
+| GET | `/api/v1/dashboard/content` | List content library (filter: status, platform) |
+| GET | `/api/v1/dashboard/content/:id` | Get single content item |
+| PUT | `/api/v1/dashboard/content/:id` | Update content (status, caption, etc.) |
+| DELETE | `/api/v1/dashboard/content/:id` | Delete content item |
+| GET | `/api/v1/dashboard/publishing` | List publishing jobs |
+| POST | `/api/v1/dashboard/publishing` | Create publishing job from approved content |
+| POST | `/api/v1/dashboard/publishing/:id/publish` | Trigger publish to social platforms |
+| POST | `/api/v1/dashboard/publishing/:id/cancel` | Cancel queued job |
+| GET | `/api/v1/dashboard/analytics` | Get analytics overview + platform status |
+
+### MongoDB Collections (new)
+
+| Collection | Purpose |
+|---|---|
+| `businessProfiles` | Business profile per user |
+| `usageCredits` | Monthly credit entitlements and usage counters |
+| `generatedContent` | All AI-generated content items |
+| `publishingJobs` | Publishing queue jobs |
+
+### Credit System (`artifacts/api-server/src/lib/credits.ts`)
+
+Monthly entitlement limits by package:
+- **Free/no subscription**: 3 captions, 2 image posts, 1 reel, 0 video ads, 1 social post
+- **Single platform plan**: 20 captions, 10 image posts, 5 reels, 2 video ads, 5 social posts
+- **Omnichannel (all)**: 50 captions, 25 image posts, 15 reels, 5 video ads, 15 social posts
+- Credits reset monthly; failed generations/publishes do not consume credits
+
+### Social Publisher Stubs (`artifacts/api-server/src/lib/socialPublishers.ts`)
+
+All platforms ready to connect — return clean errors when API keys missing:
+- **Meta (Facebook)**: Real API call implemented via Graph API
+- **Instagram**: Real API call implemented via Graph API
+- **LinkedIn**: Real API call implemented via LinkedIn UGC API
+- **TikTok**: Stub — awaiting TikTok Content Posting API integration
+- **X/Twitter**: Stub — awaiting Twitter API v2 integration
+- **YouTube Shorts**: Stub — awaiting YouTube Data API v3 integration
+- **Snapchat**: Stub — awaiting Snap Marketing API integration
+
+### Social API Secrets to Add
+
+| Platform | Secrets |
+|---|---|
+| Meta/Instagram | `META_APP_ID`, `META_APP_SECRET`, `META_PAGE_ID`, `META_PAGE_ACCESS_TOKEN`, `INSTAGRAM_BUSINESS_ACCOUNT_ID` |
+| TikTok | `TIKTOK_CLIENT_KEY`, `TIKTOK_CLIENT_SECRET`, `TIKTOK_ACCESS_TOKEN`, `TIKTOK_REFRESH_TOKEN` |
+| YouTube | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `YOUTUBE_REFRESH_TOKEN`, `YOUTUBE_CHANNEL_ID` |
+| LinkedIn | `LINKEDIN_CLIENT_ID`, `LINKEDIN_CLIENT_SECRET`, `LINKEDIN_ACCESS_TOKEN`, `LINKEDIN_ORGANIZATION_ID` |
+| X/Twitter | `X_API_KEY`, `X_API_SECRET`, `X_ACCESS_TOKEN`, `X_ACCESS_TOKEN_SECRET`, `X_BEARER_TOKEN` |
+| Snapchat | `SNAP_CLIENT_ID`, `SNAP_CLIENT_SECRET`, `SNAP_ACCESS_TOKEN`, `SNAP_REFRESH_TOKEN`, `SNAP_PROFILE_ID` |
+
 ---
 
 ## Security Notes
@@ -221,7 +280,15 @@ Brand tokens:
 | `/subscribe` | Pricing plans with Monthly/Yearly toggle |
 | `/login` | Login form |
 | `/signup` | Registration form |
-| `/dashboard` | Subscription status + billing portal (auth-gated) |
+| `/dashboard` | Overview: stats, quick actions, usage summary, platform status (auth-gated) |
+| `/dashboard/account` | Account settings: name, phone, subscription status (auth-gated) |
+| `/dashboard/business` | Business profile form: all fields for AI content generation (auth-gated) |
+| `/dashboard/billing` | Subscription status, Stripe portal link, plan options (auth-gated) |
+| `/dashboard/usage` | Monthly credit usage bars: captions, images, reels, video ads, posts (auth-gated) |
+| `/dashboard/content-studio` | AI Content Studio: generate captions, scripts, image prompts by platform (auth-gated) |
+| `/dashboard/content-library` | Browse, filter, approve, queue, and delete generated content (auth-gated) |
+| `/dashboard/publishing` | Publishing queue: publish/cancel/retry jobs to WorldDigital.ai socials (auth-gated) |
+| `/dashboard/analytics` | Content analytics: overview stats, platform breakdown, platform connection status (auth-gated) |
 | `/generate` | 4-step AI ad creation wizard (auth-gated) |
 | `/career` | Job listings + application form |
 | `/blog` | Blog index |

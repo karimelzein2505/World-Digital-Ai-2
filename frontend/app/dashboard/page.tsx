@@ -3,227 +3,194 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useAuth } from "@/context/AuthContext";
-import { api, type AdHistoryItem } from "@/lib/api";
+import { apiFetch } from "@/lib/api";
 
-export default function DashboardPage() {
-  const { user, loading, logout, refresh } = useAuth();
-  const [history, setHistory] = useState<AdHistoryItem[]>([]);
-  const [historyLoading, setHistoryLoading] = useState(false);
+interface AnalyticsData {
+  overview: { totalContent: number; published: number; drafts: number; approved: number; queued: number };
+  platformCounts: Record<string, number>;
+  aiAvailable: boolean;
+  socialPlatformsConfigured: Record<string, boolean>;
+}
+
+interface BusinessProfile { businessName: string; destinationUrl: string; category: string; }
+interface UsageCredits { captionsLimit: number; captionsUsed: number; socialPostsLimit: number; socialPostsUsed: number; packageId: string; }
+
+const QUICK_LINKS = [
+  { href: "/dashboard/content-studio", label: "Generate Content", icon: "M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z", grad: "linear-gradient(135deg,#4285C7,#C13A2A)" },
+  { href: "/dashboard/content-library", label: "Content Library", icon: "M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10", grad: "linear-gradient(135deg,#7C3AED,#4285C7)" },
+  { href: "/dashboard/publishing", label: "Publishing Queue", icon: "M12 19l9 2-9-18-9 18 9-2zm0 0v-8", grad: "linear-gradient(135deg,#059669,#4285C7)" },
+  { href: "/dashboard/business", label: "Business Profile", icon: "M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4", grad: "linear-gradient(135deg,#D97706,#C13A2A)" },
+];
+
+export default function DashboardOverviewPage() {
+  const { user } = useAuth();
+  const [analytics, setAnalytics] = useState<AnalyticsData | null>(null);
+  const [profile, setProfile] = useState<BusinessProfile | null>(null);
+  const [credits, setCredits] = useState<UsageCredits | null>(null);
   const [portalLoading, setPortalLoading] = useState(false);
-  const [portalError, setPortalError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!loading && !user) {
-      window.location.href = "/login";
-    }
-  }, [user, loading]);
+    apiFetch<AnalyticsData>("/v1/dashboard/analytics").then(r => { if (r.ok) setAnalytics(r.data); });
+    apiFetch<BusinessProfile | null>("/v1/dashboard/business").then(r => { if (r.ok && r.data) setProfile(r.data); });
+    apiFetch<UsageCredits>("/v1/dashboard/usage").then(r => { if (r.ok) setCredits(r.data); });
+  }, []);
 
-  useEffect(() => {
-    if (user) {
-      setHistoryLoading(true);
-      api.ads.history().then((res) => {
-        if (res.ok) setHistory(res.data.items);
-        setHistoryLoading(false);
-      });
-    }
-  }, [user]);
-
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    if (params.get("subscription") === "success") {
-      refresh();
-    }
-  }, [refresh]);
-
-  const openBillingPortal = async () => {
+  const openBilling = async () => {
     setPortalLoading(true);
-    setPortalError(null);
-    const res = await api.stripe.portal();
-    if (res.ok && res.data.url) {
-      window.location.href = res.data.url;
-    } else {
-      setPortalError(res.error || "Could not open billing portal. Please try again.");
-      setPortalLoading(false);
-    }
+    const res = await apiFetch<{ url: string }>("/v1/stripe/portal", { method: "POST" });
+    if (res.ok && res.data.url) window.location.href = res.data.url;
+    else setPortalLoading(false);
   };
 
-  if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center" style={{ background: "#E8F4FD" }}>
-        <div className="text-center">
-          <svg className="w-8 h-8 animate-spin mx-auto mb-3" style={{ color: "#C13A2A" }} fill="none" viewBox="0 0 24 24" aria-hidden="true">
-            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-          </svg>
-          <p className="text-gray-500 text-sm">Loading...</p>
-        </div>
-      </div>
-    );
-  }
-
-  if (!user) return null;
-
-  const isSubscribed = user.subscriptionStatus === "active";
+  const captionPct = credits ? Math.round((credits.captionsUsed / Math.max(credits.captionsLimit, 1)) * 100) : 0;
+  const postPct = credits ? Math.round((credits.socialPostsUsed / Math.max(credits.socialPostsLimit, 1)) * 100) : 0;
 
   return (
-    <div className="min-h-screen pt-20 pb-16 px-6" style={{ background: "#E8F4FD" }}>
-      <div className="max-w-lg mx-auto">
-        {/* Header */}
-        <div className="mb-8">
-          <div className="eyebrow-line mb-3">Dashboard</div>
-          <h1 className="text-3xl font-black text-gray-900 mb-1">
-            Welcome back, {user.name.split(" ")[0]}!
+    <div className="max-w-5xl mx-auto space-y-6">
+      {/* Header */}
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-black" style={{ color: "#111827" }}>
+            Welcome back, {user?.name.split(" ")[0]}!
           </h1>
-          <p className="text-gray-500 text-sm">{user.email}</p>
+          <p className="text-sm mt-1" style={{ color: "#6B7280" }}>
+            {profile ? `Managing: ${profile.businessName}` : "Set up your business profile to get started"}
+          </p>
         </div>
+        <span className="shrink-0 text-xs font-bold px-3 py-1.5 rounded-full" style={{
+          background: user?.subscriptionStatus === "active" ? "rgba(22,163,74,0.1)" : "rgba(193,58,42,0.08)",
+          color: user?.subscriptionStatus === "active" ? "#16a34a" : "#C13A2A",
+        }}>
+          {user?.subscriptionStatus === "active" ? "● Active" : "● No Subscription"}
+        </span>
+      </div>
 
-        {/* Subscription Status */}
-        <div
-          className="rounded-2xl p-5 mb-6"
-          style={{ background: "white", border: "1px solid rgba(0,0,0,0.06)" }}
-        >
-          <div className="flex items-center justify-between mb-3">
-            <h2 className="font-bold text-gray-900">Subscription Status</h2>
-            <span
-              className="text-xs font-bold px-3 py-1 rounded-full"
-              style={{
-                background: isSubscribed ? "rgba(34,197,94,0.12)" : "rgba(193,58,42,0.08)",
-                color: isSubscribed ? "#16a34a" : "#C13A2A",
-              }}
-            >
-              {isSubscribed ? "Active" : user.subscriptionStatus === "paused" ? "Paused" : "No Subscription"}
-            </span>
+      {/* Setup prompts */}
+      {!profile && (
+        <div className="rounded-2xl p-5 flex items-center gap-4" style={{ background: "white", border: "2px dashed rgba(193,58,42,0.25)" }}>
+          <span className="text-2xl shrink-0">📋</span>
+          <div className="flex-1">
+            <p className="text-sm font-bold" style={{ color: "#111827" }}>Complete your business profile</p>
+            <p className="text-xs" style={{ color: "#6B7280" }}>Required before generating AI content</p>
           </div>
-
-          {isSubscribed ? (
-            <div className="space-y-3">
-              <p className="text-sm text-gray-600">Your subscription is active. You can generate AI ad campaigns now.</p>
-              <div className="flex gap-2">
-                <Link
-                  href="/generate"
-                  className="flex-1 py-2.5 rounded-xl text-sm font-bold text-white text-center"
-                  style={{ background: "linear-gradient(to right, #4285C7, #C13A2A)" }}
-                >
-                  Generate New Ads
-                </Link>
-                <button
-                  onClick={openBillingPortal}
-                  disabled={portalLoading}
-                  className="px-4 py-2.5 rounded-xl text-sm font-semibold border text-gray-700 hover:bg-gray-50 disabled:opacity-60"
-                  style={{ border: "1px solid rgba(0,0,0,0.12)" }}
-                >
-                  {portalLoading ? "Opening…" : "Manage Billing"}
-                </button>
-              </div>
-              {portalError && (
-                <p className="text-xs text-red-600 rounded-lg px-3 py-2 border border-red-100 bg-red-50">{portalError}</p>
-              )}
-            </div>
-          ) : (
-            <div className="space-y-3">
-              <p className="text-sm text-gray-600">Subscribe to unlock AI-powered ad generation across Google, Meta, and Snapchat.</p>
-              <Link
-                href="/subscribe"
-                className="block py-2.5 rounded-xl text-sm font-bold text-white text-center"
-                style={{ background: "linear-gradient(to right, #4285C7, #C13A2A)" }}
-              >
-                Choose a Plan
-              </Link>
-            </div>
-          )}
-        </div>
-
-        {/* Quick Actions */}
-        <div className="grid grid-cols-2 gap-4 mb-6">
-          <Link
-            href="/generate"
-            className="rounded-2xl p-4 flex flex-col gap-2 transition-all hover:shadow-md"
-            style={{ background: "white", border: "1px solid rgba(0,0,0,0.06)" }}
-          >
-            <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ background: "linear-gradient(135deg, #4285C7, #C13A2A)" }}>
-              <svg className="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
-              </svg>
-            </div>
-            <p className="text-sm font-bold text-gray-900">Generate Ads</p>
-            <p className="text-xs text-gray-500">Create AI-powered campaigns</p>
-          </Link>
-
-          <Link
-            href="/subscribe"
-            className="rounded-2xl p-4 flex flex-col gap-2 transition-all hover:shadow-md"
-            style={{ background: "white", border: "1px solid rgba(0,0,0,0.06)" }}
-          >
-            <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ background: "linear-gradient(135deg, #4285C7, #C13A2A)" }}>
-              <svg className="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
-              </svg>
-            </div>
-            <p className="text-sm font-bold text-gray-900">Billing</p>
-            <p className="text-xs text-gray-500">Manage your subscription</p>
+          <Link href="/dashboard/business" className="shrink-0 px-4 py-2 rounded-xl text-xs font-bold text-white" style={{ background: "linear-gradient(to right,#4285C7,#C13A2A)" }}>
+            Set Up →
           </Link>
         </div>
+      )}
 
-        {/* Ad History */}
-        <div className="rounded-2xl p-5" style={{ background: "white", border: "1px solid rgba(0,0,0,0.06)" }}>
-          <h2 className="font-bold text-gray-900 mb-4">Recent Campaigns</h2>
+      {user?.subscriptionStatus !== "active" && (
+        <div className="rounded-2xl p-5 flex items-center gap-4" style={{ background: "white", border: "2px dashed rgba(66,133,199,0.3)" }}>
+          <span className="text-2xl shrink-0">⚡</span>
+          <div className="flex-1">
+            <p className="text-sm font-bold" style={{ color: "#111827" }}>Activate your subscription</p>
+            <p className="text-xs" style={{ color: "#6B7280" }}>Subscribe to unlock full content generation and publishing</p>
+          </div>
+          <Link href="/subscribe" className="shrink-0 px-4 py-2 rounded-xl text-xs font-bold text-white" style={{ background: "linear-gradient(to right,#4285C7,#C13A2A)" }}>
+            Choose Plan →
+          </Link>
+        </div>
+      )}
 
-          {historyLoading ? (
-            <div className="text-center py-6">
-              <svg className="w-6 h-6 animate-spin mx-auto" style={{ color: "#C13A2A" }} fill="none" viewBox="0 0 24 24" aria-hidden="true">
-                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-              </svg>
+      {/* Stats */}
+      {analytics && (
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+          {[
+            { label: "Total Content", value: analytics.overview.totalContent, color: "#4285C7" },
+            { label: "Published", value: analytics.overview.published, color: "#16A34A" },
+            { label: "Approved", value: analytics.overview.approved, color: "#D97706" },
+            { label: "In Queue", value: analytics.overview.queued, color: "#7C3AED" },
+          ].map(({ label, value, color }) => (
+            <div key={label} className="rounded-2xl p-4" style={{ background: "white", border: "1px solid rgba(0,0,0,0.07)" }}>
+              <p className="text-3xl font-black" style={{ color }}>{value}</p>
+              <p className="text-xs font-medium mt-0.5" style={{ color: "#6B7280" }}>{label}</p>
             </div>
-          ) : history.length === 0 ? (
-            <div className="text-center py-8">
-              <div className="w-12 h-12 rounded-2xl mx-auto mb-3 flex items-center justify-center" style={{ background: "#F5F5F5" }}>
-                <svg className="w-6 h-6 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5} aria-hidden="true">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+          ))}
+        </div>
+      )}
+
+      {/* Quick actions */}
+      <div>
+        <p className="text-xs font-black mb-3" style={{ color: "#9CA3AF" }}>QUICK ACTIONS</p>
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+          {QUICK_LINKS.map(({ href, label, icon, grad }) => (
+            <Link key={href} href={href} className="rounded-2xl p-4 flex flex-col gap-2.5 transition-all hover:shadow-md hover:-translate-y-0.5" style={{ background: "white", border: "1px solid rgba(0,0,0,0.07)" }}>
+              <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ background: grad }}>
+                <svg className="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d={icon} />
                 </svg>
               </div>
-              <p className="text-gray-500 text-sm">No campaigns yet.</p>
-              <p className="text-gray-400 text-xs mt-1">Generate your first AI ad campaign to get started.</p>
+              <p className="text-sm font-bold" style={{ color: "#111827" }}>{label}</p>
+            </Link>
+          ))}
+        </div>
+      </div>
+
+      <div className="grid sm:grid-cols-2 gap-6">
+        {/* Usage */}
+        {credits && (
+          <div className="rounded-2xl p-5" style={{ background: "white", border: "1px solid rgba(0,0,0,0.07)" }}>
+            <div className="flex items-center justify-between mb-4">
+              <p className="text-sm font-black" style={{ color: "#111827" }}>This Month's Usage</p>
+              <Link href="/dashboard/usage" className="text-xs font-semibold" style={{ color: "#4285C7" }}>Details →</Link>
             </div>
-          ) : (
-            <div className="space-y-3">
-              {history.map((item) => (
-                <div
-                  key={item.id}
-                  className="flex items-center justify-between p-3 rounded-xl"
-                  style={{ background: "#F8FBFE" }}
-                >
-                  <div>
-                    <p className="text-sm font-semibold text-gray-900">{item.businessName}</p>
-                    <p className="text-xs text-gray-500">
-                      {item.category} · {item.subcategory}
-                    </p>
-                  </div>
-                  <span
-                    className="text-xs px-2 py-1 rounded-full font-medium"
-                    style={{
-                      background: item.status === "confirmed" ? "rgba(34,197,94,0.12)" : "rgba(66,133,199,0.12)",
-                      color: item.status === "confirmed" ? "#16a34a" : "#4285C7",
-                    }}
-                  >
-                    {item.status}
+            {[
+              { label: "Captions generated", pct: captionPct, used: credits.captionsUsed, limit: credits.captionsLimit, warn: "#C13A2A", ok: "#4285C7" },
+              { label: "Posts published", pct: postPct, used: credits.socialPostsUsed, limit: credits.socialPostsLimit, warn: "#C13A2A", ok: "#16A34A" },
+            ].map(({ label, pct, used, limit, warn, ok }) => (
+              <div key={label} className="mb-3">
+                <div className="flex justify-between text-xs mb-1">
+                  <span style={{ color: "#374151" }}>{label}</span>
+                  <span className="font-bold" style={{ color: pct >= 80 ? warn : "#111827" }}>{used} / {limit}</span>
+                </div>
+                <div className="h-2 rounded-full overflow-hidden" style={{ background: "rgba(0,0,0,0.06)" }}>
+                  <div className="h-full rounded-full" style={{ width: `${Math.min(pct, 100)}%`, background: pct >= 80 ? warn : ok, transition: "width 0.5s ease" }} />
+                </div>
+              </div>
+            ))}
+            {(captionPct >= 80 || postPct >= 80) && (
+              <p className="text-[11px] mt-2" style={{ color: "#C13A2A" }}>⚠ Approaching limit — <Link href="/subscribe" className="underline">upgrade plan</Link></p>
+            )}
+          </div>
+        )}
+
+        {/* Platform status */}
+        {analytics && (
+          <div className="rounded-2xl p-5" style={{ background: "white", border: "1px solid rgba(0,0,0,0.07)" }}>
+            <div className="flex items-center justify-between mb-4">
+              <p className="text-sm font-black" style={{ color: "#111827" }}>Platform Status</p>
+              <Link href="/dashboard/analytics" className="text-xs font-semibold" style={{ color: "#4285C7" }}>Analytics →</Link>
+            </div>
+            <div className="space-y-2">
+              {Object.entries(analytics.socialPlatformsConfigured).map(([platform, on]) => (
+                <div key={platform} className="flex items-center justify-between py-0.5">
+                  <span className="text-xs capitalize" style={{ color: "#374151" }}>{platform.replace("_", " ")}</span>
+                  <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full" style={{
+                    background: on ? "rgba(22,163,74,0.1)" : "rgba(0,0,0,0.05)",
+                    color: on ? "#16A34A" : "#9CA3AF",
+                  }}>
+                    {on ? "● Connected" : "○ Pending"}
                   </span>
                 </div>
               ))}
             </div>
-          )}
-        </div>
-
-        {/* Sign Out */}
-        <div className="text-center mt-8">
-          <button
-            onClick={logout}
-            className="text-sm text-gray-400 hover:text-gray-600 transition-colors underline"
-          >
-            Sign out
-          </button>
-        </div>
+          </div>
+        )}
       </div>
+
+      {/* Publishing disclosure */}
+      {profile && (
+        <div className="rounded-xl px-4 py-3 text-xs" style={{ background: "rgba(66,133,199,0.06)", border: "1px solid rgba(66,133,199,0.15)", color: "#1E40AF" }}>
+          <strong>Publishing model:</strong> Content posts from <strong>WorldDigital.ai's</strong> social accounts, promoting <strong>{profile.businessName}</strong>. All CTA links go to <strong>{profile.destinationUrl}</strong>.
+        </div>
+      )}
+
+      {/* Billing shortcut */}
+      {user?.subscriptionStatus === "active" && (
+        <button onClick={openBilling} disabled={portalLoading} className="text-xs underline" style={{ color: "#9CA3AF" }}>
+          {portalLoading ? "Opening…" : "Manage billing & subscription"}
+        </button>
+      )}
     </div>
   );
 }
