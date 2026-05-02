@@ -1,32 +1,33 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 
 const perks = [
   {
     title: "Reward & Recognition",
     description: "Celebrate outstanding contributions with programs that value and reward hard work.",
-    icon: "🏆",
+    icon: "/icons/career-award.png",
   },
   {
     title: "Flexible Remote Work",
     description: "Work from anywhere with flexible remote options for better work-life balance.",
-    icon: "🏠",
+    icon: "/icons/career-remote.png",
   },
   {
     title: "Competitive Compensation",
     description: "We offer attractive, industry-aligned salaries to attract and retain top talent.",
-    icon: "💰",
+    icon: "/icons/career-salary.png",
   },
   {
     title: "Adaptable Work Hours",
     description: "Enjoy job flexibility with work hours tailored to increase productivity and satisfaction.",
-    icon: "⏰",
+    icon: "/icons/career-flexible.png",
   },
   {
     title: "Learning & Growth",
     description: "Advance your career with access to professional development and skill-building opportunities.",
-    icon: "📈",
+    icon: "/icons/career-award.png",
   },
 ];
 
@@ -106,7 +107,9 @@ export default function CareerPage() {
           <div className="grid sm:grid-cols-3 gap-5 mb-5">
             {perks.slice(0, 3).map(({ title, description, icon }) => (
               <div key={title} className="feature-card text-left">
-                <span className="text-3xl block mb-4">{icon}</span>
+                <div className="mb-4 w-10 h-10 relative">
+                  <Image src={icon} alt={title} fill sizes="40px" className="object-contain" />
+                </div>
                 <h3 className="font-bold text-sm mb-2" style={{ color: "#111827" }}>{title}</h3>
                 <p className="text-sm leading-relaxed" style={{ color: "#6B7280" }}>{description}</p>
               </div>
@@ -115,7 +118,9 @@ export default function CareerPage() {
           <div className="grid sm:grid-cols-2 gap-5">
             {perks.slice(3).map(({ title, description, icon }) => (
               <div key={title} className="feature-card text-left">
-                <span className="text-3xl block mb-4">{icon}</span>
+                <div className="mb-4 w-10 h-10 relative">
+                  <Image src={icon} alt={title} fill sizes="40px" className="object-contain" />
+                </div>
                 <h3 className="font-bold text-sm mb-2" style={{ color: "#111827" }}>{title}</h3>
                 <p className="text-sm leading-relaxed" style={{ color: "#6B7280" }}>{description}</p>
               </div>
