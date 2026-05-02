@@ -39,8 +39,11 @@ const FLOATING_ICONS: FloatingIcon[] = [
   { imgSrc: "/icons/youtube.png",        size: 54, top: "56%",    right: "4%",  rotate: 5,   opacity: 0.70, blur: 1,   animClass: "float-1", hideBelow: "md" },
   { imgSrc: "/icons/instagram.jpeg",     size: 48, top: "9%",     left: "42%",  rotate: -14, opacity: 0.60, blur: 2,   animClass: "float-6", hideBelow: "md" },
 
-  // TikTok — mid-depth sm+ and background lg+ ─────────────────────────────
+  // TikTok — mid-depth sm+ ────────────────────────────────────────────────
   { imgSrc: "/icons/tiktok.jpeg", size: 52, bottom: "42%", left: "5%",   rotate: 6,   opacity: 0.72, blur: 1.5, animClass: "float-2", hideBelow: "sm" },
+
+  // X — mid-depth sm+ ──────────────────────────────────────────────────────
+  { imgSrc: "/icons/x.png", size: 48, top: "68%", left: "7%", rotate: -7, opacity: 0.70, blur: 1.5, animClass: "float-4", hideBelow: "sm" },
 
   // ── Background (deep blur, low opacity) — lg+ ───────────────────────────
   { platform: "meta",      size: 80, top: "8%",     left: "30%",  rotate: 15,  opacity: 0.35, blur: 4,   animClass: "float-6", hideBelow: "lg" },
@@ -51,7 +54,8 @@ const FLOATING_ICONS: FloatingIcon[] = [
   { imgSrc: "/icons/linkedin.png",       size: 74, bottom: "32%", left: "27%",  rotate: -9,  opacity: 0.30, blur: 4.5, animClass: "float-5", hideBelow: "lg" },
   { imgSrc: "/icons/youtube.png",        size: 68, top: "60%",    right: "24%", rotate: 11,  opacity: 0.30, blur: 4,   animClass: "float-3", hideBelow: "lg" },
   { imgSrc: "/icons/youtube-shorts.png", size: 64, top: "22%",    left: "18%",  rotate: -6,  opacity: 0.30, blur: 5,   animClass: "float-1", hideBelow: "lg" },
-  { imgSrc: "/icons/tiktok.jpeg",        size: 70, top: "74%",    right: "30%", rotate: 8,   opacity: 0.28, blur: 4.5, animClass: "float-6", hideBelow: "lg" },
+  { imgSrc: "/icons/tiktok.jpeg", size: 70, top: "74%",    right: "30%", rotate: 8,   opacity: 0.28, blur: 4.5, animClass: "float-6", hideBelow: "lg" },
+  { imgSrc: "/icons/x.png",       size: 66, top: "48%",    left: "28%",  rotate: -10, opacity: 0.25, blur: 5,   animClass: "float-3", hideBelow: "lg" },
 ];
 
 const platformChips: Array<{ platform: Platform; label: string; descriptor: string }> = [

@@ -18,15 +18,32 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   };
 }
 
+const CONTAIN_ICONS = new Set(["/icons/meta.png", "/icons/google.webp"]);
+
 function ModuleIcon({ m }: { m: ReturnType<typeof getModule> }) {
   if (!m) return null;
   if (m.iconType === "img" && m.iconSrc) {
-    return <Image src={m.iconSrc} alt={m.title} width={56} height={56} className="object-contain" />;
+    const contain = CONTAIN_ICONS.has(m.iconSrc);
+    return (
+      <div
+        className="w-14 h-14 rounded-2xl overflow-hidden shrink-0 flex items-center justify-center"
+        style={{ minWidth: 56, background: contain ? "white" : undefined }}
+      >
+        <Image
+          src={m.iconSrc}
+          alt={m.title}
+          width={56}
+          height={56}
+          className={contain ? "w-[72%] h-[72%] object-contain" : "w-full h-full object-cover"}
+          style={{ display: "block" }}
+        />
+      </div>
+    );
   }
   return (
     <div
-      className="w-14 h-14 rounded-2xl flex items-center justify-center font-black text-xl"
-      style={{ background: m.badgeBg ?? "#333", color: m.badgeTextColor ?? "#fff" }}
+      className="w-14 h-14 rounded-2xl flex items-center justify-center font-black text-xl shrink-0"
+      style={{ background: m.badgeBg ?? "#333", color: m.badgeTextColor ?? "#fff", minWidth: 56 }}
     >
       {m.badgeLabel}
     </div>

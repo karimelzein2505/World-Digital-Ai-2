@@ -1,6 +1,6 @@
 import Image from "next/image";
 
-export type Platform = "facebook" | "instagram" | "snapchat" | "meta" | "google" | "tiktok";
+export type Platform = "facebook" | "instagram" | "snapchat" | "meta" | "google" | "tiktok" | "x";
 
 type Config = {
   src: string;
@@ -12,7 +12,7 @@ type Config = {
 const PLATFORM_CONFIG: Record<Platform, Config> = {
   facebook: {
     src: "/icons/facebook.jpeg",
-    imgClass: "w-full h-full object-cover scale-[1.05]",
+    imgClass: "w-full h-full object-cover scale-[1.1]",
     wrapClass: "overflow-hidden",
   },
   instagram: {
@@ -28,9 +28,9 @@ const PLATFORM_CONFIG: Record<Platform, Config> = {
   },
   meta: {
     src: "/icons/meta.png",
-    imgClass: "w-full h-full object-contain",
-    wrapClass: "",
-    wrapStyle: { background: "white", padding: "8px" },
+    imgClass: "w-[70%] h-[70%] object-contain",
+    wrapClass: "flex items-center justify-center",
+    wrapStyle: { background: "white" },
   },
   google: {
     src: "/icons/google.webp",
@@ -39,6 +39,11 @@ const PLATFORM_CONFIG: Record<Platform, Config> = {
   },
   tiktok: {
     src: "/icons/tiktok.jpeg",
+    imgClass: "w-full h-full object-cover scale-[1.1]",
+    wrapClass: "overflow-hidden",
+  },
+  x: {
+    src: "/icons/x.png",
     imgClass: "w-full h-full object-cover scale-[1.05]",
     wrapClass: "overflow-hidden",
   },

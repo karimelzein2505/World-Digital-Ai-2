@@ -11,16 +11,31 @@ export const metadata: Metadata = {
 const AD_MODULES = MODULES.filter((m) => m.category === "Ad Management");
 const AI_MODULES = MODULES.filter((m) => m.category === "AI Tools");
 
+const CONTAIN_ICONS = new Set(["/icons/meta.png", "/icons/google.webp"]);
+
 function ModuleIcon({ m }: { m: (typeof MODULES)[number] }) {
   if (m.iconType === "img" && m.iconSrc) {
+    const contain = CONTAIN_ICONS.has(m.iconSrc);
     return (
-      <Image src={m.iconSrc} alt={m.title} width={44} height={44} className="object-contain" />
+      <div
+        className="w-11 h-11 rounded-xl overflow-hidden shrink-0 flex items-center justify-center"
+        style={{ minWidth: 44, background: contain ? "white" : undefined }}
+      >
+        <Image
+          src={m.iconSrc}
+          alt={m.title}
+          width={44}
+          height={44}
+          className={contain ? "w-[72%] h-[72%] object-contain" : "w-full h-full object-cover"}
+          style={{ display: "block" }}
+        />
+      </div>
     );
   }
   return (
     <div
-      className="w-11 h-11 rounded-xl flex items-center justify-center font-black text-base"
-      style={{ background: m.badgeBg ?? "#333", color: m.badgeTextColor ?? "#fff" }}
+      className="w-11 h-11 rounded-xl flex items-center justify-center font-black text-base shrink-0"
+      style={{ background: m.badgeBg ?? "#333", color: m.badgeTextColor ?? "#fff", minWidth: 44 }}
     >
       {m.badgeLabel}
     </div>
