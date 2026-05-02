@@ -34,11 +34,6 @@ const differentiators = [
   },
 ];
 
-const perks = [
-  { img: "/icons/career-award.png",    title: "Reward & Recognition",     desc: "Celebrate outstanding contributions with programs that value and reward hard work." },
-  { img: "/icons/career-flexible.png", title: "Flexible Remote Work",     desc: "Work from anywhere with flexible remote options for better work-life balance." },
-  { img: "/icons/career-salary.png",   title: "Competitive Compensation", desc: "We offer attractive, industry-aligned salaries to attract and retain top talent." },
-];
 
 export default function AboutPage() {
   return (
@@ -191,32 +186,6 @@ export default function AboutPage() {
                   </svg>
                 </div>
                 <h3 className="font-bold mb-2 text-sm" style={{ color: "#111827" }}>{title}</h3>
-                <p className="text-sm leading-relaxed" style={{ color: "#6B7280" }}>{desc}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ── OUR TEAM PERKS ──────────────────────────────────────────────────── */}
-      <section className="py-20 px-6">
-        <div className="max-w-4xl mx-auto">
-          <div className="text-center mb-12">
-            <p className="text-sm font-semibold mb-3" style={{ color: "#C13A2A" }}>Our Culture</p>
-            <h2
-              className="font-black"
-              style={{ fontSize: "clamp(1.75rem, 3.5vw, 2.5rem)", color: "#111827" }}
-            >
-              Built on Great People
-            </h2>
-          </div>
-          <div className="grid sm:grid-cols-3 gap-5">
-            {perks.map(({ img, title, desc }) => (
-              <div key={title} className="card text-center">
-                <div className="w-16 h-16 mx-auto mb-4">
-                  <Image src={img} alt={title} width={64} height={64} className="w-full h-full object-contain" />
-                </div>
-                <h3 className="font-bold mb-2" style={{ color: "#111827" }}>{title}</h3>
                 <p className="text-sm leading-relaxed" style={{ color: "#6B7280" }}>{desc}</p>
               </div>
             ))}
