@@ -1,10 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
-import { Navbar } from "@/components/Navbar";
-import { Footer } from "@/components/Footer";
 import { AuthProvider } from "@/context/AuthContext";
-import ChatWidget from "@/components/ChatWidget";
+import { ClientShell } from "@/components/ClientShell";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -59,10 +57,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" suppressHydrationWarning className={inter.variable} data-scroll-behavior="smooth">
       <body className={inter.className}>
         <AuthProvider>
-          <Navbar />
-          <main>{children}</main>
-          <Footer />
-          <ChatWidget />
+          <ClientShell>{children}</ClientShell>
         </AuthProvider>
       </body>
     </html>

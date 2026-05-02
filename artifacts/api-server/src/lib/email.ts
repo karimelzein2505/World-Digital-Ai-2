@@ -63,9 +63,59 @@ export async function sendWelcomeEmail(email: string, name: string): Promise<voi
 }
 
 export async function sendForgotPasswordEmail(email: string, resetUrl: string): Promise<void> {
-  const tid = templates.forgotPassword();
-  if (!tid) return;
-  await sendTemplateEmail({ to: email, templateId: tid, dynamicTemplateData: { resetUrl } });
+  const apiKey = process.env["SENDGRID_API_KEY"];
+  if (!apiKey) {
+    logger.warn("SendGrid not configured — skipping forgot-password email");
+    return;
+  }
+
+  const from = getSender();
+  const htmlBody = `
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
+<body style="margin:0;padding:0;background:#f3f4f6;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">
+  <table width="100%" cellpadding="0" cellspacing="0" style="background:#f3f4f6;padding:40px 16px">
+    <tr><td align="center">
+      <table width="560" cellpadding="0" cellspacing="0" style="background:#ffffff;border-radius:16px;overflow:hidden;max-width:560px;width:100%">
+        <tr><td style="background:linear-gradient(to right,#4285C7,#C13A2A);height:4px"></td></tr>
+        <tr><td style="padding:40px 40px 32px;text-align:center">
+          <div style="display:inline-block;background:#f9fafb;border-radius:12px;padding:12px;margin-bottom:20px">
+            <span style="font-size:24px;font-weight:900;color:#111827">W</span><span style="font-size:24px;font-weight:900;color:#C13A2A">A</span>
+          </div>
+          <h1 style="margin:0 0 8px;font-size:22px;font-weight:800;color:#111827">Reset your password</h1>
+          <p style="margin:0;font-size:15px;color:#6B7280">We received a request to reset the password for your WorldDigital.ai account.</p>
+        </td></tr>
+        <tr><td style="padding:0 40px 32px;text-align:center">
+          <p style="font-size:14px;color:#374151;margin:0 0 24px">Click the button below to set a new password. This link expires in <strong>1 hour</strong>.</p>
+          <a href="${resetUrl}" style="display:inline-block;background:linear-gradient(to right,#4285C7,#C13A2A);color:#ffffff;text-decoration:none;font-size:15px;font-weight:700;padding:14px 32px;border-radius:12px">Reset My Password</a>
+          <p style="margin:24px 0 0;font-size:12px;color:#9CA3AF">Or copy and paste this link into your browser:</p>
+          <p style="margin:6px 0 0;font-size:11px;color:#6B7280;word-break:break-all">${resetUrl}</p>
+        </td></tr>
+        <tr><td style="padding:24px 40px;border-top:1px solid #F3F4F6;text-align:center">
+          <p style="margin:0;font-size:12px;color:#9CA3AF">If you didn't request this, you can safely ignore this email — your password won't change.</p>
+          <p style="margin:8px 0 0;font-size:12px;color:#9CA3AF">© ${new Date().getFullYear()} WorldDigital.ai</p>
+        </td></tr>
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>`;
+
+  const textBody = `Reset your WorldDigital.ai password\n\nClick the link below to set a new password (expires in 1 hour):\n\n${resetUrl}\n\nIf you didn't request this, ignore this email.`;
+
+  try {
+    await sgMail.send({
+      to: email,
+      from: { email: from.email, name: from.name },
+      subject: "Reset your WorldDigital.ai password",
+      html: htmlBody,
+      text: textBody,
+    });
+    logger.info({ to: email }, "Forgot-password email sent (direct HTML)");
+  } catch (err: unknown) {
+    logger.error({ err, to: email }, "SendGrid forgot-password send failed");
+  }
 }
 
 export async function sendSubscriptionCreatedEmail(email: string, plan: string): Promise<void> {
