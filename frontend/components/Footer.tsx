@@ -151,7 +151,7 @@ export function Footer() {
               className="inline-block px-5 py-2.5 rounded-full text-sm font-bold text-white transition-all hover:opacity-90"
               style={{ background: "#C93434" }}
             >
-              Start Free
+              View Plans
             </Link>
           </div>
         </div>

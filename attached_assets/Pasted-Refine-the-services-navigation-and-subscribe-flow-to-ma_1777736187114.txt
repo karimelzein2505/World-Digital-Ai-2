@@ -1,0 +1,180 @@
+Refine the /services, navigation, and /subscribe flow to match a premium paid product (no “free” positioning at all).
+
+CRITICAL POSITIONING CHANGE:
+This is NOT a freemium product.
+Remove ALL references to:
+- “Start Free”
+- “Free”
+- “Free trial” (unless explicitly reintroduced later)
+
+We are a premium paid AI marketing platform.
+
+--------------------------------
+1. REMOVE “START FREE” EVERYWHERE
+--------------------------------
+
+Remove all “Start Free” buttons across:
+- Mobile menu
+- Footer
+- Services page
+- Any component or layout file
+
+Replace with ONE of these (choose best and keep consistent):
+- “View Plans”
+- “Get Started”
+- “Explore Services”
+
+Footer section:
+Current:
+“Launch your first AI-powered campaign today. Plans starting at $350/month.”
+Button: Start Free
+
+Fix:
+Button → “View Plans”
+OR → “Get Started”
+
+--------------------------------
+2. REMOVE “PRICING” FROM NAV (KEEP IT CLEAN)
+--------------------------------
+
+Top navigation currently shows:
+- Home
+- Services
+- Pricing
+- About
+- Blog
+- Help
+
+Fix:
+REMOVE “Pricing” completely from navbar and mobile menu.
+
+Final nav should be:
+- Home
+- Services
+- About
+- Blog
+- Help
+
+Reason:
+Pricing is already handled via /subscribe.
+We don’t need a separate “Pricing” page in navigation.
+
+--------------------------------
+3. REMOVE “PRICING” FROM MOBILE MENU
+--------------------------------
+
+In mobile sidebar menu:
+Remove:
+- Pricing
+
+Ensure clean spacing after removal.
+
+--------------------------------
+4. REMOVE “CHOOSE YOUR CHANNEL” SECTION
+--------------------------------
+
+On /services:
+Remove the entire section:
+“Choose your channel or run them all”
+
+This section is:
+- redundant
+- adds friction
+- duplicates pricing logic
+
+--------------------------------
+5. DIRECT FLOW TO /SUBSCRIBE
+--------------------------------
+
+Fix all CTAs:
+
+From /services:
+- “Explore Services”
+- “View Plans”
+- “Choose Plan”
+- “Select”
+
+→ ALL should route directly to:
+
+/subscribe
+
+No intermediate selection step.
+
+--------------------------------
+6. /SUBSCRIBE PAGE = SINGLE SOURCE OF TRUTH
+--------------------------------
+
+/subscribe should immediately show:
+
+- “Our Plans & Packages”
+- Monthly / Yearly toggle
+- All plans visible instantly
+
+NO:
+- pre-selection screen
+- “choose your platform” step
+- duplicated cards
+
+--------------------------------
+7. CTA COPY FIX (IMPORTANT)
+--------------------------------
+
+Replace weak/salesy CTA:
+
+OLD:
+“Start for $350/month”
+
+NEW (choose best):
+- “Explore All Services”
+- “View Our Services”
+- “See What We Offer”
+
+Keep tone premium, not pushy.
+
+--------------------------------
+8. FOOTER CLEANUP
+--------------------------------
+
+Current footer:
+- Start Free button → REMOVE
+
+Replace with:
+- “View Plans”
+OR
+- “Get Started”
+
+Keep supporting text:
+“Plans starting at $350/month” is fine.
+
+--------------------------------
+9. CONSISTENCY RULES
+--------------------------------
+
+Across entire site:
+- NO “free” language
+- NO misleading entry points
+- Everything should reinforce:
+  premium, paid, AI-powered platform
+
+--------------------------------
+10. FINAL CHECK
+--------------------------------
+
+Make sure:
+- No “Start Free” anywhere in codebase
+- No “Pricing” in navbar or mobile menu
+- /services → /subscribe flow is direct
+- /subscribe shows plans immediately
+- UI spacing remains clean after removals
+- Mobile layout still looks polished
+
+--------------------------------
+FINAL REPORT:
+--------------------------------
+Tell me:
+1. Where “Start Free” was removed
+2. What replaced it
+3. Where “Pricing” was removed
+4. What routes now lead to /subscribe
+5. Whether ANY “free” wording still exists
+6. Files changed

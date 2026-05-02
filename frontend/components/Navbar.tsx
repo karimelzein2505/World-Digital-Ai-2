@@ -9,7 +9,6 @@ import { useAuth } from "@/context/AuthContext";
 const navLinks = [
   { href: "/", label: "Home" },
   { href: "/services", label: "Services" },
-  { href: "/subscribe", label: "Pricing" },
   { href: "/about", label: "About" },
   { href: "/blog", label: "Blog" },
   { href: "/help", label: "Help" },
@@ -109,7 +108,7 @@ export function Navbar() {
                 className="text-sm font-bold text-white px-5 py-2.5 rounded-full transition-all hover:opacity-90 active:scale-[0.98]"
                 style={{ background: "#C93434", boxShadow: "0 4px 16px rgba(201,52,52,0.25)" }}
               >
-                Start Free
+                Get Started
               </Link>
             </>
           )}
@@ -174,7 +173,7 @@ export function Navbar() {
               ) : (
                 <>
                   <Link href="/login" className="block w-full text-center py-3.5 rounded-2xl text-sm font-semibold border" style={{ color: "#374151", borderColor: "#E5EAF2" }}>Log In</Link>
-                  <Link href="/subscribe" className="block w-full text-center py-3.5 rounded-2xl text-sm font-bold text-white" style={{ background: "#C93434" }}>Start Free</Link>
+                  <Link href="/subscribe" className="block w-full text-center py-3.5 rounded-2xl text-sm font-bold text-white" style={{ background: "#C93434" }}>Get Started</Link>
                 </>
               )}
             </div>
