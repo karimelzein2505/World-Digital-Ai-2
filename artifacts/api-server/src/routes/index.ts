@@ -12,6 +12,7 @@ import chatRouter from "./chat.js";
 import dashboardRouter from "./dashboard.js";
 import adminRouter from "./admin.js";
 import blogRouter from "./blog.js";
+import demoRouter from "./demo.js";
 
 const router: IRouter = Router();
 
@@ -28,5 +29,6 @@ router.use(chatRouter);
 router.use(dashboardRouter);
 router.use(adminRouter);
 router.use(blogRouter);
+router.use(demoRouter);
 
 export default router;

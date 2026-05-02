@@ -3,7 +3,7 @@
 import { usePathname } from "next/navigation";
 import { Navbar } from "./Navbar";
 import { Footer } from "./Footer";
-import ChatWidget from "./ChatWidget";
+import AIGrowthOperator from "./ai/AIGrowthOperator";
 
 const AUTH_PATHS = [
   "/login",
@@ -29,7 +29,7 @@ export function ClientShell({ children }: { children: React.ReactNode }) {
       <Navbar />
       <main>{children}</main>
       <Footer />
-      <ChatWidget />
+      <AIGrowthOperator />
     </>
   );
 }

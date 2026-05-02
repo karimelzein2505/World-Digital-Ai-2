@@ -5,6 +5,7 @@ import Image from "next/image";
 import { CSSProperties } from "react";
 import { PlatformIcon } from "@/components/PlatformIcon";
 import { DashboardShowcase } from "@/components/home/DashboardShowcase";
+import LiveActivityFeed from "@/components/marketing/LiveActivityFeed";
 
 type Platform = "snapchat" | "meta" | "instagram" | "facebook" | "google";
 
@@ -314,6 +315,11 @@ export function PremiumHeroSection() {
         >
           Subscribe Now
         </Link>
+
+        {/* Live Activity Feed */}
+        <div className="flex justify-center mt-6">
+          <LiveActivityFeed />
+        </div>
       </div>
 
       {/* ── Dashboard carousel ─────────────────────────────────────────────── */}

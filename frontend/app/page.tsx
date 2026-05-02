@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import { PremiumHeroSection } from "@/components/home/PremiumHeroSection";
+import InstantDemoMode from "@/components/marketing/InstantDemoMode";
 
 export const metadata: Metadata = {
   title: "worlddigital.ai — AI-Powered Marketing for Growing Businesses",
@@ -56,7 +57,10 @@ export default function HomePage() {
       {/* 1 ── HERO */}
       <PremiumHeroSection />
 
-      {/* 2 ── ABOUT / VALUE PROPOSITION */}
+      {/* 2 ── INSTANT DEMO MODE */}
+      <InstantDemoMode />
+
+      {/* 3 ── ABOUT / VALUE PROPOSITION */}
       <section
         className="relative py-24 px-6 overflow-hidden"
         style={{ background: "linear-gradient(180deg, #FFD9CC 0%, #FFF0EA 35%, #EEF6FF 100%)" }}
@@ -103,7 +107,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 3 ── WHAT WE OFFER */}
+      {/* 4 ── WHAT WE OFFER */}
       <section
         className="relative py-24 px-6 overflow-hidden"
         style={{ background: "linear-gradient(180deg, #EEF6FF 0%, #DAEEFF 100%)" }}
@@ -157,7 +161,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 4 ── EXPLORE PACKAGES CTA */}
+      {/* 5 ── EXPLORE PACKAGES CTA */}
       <section
         className="relative py-24 px-6 overflow-hidden"
         style={{ background: "linear-gradient(135deg, #DAEEFF 0%, #EEF6FF 50%, #FFE4DC 100%)" }}

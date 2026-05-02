@@ -22,7 +22,8 @@ WorldDigital AI is a production-grade digital marketing SaaS platform that autom
 │   │   ├── subscribe/page.tsx   # Pricing: 4-plan grid
 │   │   ├── login/page.tsx       # JWT login (split layout)
 │   │   ├── signup/page.tsx      # JWT signup (split layout)
-│   │   ├── dashboard/page.tsx   # Auth-gated: subscription status, billing portal
+│   │   ├── dashboard/page.tsx        # Auth-gated: subscription status, billing portal
+│   │   ├── dashboard/strategy/page.tsx  # AI Strategy Report: platforms, content plan, schedule, campaigns
 │   │   ├── generate/page.tsx    # Auth-gated 4-step AI ad generation wizard
 │   │   ├── privacy-policy/page.tsx
 │   │   ├── terms-and-conditions/page.tsx
@@ -30,6 +31,12 @@ WorldDigital AI is a production-grade digital marketing SaaS platform that autom
 │   ├── components/
 │   │   ├── Navbar.tsx           # Premium sticky navbar
 │   │   ├── Footer.tsx           # Premium 4-column footer
+│   │   ├── ClientShell.tsx      # Global shell — now mounts AIGrowthOperator (not ChatWidget)
+│   │   ├── ai/
+│   │   │   └── AIGrowthOperator.tsx  # Upgraded chat widget: 4 tabs (Chat/Actions/Growth/Tools), context-aware
+│   │   ├── marketing/
+│   │   │   ├── LiveActivityFeed.tsx  # Rotating anonymized activity pill (hero section)
+│   │   │   └── InstantDemoMode.tsx   # No-signup demo: category form → 3 output cards + signup CTA
 │   │   └── home/                # 10 premium homepage sections
 │   ├── context/
 │   │   └── AuthContext.tsx      # JWT auth state: user, login, signup, logout, refresh

@@ -781,4 +781,166 @@ router.post("/v1/dashboard/analytics/sync", requireAuth, async (req: AuthRequest
   }
 });
 
+// ── Strategy Report ────────────────────────────────────────────────────────────
+
+interface StrategyReport {
+  _id?: ObjectId;
+  userId: string;
+  businessName?: string;
+  summary: string;
+  recommendedPlatforms: { name: string; priority: "High" | "Medium" | "Low"; reason: string }[];
+  contentPlan: { type: string; count: number; desc: string }[];
+  postingSchedule: { day: string; content: string; format: string }[];
+  campaignIdeas: { title: string; desc: string; platform: string }[];
+  nextActions: { action: string; done: boolean }[];
+  aiGenerated: boolean;
+  createdAt: Date;
+}
+
+function buildStrategyTemplate(
+  businessName: string,
+  category: string,
+  goal: string,
+): Omit<StrategyReport, "_id" | "userId" | "createdAt"> {
+  const name = businessName || "Your Business";
+  return {
+    businessName: name,
+    aiGenerated: false,
+    summary: `Based on your business profile, the best growth strategy for ${name} is to focus on short-form video and image content across 2–3 high-impact platforms. Consistent posting combined with targeted ad spend will drive customer acquisition and brand awareness over the next 90 days.`,
+    recommendedPlatforms: [
+      { name: "Instagram", priority: "High", reason: "Visual-first platform with the highest engagement rates for local businesses. Reels and Stories drive organic reach." },
+      { name: "Facebook", priority: "High", reason: "Largest audience reach for targeted local advertising with excellent ROI for lead generation campaigns." },
+      { name: "Google", priority: "Medium", reason: "Search intent advertising captures high-purchase-intent customers actively looking for your services." },
+      { name: "TikTok", priority: "Low", reason: "Growing platform with strong organic reach for video-first content. Best for brand awareness campaigns." },
+    ],
+    contentPlan: [
+      { type: "Short-form Videos", count: 8, desc: "Reels and TikToks showcasing your product, service, or behind-the-scenes content" },
+      { type: "Image Posts", count: 12, desc: "High-quality product/service photos with engaging captions and CTAs" },
+      { type: "Stories", count: 20, desc: "Daily engagement with polls, Q&As, and limited-time offers" },
+      { type: "Carousel Posts", count: 4, desc: "Multi-image posts for showcasing product ranges or customer testimonials" },
+    ],
+    postingSchedule: [
+      { day: "Monday", content: "Motivational/value post", format: "Image or Carousel" },
+      { day: "Tuesday", content: "Product/service showcase", format: "Short-form Video" },
+      { day: "Wednesday", content: "Customer story or testimonial", format: "Image + Caption" },
+      { day: "Thursday", content: "Behind-the-scenes or process", format: "Video or Story" },
+      { day: "Friday", content: "Offer or promotion", format: "Carousel or Reel" },
+      { day: "Saturday", content: "Community or lifestyle content", format: "Image or Video" },
+      { day: "Sunday", content: "Preview of the week ahead", format: "Story series" },
+    ],
+    campaignIdeas: [
+      { title: `"Why Choose ${name}?" Campaign`, desc: "A testimonial-driven video series featuring real customer stories and results.", platform: "Facebook + Instagram" },
+      { title: "Seasonal Promotion Push", desc: "Time-limited offers with countdown urgency driving conversions through Story ads.", platform: "Instagram Stories" },
+      { title: "Local Awareness Campaign", desc: "Geo-targeted ads showing to people within 10 miles of your location.", platform: "Google + Meta" },
+      { title: "Brand Authority Content", desc: "Educational posts positioning you as the trusted expert in your category.", platform: "LinkedIn + Facebook" },
+    ],
+    nextActions: [
+      { action: "Complete your business profile with logo, brand colors, and destination URL", done: false },
+      { action: "Generate your first AI content pack in the Content Studio", done: false },
+      { action: "Connect your social media accounts for direct publishing", done: false },
+      { action: "Set up your first paid campaign budget ($10–$30/day to start)", done: false },
+      { action: "Review and approve content before scheduling it to publish", done: false },
+    ],
+  };
+}
+
+router.get("/v1/dashboard/strategy", requireAuth, async (req: AuthRequest, res: Response) => {
+  try {
+    const userId = req.user!.userId;
+    const coll = getCollection<StrategyReport>("strategyReports");
+    const doc = await coll.findOne({ userId }, { sort: { createdAt: -1 } });
+    if (!doc) return res.json(null);
+    res.json({ ...doc, _id: doc._id?.toString() });
+  } catch (err) {
+    logger.error({ err }, "GET /dashboard/strategy error");
+    res.status(500).json({ message: "Failed to fetch strategy" });
+  }
+});
+
+router.post("/v1/dashboard/strategy/generate", requireAuth, async (req: AuthRequest, res: Response) => {
+  try {
+    const userId = req.user!.userId;
+
+    // Load business profile
+    const profileColl = getCollection<BusinessProfileDoc>("businessProfiles");
+    const profile = await profileColl.findOne({ userId });
+
+    if (!profile) {
+      return res.status(422).json({ message: "Please complete your business profile before generating a strategy." });
+    }
+
+    const { openaiConfig: oaConfig } = await import("../lib/config.js");
+    const apiKey = oaConfig.apiKey;
+
+    let strategyData: Omit<StrategyReport, "_id" | "userId" | "createdAt">;
+
+    if (apiKey) {
+      try {
+        const prompt = `You are a senior digital marketing strategist. Create a comprehensive AI growth strategy report for:
+
+Business Name: ${profile.businessName}
+Category: ${profile.category}
+Description: ${profile.description || "Not provided"}
+Target Audience: ${profile.targetAudience || "Not provided"}
+Location: ${profile.location || "Not provided"}
+Main Offer: ${profile.mainOffer || "Not provided"}
+Brand Tone: ${profile.brandTone || "Professional"}
+
+Return a JSON object with exactly these fields:
+- summary (string, 2-3 sentences, strategic overview)
+- recommendedPlatforms (array of objects: {name, priority ("High"|"Medium"|"Low"), reason})
+- contentPlan (array of objects: {type, count (number, monthly), desc})
+- postingSchedule (array of 7 objects for each day: {day, content, format})
+- campaignIdeas (array of 4 objects: {title, desc, platform})
+- nextActions (array of 5 objects: {action (string), done (always false)})
+- aiGenerated (always true)
+- businessName (same as Business Name above)
+
+Return only valid JSON.`;
+
+        const aiRes = await fetch("https://api.openai.com/v1/chat/completions", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
+          body: JSON.stringify({
+            model: "gpt-4o-mini",
+            messages: [{ role: "user", content: prompt }],
+            response_format: { type: "json_object" },
+            max_tokens: 1200,
+            temperature: 0.7,
+          }),
+        });
+
+        if (aiRes.ok) {
+          const aiData = await aiRes.json() as { choices: { message: { content: string } }[] };
+          const content = aiData.choices?.[0]?.message?.content;
+          if (content) {
+            strategyData = JSON.parse(content) as Omit<StrategyReport, "_id" | "userId" | "createdAt">;
+          } else {
+            strategyData = buildStrategyTemplate(profile.businessName, profile.category, "Grow the business");
+          }
+        } else {
+          strategyData = buildStrategyTemplate(profile.businessName, profile.category, "Grow the business");
+        }
+      } catch (aiErr) {
+        logger.warn({ aiErr }, "Strategy AI generation failed — using template");
+        strategyData = buildStrategyTemplate(profile.businessName, profile.category, "Grow the business");
+      }
+    } else {
+      strategyData = buildStrategyTemplate(profile.businessName, profile.category, "Grow the business");
+    }
+
+    const coll = getCollection<StrategyReport>("strategyReports");
+    const doc: StrategyReport = {
+      ...strategyData,
+      userId,
+      createdAt: new Date(),
+    };
+    const result = await coll.insertOne(doc);
+    res.json({ ...doc, _id: result.insertedId.toString() });
+  } catch (err) {
+    logger.error({ err }, "POST /dashboard/strategy/generate error");
+    res.status(500).json({ message: "Failed to generate strategy" });
+  }
+});
+
 export default router;
