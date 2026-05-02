@@ -9,6 +9,7 @@ import {
 } from "../lib/credits.js";
 import { generateContent } from "../lib/contentGeneration.js";
 import { publishToPlatform } from "../lib/socialPublishers.js";
+import { syncAllAnalyticsForUser, type PostAnalyticsDoc } from "../lib/analyticsSync.js";
 
 const router: IRouter = Router();
 
@@ -532,6 +533,37 @@ router.post("/v1/dashboard/publishing/:id/publish", requireAuth, async (req: Aut
 
     if (anySuccess) {
       await consumeCredit(userId, "socialPost");
+
+      const analyticsCol = getCollection<PostAnalyticsDoc>("postAnalytics");
+      const now2 = new Date();
+      for (const [platform, result] of Object.entries(results)) {
+        const r = result as { success: boolean; postId?: string; postUrl?: string };
+        if (r.success) {
+          await analyticsCol.insertOne({
+            userId,
+            generatedContentId: job.generatedContentId,
+            publishingJobId: req.params["id"],
+            platform,
+            postId: r.postId,
+            postUrl: r.postUrl,
+            businessName: job.customerBusinessName,
+            destinationUrl: job.destinationUrl,
+            impressions: 0,
+            reach: 0,
+            likes: 0,
+            comments: 0,
+            shares: 0,
+            saves: 0,
+            clicks: 0,
+            ctr: 0,
+            engagementRate: 0,
+            analyticsStatus: "pending",
+            publishedAt: now2,
+            createdAt: now2,
+            updatedAt: now2,
+          });
+        }
+      }
     }
 
     await jobCol.updateOne(
@@ -575,6 +607,7 @@ router.get("/v1/dashboard/analytics", requireAuth, async (req: AuthRequest, res:
     const userId = req.user!.userId;
     const contentCol = getCollection<GeneratedContentDoc>("generatedContent");
     const jobCol = getCollection<PublishingJobDoc>("publishingJobs");
+    const analyticsCol = getCollection<PostAnalyticsDoc>("postAnalytics");
 
     const [totalContent, published, drafts, approved, queued] = await Promise.all([
       contentCol.countDocuments({ userId } as Parameters<typeof contentCol.countDocuments>[0]),
@@ -595,16 +628,46 @@ router.get("/v1/dashboard/analytics", requireAuth, async (req: AuthRequest, res:
       }
     }
 
-    const recentContent = await contentCol
-      .find({ userId } as Parameters<typeof contentCol.find>[0])
-      .sort({ createdAt: -1 })
-      .limit(5)
+    const postAnalyticsDocs = await analyticsCol
+      .find({ userId } as Parameters<typeof analyticsCol.find>[0])
       .toArray();
+
+    const totalPublishedPosts = postAnalyticsDocs.length;
+    const totalImpressions = postAnalyticsDocs.reduce((s, d) => s + d.impressions, 0);
+    const totalClicks = postAnalyticsDocs.reduce((s, d) => s + d.clicks, 0);
+    const avgEngagementRate = totalPublishedPosts > 0
+      ? parseFloat((postAnalyticsDocs.reduce((s, d) => s + d.engagementRate, 0) / totalPublishedPosts).toFixed(2))
+      : 0;
+
+    const platformEngagement: Record<string, { total: number; count: number }> = {};
+    for (const d of postAnalyticsDocs) {
+      if (!platformEngagement[d.platform]) platformEngagement[d.platform] = { total: 0, count: 0 };
+      platformEngagement[d.platform].total += d.engagementRate;
+      platformEngagement[d.platform].count += 1;
+    }
+    let bestPlatform: string | null = null;
+    let bestAvg = 0;
+    for (const [plat, { total, count }] of Object.entries(platformEngagement)) {
+      const avg = total / count;
+      if (avg > bestAvg) { bestAvg = avg; bestPlatform = plat; }
+    }
+
+    const topDoc = [...postAnalyticsDocs].sort((a, b) => b.impressions - a.impressions)[0] ?? null;
+    const topPost = topDoc ? {
+      id: topDoc._id!.toString(),
+      platform: topDoc.platform,
+      businessName: topDoc.businessName,
+      publishedAt: topDoc.publishedAt,
+      impressions: topDoc.impressions,
+      clicks: topDoc.clicks,
+      engagementRate: topDoc.engagementRate,
+      postUrl: topDoc.postUrl,
+    } : null;
 
     res.json({
       overview: { totalContent, published, drafts, approved, queued },
+      postMetrics: { totalPublishedPosts, totalImpressions, totalClicks, avgEngagementRate, bestPlatform, topPost },
       platformCounts,
-      recentContent: recentContent.map((c) => ({ ...c, id: c._id!.toString() })),
       aiAvailable: !!process.env["OPENAI_API_KEY"],
       socialPlatformsConfigured: {
         meta: !!(process.env["META_PAGE_ACCESS_TOKEN"] && process.env["META_PAGE_ID"]),
@@ -619,6 +682,102 @@ router.get("/v1/dashboard/analytics", requireAuth, async (req: AuthRequest, res:
   } catch (err) {
     logger.error({ err }, "GET /dashboard/analytics error");
     res.status(500).json({ message: "Failed to fetch analytics" });
+  }
+});
+
+router.get("/v1/dashboard/analytics/posts", requireAuth, async (req: AuthRequest, res: Response) => {
+  try {
+    const userId = req.user!.userId;
+    const analyticsCol = getCollection<PostAnalyticsDoc>("postAnalytics");
+    const posts = await analyticsCol
+      .find({ userId } as Parameters<typeof analyticsCol.find>[0])
+      .sort({ publishedAt: -1 })
+      .toArray();
+    res.json({ posts: posts.map(p => ({ ...p, id: p._id!.toString() })), total: posts.length });
+  } catch (err) {
+    logger.error({ err }, "GET /dashboard/analytics/posts error");
+    res.status(500).json({ message: "Failed to fetch post analytics" });
+  }
+});
+
+router.get("/v1/dashboard/analytics/performance", requireAuth, async (req: AuthRequest, res: Response) => {
+  try {
+    const userId = req.user!.userId;
+    const analyticsCol = getCollection<PostAnalyticsDoc>("postAnalytics");
+    const docs = await analyticsCol
+      .find({ userId } as Parameters<typeof analyticsCol.find>[0])
+      .toArray();
+
+    const byPlatformMap: Record<string, { postCount: number; totalImpressions: number; totalReach: number; totalLikes: number; totalComments: number; totalShares: number; totalClicks: number; totalCtr: number; totalEngagementRate: number }> = {};
+
+    for (const d of docs) {
+      if (!byPlatformMap[d.platform]) {
+        byPlatformMap[d.platform] = { postCount: 0, totalImpressions: 0, totalReach: 0, totalLikes: 0, totalComments: 0, totalShares: 0, totalClicks: 0, totalCtr: 0, totalEngagementRate: 0 };
+      }
+      const p = byPlatformMap[d.platform];
+      p.postCount++;
+      p.totalImpressions += d.impressions;
+      p.totalReach += d.reach;
+      p.totalLikes += d.likes;
+      p.totalComments += d.comments;
+      p.totalShares += d.shares;
+      p.totalClicks += d.clicks;
+      p.totalCtr += d.ctr;
+      p.totalEngagementRate += d.engagementRate;
+    }
+
+    const byPlatform = Object.entries(byPlatformMap).map(([platform, p]) => ({
+      platform,
+      postCount: p.postCount,
+      totalImpressions: p.totalImpressions,
+      totalReach: p.totalReach,
+      totalLikes: p.totalLikes,
+      totalComments: p.totalComments,
+      totalShares: p.totalShares,
+      totalClicks: p.totalClicks,
+      avgCtr: parseFloat((p.totalCtr / p.postCount).toFixed(2)),
+      avgEngagementRate: parseFloat((p.totalEngagementRate / p.postCount).toFixed(2)),
+    })).sort((a, b) => b.avgEngagementRate - a.avgEngagementRate);
+
+    const bestPlatform = byPlatform[0]?.platform ?? null;
+    const topDoc = [...docs].sort((a, b) => b.impressions - a.impressions)[0] ?? null;
+    const topPost = topDoc ? {
+      id: topDoc._id!.toString(),
+      platform: topDoc.platform,
+      businessName: topDoc.businessName,
+      publishedAt: topDoc.publishedAt,
+      impressions: topDoc.impressions,
+      clicks: topDoc.clicks,
+      engagementRate: topDoc.engagementRate,
+      postUrl: topDoc.postUrl,
+    } : null;
+
+    const totals = {
+      impressions: docs.reduce((s, d) => s + d.impressions, 0),
+      reach: docs.reduce((s, d) => s + d.reach, 0),
+      clicks: docs.reduce((s, d) => s + d.clicks, 0),
+      likes: docs.reduce((s, d) => s + d.likes, 0),
+      avgEngagementRate: docs.length > 0
+        ? parseFloat((docs.reduce((s, d) => s + d.engagementRate, 0) / docs.length).toFixed(2))
+        : 0,
+      totalPosts: docs.length,
+    };
+
+    res.json({ byPlatform, bestPlatform, topPost, totals });
+  } catch (err) {
+    logger.error({ err }, "GET /dashboard/analytics/performance error");
+    res.status(500).json({ message: "Failed to fetch performance data" });
+  }
+});
+
+router.post("/v1/dashboard/analytics/sync", requireAuth, async (req: AuthRequest, res: Response) => {
+  try {
+    const userId = req.user!.userId;
+    const result = await syncAllAnalyticsForUser(userId);
+    res.json({ message: "Sync complete", ...result });
+  } catch (err) {
+    logger.error({ err }, "POST /dashboard/analytics/sync error");
+    res.status(500).json({ message: "Sync failed" });
   }
 });
 

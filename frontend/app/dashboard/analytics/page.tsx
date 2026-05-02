@@ -1,19 +1,38 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import Link from "next/link";
 import { apiFetch } from "@/lib/api";
 
-interface AnalyticsData {
+interface AnalyticsOverview {
   overview: { totalContent: number; published: number; drafts: number; approved: number; queued: number };
+  postMetrics: {
+    totalPublishedPosts: number;
+    totalImpressions: number;
+    totalClicks: number;
+    avgEngagementRate: number;
+    bestPlatform: string | null;
+    topPost: { id: string; platform: string; businessName: string; impressions: number; clicks: number; engagementRate: number; postUrl?: string; publishedAt: string } | null;
+  };
   platformCounts: Record<string, number>;
-  recentContent: Array<{ id: string; title: string; status: string; platforms: string[]; createdAt: string; destinationUrl: string }>;
   aiAvailable: boolean;
   socialPlatformsConfigured: Record<string, boolean>;
 }
 
-function StatCard({ label, value, sub, color }: { label: string; value: string | number; sub?: string; color: string }) {
+const PLATFORM_META: Record<string, { label: string; color: string; icon: string }> = {
+  facebook:      { label: "Facebook",      color: "#1877F2", icon: "🔵" },
+  meta:          { label: "Facebook",      color: "#1877F2", icon: "🔵" },
+  instagram:     { label: "Instagram",     color: "#E1306C", icon: "📸" },
+  tiktok:        { label: "TikTok",        color: "#6366F1", icon: "🎵" },
+  linkedin:      { label: "LinkedIn",      color: "#0A66C2", icon: "💼" },
+  x:             { label: "X / Twitter",  color: "#374151", icon: "✖️" },
+  youtube_shorts:{ label: "YouTube",       color: "#FF0000", icon: "▶️" },
+  snapchat:      { label: "Snapchat",      color: "#CA8A04", icon: "👻" },
+};
+
+function Stat({ label, value, color, sub }: { label: string; value: string | number; color: string; sub?: string }) {
   return (
-    <div className="rounded-2xl p-5" style={{ background: "white", border: "1px solid rgba(0,0,0,0.07)" }}>
+    <div className="rounded-2xl p-5 bg-white" style={{ border: "1px solid rgba(0,0,0,0.07)" }}>
       <p className="text-3xl font-black mb-0.5" style={{ color }}>{value}</p>
       <p className="text-sm font-semibold" style={{ color: "#111827" }}>{label}</p>
       {sub && <p className="text-xs mt-0.5" style={{ color: "#9CA3AF" }}>{sub}</p>}
@@ -21,22 +40,27 @@ function StatCard({ label, value, sub, color }: { label: string; value: string |
   );
 }
 
-const PLATFORM_COLORS: Record<string, string> = {
-  instagram: "#E1306C", facebook: "#1877F2", tiktok: "#000000",
-  linkedin: "#0A66C2", x: "#000000", youtube_shorts: "#FF0000",
-  snapchat: "#FFFC00", meta: "#1877F2",
-};
-
-export default function AnalyticsPage() {
-  const [data, setData] = useState<AnalyticsData | null>(null);
+export default function AnalyticsOverviewPage() {
+  const [data, setData] = useState<AnalyticsOverview | null>(null);
   const [loading, setLoading] = useState(true);
+  const [syncing, setSyncing] = useState(false);
 
-  useEffect(() => {
-    apiFetch<AnalyticsData>("/v1/dashboard/analytics").then(r => {
+  const load = () => {
+    setLoading(true);
+    apiFetch<AnalyticsOverview>("/v1/dashboard/analytics").then(r => {
       if (r.ok) setData(r.data);
       setLoading(false);
     });
-  }, []);
+  };
+
+  useEffect(() => { load(); }, []);
+
+  const handleSync = async () => {
+    setSyncing(true);
+    await apiFetch("/v1/dashboard/analytics/sync", { method: "POST" });
+    setSyncing(false);
+    load();
+  };
 
   if (loading) return (
     <div className="flex items-center justify-center py-24">
@@ -50,61 +74,126 @@ export default function AnalyticsPage() {
   if (!data) return <div className="text-center py-16" style={{ color: "#6B7280" }}>Unable to load analytics.</div>;
 
   const totalPlatformPosts = Object.values(data.platformCounts).reduce((a, b) => a + b, 0);
-
-  const STATUS_STYLES: Record<string, { label: string; color: string; bg: string }> = {
-    draft:     { label: "Draft",     color: "#6B7280", bg: "rgba(0,0,0,0.06)" },
-    approved:  { label: "Approved",  color: "#16A34A", bg: "rgba(22,163,74,0.1)" },
-    queued:    { label: "Queued",    color: "#D97706", bg: "rgba(217,119,6,0.1)" },
-    published: { label: "Published", color: "#4285C7", bg: "rgba(66,133,199,0.1)" },
-    failed:    { label: "Failed",    color: "#C13A2A", bg: "rgba(193,58,42,0.08)" },
-  };
+  const hasPostMetrics = data.postMetrics.totalPublishedPosts > 0;
 
   return (
     <div className="max-w-5xl mx-auto space-y-6">
-      <div>
-        <h1 className="text-2xl font-black" style={{ color: "#111827" }}>Analytics</h1>
-        <p className="text-sm mt-1" style={{ color: "#6B7280" }}>Performance overview for your content and publishing activity</p>
+      {/* Header */}
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-black" style={{ color: "#111827" }}>Analytics Overview</h1>
+          <p className="text-sm mt-1" style={{ color: "#6B7280" }}>Performance summary across all published content and platforms</p>
+        </div>
+        <div className="flex items-center gap-2 shrink-0">
+          <button onClick={handleSync} disabled={syncing} className="px-4 py-2.5 rounded-xl text-xs font-bold text-white hover:opacity-90 disabled:opacity-60 transition-all flex items-center gap-2" style={{ background: "linear-gradient(to right,#4285C7,#C13A2A)" }}>
+            <svg className={`w-3.5 h-3.5 ${syncing ? "animate-spin" : ""}`} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            {syncing ? "Syncing…" : "Sync Analytics"}
+          </button>
+        </div>
       </div>
 
-      {/* AI/social status banner */}
       {!data.aiAvailable && (
         <div className="rounded-xl px-4 py-3 text-xs" style={{ background: "rgba(217,119,6,0.06)", border: "1px solid rgba(217,119,6,0.25)", color: "#92400E" }}>
-          <strong>AI content generation not connected.</strong> Add <code>OPENAI_API_KEY</code> to your environment to enable live AI generation.
+          <strong>AI content generation not connected.</strong> Add <code>OPENAI_API_KEY</code> to enable live AI generation.
         </div>
       )}
 
-      {/* Overview stats */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
-        <StatCard label="Total Content" value={data.overview.totalContent} color="#4285C7" />
-        <StatCard label="Published" value={data.overview.published} sub="Successfully posted" color="#16A34A" />
-        <StatCard label="Approved" value={data.overview.approved} sub="Ready to queue" color="#D97706" />
-        <StatCard label="In Queue" value={data.overview.queued} sub="Awaiting publish" color="#7C3AED" />
-        <StatCard label="Drafts" value={data.overview.drafts} sub="In progress" color="#6B7280" />
+      {/* Content stats */}
+      <div>
+        <p className="text-xs font-black uppercase tracking-wider mb-3" style={{ color: "#9CA3AF" }}>CONTENT</p>
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+          <Stat label="Total Content" value={data.overview.totalContent} color="#4285C7" />
+          <Stat label="Published" value={data.overview.published} sub="Posted to socials" color="#16A34A" />
+          <Stat label="Approved" value={data.overview.approved} sub="Ready to queue" color="#D97706" />
+          <Stat label="In Queue" value={data.overview.queued} sub="Awaiting publish" color="#7C3AED" />
+          <Stat label="Drafts" value={data.overview.drafts} sub="In progress" color="#6B7280" />
+        </div>
       </div>
+
+      {/* Post performance stats */}
+      <div>
+        <p className="text-xs font-black uppercase tracking-wider mb-3" style={{ color: "#9CA3AF" }}>PERFORMANCE</p>
+        {hasPostMetrics ? (
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+            <Stat label="Total Posts" value={data.postMetrics.totalPublishedPosts} color="#111827" />
+            <Stat label="Impressions" value={data.postMetrics.totalImpressions.toLocaleString()} color="#4285C7" sub="across all posts" />
+            <Stat label="Clicks" value={data.postMetrics.totalClicks.toLocaleString()} color="#C13A2A" sub="to destination URL" />
+            <Stat label="Avg Engagement" value={`${data.postMetrics.avgEngagementRate}%`} color="#16A34A" sub="rate" />
+          </div>
+        ) : (
+          <div className="rounded-2xl p-8 text-center bg-white" style={{ border: "2px dashed rgba(0,0,0,0.1)" }}>
+            <span className="text-3xl block mb-2">📊</span>
+            <p className="text-sm font-bold" style={{ color: "#111827" }}>No published posts yet</p>
+            <p className="text-xs mt-1 mb-4" style={{ color: "#6B7280" }}>Performance metrics will appear here once you publish and sync analytics.</p>
+            <div className="flex gap-3 justify-center">
+              <Link href="/dashboard/content-studio" className="px-4 py-2 rounded-xl text-xs font-bold text-white" style={{ background: "linear-gradient(to right,#4285C7,#C13A2A)" }}>Generate Content</Link>
+              <Link href="/dashboard/publishing" className="px-4 py-2 rounded-xl text-xs font-semibold border" style={{ border: "1px solid rgba(0,0,0,0.12)", color: "#374151" }}>Publishing Queue</Link>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Best platform + top post */}
+      {hasPostMetrics && (data.postMetrics.bestPlatform || data.postMetrics.topPost) && (
+        <div className="grid sm:grid-cols-2 gap-4">
+          {data.postMetrics.bestPlatform && (
+            <div className="rounded-2xl p-5 bg-white" style={{ border: "1px solid rgba(0,0,0,0.07)" }}>
+              <p className="text-xs font-black uppercase tracking-wider mb-2" style={{ color: "#9CA3AF" }}>Best Platform</p>
+              <div className="flex items-center gap-3">
+                <span className="text-2xl">{PLATFORM_META[data.postMetrics.bestPlatform]?.icon || "🏆"}</span>
+                <div>
+                  <p className="text-lg font-black" style={{ color: "#111827" }}>{PLATFORM_META[data.postMetrics.bestPlatform]?.label || data.postMetrics.bestPlatform}</p>
+                  <p className="text-xs" style={{ color: "#6B7280" }}>Highest engagement rate</p>
+                </div>
+              </div>
+            </div>
+          )}
+          {data.postMetrics.topPost && (
+            <div className="rounded-2xl p-5 bg-white" style={{ border: "1px solid rgba(0,0,0,0.07)" }}>
+              <p className="text-xs font-black uppercase tracking-wider mb-2" style={{ color: "#9CA3AF" }}>Top Performing Post</p>
+              <div className="flex items-center gap-3">
+                <span className="text-2xl">{PLATFORM_META[data.postMetrics.topPost.platform]?.icon || "⭐"}</span>
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-bold truncate" style={{ color: "#111827" }}>{data.postMetrics.topPost.businessName}</p>
+                  <p className="text-xs" style={{ color: "#6B7280" }}>{data.postMetrics.topPost.impressions.toLocaleString()} impressions · {data.postMetrics.topPost.engagementRate}% engagement</p>
+                </div>
+                {data.postMetrics.topPost.postUrl && (
+                  <a href={data.postMetrics.topPost.postUrl} target="_blank" rel="noopener noreferrer" className="text-xs shrink-0 font-semibold" style={{ color: "#4285C7" }}>View →</a>
+                )}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
 
       <div className="grid sm:grid-cols-2 gap-6">
         {/* Platform breakdown */}
-        <div className="rounded-2xl p-5" style={{ background: "white", border: "1px solid rgba(0,0,0,0.07)" }}>
-          <p className="text-sm font-black mb-4" style={{ color: "#111827" }}>Published by Platform</p>
+        <div className="rounded-2xl p-5 bg-white" style={{ border: "1px solid rgba(0,0,0,0.07)" }}>
+          <div className="flex items-center justify-between mb-4">
+            <p className="text-sm font-black" style={{ color: "#111827" }}>Published by Platform</p>
+            <Link href="/dashboard/analytics/published-posts" className="text-xs font-semibold" style={{ color: "#4285C7" }}>All posts →</Link>
+          </div>
           {totalPlatformPosts === 0 ? (
             <div className="text-center py-8">
-              <p className="text-3xl mb-2">📊</p>
-              <p className="text-sm" style={{ color: "#9CA3AF" }}>No published posts yet</p>
-              <p className="text-xs mt-1" style={{ color: "#9CA3AF" }}>Publish content to see platform breakdown</p>
+              <p className="text-2xl mb-2">📡</p>
+              <p className="text-sm" style={{ color: "#9CA3AF" }}>No posts published yet</p>
             </div>
           ) : (
             <div className="space-y-3">
               {Object.entries(data.platformCounts).sort((a, b) => b[1] - a[1]).map(([platform, count]) => {
                 const pct = Math.round((count / totalPlatformPosts) * 100);
-                const color = PLATFORM_COLORS[platform] || "#6B7280";
+                const meta = PLATFORM_META[platform];
+                const color = meta?.color || "#6B7280";
                 return (
                   <div key={platform}>
                     <div className="flex justify-between text-xs mb-1">
-                      <span className="capitalize font-medium" style={{ color: "#374151" }}>{platform.replace("_", " ")}</span>
-                      <span className="font-bold" style={{ color: "#111827" }}>{count} posts</span>
+                      <span className="font-medium" style={{ color: "#374151" }}>{meta?.icon} {meta?.label || platform}</span>
+                      <span className="font-bold" style={{ color: "#111827" }}>{count} post{count !== 1 ? "s" : ""}</span>
                     </div>
                     <div className="h-2.5 rounded-full overflow-hidden" style={{ background: "rgba(0,0,0,0.06)" }}>
-                      <div className="h-full rounded-full" style={{ width: `${pct}%`, background: color === "#000000" ? "#374151" : color }} />
+                      <div className="h-full rounded-full" style={{ width: `${pct}%`, background: color === "#000000" || color === "#374151" ? "#374151" : color }} />
                     </div>
                   </div>
                 );
@@ -113,69 +202,32 @@ export default function AnalyticsPage() {
           )}
         </div>
 
-        {/* Platform connection status */}
-        <div className="rounded-2xl p-5" style={{ background: "white", border: "1px solid rgba(0,0,0,0.07)" }}>
-          <p className="text-sm font-black mb-4" style={{ color: "#111827" }}>Platform Connections</p>
-          <div className="space-y-2.5">
-            {Object.entries(data.socialPlatformsConfigured).map(([platform, connected]) => (
-              <div key={platform} className="flex items-center justify-between">
-                <span className="text-sm capitalize" style={{ color: "#374151" }}>{platform.replace("_", " ")}</span>
-                <div className="flex items-center gap-2">
-                  {connected ? (
-                    <>
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full" style={{ background: "rgba(22,163,74,0.1)", color: "#16A34A" }}>● Live</span>
-                    </>
-                  ) : (
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full" style={{ background: "rgba(0,0,0,0.05)", color: "#9CA3AF" }}>○ API pending</span>
-                  )}
-                </div>
-              </div>
-            ))}
-          </div>
-          <div className="mt-4 pt-4 border-t" style={{ borderColor: "rgba(0,0,0,0.06)" }}>
-            <p className="text-xs" style={{ color: "#9CA3AF" }}>
-              Configure social API credentials in your environment settings to enable live publishing.
-            </p>
-          </div>
-        </div>
-      </div>
-
-      {/* Recent content */}
-      {data.recentContent.length > 0 && (
-        <div className="rounded-2xl p-5" style={{ background: "white", border: "1px solid rgba(0,0,0,0.07)" }}>
+        {/* Platform connections */}
+        <div className="rounded-2xl p-5 bg-white" style={{ border: "1px solid rgba(0,0,0,0.07)" }}>
           <div className="flex items-center justify-between mb-4">
-            <p className="text-sm font-black" style={{ color: "#111827" }}>Recent Content</p>
-            <a href="/dashboard/content-library" className="text-xs font-semibold" style={{ color: "#4285C7" }}>View all →</a>
+            <p className="text-sm font-black" style={{ color: "#111827" }}>Platform Connections</p>
+            <Link href="/dashboard/analytics/performance" className="text-xs font-semibold" style={{ color: "#4285C7" }}>Performance →</Link>
           </div>
-          <div className="space-y-3">
-            {data.recentContent.map((item) => {
-              const s = STATUS_STYLES[item.status] || STATUS_STYLES["draft"];
+          <div className="space-y-2.5">
+            {Object.entries(data.socialPlatformsConfigured).map(([platform, connected]) => {
+              const meta = PLATFORM_META[platform];
               return (
-                <div key={item.id} className="flex items-center gap-3 py-2 border-b last:border-0" style={{ borderColor: "rgba(0,0,0,0.05)" }}>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-semibold truncate" style={{ color: "#111827" }}>{item.title}</p>
-                    <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
-                      {item.platforms.slice(0, 3).map(p => (
-                        <span key={p} className="text-[10px] capitalize" style={{ color: "#9CA3AF" }}>{p.replace("_", " ")}</span>
-                      ))}
-                    </div>
-                  </div>
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0" style={{ background: s.bg, color: s.color }}>{s.label}</span>
-                  <span className="text-[10px] shrink-0" style={{ color: "#9CA3AF" }}>{new Date(item.createdAt).toLocaleDateString()}</span>
+                <div key={platform} className="flex items-center justify-between">
+                  <span className="text-sm" style={{ color: "#374151" }}>{meta?.icon} {meta?.label || platform}</span>
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full" style={{
+                    background: connected ? "rgba(22,163,74,0.1)" : "rgba(0,0,0,0.05)",
+                    color: connected ? "#16A34A" : "#9CA3AF",
+                  }}>
+                    {connected ? "● Live" : "○ API pending"}
+                  </span>
                 </div>
               );
             })}
           </div>
+          <p className="text-xs mt-4 pt-4 border-t" style={{ borderColor: "rgba(0,0,0,0.06)", color: "#9CA3AF" }}>
+            Configure social API credentials to enable live publishing and analytics.
+          </p>
         </div>
-      )}
-
-      {/* Deep analytics note */}
-      <div className="rounded-xl px-4 py-4 text-sm" style={{ background: "white", border: "1px solid rgba(0,0,0,0.07)" }}>
-        <p className="font-bold mb-1" style={{ color: "#111827" }}>Deep Analytics Coming Soon</p>
-        <p className="text-xs" style={{ color: "#6B7280" }}>
-          Once social platforms are connected, you'll see impressions, reach, likes, comments, shares, saves, CTR, and best-performing content here.
-          Connect platform API keys to unlock real-time analytics from Meta, TikTok, LinkedIn, YouTube, and X.
-        </p>
       </div>
     </div>
   );

@@ -35,6 +35,8 @@ export function Navbar() {
   const isActive = (href: string) =>
     href === "/" ? pathname === "/" : pathname.startsWith(href);
 
+  const myAccountHref = user ? "/dashboard/account" : "/login?next=/dashboard/account";
+
   return (
     <header
       className="fixed top-0 inset-x-0 z-50 transition-all duration-300"
@@ -73,23 +75,39 @@ export function Navbar() {
               {label}
             </Link>
           ))}
+          {/* My Account — always visible in nav */}
+          <Link
+            href={myAccountHref}
+            className="px-4 py-2 rounded-full text-sm transition-all duration-150 flex items-center gap-1.5"
+            style={{
+              color: pathname.startsWith("/dashboard") ? "#C13A2A" : "#374151",
+              fontWeight: pathname.startsWith("/dashboard") ? 700 : 500,
+            }}
+          >
+            {user && (
+              <span className="w-4 h-4 rounded-full flex items-center justify-center text-white text-[8px] font-black" style={{ background: "linear-gradient(135deg,#4285C7,#C13A2A)" }}>
+                {user.name.charAt(0).toUpperCase()}
+              </span>
+            )}
+            My Account
+          </Link>
         </nav>
 
         {/* Desktop auth */}
-        <div className="hidden md:flex items-center gap-3">
+        <div className="hidden md:flex items-center gap-2">
           {user ? (
             <>
               <Link
-                href="/dashboard"
-                className="text-sm font-semibold px-4 py-2 rounded-full hover:bg-gray-50 transition-all"
-                style={{ color: "#374151" }}
+                href="/dashboard/account"
+                className="text-sm font-bold px-5 py-2.5 rounded-full text-white hover:opacity-90 transition-all"
+                style={{ background: "linear-gradient(to right,#4285C7,#C13A2A)", boxShadow: "0 4px 14px rgba(193,58,42,0.25)" }}
               >
-                Dashboard
+                My Account
               </Link>
               <button
                 onClick={logout}
-                className="text-sm font-bold px-5 py-2.5 rounded-full text-white hover:opacity-90 transition-all"
-                style={{ background: "#C13A2A" }}
+                className="text-sm font-semibold px-4 py-2 rounded-full hover:bg-gray-50 transition-all"
+                style={{ color: "#6B7280" }}
               >
                 Sign Out
               </button>
@@ -114,17 +132,15 @@ export function Navbar() {
           )}
         </div>
 
-        {/* Mobile: Log In + hamburger */}
+        {/* Mobile: My Account / Login button + hamburger */}
         <div className="md:hidden flex items-center gap-2">
-          {!user && (
-            <Link
-              href="/login"
-              className="text-sm font-bold px-4 py-2 rounded-full text-white hover:opacity-90 transition-all"
-              style={{ background: "#C13A2A" }}
-            >
-              Login
-            </Link>
-          )}
+          <Link
+            href={myAccountHref}
+            className="text-sm font-bold px-4 py-2 rounded-full text-white hover:opacity-90 transition-all"
+            style={{ background: user ? "linear-gradient(to right,#4285C7,#C13A2A)" : "#C13A2A" }}
+          >
+            {user ? "My Account" : "Login"}
+          </Link>
           <button
             type="button"
             onClick={() => setIsMobileOpen(!isMobileOpen)}
@@ -163,17 +179,41 @@ export function Navbar() {
                   {label}
                 </Link>
               ))}
+              {/* My Account in mobile menu */}
+              <Link
+                href={myAccountHref}
+                className="flex items-center gap-2 px-4 py-3.5 rounded-2xl text-sm transition-colors"
+                style={{
+                  color: pathname.startsWith("/dashboard") ? "#C13A2A" : "#374151",
+                  fontWeight: pathname.startsWith("/dashboard") ? 700 : 500,
+                  background: pathname.startsWith("/dashboard") ? "rgba(193,58,42,0.05)" : "transparent",
+                }}
+              >
+                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                </svg>
+                My Account
+                {user && <span className="ml-auto text-xs font-medium" style={{ color: "#9CA3AF" }}>{user.name.split(" ")[0]}</span>}
+              </Link>
             </div>
             <div className="space-y-2.5 pt-4 border-t" style={{ borderColor: "#E5EAF2" }}>
               {user ? (
                 <>
-                  <Link href="/dashboard" className="block w-full text-center py-3.5 rounded-2xl text-sm font-semibold border" style={{ color: "#374151", borderColor: "#E5EAF2" }}>Dashboard</Link>
-                  <button onClick={logout} className="w-full py-3.5 rounded-2xl text-sm font-bold text-white" style={{ background: "#C13A2A" }}>Sign Out</button>
+                  <Link href="/dashboard" className="block w-full text-center py-3.5 rounded-2xl text-sm font-semibold border" style={{ color: "#374151", borderColor: "#E5EAF2" }}>
+                    Dashboard
+                  </Link>
+                  <button onClick={logout} className="w-full py-3.5 rounded-2xl text-sm font-bold text-white" style={{ background: "#C13A2A" }}>
+                    Sign Out
+                  </button>
                 </>
               ) : (
                 <>
-                  <Link href="/login" className="block w-full text-center py-3.5 rounded-2xl text-sm font-semibold border" style={{ color: "#374151", borderColor: "#E5EAF2" }}>Login</Link>
-                  <Link href="/subscribe" className="block w-full text-center py-3.5 rounded-2xl text-sm font-bold text-white" style={{ background: "#C13A2A" }}>Subscribe Now</Link>
+                  <Link href="/login" className="block w-full text-center py-3.5 rounded-2xl text-sm font-semibold border" style={{ color: "#374151", borderColor: "#E5EAF2" }}>
+                    Login
+                  </Link>
+                  <Link href="/subscribe" className="block w-full text-center py-3.5 rounded-2xl text-sm font-bold text-white" style={{ background: "#C13A2A" }}>
+                    Subscribe Now
+                  </Link>
                 </>
               )}
             </div>

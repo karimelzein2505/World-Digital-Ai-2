@@ -5,14 +5,14 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 
-type NavItem = { href: string; label: string; icon: string };
+type NavItem = { href: string; label: string; icon: string; sub?: boolean };
 type NavGroup = { title: string; items: NavItem[] };
 
 const NAV_GROUPS: NavGroup[] = [
   {
     title: "HOME",
     items: [
-      { href: "/dashboard", label: "Overview", icon: "M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" },
+      { href: "/dashboard", label: "Account Overview", icon: "M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" },
     ],
   },
   {
@@ -20,7 +20,7 @@ const NAV_GROUPS: NavGroup[] = [
     items: [
       { href: "/dashboard/account",  label: "Personal Info",    icon: "M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" },
       { href: "/dashboard/business", label: "Business Profile", icon: "M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" },
-      { href: "/dashboard/services", label: "My Services",      icon: "M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" },
+      { href: "/dashboard/services", label: "My Purchased Services", icon: "M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" },
       { href: "/dashboard/billing",  label: "Billing",          icon: "M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" },
       { href: "/dashboard/usage",    label: "Usage & Credits",  icon: "M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z" },
     ],
@@ -36,7 +36,14 @@ const NAV_GROUPS: NavGroup[] = [
     title: "PUBLISHING",
     items: [
       { href: "/dashboard/publishing", label: "Publishing Queue", icon: "M12 19l9 2-9-18-9 18 9-2zm0 0v-8" },
-      { href: "/dashboard/analytics",  label: "Analytics",        icon: "M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" },
+    ],
+  },
+  {
+    title: "ANALYTICS",
+    items: [
+      { href: "/dashboard/analytics",                   label: "Overview",        icon: "M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" },
+      { href: "/dashboard/analytics/published-posts",   label: "Published Posts", icon: "M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01", sub: true },
+      { href: "/dashboard/analytics/performance",       label: "Performance",     icon: "M13 7h8m0 0v8m0-8l-8 8-4-4-6 6", sub: true },
     ],
   },
 ];
@@ -62,7 +69,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   }
 
   const isActive = (href: string) =>
-    href === "/dashboard" ? pathname === href : pathname.startsWith(href);
+    href === "/dashboard" ? pathname === href : pathname === href;
+
+  const isGroupActive = (items: NavItem[]) => items.some(i => pathname.startsWith(i.href));
 
   const SidebarContent = () => (
     <div className="flex flex-col h-full" style={{ background: "#0F172A" }}>
@@ -100,20 +109,22 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           <div key={title}>
             <p className="text-[9px] font-black px-3 mb-1" style={{ color: "#334155", letterSpacing: "0.1em" }}>{title}</p>
             <div className="space-y-0.5">
-              {items.map(({ href, label, icon }) => {
+              {items.map(({ href, label, icon, sub }) => {
                 const active = isActive(href);
                 return (
                   <Link
                     key={href}
                     href={href}
                     onClick={() => setSidebarOpen(false)}
-                    className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all"
+                    className="flex items-center gap-3 rounded-xl text-sm font-medium transition-all"
                     style={{
+                      padding: sub ? "0.5rem 0.75rem 0.5rem 1.75rem" : "0.625rem 0.75rem",
                       background: active ? "rgba(193,58,42,0.18)" : "transparent",
-                      color: active ? "#FCA5A5" : "#64748B",
+                      color: active ? "#FCA5A5" : sub ? "#475569" : "#64748B",
+                      fontSize: sub ? "0.75rem" : undefined,
                     }}
                   >
-                    <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={active ? 2.5 : 1.8}>
+                    <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={active ? 2.5 : sub ? 1.6 : 1.8}>
                       <path strokeLinecap="round" strokeLinejoin="round" d={icon} />
                     </svg>
                     <span className="truncate">{label}</span>
@@ -147,7 +158,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   return (
     <div className="flex min-h-screen" style={{ background: "#F1F5F9" }}>
       {/* Desktop sidebar */}
-      <aside className="hidden lg:flex shrink-0 flex-col" style={{ width: 240, position: "sticky", top: 0, height: "100vh" }}>
+      <aside className="hidden lg:flex shrink-0 flex-col" style={{ width: 248, position: "sticky", top: 0, height: "100vh" }}>
         <SidebarContent />
       </aside>
 
@@ -155,7 +166,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       {sidebarOpen && (
         <div className="fixed inset-0 z-50 lg:hidden">
           <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setSidebarOpen(false)} />
-          <aside className="absolute left-0 top-0 bottom-0 flex flex-col" style={{ width: 256, zIndex: 51 }}>
+          <aside className="absolute left-0 top-0 bottom-0 flex flex-col" style={{ width: 260, zIndex: 51 }}>
             <SidebarContent />
           </aside>
         </div>

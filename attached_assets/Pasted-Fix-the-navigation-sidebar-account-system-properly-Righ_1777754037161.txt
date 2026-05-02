@@ -1,0 +1,113 @@
+Fix the navigation/sidebar account system properly.
+
+Right now I still do not clearly see “My Account” in the sidebar/nav. I need this implemented everywhere in a clean, obvious way.
+
+GOAL:
+There must be a clear “My Account” link in the site navigation/sidebar.
+
+Behavior:
+- If user is NOT signed in and clicks My Account:
+  send them to /login or /signup
+- If user IS signed in and clicks My Account:
+  send them to /dashboard/account
+
+Also add My Account inside the mobile hamburger menu.
+
+Navigation should show:
+Home
+Services
+Pricing or Packages
+About
+Blog
+My Account
+
+If logged in, My Account should open the user dashboard/account area.
+
+If not logged in, My Account should redirect to login with a clean message:
+“Please sign in to view your account.”
+
+Inside My Account/dashboard, create clear sidebar sections:
+
+MY ACCOUNT
+- Account Overview
+- Personal Info
+- Business Profile
+- Billing
+- Usage & Credits
+- My Purchased Services
+
+CONTENT
+- AI Content Studio
+- Content Library
+- Generated Images
+- Generated Reels
+- Generated Captions
+
+PUBLISHING
+- Publishing Queue
+- Published Posts
+- Analytics
+
+Important:
+Do not hide these routes only inside the dashboard. The public site nav must have a clear My Account entry.
+
+Also:
+- If user is logged in, change the top button from “Login” to “My Account”
+- If user is not logged in, keep “Login”
+- Mobile menu must include My Account
+- Desktop nav/sidebar must include My Account
+- Footer can also include My Account
+
+Routes:
+- /account should be a smart redirect:
+  if logged in → /dashboard/account
+  if not logged in → /login?redirect=/dashboard/account
+
+Protect all dashboard routes:
+- /dashboard/account
+- /dashboard/business
+- /dashboard/billing
+- /dashboard/usage
+- /dashboard/services
+- /dashboard/content-studio
+- /dashboard/content-library
+- /dashboard/publishing
+- /dashboard/analytics
+
+If user is not authenticated, redirect to login.
+
+Create or fix dashboard account page:
+- show user name
+- email
+- business profile completion
+- current package/subscription
+- purchased services
+- usage credits
+- quick links to content studio, library, publishing, analytics
+
+Create “My Purchased Services” page:
+Route:
+/dashboard/services
+
+Show:
+- services purchased
+- package name
+- active/inactive status
+- monthly credits included
+- Stripe subscription status if available
+
+Final check:
+1. My Account visible in desktop nav
+2. My Account visible in mobile hamburger menu
+3. Login button becomes My Account when logged in
+4. Clicking My Account while logged out goes to login/signup
+5. Clicking My Account while logged in goes to dashboard/account
+6. Dashboard sidebar contains account, content, publishing sections
+7. Protected routes redirect correctly if logged out
+8. No broken links
+
+Report back:
+- files changed
+- routes added/fixed
+- how auth redirect works
+- how to test logged in and logged out

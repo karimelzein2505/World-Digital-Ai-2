@@ -7,6 +7,14 @@ import { apiFetch } from "@/lib/api";
 
 interface AnalyticsData {
   overview: { totalContent: number; published: number; drafts: number; approved: number; queued: number };
+  postMetrics: {
+    totalPublishedPosts: number;
+    totalImpressions: number;
+    totalClicks: number;
+    avgEngagementRate: number;
+    bestPlatform: string | null;
+    topPost: { platform: string; businessName: string; impressions: number; clicks: number; engagementRate: number; postUrl?: string } | null;
+  };
   platformCounts: Record<string, number>;
   aiAvailable: boolean;
   socialPlatformsConfigured: Record<string, boolean>;
@@ -15,11 +23,21 @@ interface AnalyticsData {
 interface BusinessProfile { businessName: string; destinationUrl: string; category: string; }
 interface UsageCredits { captionsLimit: number; captionsUsed: number; socialPostsLimit: number; socialPostsUsed: number; packageId: string; }
 
+const PLATFORM_ICONS: Record<string, string> = {
+  facebook: "🔵", meta: "🔵", instagram: "📸", tiktok: "🎵",
+  linkedin: "💼", x: "✖️", youtube_shorts: "▶️", snapchat: "👻",
+};
+const PLATFORM_LABELS: Record<string, string> = {
+  facebook: "Facebook", meta: "Facebook", instagram: "Instagram", tiktok: "TikTok",
+  linkedin: "LinkedIn", x: "X / Twitter", youtube_shorts: "YouTube", snapchat: "Snapchat",
+  youtube: "YouTube",
+};
+
 const QUICK_LINKS = [
   { href: "/dashboard/content-studio", label: "Generate Content", icon: "M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z", grad: "linear-gradient(135deg,#4285C7,#C13A2A)" },
   { href: "/dashboard/content-library", label: "Content Library", icon: "M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10", grad: "linear-gradient(135deg,#7C3AED,#4285C7)" },
   { href: "/dashboard/publishing", label: "Publishing Queue", icon: "M12 19l9 2-9-18-9 18 9-2zm0 0v-8", grad: "linear-gradient(135deg,#059669,#4285C7)" },
-  { href: "/dashboard/business", label: "Business Profile", icon: "M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4", grad: "linear-gradient(135deg,#D97706,#C13A2A)" },
+  { href: "/dashboard/analytics", label: "Analytics", icon: "M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z", grad: "linear-gradient(135deg,#D97706,#C13A2A)" },
 ];
 
 export default function DashboardOverviewPage() {
@@ -44,6 +62,7 @@ export default function DashboardOverviewPage() {
 
   const captionPct = credits ? Math.round((credits.captionsUsed / Math.max(credits.captionsLimit, 1)) * 100) : 0;
   const postPct = credits ? Math.round((credits.socialPostsUsed / Math.max(credits.socialPostsLimit, 1)) * 100) : 0;
+  const hasMetrics = analytics && analytics.postMetrics.totalPublishedPosts > 0;
 
   return (
     <div className="max-w-5xl mx-auto space-y-6">
@@ -92,7 +111,7 @@ export default function DashboardOverviewPage() {
         </div>
       )}
 
-      {/* Stats */}
+      {/* Content stats */}
       {analytics && (
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
           {[
@@ -106,6 +125,57 @@ export default function DashboardOverviewPage() {
               <p className="text-xs font-medium mt-0.5" style={{ color: "#6B7280" }}>{label}</p>
             </div>
           ))}
+        </div>
+      )}
+
+      {/* Performance metrics */}
+      {hasMetrics && (
+        <div>
+          <div className="flex items-center justify-between mb-3">
+            <p className="text-xs font-black uppercase tracking-wider" style={{ color: "#9CA3AF" }}>PERFORMANCE</p>
+            <Link href="/dashboard/analytics" className="text-xs font-semibold" style={{ color: "#4285C7" }}>Full analytics →</Link>
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+            {[
+              { label: "Total Posts", value: analytics!.postMetrics.totalPublishedPosts, color: "#111827" },
+              { label: "Impressions", value: analytics!.postMetrics.totalImpressions.toLocaleString(), color: "#4285C7" },
+              { label: "Clicks", value: analytics!.postMetrics.totalClicks.toLocaleString(), color: "#C13A2A" },
+              { label: "Avg Engagement", value: `${analytics!.postMetrics.avgEngagementRate}%`, color: "#16A34A" },
+            ].map(({ label, value, color }) => (
+              <div key={label} className="rounded-2xl p-4" style={{ background: "white", border: "1px solid rgba(0,0,0,0.07)" }}>
+                <p className="text-3xl font-black" style={{ color }}>{value}</p>
+                <p className="text-xs font-medium mt-0.5" style={{ color: "#6B7280" }}>{label}</p>
+              </div>
+            ))}
+          </div>
+
+          {/* Best platform + top post */}
+          <div className="grid sm:grid-cols-2 gap-4 mt-4">
+            {analytics!.postMetrics.bestPlatform && (
+              <div className="rounded-2xl p-4 flex items-center gap-3" style={{ background: "white", border: "1px solid rgba(0,0,0,0.07)" }}>
+                <span className="text-xl">{PLATFORM_ICONS[analytics!.postMetrics.bestPlatform] || "🏆"}</span>
+                <div>
+                  <p className="text-[10px] font-black uppercase tracking-wider" style={{ color: "#9CA3AF" }}>Best Platform</p>
+                  <p className="text-sm font-black" style={{ color: "#111827" }}>{PLATFORM_LABELS[analytics!.postMetrics.bestPlatform] || analytics!.postMetrics.bestPlatform}</p>
+                </div>
+              </div>
+            )}
+            {analytics!.postMetrics.topPost && (
+              <div className="rounded-2xl p-4 flex items-center gap-3" style={{ background: "white", border: "1px solid rgba(0,0,0,0.07)" }}>
+                <span className="text-xl">⭐</span>
+                <div className="flex-1 min-w-0">
+                  <p className="text-[10px] font-black uppercase tracking-wider" style={{ color: "#9CA3AF" }}>Top Post</p>
+                  <p className="text-sm font-bold truncate" style={{ color: "#111827" }}>
+                    {PLATFORM_ICONS[analytics!.postMetrics.topPost.platform]} {analytics!.postMetrics.topPost.impressions.toLocaleString()} impressions
+                  </p>
+                  <p className="text-xs" style={{ color: "#6B7280" }}>{analytics!.postMetrics.topPost.engagementRate}% engagement</p>
+                </div>
+                {analytics!.postMetrics.topPost.postUrl && (
+                  <a href={analytics!.postMetrics.topPost.postUrl} target="_blank" rel="noopener noreferrer" className="text-xs shrink-0 font-semibold" style={{ color: "#4285C7" }}>View →</a>
+                )}
+              </div>
+            )}
+          </div>
         </div>
       )}
 
@@ -164,7 +234,9 @@ export default function DashboardOverviewPage() {
             <div className="space-y-2">
               {Object.entries(analytics.socialPlatformsConfigured).map(([platform, on]) => (
                 <div key={platform} className="flex items-center justify-between py-0.5">
-                  <span className="text-xs capitalize" style={{ color: "#374151" }}>{platform.replace("_", " ")}</span>
+                  <span className="text-xs" style={{ color: "#374151" }}>
+                    {PLATFORM_ICONS[platform] || "📡"} {PLATFORM_LABELS[platform] || platform}
+                  </span>
                   <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full" style={{
                     background: on ? "rgba(22,163,74,0.1)" : "rgba(0,0,0,0.05)",
                     color: on ? "#16A34A" : "#9CA3AF",
