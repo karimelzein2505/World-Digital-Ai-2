@@ -1,0 +1,151 @@
+Unify ALL AI features in the project to use the existing CHAT_BOT API key.
+
+Do NOT use OPENAI_API_KEY anymore.
+Everything must rely on:
+process.env.CHAT_BOT
+
+----------------------------------
+GOAL
+----------------------------------
+
+All AI functionality must run through ONE shared AI service using CHAT_BOT.
+
+This includes:
+- chatbot
+- AI Growth Operator
+- content generation (captions, hashtags, posts)
+- demo generator
+- strategy report
+- analytics summaries
+- any “generate” or “AI” feature
+
+----------------------------------
+STEP 1 — CREATE CENTRAL AI SERVICE
+----------------------------------
+
+Create a single shared AI client file:
+
+server/lib/ai.ts (or appropriate backend location)
+
+It must:
+- read API key from process.env.CHAT_BOT
+- initialize the AI client once
+- export reusable functions
+
+Example structure:
+
+- generateText(prompt)
+- generateStructuredContent(input)
+- generateStrategyReport(input)
+- generateDemo(input)
+
+----------------------------------
+STEP 2 — REMOVE ALL OTHER AI KEYS
+----------------------------------
+
+Find and remove ALL usage of:
+- process.env.OPENAI_API_KEY
+- any other AI API keys
+
+Replace them with CHAT_BOT.
+
+----------------------------------
+STEP 3 — UPDATE ALL AI FEATURES
+----------------------------------
+
+Update every AI-related route and feature to use the shared AI service:
+
+- /api/chat
+- /api/content/generate
+- /api/demo/generate
+- /api/dashboard/strategy/generate
+- AI assistant logic
+- chatbot logic
+- analytics summary generation
+
+Do NOT duplicate logic.
+Everything must go through the shared AI client.
+
+----------------------------------
+STEP 4 — STANDARDIZE OUTPUT
+----------------------------------
+
+Ensure all AI outputs follow clean structured formats:
+
+For content:
+- caption
+- shortCaption
+- hashtags
+- cta
+- imagePrompt
+- reelScript
+- platformVersions
+
+For strategy:
+- summary
+- recommendedPlatforms
+- contentPlan
+- nextActions
+
+----------------------------------
+STEP 5 — ERROR HANDLING
+----------------------------------
+
+If CHAT_BOT is missing:
+- return clean error:
+  “AI system is not configured yet.”
+
+Do NOT crash the app.
+
+----------------------------------
+STEP 6 — DEBUG ENDPOINT
+----------------------------------
+
+Create:
+GET /api/ai/debug
+
+Return:
+
+{
+  "chat_bot_exists": true/false,
+  "ai_ready": true/false,
+  "features_using_ai": [
+    "chatbot",
+    "content generation",
+    "strategy report",
+    "demo mode"
+  ]
+}
+
+Do NOT expose the key.
+
+----------------------------------
+STEP 7 — FRONTEND SAFETY
+----------------------------------
+
+Never expose CHAT_BOT in frontend code.
+
+All AI calls must go:
+frontend → backend → AI service
+
+----------------------------------
+STEP 8 — FINAL TEST
+----------------------------------
+
+Test:
+- chatbot replies
+- AI assistant works
+- content generation works
+- demo works
+- strategy report works
+
+----------------------------------
+FINAL REPORT
+----------------------------------
+
+Return:
+1. all AI features found
+2. which now use CHAT_BOT
+3. files changed
+4. confirmation no other AI keys are used
+5. anything still not fully implemented

@@ -72,20 +72,23 @@ export default function DashboardOverviewPage() {
   return (
     <div className="max-w-5xl mx-auto space-y-6">
       {/* Header */}
-      <div className="flex items-start justify-between gap-4">
+      <div className="flex items-start justify-between gap-4 pb-2">
         <div>
-          <h1 className="text-2xl font-black" style={{ color: "#111827" }}>
-            Welcome back, {user?.name.split(" ")[0]}!
+          <p className="text-xs font-semibold uppercase tracking-widest mb-2" style={{ color: "#9CA3AF" }}>
+            {new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}
+          </p>
+          <h1 className="font-black leading-tight" style={{ fontSize: "clamp(1.75rem, 3vw, 2.25rem)", color: "#111827" }}>
+            Welcome back, {user?.name.split(" ")[0]}.
           </h1>
-          <p className="text-sm mt-1" style={{ color: "#6B7280" }}>
-            {profile ? `Managing: ${profile.businessName}` : "Set up your business profile to get started"}
+          <p className="text-sm mt-1.5" style={{ color: "#6B7280" }}>
+            {profile ? profile.businessName : "Complete your profile to get started"}
           </p>
         </div>
-        <span className="shrink-0 text-xs font-bold px-3 py-1.5 rounded-full" style={{
+        <span className="shrink-0 text-xs font-bold px-3 py-1.5 rounded-full mt-1" style={{
           background: user?.subscriptionStatus === "active" ? "rgba(22,163,74,0.1)" : "rgba(193,58,42,0.08)",
           color: user?.subscriptionStatus === "active" ? "#16a34a" : "#C13A2A",
         }}>
-          {user?.subscriptionStatus === "active" ? "● Active" : "● No Subscription"}
+          {user?.subscriptionStatus === "active" ? "● Active" : "● Inactive"}
         </span>
       </div>
 

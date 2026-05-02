@@ -81,16 +81,14 @@ export default function HomePage() {
         />
 
         <div className="relative max-w-5xl mx-auto text-center">
-          <p className="text-sm font-semibold mb-4" style={{ color: "#C13A2A" }}>Why WorldDigital.ai</p>
           <h2
-            className="font-black leading-tight mb-5"
-            style={{ fontSize: "clamp(2rem, 4.5vw, 3rem)", color: "#111827" }}
+            className="font-black leading-tight mb-4"
+            style={{ fontSize: "clamp(2.25rem, 5vw, 3.25rem)", color: "#111827" }}
           >
-            Smarter Marketing, Effortless Growth
+            Smarter Marketing,<br />Effortless Growth
           </h2>
-          <p className="text-base sm:text-lg leading-relaxed max-w-2xl mx-auto mb-14" style={{ color: "#4B5563" }}>
-            We combine innovation and intelligence to help brands grow effortlessly. Our mission is to simplify
-            digital marketing with AI-driven solutions that adapt to your goals and deliver real results.
+          <p className="text-base sm:text-lg leading-relaxed max-w-xl mx-auto mb-14" style={{ color: "#4B5563" }}>
+            AI-driven solutions that adapt to your goals and deliver real results — without the agency fees.
           </p>
 
           <div className="grid sm:grid-cols-3 gap-6">
@@ -122,13 +120,13 @@ export default function HomePage() {
           <div className="text-center mb-14">
             <p className="text-sm font-semibold mb-4" style={{ color: "#C13A2A" }}>What We Offer</p>
             <h2
-              className="font-black leading-tight mb-5"
-              style={{ fontSize: "clamp(2rem, 4.5vw, 3rem)", color: "#111827" }}
+              className="font-black leading-tight mb-4"
+              style={{ fontSize: "clamp(2.25rem, 5vw, 3.25rem)", color: "#111827" }}
             >
-              Everything You Need to Win Online
+              Everything You Need<br />to Win Online
             </h2>
-            <p className="text-base sm:text-lg leading-relaxed max-w-2xl mx-auto" style={{ color: "#4B5563" }}>
-              A complete AI-powered marketing suite that replaces your agency, design team, and ads manager.
+            <p className="text-base sm:text-lg leading-relaxed max-w-xl mx-auto" style={{ color: "#4B5563" }}>
+              Replace your agency, design team, and ads manager — with one AI platform.
             </p>
           </div>
 
@@ -180,33 +178,29 @@ export default function HomePage() {
         />
 
         <div className="relative max-w-3xl mx-auto text-center">
-          <p className="text-sm font-semibold mb-4" style={{ color: "#C13A2A" }}>Get Started</p>
           <h2
-            className="font-black leading-tight mb-5"
-            style={{ fontSize: "clamp(2.25rem, 5vw, 3.25rem)", color: "#111827" }}
+            className="font-black leading-tight mb-4"
+            style={{ fontSize: "clamp(2.5rem, 5.5vw, 3.75rem)", color: "#111827" }}
           >
-            Explore Our Packages
+            Ready to grow?
           </h2>
-          <p className="text-base sm:text-lg leading-relaxed max-w-xl mx-auto mb-10" style={{ color: "#4B5563" }}>
-            Discover AI-powered marketing solutions tailored for every business.
+          <p className="text-base sm:text-lg leading-relaxed max-w-md mx-auto mb-10" style={{ color: "#4B5563" }}>
+            Pick a plan and launch your AI marketing system today.
           </p>
 
           <Link
-            href="/build"
-            className="inline-flex items-center gap-2 px-12 py-4 rounded-full text-base font-bold text-white transition-all hover:opacity-90 hover:-translate-y-0.5 active:scale-[0.98]"
+            href="/subscribe"
+            className="inline-flex items-center gap-2 px-10 py-4 rounded-full text-base font-bold text-white transition-all hover:opacity-90 hover:-translate-y-0.5 active:scale-[0.98]"
             style={{
-              background: "linear-gradient(to right, #4285C7, #C13A2A)",
+              background: "#C13A2A",
               boxShadow: "0 10px 32px rgba(193,58,42,0.3)",
             }}
           >
-            Build Your System
+            View Packages
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
             </svg>
           </Link>
-          <p className="mt-5 text-sm font-semibold" style={{ color: "#C13A2A" }}>
-            Plans start at $79/month — pay only for what you use
-          </p>
         </div>
       </section>
     </>

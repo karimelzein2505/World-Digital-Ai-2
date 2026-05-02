@@ -5,7 +5,6 @@ import Image from "next/image";
 import { CSSProperties } from "react";
 import { PlatformIcon } from "@/components/PlatformIcon";
 import { DashboardShowcase } from "@/components/home/DashboardShowcase";
-import LiveActivityFeed from "@/components/marketing/LiveActivityFeed";
 
 type Platform = "snapchat" | "meta" | "instagram" | "facebook" | "google";
 
@@ -171,90 +170,62 @@ export function PremiumHeroSection() {
       {/* ── Hero text ──────────────────────────────────────────────────────── */}
       <div className="relative z-10 max-w-4xl mx-auto px-6 pt-16 pb-10 text-center">
         <p
-          className="text-sm font-semibold mb-5 tracking-wide"
+          className="text-sm font-semibold mb-5 tracking-widest uppercase"
           style={{ color: "#C13A2A" }}
         >
-          Transform Your Business with AI-Driven Marketing
+          AI-Powered Marketing
         </p>
 
         <h1
-          className="font-black leading-tight mb-7"
+          className="font-black leading-[1.05] mb-6"
           style={{
-            fontSize: "clamp(2.2rem, 5.5vw, 3.75rem)",
+            fontSize: "clamp(2.8rem, 6.5vw, 4.5rem)",
             color: "#111827",
-            letterSpacing: "-0.02em",
+            letterSpacing: "-0.03em",
           }}
         >
-          Effortless Campaigns, Stunning Content, and Real Results All In One Platform
+          Your Business,<br />On Autopilot.
         </h1>
 
         <p
-          className="text-base sm:text-lg leading-relaxed mb-8 mx-auto"
-          style={{ color: "#374151", maxWidth: 600 }}
+          className="text-lg leading-relaxed mb-10 mx-auto"
+          style={{ color: "#4B5563", maxWidth: 520 }}
         >
-          Boost your brand in just 5 simple steps. Provide your logo, business category,
-          subcategory, website URL, and physical location, and our AI-driven platform will
-          craft and launch tailored marketing campaigns. Relax and watch your business grow
-          effortlessly.
+          AI that writes your ads, creates your content, and publishes to every platform — automatically.
         </p>
 
         {/* Platform chips */}
-        <div className="flex flex-wrap items-center justify-center gap-3 mb-9">
+        <div className="flex flex-wrap items-center justify-center gap-2.5 mb-10">
           {platformChips.map(({ platform, label, descriptor }) => (
             <div
               key={label}
-              className="flex items-center gap-2.5 pl-2 pr-4 py-2 rounded-full"
+              className="flex items-center gap-2 pl-1.5 pr-3.5 py-1.5 rounded-full"
               style={{
                 background: "#FFFFFF",
                 border: "1px solid rgba(0,0,0,0.07)",
-                boxShadow: "0 2px 12px rgba(0,0,0,0.06)",
+                boxShadow: "0 1px 8px rgba(0,0,0,0.06)",
               }}
             >
-              <PlatformIcon platform={platform} size={26} rounded="rounded-full" />
-              <div className="text-left leading-tight">
-                <p className="text-[11px] font-bold" style={{ color: "#111827" }}>{label}</p>
-                <p className="text-[9px] font-medium" style={{ color: "#6B7280" }}>{descriptor}</p>
-              </div>
+              <PlatformIcon platform={platform} size={24} rounded="rounded-full" />
+              <span className="text-[11px] font-semibold" style={{ color: "#374151" }}>{label}</span>
             </div>
           ))}
-          <div
-            className="flex items-center gap-2.5 pl-2 pr-4 py-2 rounded-full"
-            style={{
-              background: "#FFFFFF",
-              border: "1px solid rgba(0,0,0,0.07)",
-              boxShadow: "0 2px 12px rgba(0,0,0,0.06)",
-            }}
-          >
-            <div className="flex -space-x-2">
-              {(["google", "meta", "snapchat"] as const).map((p) => (
-                <div key={p} className="rounded-full overflow-hidden border-2 border-white" style={{ width: 22, height: 22 }}>
-                  <PlatformIcon platform={p} size={18} rounded="rounded-none" />
-                </div>
-              ))}
-            </div>
-            <div className="text-left leading-tight">
-              <p className="text-[11px] font-bold" style={{ color: "#111827" }}>Omnichannel</p>
-              <p className="text-[9px] font-medium" style={{ color: "#6B7280" }}>All Platforms Unified</p>
-            </div>
-          </div>
         </div>
 
         {/* CTA */}
         <Link
           href="/subscribe"
-          className="inline-flex items-center justify-center px-10 py-4 rounded-full text-base font-bold text-white transition-all hover:opacity-90 hover:-translate-y-0.5 active:scale-[0.98]"
+          className="inline-flex items-center justify-center gap-2 px-10 py-4 rounded-full text-base font-bold text-white transition-all duration-200 hover:opacity-90 hover:-translate-y-0.5 active:scale-[0.98]"
           style={{
             background: "#C13A2A",
             boxShadow: "0 8px 28px rgba(193,58,42,0.35)",
           }}
         >
-          Subscribe Now
+          Get Started
+          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+            <path strokeLinecap="round" strokeLinejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+          </svg>
         </Link>
-
-        {/* Live Activity Feed */}
-        <div className="flex justify-center mt-6">
-          <LiveActivityFeed />
-        </div>
       </div>
 
       {/* ── Dashboard carousel ─────────────────────────────────────────────── */}

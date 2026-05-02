@@ -218,47 +218,61 @@
   }
 }
 
-/* ─── Floating icon animations (hero) ────────────────── */
-/* Each keyframe only translates — rotation lives in inner wrapper */
+/* ─── Floating icon animations — slow, premium drift ─── */
 
 @keyframes fi-float-a {
   0%, 100% { transform: translate(0px,   0px); }
-  50%      { transform: translate(4px,  -20px); }
+  50%      { transform: translate(3px,  -14px); }
 }
 @keyframes fi-float-b {
   0%, 100% { transform: translate(0px,   0px); }
-  33%      { transform: translate(8px,  -14px); }
-  66%      { transform: translate(-6px, -22px); }
+  33%      { transform: translate(6px,  -10px); }
+  66%      { transform: translate(-4px, -16px); }
 }
 @keyframes fi-float-c {
   0%, 100% { transform: translate(0px,   0px); }
-  50%      { transform: translate(-10px, -16px); }
+  50%      { transform: translate(-7px, -12px); }
 }
 @keyframes fi-float-d {
   0%, 100% { transform: translate(0px,   0px); }
-  50%      { transform: translate(12px, -24px); }
+  50%      { transform: translate(8px,  -18px); }
 }
 @keyframes fi-float-e {
   0%, 100% { transform: translate(0px,   0px); }
-  40%      { transform: translate(-8px, -18px); }
-  80%      { transform: translate(6px,  -10px); }
+  40%      { transform: translate(-5px, -13px); }
+  80%      { transform: translate(4px,   -7px); }
 }
 @keyframes fi-float-f {
   0%, 100% { transform: translate(0px,   0px); }
-  50%      { transform: translate(6px,  -12px); }
+  50%      { transform: translate(4px,   -9px); }
+}
+
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(18px); }
+  to   { opacity: 1; transform: translateY(0); }
 }
 
 .float-icon { will-change: transform; }
 
-.float-1 { animation: fi-float-a  9s ease-in-out infinite; }
-.float-2 { animation: fi-float-b 11s ease-in-out infinite; }
-.float-3 { animation: fi-float-c  7s ease-in-out infinite; }
-.float-4 { animation: fi-float-d 13s ease-in-out infinite; }
-.float-5 { animation: fi-float-e 10s ease-in-out infinite 1.2s; }
-.float-6 { animation: fi-float-f  8s ease-in-out infinite 0.6s; }
+.float-1 { animation: fi-float-a 18s ease-in-out infinite; }
+.float-2 { animation: fi-float-b 22s ease-in-out infinite; }
+.float-3 { animation: fi-float-c 16s ease-in-out infinite; }
+.float-4 { animation: fi-float-d 24s ease-in-out infinite; }
+.float-5 { animation: fi-float-e 20s ease-in-out infinite 2s; }
+.float-6 { animation: fi-float-f 17s ease-in-out infinite 1s; }
+
+.fade-in {
+  animation: fadeInUp 0.65s ease-out both;
+}
+.fade-in-delay-1 { animation: fadeInUp 0.65s ease-out 0.1s both; }
+.fade-in-delay-2 { animation: fadeInUp 0.65s ease-out 0.2s both; }
+.fade-in-delay-3 { animation: fadeInUp 0.65s ease-out 0.3s both; }
 
 @media (prefers-reduced-motion: reduce) {
   .float-1, .float-2, .float-3, .float-4, .float-5, .float-6 {
+    animation: none;
+  }
+  .fade-in, .fade-in-delay-1, .fade-in-delay-2, .fade-in-delay-3 {
     animation: none;
   }
 }
