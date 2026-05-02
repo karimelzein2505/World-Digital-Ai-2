@@ -1,0 +1,153 @@
+Create a premium animated analytics dashboard showcase section for the landing page.
+
+This must look like a trillion-dollar SaaS company website. The section should feel polished, modern, smooth, detailed, responsive, and high-end.
+
+Goal:
+Add a rotating dashboard preview component that shows different analytics dashboards for each service/platform:
+- Snapchat Analytics Dashboard
+- Meta Analytics Dashboard
+- Google Analytics Dashboard
+- Combined / Omnichannel Analytics Dashboard
+
+The dashboards should smoothly transition between each other automatically every 4 to 5 seconds.
+
+Use the uploaded dashboard screenshots/assets I provide. Match each image to the correct dashboard:
+1. Snapchat dashboard image → Snapchat Analytics Dashboard
+2. Meta / Facebook dashboard image → Meta Analytics Dashboard
+3. Google dashboard image → Google Analytics Dashboard
+4. Combined dashboard image → Combined / Omnichannel Analytics Dashboard
+
+Placement:
+- Put this dashboard showcase in the landing page hero/about area where the current dashboard image already appears.
+- It should appear as a premium product preview mockup.
+- It should not feel like a random image.
+- It should be inside a clean card or device-style frame with soft shadow, rounded corners, and subtle background glow.
+
+Animation behavior:
+- Auto-rotate every 4.5 seconds.
+- Smooth fade + slight slide transition.
+- No harsh jumps.
+- Show small indicator dots below or above the dashboard.
+- Active dot should animate or stretch slightly.
+- Allow manual clicking on dots to switch dashboard.
+- Pause briefly if user taps/clicks a dot, then continue auto-rotation.
+- The transition should feel elegant and premium.
+
+Dashboard labels:
+Each dashboard should show a small label/title:
+- Snapchat Analytics Dashboard
+- Meta Analytics Dashboard
+- Google Analytics Dashboard
+- Combined Analytics Dashboard
+
+Also include a small “Live” style status badge if it fits cleanly:
+- green dot
+- “Live Analytics”
+Only add this if it does not clutter the design.
+
+Mobile requirements:
+This section must be perfect on mobile.
+Test and fix for:
+- 375px width
+- 390px width
+- 430px width
+- 768px tablet
+- desktop
+
+On mobile:
+- Dashboard image must stay fully inside its frame.
+- No overflow outside container.
+- No horizontal scrolling.
+- No text or image should be cut off.
+- The dashboard should scale down cleanly.
+- Indicator dots should remain centered.
+- The section should not create weird blank spacing.
+- The sticky nav must not overlap the dashboard.
+- The browser bottom bar / mobile safe area should not hide important buttons.
+
+Desktop requirements:
+- Dashboard should look large, sharp, and premium.
+- Use max-width so it does not stretch too much.
+- Keep correct aspect ratio.
+- Add soft shadow and subtle background gradient.
+- Center it properly in the section.
+
+Image quality:
+- Do not distort images.
+- Do not stretch images.
+- Use object-fit contain.
+- Preserve aspect ratio.
+- Use high-quality rendering.
+- Make sure images are not blurry.
+- Use responsive sizes and lazy loading if appropriate.
+
+Design style:
+- Match the current WorldDigital.ai brand.
+- Use the current red/blue gradient identity.
+- Background can use soft blue/pink gradient glow.
+- Keep typography clean and premium.
+- Make spacing consistent with the rest of the site.
+- No cheap carousel look.
+- It should feel like a real SaaS product showcase.
+
+Also fix these UI issues shown in screenshots:
+1. Some cards and sections have too much awkward vertical spacing.
+2. Some text is too large on mobile.
+3. Some text is cut off near the sticky header.
+4. The pricing cards need to keep yearly prices as yearly prices.
+5. Floating “worlddigital.ai” badges or browser overlay-looking pills should not overlap real page content.
+6. Feature cards should be aligned and consistent.
+7. Timeline cards should not have huge empty gaps.
+8. All sections should have professional spacing.
+
+Pricing correction:
+Make sure the pricing logic is correct:
+- Monthly mode shows monthly prices only, for example $350 / month.
+- Yearly mode shows full yearly price only, for example $4200 / year or $8000 / year.
+- Do not divide yearly prices by 12.
+- Do not display yearly plans as monthly equivalents.
+- Keep the displayed number exactly as the yearly price.
+
+Implementation details:
+- Create a reusable component if this is React/Next.
+- Example name: DashboardShowcase or AnalyticsDashboardCarousel.
+- Data should be cleanly structured in an array:
+  title
+  platform
+  image
+  accent color
+  metric examples if needed
+- Use CSS transitions or Framer Motion only if already installed.
+- Do not add unnecessary packages unless needed.
+- Keep code clean, maintainable, and production-ready.
+
+Accessibility:
+- Add alt text to every dashboard image.
+- Dots/buttons should be keyboard accessible.
+- Use aria-labels for carousel controls.
+- Respect prefers-reduced-motion by disabling heavy animation if user prefers reduced motion.
+
+Final testing:
+After implementation, test:
+- homepage
+- pricing section
+- dashboard carousel rotation
+- mobile 375px
+- mobile 430px
+- tablet
+- desktop
+- image scaling
+- no overflow
+- no console errors
+
+Final response:
+Tell me:
+1. Which uploaded image was mapped to each dashboard.
+2. Where the dashboard carousel was added.
+3. What animation timing was used.
+4. What UI bugs were fixed.
+5. Whether mobile and desktop pass.
+6. Any remaining issue that needs my uploaded assets or owner action.
+
+Do not just add a simple carousel.
+Make it feel premium, clean, smooth, and production-level.

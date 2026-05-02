@@ -10,7 +10,7 @@ const plans = [
     name: "Single Channel",
     tagline: "Meta OR Google OR Snapchat",
     monthlyPrice: "$350",
-    yearlyPrice: "$315",
+    yearlyPrice: "$4,200",
     platforms: ["google", "meta", "snapchat"] as const,
     bullets: [
       "AI-powered content creation",
@@ -27,7 +27,7 @@ const plans = [
     name: "Omnichannel",
     tagline: "Google + Meta + Snapchat",
     monthlyPrice: "$700",
-    yearlyPrice: "$630",
+    yearlyPrice: "$8,400",
     badge: "Best Value",
     platforms: ["google", "meta", "snapchat"] as const,
     bullets: [
@@ -46,7 +46,8 @@ const plans = [
     name: "Auto SEO",
     tagline: "AI-driven search visibility add-on",
     monthlyPrice: "$99",
-    yearlyPrice: "$89",
+    yearlyPrice: "$990",
+    yearlySuffix: "/year add-on",
     suffix: "/mo add-on",
     bullets: [
       "SEO content automation",
@@ -121,14 +122,15 @@ export function PremiumHomePlansSection() {
               className="ml-2 text-[10px] font-black px-2 py-0.5 rounded-full"
               style={{ background: "#DCFCE7", color: "#059669" }}
             >
-              Save 10%
+              Save 20%
             </span>
           </button>
         </div>
 
         <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
-          {plans.map(({ id, name, tagline, monthlyPrice, yearlyPrice, suffix, badge, platforms, bullets, cta, href, featured, accent, accentBg, accentBorder, isEnterprise }) => {
+          {plans.map(({ id, name, tagline, monthlyPrice, yearlyPrice, suffix, yearlySuffix, badge, platforms, bullets, cta, href, featured, accent, accentBg, accentBorder, isEnterprise }) => {
             const displayPrice = yearly ? yearlyPrice : monthlyPrice;
+            const displaySuffix = yearly ? (yearlySuffix || "/year") : (suffix || "/month");
             return (
               <div
                 key={id}
@@ -199,7 +201,7 @@ export function PremiumHomePlansSection() {
                   ) : (
                     <>
                       <span className="text-3xl font-black" style={{ color: "#111827" }}>{displayPrice}</span>
-                      <span className="text-sm ml-1" style={{ color: "#9CA3AF" }}>{suffix || "/month"}</span>
+                      <span className="text-sm ml-1" style={{ color: "#9CA3AF" }}>{displaySuffix}</span>
                     </>
                   )}
                 </div>

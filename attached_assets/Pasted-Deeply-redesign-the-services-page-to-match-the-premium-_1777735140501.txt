@@ -1,0 +1,198 @@
+Deeply redesign the /services page to match the premium right-side reference design, not the current condensed left-side version.
+
+The current /services page is wrong:
+- Service cards are too condensed.
+- Snapchat, Google, Meta, Omnichannel are squeezed into small boxes.
+- Icons are mixed up.
+- Descriptions are too short and not premium.
+- Pricing shows monthly/yearly toggle, but this page should only show monthly service cards.
+- The right-side reference looks more premium, spacious, structured, and section-based. Make the live site match that style.
+
+Main goal:
+Make /services look like the right-side preview/reference:
+- premium hero section
+- polished service cards
+- clean “What We Offer” grid
+- individual service cards with full descriptions
+- analytics/rating/accuracy section
+- proper icons
+- no condensed cards
+- no messy spacing
+- no yearly toggle on services page
+
+Services page pricing rule:
+On /services, show ONLY monthly pricing.
+Do not show yearly toggle here.
+Do not show yearly prices here.
+Use:
+- Snapchat: $350 / month
+- Meta: $350 / month
+- Google: $350 / month
+- Omnichannel: $700 / month
+
+The yearly pricing should only exist on the pricing/subscription page, not the services page.
+
+Fix service cards:
+Each service/platform must have its own full card, not compressed:
+1. Google
+   Icon: Google logo
+   Title: Google
+   Subtitle: Google Ads
+   Description: Search, Display, and Performance Max campaigns targeting high-intent buyers.
+   Price: $350 / month
+   CTA: Select or Choose Plan
+
+2. Meta
+   Icon: Meta logo
+   Title: Meta
+   Subtitle: Facebook + Instagram
+   Description: Facebook and Instagram ads for brand awareness, retargeting, and social reach.
+   Price: $350 / month
+   CTA: Select or Choose Plan
+
+3. Snapchat
+   Icon: Snapchat logo
+   Title: Snapchat
+   Subtitle: Snapchat Ads
+   Description: Stories and Snap Ads for Gen Z and visual-first audience campaigns.
+   Price: $350 / month
+   CTA: Select or Choose Plan
+
+4. Omnichannel
+   Icon: combined Google + Meta + Snapchat icon, or group the three platform icons cleanly
+   Title: Omnichannel
+   Subtitle: Google + Meta + Snapchat
+   Description: All three platforms unified under one dashboard, one strategy, and one flat monthly price.
+   Price: $700 / month
+   CTA: Select or Choose Plan
+
+Fix icon mapping:
+- Smart Customer Engagement = magnifying glass/customer/gear icon
+- Automated Visual Designs = lightbulb/hand icon
+- Automated Ad Campaigns = megaphone icon
+- Automated Content Generation = document/content AI icon
+- AI Video & Reel Concepts = sparkle/star AI icon
+- Analytics Dashboard = chart/report icon
+- Auto SEO Add-On = target/growth/search icon
+- Google card = Google logo
+- Meta card = Meta logo
+- Snapchat card = Snapchat logo
+- Omnichannel card = combined platform icons
+
+Do not mix these icons again.
+
+Match the right-side reference structure:
+1. Hero:
+   - Badge: Intelligence Meets Growth
+   - Heading: Services
+   - Subtitle: Transform your marketing with AI precision. From automated campaigns to performance optimization, we provide end-to-end services that make your brand stand out and succeed effortlessly.
+   - Add soft red/blue blurred glow decorations.
+   - Keep it spacious, centered, and premium.
+
+2. What We Offer:
+   - Badge: Our Services
+   - Heading: What We Offer
+   - Paragraphs explaining the platform clearly
+   - Then a clean grid of service capability cards.
+   - On desktop: 2-column grid.
+   - On mobile: stacked cards.
+   - Cards should be large enough, not cramped.
+
+3. Capability cards:
+Use these cards and descriptions:
+- Smart Customer Engagement
+  AI analyzes your audience and delivers personalized messaging at the right time, on the right platform — maximizing every touchpoint.
+- Automated Visual Design
+  Generate professional ad visuals per campaign — brand-consistent, platform-optimized, and ready to run without a designer.
+- Automated Ad Campaigns
+  From campaign structure to bid strategy to targeting — our AI sets it all up and optimizes continuously to maximize your return.
+- Automated Content Generation
+  Create distinct ad copy variations per campaign, tailored to your business voice, industry, and the platform you’re advertising on.
+- AI Video & Reel Concepts
+  Get AI-generated storyboard concepts for short-form video ads — ideal for Snapchat Stories, Instagram Reels, and more.
+- Analytics Dashboard
+  Unified cross-platform performance reporting. Track impressions, clicks, CTR, CPC, conversions, and ROAS — all in one place.
+- Auto SEO Add-On
+  Automated SEO content, keyword tracking, and AI-search optimization for Google, ChatGPT, and Perplexity visibility. Available as a $99/month add-on.
+
+4. Platform Coverage section:
+Heading: Choose your channel or run them all.
+Show Google, Meta, Snapchat, and Omnichannel as separate cards.
+Do not condense them into tiny blocks.
+Each card should have:
+- platform icon
+- title
+- subtitle
+- proper description
+- monthly price
+- Select button
+
+5. Pricing section inside services:
+Keep it monthly only.
+No yearly toggle.
+No yearly price.
+No $4200/year or $8000/year on /services.
+Those belong only on the dedicated pricing page.
+
+6. CTA section:
+Heading: Launch your first campaign today.
+Text: Single-channel plans start at $350/month. Omnichannel coverage is $700/month. No contracts, no setup fees, no agency markup.
+Buttons:
+- View Plans & Pricing
+- Have Questions?
+
+7. Why Choose Us / Smart Marketing section:
+Add the premium section visible on the right reference:
+- Heading: The Power of Smart Marketing
+- Add 99% accuracy visual/rating style if already existing in assets/code.
+- Include soft circular stat/rating graphic.
+- Include small floating icons only if they look polished and do not overlap text.
+- Do not place icons randomly.
+- Keep the layout balanced.
+
+UI quality requirements:
+- The page should look like a premium SaaS landing page.
+- Spacious sections.
+- No cramped boxes.
+- No overlapping text.
+- No random floating “worlddigital.ai” pills.
+- No elements covering cards.
+- No horizontal scrolling.
+- Buttons aligned.
+- Cards equal and clean.
+- Typography consistent.
+- Responsive on mobile and desktop.
+
+Mobile requirements:
+Test at 375px, 390px, 430px:
+- Header should not cover the hero title.
+- Cards should stack cleanly.
+- Text should wrap naturally.
+- Icons should stay inside cards.
+- Buttons should not overflow.
+- Pricing card text should not be cut.
+- Chatbot should not cover primary CTAs if possible.
+- No huge empty gaps.
+- No over-condensed sections.
+
+Desktop requirements:
+- Use a premium max-width container.
+- Use 2-column grids where appropriate.
+- Keep cards balanced.
+- Add smooth hover effects.
+- Keep consistent spacing.
+
+Important:
+Compare current /services left-side version against right-side reference.
+The right-side reference is closer to the desired result.
+Make the live /services page match the right-side reference style and quality.
+
+Final report:
+Tell me:
+1. What sections were rebuilt.
+2. What icons were fixed.
+3. What pricing logic was changed.
+4. Whether /services now only shows monthly pricing.
+5. What files changed.
+6. What mobile issues were fixed.
+7. What still needs owner input, if anything.
