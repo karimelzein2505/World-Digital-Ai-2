@@ -1,10 +1,11 @@
 import { Router, type IRouter, type Request, type Response } from "express";
 import bcrypt from "bcryptjs";
+import crypto from "crypto";
 import { ObjectId } from "mongodb";
 import { getCollection } from "../lib/mongo.js";
 import { signToken, verifyToken, extractTokenFromHeader } from "../lib/jwt.js";
 import { verifyRecaptcha } from "../lib/recaptcha.js";
-import { sendWelcomeEmail } from "../lib/email.js";
+import { sendWelcomeEmail, sendForgotPasswordEmail } from "../lib/email.js";
 import { logger } from "../lib/logger.js";
 import type { AuthRequest } from "../middlewares/auth.js";
 
@@ -204,7 +205,75 @@ router.post("/v1/auth/forgot-password", async (req: Request, res: Response) => {
     res.status(400).json({ message: "email is required" });
     return;
   }
-  res.json({ message: "If an account with that email exists, a reset link has been sent." });
+
+  const SUCCESS_MSG = "If an account with that email exists, a reset link has been sent.";
+
+  try {
+    const users = getCollection("users");
+    const user = await users.findOne({ email: email.trim().toLowerCase() });
+
+    if (!user) {
+      // Don't reveal whether the account exists
+      res.json({ message: SUCCESS_MSG });
+      return;
+    }
+
+    const token = crypto.randomBytes(32).toString("hex");
+    const expiresAt = new Date(Date.now() + 60 * 60 * 1000); // 1 hour
+
+    const resetTokens = getCollection("passwordResetTokens");
+    // Invalidate any prior tokens for this email
+    await resetTokens.updateMany({ email: user.email, used: false }, { $set: { used: true } });
+    await resetTokens.insertOne({ email: user.email, token, expiresAt, used: false, createdAt: new Date() });
+
+    const domain = (process.env["REPLIT_DOMAINS"] || "").split(",")[0]?.trim() || "localhost";
+    const resetUrl = `https://${domain}/reset-password?token=${token}`;
+
+    await sendForgotPasswordEmail(user.email as string, resetUrl);
+    logger.info({ email: user.email }, "Password reset email sent");
+  } catch (err) {
+    logger.error({ err }, "forgot-password error");
+  }
+
+  res.json({ message: SUCCESS_MSG });
+});
+
+router.post("/v1/auth/reset-password", async (req: Request, res: Response) => {
+  const { token, password } = req.body ?? {};
+  if (!token || !password) {
+    res.status(400).json({ message: "token and password are required" });
+    return;
+  }
+  if (typeof password !== "string" || password.length < 8) {
+    res.status(400).json({ message: "Password must be at least 8 characters." });
+    return;
+  }
+
+  try {
+    const resetTokens = getCollection("passwordResetTokens");
+    const record = await resetTokens.findOne({ token, used: false });
+
+    if (!record) {
+      res.status(400).json({ message: "Invalid or expired reset link. Please request a new one." });
+      return;
+    }
+    if (new Date() > record["expiresAt"]) {
+      await resetTokens.updateOne({ token }, { $set: { used: true } });
+      res.status(400).json({ message: "Reset link has expired. Please request a new one." });
+      return;
+    }
+
+    const passwordHash = await bcrypt.hash(password, 12);
+    const users = getCollection("users");
+    await users.updateOne({ email: record["email"] }, { $set: { passwordHash, updatedAt: new Date() } });
+    await resetTokens.updateOne({ token }, { $set: { used: true } });
+
+    logger.info({ email: record["email"] }, "Password reset successfully");
+    res.json({ message: "Password updated successfully." });
+  } catch (err) {
+    logger.error({ err }, "reset-password error");
+    res.status(500).json({ message: "Something went wrong. Please try again." });
+  }
 });
 
 export default router;
