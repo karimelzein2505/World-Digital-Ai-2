@@ -1,3 +1,9 @@
+/**
+ * Legacy social publisher dispatcher.
+ * Used by dashboard publish routes.
+ * Prefer /api/social/publish for new integrations.
+ */
+
 import { logger } from "./logger.js";
 
 export interface PublishPostInput {
@@ -15,17 +21,34 @@ export interface PublishResult {
   postId?: string;
   postUrl?: string;
   error?: string;
+  dryRun?: boolean;
 }
+
+const isDryRun = () => process.env["SOCIAL_DRY_RUN"] === "true";
 
 function notConfigured(platform: string): PublishResult {
   return { success: false, platform, error: `${platform} API credentials not configured` };
 }
 
+function dryRunResult(platform: string, input: PublishPostInput): PublishResult {
+  return {
+    success: true,
+    platform,
+    dryRun: true,
+    postId: `dry_run_${platform}_${Date.now()}`,
+    postUrl: undefined,
+    error: undefined,
+  };
+}
+
 // ── Meta (Facebook + Instagram) ──────────────────────────────────────────────
 
 export async function publishToMeta(input: PublishPostInput): Promise<PublishResult> {
-  const token = process.env["META_PAGE_ACCESS_TOKEN"];
-  const pageId = process.env["META_PAGE_ID"];
+  if (isDryRun()) return dryRunResult("meta", input);
+
+  // Support both META_ACCESS_TOKEN (new organic) and META_PAGE_ACCESS_TOKEN (legacy)
+  const token = process.env["META_ACCESS_TOKEN"] ?? process.env["META_PAGE_ACCESS_TOKEN"];
+  const pageId = process.env["FB_PAGE_ID"] ?? process.env["META_PAGE_ID"];
   if (!token || !pageId) return notConfigured("meta");
 
   try {
@@ -49,7 +72,9 @@ export async function publishToMeta(input: PublishPostInput): Promise<PublishRes
 }
 
 export async function publishToInstagram(input: PublishPostInput): Promise<PublishResult> {
-  const token = process.env["META_PAGE_ACCESS_TOKEN"];
+  if (isDryRun()) return dryRunResult("instagram", input);
+
+  const token = process.env["META_ACCESS_TOKEN"] ?? process.env["META_PAGE_ACCESS_TOKEN"];
   const igId = process.env["INSTAGRAM_BUSINESS_ACCOUNT_ID"];
   if (!token || !igId) return notConfigured("instagram");
 
@@ -86,15 +111,17 @@ export async function publishToInstagram(input: PublishPostInput): Promise<Publi
 // ── TikTok ───────────────────────────────────────────────────────────────────
 
 export async function publishToTikTok(input: PublishPostInput): Promise<PublishResult> {
+  if (isDryRun()) return dryRunResult("tiktok", input);
   const token = process.env["TIKTOK_ACCESS_TOKEN"];
-  if (!token) return notConfigured("tiktok");
-  logger.info({ platform: "tiktok" }, "TikTok publishing stub — integrate TikTok Content Posting API");
-  return { success: false, platform: "tiktok", error: "TikTok Content Posting API integration pending" };
+  if (!token) return { success: false, platform: "tiktok", error: "TikTok posting requires OAuth app approval from TikTok. Site verification is active." };
+  logger.info({ platform: "tiktok" }, "TikTok Content Posting API integration pending approval");
+  return { success: false, platform: "tiktok", error: "TikTok Content Posting API integration pending — awaiting app approval" };
 }
 
 // ── LinkedIn ─────────────────────────────────────────────────────────────────
 
 export async function publishToLinkedIn(input: PublishPostInput): Promise<PublishResult> {
+  if (isDryRun()) return dryRunResult("linkedin", input);
   const token = process.env["LINKEDIN_ACCESS_TOKEN"];
   const orgId = process.env["LINKEDIN_ORGANIZATION_ID"];
   if (!token || !orgId) return notConfigured("linkedin");
@@ -134,32 +161,42 @@ export async function publishToLinkedIn(input: PublishPostInput): Promise<Publis
 // ── X/Twitter ────────────────────────────────────────────────────────────────
 
 export async function publishToX(input: PublishPostInput): Promise<PublishResult> {
+  if (isDryRun()) return dryRunResult("x", input);
   const apiKey = process.env["X_API_KEY"];
   const apiSecret = process.env["X_API_SECRET"];
   const accessToken = process.env["X_ACCESS_TOKEN"];
   const accessSecret = process.env["X_ACCESS_TOKEN_SECRET"];
   if (!apiKey || !apiSecret || !accessToken || !accessSecret) return notConfigured("x");
-  logger.info({ platform: "x" }, "X publishing stub — integrate Twitter API v2");
-  return { success: false, platform: "x", error: "X/Twitter API v2 integration pending" };
+
+  try {
+    const { publishToX: xPublish } = await import("../services/social/x.js");
+    const result = await xPublish({ caption: input.caption, link: input.destinationUrl });
+    return { success: result.success, platform: "x", postId: result.tweetId, postUrl: result.tweetUrl, error: result.error };
+  } catch (err) {
+    logger.error({ err }, "X publish error");
+    return { success: false, platform: "x", error: "X publish request failed" };
+  }
 }
 
 // ── YouTube Shorts ───────────────────────────────────────────────────────────
 
 export async function publishToYouTube(input: PublishPostInput): Promise<PublishResult> {
+  if (isDryRun()) return dryRunResult("youtube", input);
   const token = process.env["YOUTUBE_REFRESH_TOKEN"];
   const channelId = process.env["YOUTUBE_CHANNEL_ID"];
   if (!token || !channelId) return notConfigured("youtube");
-  logger.info({ platform: "youtube" }, "YouTube publishing stub — integrate YouTube Data API v3");
-  return { success: false, platform: "youtube", error: "YouTube Shorts API integration pending" };
+  logger.info({ platform: "youtube" }, "YouTube OAuth credentials present — video streaming integration pending");
+  return { success: false, platform: "youtube", error: "YouTube Shorts upload requires video streaming integration — coming soon" };
 }
 
 // ── Snapchat ─────────────────────────────────────────────────────────────────
 
 export async function publishToSnapchat(input: PublishPostInput): Promise<PublishResult> {
+  if (isDryRun()) return dryRunResult("snapchat", input);
   const token = process.env["SNAP_ACCESS_TOKEN"];
   if (!token) return notConfigured("snapchat");
-  logger.info({ platform: "snapchat" }, "Snapchat publishing stub — integrate Snap Marketing API");
-  return { success: false, platform: "snapchat", error: "Snapchat Marketing API integration pending" };
+  logger.info({ platform: "snapchat" }, "Snapchat Marketing API stub — draft mode");
+  return { success: false, platform: "snapchat", error: "Snapchat Marketing API — use /api/social/publish for ad draft creation" };
 }
 
 // ── Dispatcher ───────────────────────────────────────────────────────────────
@@ -167,15 +204,15 @@ export async function publishToSnapchat(input: PublishPostInput): Promise<Publis
 export async function publishToPlatform(platform: string, input: PublishPostInput): Promise<PublishResult> {
   switch (platform.toLowerCase()) {
     case "meta":
-    case "facebook":    return publishToMeta(input);
-    case "instagram":   return publishToInstagram(input);
-    case "tiktok":      return publishToTikTok(input);
-    case "linkedin":    return publishToLinkedIn(input);
+    case "facebook":       return publishToMeta(input);
+    case "instagram":      return publishToInstagram(input);
+    case "tiktok":         return publishToTikTok(input);
+    case "linkedin":       return publishToLinkedIn(input);
     case "x":
-    case "twitter":     return publishToX(input);
+    case "twitter":        return publishToX(input);
     case "youtube":
     case "youtube_shorts": return publishToYouTube(input);
-    case "snapchat":    return publishToSnapchat(input);
-    default:            return { success: false, platform, error: `Unknown platform: ${platform}` };
+    case "snapchat":       return publishToSnapchat(input);
+    default:               return { success: false, platform, error: `Unknown platform: ${platform}` };
   }
 }

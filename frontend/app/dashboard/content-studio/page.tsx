@@ -70,6 +70,31 @@ export default function ContentStudioPage() {
   const [savedMsg, setSavedMsg] = useState("");
   const [activeTab, setActiveTab] = useState<"caption" | "platforms" | "reel" | "image">("caption");
   const [approving, setApproving] = useState(false);
+  const [socialReady, setSocialReady] = useState<Record<string, boolean>>({});
+
+  useEffect(() => {
+    fetch("/api/social/debug")
+      .then((r) => r.json())
+      .then((d: {
+        meta?: { canPostFacebook?: boolean; canPostInstagram?: boolean };
+        x?: { postingReady?: boolean };
+        linkedin?: { postingReady?: boolean };
+        youtube?: { uploadReady?: boolean };
+        tiktok?: { postingReady?: boolean };
+        snapchat?: { marketingApiReady?: boolean };
+      }) => {
+        setSocialReady({
+          facebook:       !!d.meta?.canPostFacebook,
+          instagram:      !!d.meta?.canPostInstagram,
+          x:              !!d.x?.postingReady,
+          linkedin:       !!d.linkedin?.postingReady,
+          youtube_shorts: !!d.youtube?.uploadReady,
+          tiktok:         !!d.tiktok?.postingReady,
+          snapchat:       !!d.snapchat?.marketingApiReady,
+        });
+      })
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     apiFetch<BusinessProfile | null>("/v1/dashboard/business").then((res) => {
@@ -195,14 +220,23 @@ export default function ContentStudioPage() {
 
           {/* Platforms */}
           <div className="rounded-2xl p-5" style={{ background: "white", border: "1px solid rgba(0,0,0,0.07)" }}>
-            <p className="text-xs font-black mb-3" style={{ color: "#111827" }}>2. PLATFORMS</p>
+            <div className="flex items-center justify-between mb-3">
+              <p className="text-xs font-black" style={{ color: "#111827" }}>2. PLATFORMS</p>
+              <div className="flex items-center gap-3 text-xs" style={{ color: "#94A3B8" }}>
+                <span className="flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full bg-green-500 inline-block" /> Connected</span>
+                <span className="flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full bg-amber-400 inline-block" /> Setup needed</span>
+              </div>
+            </div>
             <div className="flex flex-wrap gap-2">
               {PLATFORMS.map(({ value, label }) => {
                 const on = platforms.includes(value);
+                const ready = socialReady[value];
+                const dotColor = ready ? "#16A34A" : "#F59E0B";
                 return (
                   <button
                     key={value}
                     onClick={() => togglePlatform(value)}
+                    title={ready ? `${label}: Connected` : `${label}: Setup needed — check Admin › Integrations`}
                     className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-all"
                     style={{
                       background: on ? "rgba(193,58,42,0.1)" : "rgba(0,0,0,0.04)",
@@ -210,12 +244,19 @@ export default function ContentStudioPage() {
                       color: on ? "#C13A2A" : "#6B7280",
                     }}
                   >
+                    <span className="w-1.5 h-1.5 rounded-full flex-shrink-0" style={{ background: dotColor }} />
                     <PlatformIcon platform={value} size={16} rounded="rounded-sm" />
                     {on ? "✓ " : ""}{label}
                   </button>
                 );
               })}
             </div>
+            {Object.keys(socialReady).length > 0 && Object.values(socialReady).some(v => !v) && (
+              <p className="mt-2.5 text-xs" style={{ color: "#9CA3AF" }}>
+                Amber dot = credentials not fully configured. Posting will show an error for that platform.{" "}
+                <a href="/admin/integrations" className="underline" style={{ color: "#4285C7" }}>Fix in Admin → Integrations</a>
+              </p>
+            )}
           </div>
 
           {/* Campaign details */}

@@ -14,6 +14,8 @@ import adminRouter from "./admin.js";
 import blogRouter from "./blog.js";
 import demoRouter from "./demo.js";
 import aiDebugRouter from "./aiDebug.js";
+import socialDebugRouter from "./socialDebug.js";
+import socialPublishRouter from "./socialPublish.js";
 
 const router: IRouter = Router();
 
@@ -32,5 +34,7 @@ router.use(adminRouter);
 router.use(blogRouter);
 router.use(demoRouter);
 router.use(aiDebugRouter);
+router.use(socialDebugRouter);
+router.use(socialPublishRouter);
 
 export default router;

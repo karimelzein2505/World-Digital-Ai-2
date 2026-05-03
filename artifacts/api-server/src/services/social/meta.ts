@@ -1,0 +1,196 @@
+/**
+ * Meta organic social publishing service.
+ * Uses META_ACCESS_TOKEN (organic page token), FB_PAGE_ID, and
+ * INSTAGRAM_BUSINESS_ACCOUNT_ID.
+ * Distinct from services/ads/meta.ts which handles paid ad campaigns.
+ */
+
+import { logger } from "../../lib/logger.js";
+
+const GRAPH = "https://graph.facebook.com/v19.0";
+
+function mask(v: string): string {
+  return v.length > 10 ? `${v.slice(0, 4)}****${v.slice(-4)}` : "****";
+}
+
+export interface MetaSocialStatus {
+  configured: boolean;
+  tokenValid: boolean;
+  tokenMasked: string | null;
+  pagesFound: boolean;
+  pageName: string | null;
+  instagramBusinessFound: boolean;
+  canPostFacebook: boolean;
+  canPostInstagram: boolean;
+  issues: string[];
+}
+
+export interface PostInput {
+  caption: string;
+  mediaUrl?: string;
+  link?: string;
+}
+
+export interface PostResult {
+  success: boolean;
+  postId?: string;
+  postUrl?: string;
+  error?: string;
+}
+
+// ── Status ────────────────────────────────────────────────────────────────────
+
+export async function testMetaConnection(): Promise<MetaSocialStatus> {
+  const token = process.env["META_ACCESS_TOKEN"];
+  const pageId = process.env["FB_PAGE_ID"];
+  const igId = process.env["INSTAGRAM_BUSINESS_ACCOUNT_ID"];
+  const issues: string[] = [];
+
+  if (!token) {
+    issues.push("META_ACCESS_TOKEN is not set — add a page access token from Meta Business Suite");
+    return { configured: false, tokenValid: false, tokenMasked: null, pagesFound: false, pageName: null, instagramBusinessFound: false, canPostFacebook: false, canPostInstagram: false, issues };
+  }
+
+  // Test token
+  let tokenValid = false;
+  let pageName: string | null = null;
+  let pagesFound = false;
+
+  try {
+    const meResp = await fetch(`${GRAPH}/me?access_token=${token}&fields=id,name`, {
+      signal: AbortSignal.timeout(8000),
+    });
+    const me = (await meResp.json()) as { id?: string; name?: string; error?: { message: string } };
+    if (meResp.ok && me.id) {
+      tokenValid = true;
+    } else {
+      issues.push(`META_ACCESS_TOKEN check failed: ${me.error?.message ?? "invalid token"}`);
+    }
+  } catch (e) {
+    issues.push("Meta API unreachable — network error");
+  }
+
+  // Test page access
+  if (tokenValid && pageId) {
+    try {
+      const pageResp = await fetch(`${GRAPH}/${pageId}?access_token=${token}&fields=id,name`, {
+        signal: AbortSignal.timeout(8000),
+      });
+      const page = (await pageResp.json()) as { id?: string; name?: string; error?: { message: string } };
+      if (pageResp.ok && page.id) {
+        pagesFound = true;
+        pageName = page.name ?? null;
+      } else {
+        issues.push(`FB_PAGE_ID check failed: ${page.error?.message ?? "page not accessible"}`);
+      }
+    } catch {
+      issues.push("Could not reach Facebook page — check FB_PAGE_ID");
+    }
+  } else if (!pageId) {
+    issues.push("FB_PAGE_ID is not set — add your Facebook page ID to post to Facebook");
+  }
+
+  // Test Instagram
+  let instagramBusinessFound = false;
+  if (tokenValid && igId) {
+    try {
+      const igResp = await fetch(`${GRAPH}/${igId}?access_token=${token}&fields=id,name,username`, {
+        signal: AbortSignal.timeout(8000),
+      });
+      const ig = (await igResp.json()) as { id?: string; error?: { message: string } };
+      if (igResp.ok && ig.id) {
+        instagramBusinessFound = true;
+      } else {
+        issues.push(`INSTAGRAM_BUSINESS_ACCOUNT_ID check failed: ${ig.error?.message ?? "account not accessible"}`);
+      }
+    } catch {
+      issues.push("Could not reach Instagram account — check INSTAGRAM_BUSINESS_ACCOUNT_ID");
+    }
+  } else if (!igId) {
+    issues.push("INSTAGRAM_BUSINESS_ACCOUNT_ID is not set — add it to post to Instagram");
+  }
+
+  return {
+    configured: true,
+    tokenValid,
+    tokenMasked: mask(token),
+    pagesFound,
+    pageName,
+    instagramBusinessFound,
+    canPostFacebook: tokenValid && pagesFound,
+    canPostInstagram: tokenValid && instagramBusinessFound,
+    issues,
+  };
+}
+
+// ── Publish ───────────────────────────────────────────────────────────────────
+
+export async function publishToFacebook(input: PostInput): Promise<PostResult> {
+  const token = process.env["META_ACCESS_TOKEN"];
+  const pageId = process.env["FB_PAGE_ID"];
+
+  if (!token) return { success: false, error: "META_ACCESS_TOKEN is not set" };
+  if (!pageId) return { success: false, error: "FB_PAGE_ID is not set" };
+
+  const text = input.link ? `${input.caption}\n\n${input.link}` : input.caption;
+
+  try {
+    const body: Record<string, string> = { message: text, access_token: token };
+    if (input.mediaUrl) body["link"] = input.mediaUrl;
+
+    const resp = await fetch(`${GRAPH}/${pageId}/feed`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    const data = (await resp.json()) as { id?: string; error?: { message: string } };
+
+    if (data.id) {
+      return { success: true, postId: data.id, postUrl: `https://facebook.com/${data.id}` };
+    }
+    return { success: false, error: data.error?.message ?? "Facebook post failed" };
+  } catch (err) {
+    logger.error({ err }, "Facebook publish error");
+    return { success: false, error: "Facebook API request failed" };
+  }
+}
+
+export async function publishToInstagram(input: PostInput): Promise<PostResult> {
+  const token = process.env["META_ACCESS_TOKEN"];
+  const igId = process.env["INSTAGRAM_BUSINESS_ACCOUNT_ID"];
+
+  if (!token) return { success: false, error: "META_ACCESS_TOKEN is not set" };
+  if (!igId) return { success: false, error: "INSTAGRAM_BUSINESS_ACCOUNT_ID is not set" };
+  if (!input.mediaUrl) return { success: false, error: "Instagram requires a media URL (image or video)" };
+
+  const caption = input.link ? `${input.caption}\n\n${input.link}` : input.caption;
+
+  try {
+    // Step 1 — Create container
+    const containerResp = await fetch(`${GRAPH}/${igId}/media`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ image_url: input.mediaUrl, caption, access_token: token }),
+    });
+    const container = (await containerResp.json()) as { id?: string; error?: { message: string } };
+    if (!container.id) {
+      return { success: false, error: container.error?.message ?? "Instagram media container creation failed" };
+    }
+
+    // Step 2 — Publish container
+    const publishResp = await fetch(`${GRAPH}/${igId}/media_publish`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ creation_id: container.id, access_token: token }),
+    });
+    const pub = (await publishResp.json()) as { id?: string; error?: { message: string } };
+
+    if (pub.id) {
+      return { success: true, postId: pub.id };
+    }
+    return { success: false, error: pub.error?.message ?? "Instagram publish failed" };
+  } catch (err) {
+    logger.error({ err }, "Instagram publish error");
+    return { success: false, error: "Instagram API request failed" };
+  }
+}
