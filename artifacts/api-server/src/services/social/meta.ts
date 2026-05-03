@@ -90,21 +90,67 @@ export async function testMetaConnection(): Promise<MetaSocialStatus> {
     issues.push("FB_PAGE_ID is not set — add your Facebook page ID to post to Facebook");
   }
 
-  // Test Instagram
+  // Test Instagram — two strategies to handle deprecated legacy endpoint errors
   let instagramBusinessFound = false;
   if (tokenValid && igId) {
+    // Strategy 1: direct IG business account check (current Graph API v19+)
+    let directOk = false;
+    let directError: string | null = null;
     try {
-      const igResp = await fetch(`${GRAPH}/${igId}?access_token=${token}&fields=id,name,username`, {
-        signal: AbortSignal.timeout(8000),
-      });
-      const ig = (await igResp.json()) as { id?: string; error?: { message: string } };
+      const igResp = await fetch(
+        `${GRAPH}/${igId}?access_token=${token}&fields=id,username,name`,
+        { signal: AbortSignal.timeout(8000) }
+      );
+      const ig = (await igResp.json()) as { id?: string; error?: { message: string; code?: number } };
       if (igResp.ok && ig.id) {
+        directOk = true;
         instagramBusinessFound = true;
       } else {
-        issues.push(`INSTAGRAM_BUSINESS_ACCOUNT_ID check failed: ${ig.error?.message ?? "account not accessible"}`);
+        directError = ig.error?.message ?? "account not accessible";
       }
     } catch {
-      issues.push("Could not reach Instagram account — check INSTAGRAM_BUSINESS_ACCOUNT_ID");
+      directError = "Network error reaching Instagram API";
+    }
+
+    // Strategy 2: cross-check via Facebook page instagram_business_account field
+    // Useful when direct check hits a deprecated-endpoint error (code 36106)
+    if (!directOk && pagesFound && pageId) {
+      try {
+        const pageIgResp = await fetch(
+          `${GRAPH}/${pageId}?access_token=${token}&fields=instagram_business_account`,
+          { signal: AbortSignal.timeout(8000) }
+        );
+        const pageIg = (await pageIgResp.json()) as {
+          instagram_business_account?: { id: string };
+          error?: { message: string };
+        };
+        if (pageIgResp.ok && pageIg.instagram_business_account?.id) {
+          const linkedId = pageIg.instagram_business_account.id;
+          if (linkedId === igId) {
+            // IDs match — account is confirmed linked even if direct check failed
+            instagramBusinessFound = true;
+            issues.push(
+              `Instagram account confirmed via Facebook page link (direct IG API returned: ${directError})`
+            );
+          } else {
+            // IDs differ — show both for the admin to compare
+            const maskedLinked = linkedId.length > 8 ? `${linkedId.slice(0, 4)}…${linkedId.slice(-4)}` : linkedId;
+            const maskedSet   = igId.length > 8       ? `${igId.slice(0, 4)}…${igId.slice(-4)}`       : igId;
+            issues.push(
+              `INSTAGRAM_BUSINESS_ACCOUNT_ID mismatch: secret has ${maskedSet}, but page links to ${maskedLinked}. Update the secret to match.`
+            );
+          }
+        } else if (pageIg.error) {
+          issues.push(`Instagram check failed: ${directError}. Page cross-check: ${pageIg.error.message}`);
+        } else {
+          issues.push(`Instagram check failed: ${directError}. No Instagram business account linked to this Facebook page.`);
+        }
+      } catch {
+        // Cross-check network failure — just surface the original direct error
+        issues.push(`Instagram check failed: ${directError}`);
+      }
+    } else if (!directOk) {
+      issues.push(`Instagram check failed: ${directError}`);
     }
   } else if (!igId) {
     issues.push("INSTAGRAM_BUSINESS_ACCOUNT_ID is not set — add it to post to Instagram");

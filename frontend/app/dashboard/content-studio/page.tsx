@@ -88,9 +88,9 @@ interface AdLaunchResult {
 }
 
 const AD_PLATFORMS = [
-  { value: "meta",     label: "Meta (Facebook + Instagram)", icon: "📘" },
-  { value: "tiktok",  label: "TikTok",                      icon: "🎵" },
-  { value: "snapchat",label: "Snapchat",                    icon: "👻" },
+  { value: "meta",     label: "Meta (Facebook + Instagram)", icon: "/icons/meta.png" },
+  { value: "tiktok",  label: "TikTok",                      icon: "/icons/tiktok.jpeg" },
+  { value: "snapchat",label: "Snapchat",                    icon: "/icons/snapchat.jpeg" },
 ];
 
 const AD_STATUS_STYLE: Record<string, { label: string; color: string; bg: string }> = {
@@ -441,7 +441,7 @@ export default function ContentStudioPage() {
                           color: on ? "#C13A2A" : "#6B7280",
                         }}
                       >
-                        <span>{icon}</span>
+                        <img src={icon} alt={label} width={18} height={18} style={{ objectFit: "contain", borderRadius: 3, flexShrink: 0 }} />
                         <span className="flex-1">{label}</span>
                         {on && <span className="text-green-500">✓</span>}
                       </button>

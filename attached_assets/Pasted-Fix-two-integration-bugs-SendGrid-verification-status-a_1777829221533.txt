@@ -1,0 +1,134 @@
+Fix two integration bugs: SendGrid verification status and Instagram Business Account detection.
+
+Do not redesign anything.
+Do not touch unrelated pages.
+Do not expose secrets.
+
+ISSUE 1 — SendGrid still says verification required even though owner verified it
+
+Problem:
+Admin dashboard still shows “SendGrid Email Action Required” after sender was verified.
+
+Fix:
+1. Remove any hardcoded SendGrid warning.
+2. Add real SendGrid verification check using SENDGRID_API_KEY.
+3. Call SendGrid verified senders endpoint if available:
+   GET https://api.sendgrid.com/v3/verified_senders
+4. Check if support@worlddigital.ai or SENDGRID_FROM_EMAIL is verified.
+5. If verified:
+   - hide the yellow warning
+   - show “SendGrid sender verified”
+   - email sending ready = true
+6. If SendGrid API permissions do not allow checking verified_senders, add manual override support:
+   SENDGRID_SENDER_VERIFIED=true
+7. If SENDGRID_SENDER_VERIFIED=true, treat sender as verified and remove warning.
+8. Add a “Send Test Email” button that sends a real test email and shows success/failure.
+
+Also make sure /api/sendgrid/debug returns:
+{
+  apiKeyPresent,
+  senderEmail,
+  senderVerified,
+  canSendEmail,
+  checkedAt,
+  issues
+}
+
+ISSUE 2 — Instagram ID exists in Replit Secrets but dashboard still fails
+
+Problem:
+INSTAGRAM_BUSINESS_ACCOUNT_ID exists in Replit Secrets, but admin dashboard says:
+“(#36106) This legacy Instagram endpoint/object is deprecated”
+
+This means the code is testing Instagram with the wrong/deprecated endpoint.
+
+Fix:
+1. Read INSTAGRAM_BUSINESS_ACCOUNT_ID from process.env at request time.
+2. Show “secret present: yes” if it exists.
+3. Stop using deprecated Instagram legacy endpoints.
+4. Use Meta Graph API only.
+
+Test with:
+GET https://graph.facebook.com/v19.0/{INSTAGRAM_BUSINESS_ACCOUNT_ID}?fields=id,username,name&access_token={META_ACCESS_TOKEN}
+
+Also cross-check with Facebook page:
+GET https://graph.facebook.com/v19.0/{FB_PAGE_ID}?fields=instagram_business_account&access_token={META_ACCESS_TOKEN}
+
+If the page returns an instagram_business_account id:
+- use that as the source of truth
+- compare it to INSTAGRAM_BUSINESS_ACCOUNT_ID
+- if they match, mark Instagram account = yes
+- if different, show warning with the masked/matching safe IDs
+
+If Instagram API still fails, show exact safe reason:
+- token missing permission
+- wrong IG business account ID
+- IG account not linked to Facebook page
+- token cannot access this business
+- endpoint deprecated fixed? yes/no
+
+Expected dashboard result:
+- If INSTAGRAM_BUSINESS_ACCOUNT_ID exists, do NOT say “not set”
+- If Graph API succeeds, show Instagram account: Yes
+- If Graph API fails, show the real API reason, not “missing secret”
+
+ISSUE 3 — force fresh status
+
+Make admin integrations always refresh live:
+- no cached status
+- no hardcoded old status
+- no stale localStorage
+- add checkedAt timestamp
+- Test Integrations button must call fresh backend status
+- add Cache-Control: no-store headers to debug/status routes
+
+ISSUE 4 — platform icons still not updated
+
+Fix all platform icons globally.
+
+Create one central file:
+platformIcons.ts
+
+Map:
+facebook
+instagram
+meta
+google
+snapchat
+tiktok
+youtube
+linkedin
+x
+
+Use uploaded icon assets already in the project.
+Replace emoji/random icons everywhere:
+- public homepage
+- services
+- packages
+- pricing
+- dashboard
+- admin integrations
+- content studio
+- custom package builder
+- floating hero icons
+
+Rules:
+- same platform = same icon everywhere
+- no emojis for platform logos
+- no stretched icons
+- icons centered
+- sizes:
+  small: 20-24px
+  card: 36-48px
+  hero floating: 48-72px
+
+FINAL REPORT:
+Tell me:
+1. SendGrid verified status fixed yes/no
+2. Test email result
+3. Instagram secret detected yes/no
+4. Instagram Graph API test result
+5. Whether Instagram is ready to publish
+6. Icons globally replaced yes/no
+7. Files changed
+8. Remaining issue if anything still fails

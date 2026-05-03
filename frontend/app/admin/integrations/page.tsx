@@ -1,9 +1,42 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { useAdminAuth } from "../layout";
+import { getPlatformIcon } from "../../../lib/platformIcons";
 
-// ── Social platform status types ──────────────────────────────────────────────
+// ── Types ─────────────────────────────────────────────────────────────────────
+
+interface SecretInfo { key: string; present: boolean; masked: string }
+
+interface MetaLive {
+  configured: boolean; tokenValid: boolean; tokenMasked: string | null;
+  pagesFound: boolean; pageName: string | null;
+  instagramBusinessFound: boolean;
+  canPostFacebook: boolean; canPostInstagram: boolean;
+  issues: string[];
+}
+
+interface SendGridLive {
+  apiKeyPresent: boolean; apiKeyValid: boolean;
+  senderVerified: boolean; verifiedSenders: string[];
+  fromEmail: string; manualOverride: boolean; error: string | null;
+}
+
+interface HealthData {
+  checkedAt: string;
+  envNote: string;
+  meta: { live: MetaLive; secrets: Record<string, SecretInfo> };
+  sendgrid: { live: SendGridLive; secrets: Record<string, SecretInfo> };
+  stripe: { mode: string; secrets: Record<string, SecretInfo> };
+  snapchat: { secrets: Record<string, SecretInfo> };
+  google: { secrets: Record<string, SecretInfo> };
+  linkedin: { secrets: Record<string, SecretInfo> };
+  youtube: { secrets: Record<string, SecretInfo> };
+  x: { secrets: Record<string, SecretInfo> };
+  tiktok: { secrets: Record<string, SecretInfo> };
+  ai: { secrets: Record<string, SecretInfo> };
+  aws: { secrets: Record<string, SecretInfo> };
+}
 
 interface SocialDebugResult {
   checked_at: string;
@@ -14,19 +47,27 @@ interface SocialDebugResult {
   youtube: { apiKeyConfigured: boolean; apiKeyValid: boolean; apiKeyMasked: string | null; oauthConfigured: boolean; uploadReady: boolean; issues: string[] };
   linkedin: { clientConfigured: boolean; accessTokenConfigured: boolean; accessTokenMasked: string | null; organizationConfigured: boolean; postingReady: boolean; issues: string[] };
   x: { configured: boolean; credentialsValid: boolean; userHandle: string | null; readWriteAccess: boolean; postingReady: boolean; issues: string[] };
-  snapchat: {
-    clientIdSet: boolean; clientSecretSet: boolean; accessTokenSet: boolean;
-    refreshTokenSet: boolean; adAccountIdSet: boolean;
-    accessTokenMasked: string | null; refreshTokenMasked: string | null;
-    clientConfigured: boolean; marketingApiReady: boolean;
-    tokenExpired: boolean; canRefresh: boolean;
-    issues: string[]; oauthSetupUrl: string;
-  };
+  snapchat: { clientIdSet: boolean; clientSecretSet: boolean; accessTokenSet: boolean; refreshTokenSet: boolean; adAccountIdSet: boolean; accessTokenMasked: string | null; refreshTokenMasked: string | null; clientConfigured: boolean; marketingApiReady: boolean; tokenExpired: boolean; canRefresh: boolean; issues: string[]; oauthSetupUrl: string };
+}
+
+interface IntegrationEvent {
+  _id: string; eventType: string; status: string;
+  summary: Record<string, unknown>; receivedAt: string;
 }
 
 type SocialLevel = "ready" | "oauth" | "approval" | "partial" | "missing";
 
-function socialLevelFor(platform: string, d: SocialDebugResult): SocialLevel {
+// ── Helpers ───────────────────────────────────────────────────────────────────
+
+const LEVEL_STYLE: Record<SocialLevel, { label: string; bg: string; color: string }> = {
+  ready:    { label: "Ready to publish", bg: "rgba(22,163,74,0.1)",    color: "#16A34A" },
+  oauth:    { label: "Needs OAuth",      bg: "rgba(217,119,6,0.1)",    color: "#D97706" },
+  approval: { label: "Needs approval",   bg: "rgba(124,58,237,0.1)",   color: "#7C3AED" },
+  partial:  { label: "Partially set up", bg: "rgba(37,99,235,0.1)",    color: "#2563EB" },
+  missing:  { label: "Not configured",   bg: "rgba(0,0,0,0.05)",       color: "#6B7280" },
+};
+
+function socialLevel(platform: string, d: SocialDebugResult): SocialLevel {
   if (d.summary.readyToPost.includes(platform)) return "ready";
   if (d.summary.needsOAuth.includes(platform)) return "oauth";
   if (d.summary.needsAppApproval.includes(platform)) return "approval";
@@ -34,114 +75,264 @@ function socialLevelFor(platform: string, d: SocialDebugResult): SocialLevel {
   return "partial";
 }
 
-const SOCIAL_LEVEL_STYLE: Record<SocialLevel, { label: string; bg: string; color: string }> = {
-  ready:    { label: "Ready to publish", bg: "rgba(22,163,74,0.1)",   color: "#16A34A" },
-  oauth:    { label: "Needs OAuth",      bg: "rgba(217,119,6,0.1)",   color: "#D97706" },
-  approval: { label: "Needs app approval", bg: "rgba(124,58,237,0.1)", color: "#7C3AED" },
-  partial:  { label: "Partially set up", bg: "rgba(37,99,235,0.1)",   color: "#2563EB" },
-  missing:  { label: "Not configured",   bg: "rgba(0,0,0,0.05)",      color: "#6B7280" },
-};
+function timeAgo(iso: string): string {
+  const diff = Math.floor((Date.now() - new Date(iso).getTime()) / 1000);
+  if (diff < 5) return "just now";
+  if (diff < 60) return `${diff}s ago`;
+  if (diff < 3600) return `${Math.floor(diff / 60)}m ago`;
+  return `${Math.floor(diff / 3600)}h ago`;
+}
 
-interface SocialPlatformCardProps {
-  icon: string;
+// ── Sub-components ────────────────────────────────────────────────────────────
+
+function PlatformIcon({ platform, size = 20 }: { platform: string; size?: number }) {
+  return (
+    <img
+      src={getPlatformIcon(platform)}
+      alt={platform}
+      width={size}
+      height={size}
+      style={{ objectFit: "contain", borderRadius: 4, flexShrink: 0 }}
+      onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = "none"; }}
+    />
+  );
+}
+
+function LevelBadge({ level }: { level: SocialLevel }) {
+  const s = LEVEL_STYLE[level];
+  return (
+    <span className="px-2.5 py-1 rounded-full text-xs font-bold" style={{ background: s.bg, color: s.color }}>
+      {s.label}
+    </span>
+  );
+}
+
+function SecretRow({ s }: { s: SecretInfo }) {
+  return (
+    <div className="flex items-center justify-between py-1.5 border-b last:border-0 text-xs" style={{ borderColor: "#F1F5F9" }}>
+      <span className="font-mono" style={{ color: "#64748B" }}>{s.key}</span>
+      <div className="flex items-center gap-2">
+        <span className="font-mono" style={{ color: "#94A3B8" }}>{s.masked}</span>
+        <span className={`w-2 h-2 rounded-full`} style={{ background: s.present ? "#16A34A" : "#EF4444" }} />
+      </div>
+    </div>
+  );
+}
+
+interface PlatformCardProps {
+  platform: string;
   name: string;
   level: SocialLevel;
   details: Array<{ label: string; value: string | boolean | null }>;
   issues: string[];
+  extra?: React.ReactNode;
 }
 
-function SocialPlatformCard({ icon, name, level, details, issues }: SocialPlatformCardProps) {
-  const s = SOCIAL_LEVEL_STYLE[level];
+function PlatformCard({ platform, name, level, details, issues, extra }: PlatformCardProps) {
   return (
     <div className="rounded-2xl p-5" style={{ background: "white", border: "1px solid #E2E8F0" }}>
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-2">
-          <span className="text-xl">{icon}</span>
+          <PlatformIcon platform={platform} size={22} />
           <span className="font-bold text-sm" style={{ color: "#0F172A" }}>{name}</span>
         </div>
-        <span className="px-2.5 py-1 rounded-full text-xs font-bold" style={{ background: s.bg, color: s.color }}>{s.label}</span>
+        <LevelBadge level={level} />
       </div>
       <div className="grid grid-cols-2 gap-x-4 gap-y-1 mb-2">
         {details.map(({ label, value }) => (
           <div key={label} className="flex items-center justify-between text-xs">
             <span style={{ color: "#94A3B8" }}>{label}</span>
             <span className="font-medium" style={{ color: value === true ? "#16A34A" : value === false ? "#DC2626" : "#374151" }}>
-              {value === true ? "✓ Yes" : value === false ? "✗ No" : value ?? "—"}
+              {value === true ? "✓ Yes" : value === false ? "✗ No" : (value ?? "—")}
             </span>
           </div>
         ))}
       </div>
+      {extra}
       {issues.map((iss, i) => (
-        <div key={i} className="mt-1 px-3 py-1.5 rounded-xl text-xs" style={{ background: "#FEF3C7", color: "#92400E" }}>⚠ {iss}</div>
+        <div key={i} className="mt-1.5 px-3 py-1.5 rounded-xl text-xs" style={{ background: "#FEF3C7", color: "#92400E" }}>
+          ⚠ {iss}
+        </div>
       ))}
     </div>
   );
 }
 
-interface Integration {
-  name: string;
-  key: string;
-  value: string;
-  status: "connected" | "missing" | "misconfigured";
-  note?: string;
-  warning?: string;
+function Toast({ msg, ok }: { msg: string; ok: boolean }) {
+  return (
+    <div
+      className="fixed bottom-6 right-6 z-50 px-5 py-3 rounded-2xl shadow-xl text-sm font-semibold animate-in fade-in slide-in-from-bottom-4"
+      style={{ background: ok ? "#16A34A" : "#DC2626", color: "white", maxWidth: 360 }}
+    >
+      {msg}
+    </div>
+  );
 }
 
-function StatusIcon({ status }: { status: string }) {
-  if (status === "connected") return <span className="text-green-500">●</span>;
-  if (status === "missing") return <span className="text-red-500">●</span>;
-  return <span className="text-yellow-500">●</span>;
-}
-
-function StatusBadge({ status }: { status: string }) {
-  const m: Record<string, { bg: string; text: string }> = {
-    connected: { bg: "rgba(22,163,74,0.1)", text: "#16A34A" },
-    missing: { bg: "rgba(239,68,68,0.1)", text: "#DC2626" },
-    misconfigured: { bg: "rgba(234,179,8,0.1)", text: "#CA8A04" },
-  };
-  const c = m[status] || m.missing;
-  return <span className="px-2.5 py-1 rounded-full text-xs font-bold" style={{ background: c.bg, color: c.text }}>{status}</span>;
-}
+// ── Main Page ─────────────────────────────────────────────────────────────────
 
 export default function AdminIntegrations() {
   const { token } = useAdminAuth();
-  const [items, setItems] = useState<Integration[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [socialData, setSocialData] = useState<SocialDebugResult | null>(null);
+
+  const [health, setHealth] = useState<HealthData | null>(null);
+  const [healthLoading, setHealthLoading] = useState(true);
+
+  const [social, setSocial] = useState<SocialDebugResult | null>(null);
   const [socialLoading, setSocialLoading] = useState(false);
 
+  const [events, setEvents] = useState<IntegrationEvent[]>([]);
+
+  const [toast, setToast] = useState<{ msg: string; ok: boolean } | null>(null);
+  const [testEmailAddr, setTestEmailAddr] = useState("");
+  const [testEmailLoading, setTestEmailLoading] = useState(false);
+  const [lastChecked, setLastChecked] = useState<string | null>(null);
+  const [tick, setTick] = useState(0);
+
+  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  const showToast = useCallback((msg: string, ok: boolean) => {
+    setToast({ msg, ok });
+    setTimeout(() => setToast(null), 4000);
+  }, []);
+
+  // Tick every second so "X ago" text updates
   useEffect(() => {
+    const t = setInterval(() => setTick((n) => n + 1), 1000);
+    return () => clearInterval(t);
+  }, []);
+
+  const fetchHealth = useCallback(async (silent = false) => {
     if (!token) return;
-    fetch("/api/v1/admin/integrations", { headers: { Authorization: `Bearer ${token}` } })
-      .then((r) => r.json()).then(setItems).finally(() => setLoading(false));
+    if (!silent) setHealthLoading(true);
+    try {
+      const r = await fetch("/api/v1/admin/integrations/health", {
+        headers: { Authorization: `Bearer ${token}`, "Cache-Control": "no-store" },
+      });
+      if (r.ok) {
+        const d = (await r.json()) as HealthData;
+        setHealth(d);
+        setLastChecked(d.checkedAt);
+      }
+    } finally {
+      if (!silent) setHealthLoading(false);
+    }
   }, [token]);
 
-  function runSocialCheck() {
+  const fetchSocial = useCallback(async () => {
     setSocialLoading(true);
-    fetch("/api/social/debug")
-      .then((r) => r.json())
-      .then((d) => setSocialData(d as SocialDebugResult))
-      .finally(() => setSocialLoading(false));
+    try {
+      const r = await fetch(`/api/social/debug?t=${Date.now()}`);
+      if (r.ok) setSocial((await r.json()) as SocialDebugResult);
+    } finally {
+      setSocialLoading(false);
+    }
+  }, []);
+
+  const fetchEvents = useCallback(async () => {
+    if (!token) return;
+    try {
+      const r = await fetch("/api/v1/admin/integrations/events", {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (r.ok) setEvents((await r.json()) as IntegrationEvent[]);
+    } catch { /* non-fatal */ }
+  }, [token]);
+
+  // Initial load
+  useEffect(() => {
+    if (!token) return;
+    fetchHealth();
+    fetchSocial();
+    fetchEvents();
+  }, [token, fetchHealth, fetchSocial, fetchEvents]);
+
+  // Auto-refresh every 15s
+  useEffect(() => {
+    if (!token) return;
+    intervalRef.current = setInterval(() => {
+      fetchHealth(true);
+      fetchSocial();
+    }, 15000);
+    return () => {
+      if (intervalRef.current) clearInterval(intervalRef.current);
+    };
+  }, [token, fetchHealth, fetchSocial]);
+
+  function handleTestAll() {
+    fetchHealth();
+    fetchSocial();
+    fetchEvents();
+    showToast("Running fresh checks on all integrations…", true);
   }
 
-  useEffect(() => { runSocialCheck(); }, []);
+  async function handleSendTestEmail() {
+    if (!testEmailAddr) { showToast("Enter an email address first", false); return; }
+    setTestEmailLoading(true);
+    try {
+      const r = await fetch("/api/v1/admin/integrations/send-test-email", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ toEmail: testEmailAddr }),
+      });
+      const d = (await r.json()) as { success: boolean; message: string };
+      showToast(d.message, d.success);
+      if (d.success) fetchEvents();
+    } catch (e) {
+      showToast(e instanceof Error ? e.message : "Failed to send test email", false);
+    } finally {
+      setTestEmailLoading(false);
+    }
+  }
 
-  const connected = items.filter((i) => i.status === "connected").length;
-  const issues = items.filter((i) => i.status !== "connected").length;
+  // Derive counts from health data
+  const allSecrets = health
+    ? Object.values(health).flatMap((section) =>
+        typeof section === "object" && section !== null && "secrets" in section
+          ? Object.values((section as { secrets: Record<string, SecretInfo> }).secrets)
+          : []
+      )
+    : [];
+  const presentCount = allSecrets.filter((s) => s.present).length;
+  const missingCount = allSecrets.filter((s) => !s.present).length;
+
+  const sendgridVerified = health?.sendgrid?.live?.senderVerified ?? false;
+  const metaTokenValid   = health?.meta?.live?.tokenValid ?? false;
+  const igFound          = health?.meta?.live?.instagramBusinessFound ?? false;
+  const igSecretPresent  = health?.meta?.secrets?.["INSTAGRAM_BUSINESS_ACCOUNT_ID"]?.present ?? false;
 
   return (
     <div className="space-y-6 max-w-5xl">
-      <div>
-        <h2 className="text-2xl font-black" style={{ color: "#0F172A" }}>Integration Health</h2>
-        <p className="text-sm mt-1" style={{ color: "#64748B" }}>Status of all API keys and external services. Values are masked for security.</p>
+      {toast && <Toast msg={toast.msg} ok={toast.ok} />}
+
+      {/* Header */}
+      <div className="flex items-center justify-between">
+        <div>
+          <h2 className="text-2xl font-black" style={{ color: "#0F172A" }}>Integration Health</h2>
+          <p className="text-sm mt-1" style={{ color: "#64748B" }}>
+            Live status of all API keys and external services. Values are masked for security.
+            {lastChecked && (
+              <span className="ml-2 font-medium" style={{ color: "#4285C7" }}>
+                Last checked: {timeAgo(lastChecked)}
+              </span>
+            )}
+          </p>
+        </div>
+        <button
+          onClick={handleTestAll}
+          disabled={healthLoading}
+          className="px-5 py-2.5 rounded-xl text-sm font-bold text-white transition-all hover:opacity-90 disabled:opacity-50"
+          style={{ background: "linear-gradient(135deg, #4285C7, #C13A2A)" }}
+        >
+          {healthLoading ? "Checking…" : "↺ Test All"}
+        </button>
       </div>
 
-      {/* Summary */}
+      {/* Summary cards */}
       <div className="grid grid-cols-3 gap-4">
         {[
-          { label: "Total Integrations", value: items.length, color: "#0F172A" },
-          { label: "Connected", value: connected, color: "#16A34A" },
-          { label: "Needs Attention", value: issues, color: issues > 0 ? "#DC2626" : "#16A34A" },
+          { label: "Secrets Configured", value: healthLoading ? "…" : presentCount, color: "#16A34A" },
+          { label: "Secrets Missing",    value: healthLoading ? "…" : missingCount,  color: missingCount > 0 ? "#DC2626" : "#16A34A" },
+          { label: "Auto-refreshes",     value: "every 15s",                          color: "#4285C7" },
         ].map(({ label, value, color }) => (
           <div key={label} className="rounded-2xl p-5" style={{ background: "white", border: "1px solid #E2E8F0" }}>
             <p className="text-2xl font-black" style={{ color }}>{value}</p>
@@ -150,53 +341,222 @@ export default function AdminIntegrations() {
         ))}
       </div>
 
-      {/* Email warning */}
-      <div className="rounded-2xl p-5" style={{ background: "#FEF3C7", border: "1px solid #FDE68A" }}>
-        <div className="flex gap-3">
-          <svg className="w-5 h-5 flex-shrink-0 mt-0.5 text-yellow-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+      {/* ── SendGrid ──────────────────────────────────────────────────────────── */}
+      <div className="rounded-2xl p-5" style={{ background: "white", border: "1px solid #E2E8F0" }}>
+        <div className="flex items-center gap-3 mb-4">
+          <div className="w-8 h-8 rounded-xl flex items-center justify-center" style={{ background: "#EBF4FF" }}>
+            <svg className="w-4 h-4" style={{ color: "#4285C7" }} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
             </svg>
-          <div>
-            <p className="font-bold text-yellow-800">SendGrid Email Action Required</p>
-            <p className="text-sm text-yellow-700 mt-1">
-              <strong>support@worlddigital.ai</strong> was just registered as a sender in SendGrid. A verification email was sent to that address — someone with access to <strong>support@worlddigital.ai</strong> inbox must click the confirmation link. Until verified, no password-reset or system emails will be delivered.
-            </p>
-            <div className="mt-3 p-3 rounded-xl text-xs space-y-1" style={{ background: "rgba(255,255,255,0.6)" }}>
-              <p className="font-bold text-yellow-800">Steps to fix:</p>
-              <p className="text-yellow-700">1. Open the inbox for support@worlddigital.ai</p>
-              <p className="text-yellow-700">2. Find the email from SendGrid titled &quot;Please Verify Your Sender Identity&quot;</p>
-              <p className="text-yellow-700">3. Click the &quot;Verify Single Sender&quot; button in that email</p>
-              <p className="text-yellow-700">4. Done — emails will begin delivering immediately</p>
-            </div>
           </div>
+          <div>
+            <p className="font-bold" style={{ color: "#0F172A" }}>SendGrid Email</p>
+            <p className="text-xs" style={{ color: "#64748B" }}>Transactional email delivery</p>
+          </div>
+          <div className="ml-auto">
+            {healthLoading ? (
+              <span className="px-3 py-1 rounded-full text-xs font-bold" style={{ background: "#F1F5F9", color: "#94A3B8" }}>Checking…</span>
+            ) : sendgridVerified ? (
+              <span className="px-3 py-1 rounded-full text-xs font-bold" style={{ background: "rgba(22,163,74,0.1)", color: "#16A34A" }}>
+                ✓ Sender verified — ready to send
+              </span>
+            ) : (
+              <span className="px-3 py-1 rounded-full text-xs font-bold" style={{ background: "rgba(239,68,68,0.1)", color: "#DC2626" }}>
+                ✗ Sender not verified
+              </span>
+            )}
+          </div>
+        </div>
+
+        {/* Live details */}
+        {health && (
+          <div className="grid grid-cols-2 gap-x-6 gap-y-1.5 mb-4 text-xs">
+            <div className="flex justify-between">
+              <span style={{ color: "#94A3B8" }}>API key present</span>
+              <span style={{ color: health.sendgrid.live.apiKeyPresent ? "#16A34A" : "#DC2626" }}>
+                {health.sendgrid.live.apiKeyPresent ? "✓ Yes" : "✗ No"}
+              </span>
+            </div>
+            <div className="flex justify-between">
+              <span style={{ color: "#94A3B8" }}>API key valid</span>
+              <span style={{ color: health.sendgrid.live.apiKeyValid ? "#16A34A" : "#DC2626" }}>
+                {health.sendgrid.live.apiKeyValid ? "✓ Yes" : "✗ No"}
+              </span>
+            </div>
+            <div className="flex justify-between">
+              <span style={{ color: "#94A3B8" }}>Sender email</span>
+              <span className="font-mono" style={{ color: "#374151" }}>{health.sendgrid.live.fromEmail}</span>
+            </div>
+            <div className="flex justify-between">
+              <span style={{ color: "#94A3B8" }}>Sender verified</span>
+              <span style={{ color: health.sendgrid.live.senderVerified ? "#16A34A" : "#DC2626" }}>
+                {health.sendgrid.live.senderVerified
+                  ? `✓ Verified${health.sendgrid.live.manualOverride ? " (override)" : ""}`
+                  : "✗ Not verified"}
+              </span>
+            </div>
+            {health.sendgrid.live.error && (
+              <div className="col-span-2">
+                <div className="px-3 py-2 rounded-xl text-xs" style={{ background: "#FEF3C7", color: "#92400E" }}>
+                  ⚠ {health.sendgrid.live.error}
+                </div>
+              </div>
+            )}
+            {!sendgridVerified && !healthLoading && health.sendgrid.live.apiKeyValid && (
+              <div className="col-span-2">
+                <div className="px-3 py-2 rounded-xl text-xs space-y-1" style={{ background: "#FFF7ED", border: "1px solid #FED7AA", color: "#92400E" }}>
+                  <p className="font-bold">Sender verification needed</p>
+                  <p>1. Open the inbox for <strong>{health.sendgrid.live.fromEmail}</strong></p>
+                  <p>2. Find the SendGrid email &quot;Please Verify Your Sender Identity&quot;</p>
+                  <p>3. Click &quot;Verify Single Sender&quot; — then set <code className="bg-orange-100 px-1 rounded">SENDGRID_SENDER_VERIFIED=true</code> as a Replit Secret.</p>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Secrets */}
+        {health && (
+          <details className="mb-4">
+            <summary className="text-xs font-semibold cursor-pointer" style={{ color: "#64748B" }}>SendGrid secrets</summary>
+            <div className="mt-2">
+              {Object.values(health.sendgrid.secrets).map((s) => <SecretRow key={s.key} s={s} />)}
+            </div>
+          </details>
+        )}
+
+        {/* Test email */}
+        <div className="flex gap-2 items-center">
+          <input
+            type="email"
+            value={testEmailAddr}
+            onChange={(e) => setTestEmailAddr(e.target.value)}
+            placeholder="Send test email to…"
+            className="flex-1 px-3 py-2 rounded-xl text-sm border outline-none"
+            style={{ border: "1px solid #E2E8F0", color: "#0F172A" }}
+          />
+          <button
+            onClick={handleSendTestEmail}
+            disabled={testEmailLoading || !token}
+            className="px-4 py-2 rounded-xl text-sm font-bold text-white transition-all hover:opacity-90 disabled:opacity-50 whitespace-nowrap"
+            style={{ background: "#4285C7" }}
+          >
+            {testEmailLoading ? "Sending…" : "Send Test Email"}
+          </button>
         </div>
       </div>
 
-      {/* Social Platform Integrations */}
+      {/* ── Meta / Instagram ──────────────────────────────────────────────────── */}
+      <div className="rounded-2xl p-5" style={{ background: "white", border: "1px solid #E2E8F0" }}>
+        <div className="flex items-center gap-3 mb-4">
+          <PlatformIcon platform="meta" size={28} />
+          <div>
+            <p className="font-bold" style={{ color: "#0F172A" }}>Meta — Facebook &amp; Instagram</p>
+            <p className="text-xs" style={{ color: "#64748B" }}>Organic social posting via META_ACCESS_TOKEN</p>
+          </div>
+          <div className="ml-auto flex items-center gap-2">
+            {igFound ? (
+              <span className="px-2.5 py-1 rounded-full text-xs font-bold" style={{ background: "rgba(22,163,74,0.1)", color: "#16A34A" }}>Instagram ✓</span>
+            ) : igSecretPresent ? (
+              <span className="px-2.5 py-1 rounded-full text-xs font-bold" style={{ background: "rgba(217,119,6,0.1)", color: "#D97706" }}>IG secret present, API check needed</span>
+            ) : (
+              <span className="px-2.5 py-1 rounded-full text-xs font-bold" style={{ background: "rgba(0,0,0,0.05)", color: "#6B7280" }}>IG not configured</span>
+            )}
+          </div>
+        </div>
+
+        {health && (
+          <div className="grid grid-cols-2 gap-x-6 gap-y-1.5 mb-4 text-xs">
+            <div className="flex justify-between">
+              <span style={{ color: "#94A3B8" }}>Token (META_ACCESS_TOKEN)</span>
+              <span className="font-mono" style={{ color: "#374151" }}>{health.meta.live.tokenMasked ?? "NOT SET"}</span>
+            </div>
+            <div className="flex justify-between">
+              <span style={{ color: "#94A3B8" }}>Token valid</span>
+              <span style={{ color: metaTokenValid ? "#16A34A" : "#DC2626" }}>
+                {metaTokenValid ? "✓ Valid" : "✗ Invalid / missing"}
+              </span>
+            </div>
+            <div className="flex justify-between">
+              <span style={{ color: "#94A3B8" }}>Facebook page</span>
+              <span style={{ color: health.meta.live.pagesFound ? "#16A34A" : "#DC2626" }}>
+                {health.meta.live.pagesFound ? `✓ ${health.meta.live.pageName ?? "Found"}` : "✗ Not found"}
+              </span>
+            </div>
+            <div className="flex justify-between">
+              <span style={{ color: "#94A3B8" }}>INSTAGRAM_BUSINESS_ACCOUNT_ID</span>
+              <span style={{ color: igSecretPresent ? "#16A34A" : "#DC2626" }}>
+                {igSecretPresent ? `✓ Present (${health.meta.secrets["INSTAGRAM_BUSINESS_ACCOUNT_ID"]?.masked})` : "✗ Not set"}
+              </span>
+            </div>
+            <div className="flex justify-between">
+              <span style={{ color: "#94A3B8" }}>Instagram account reachable via API</span>
+              <span style={{ color: igFound ? "#16A34A" : igSecretPresent ? "#D97706" : "#DC2626" }}>
+                {igFound ? "✓ Yes" : igSecretPresent ? "⚠ API check failed" : "✗ Not configured"}
+              </span>
+            </div>
+            <div className="flex justify-between">
+              <span style={{ color: "#94A3B8" }}>Can post to Instagram</span>
+              <span style={{ color: health.meta.live.canPostInstagram ? "#16A34A" : "#DC2626" }}>
+                {health.meta.live.canPostInstagram ? "✓ Yes" : "✗ No"}
+              </span>
+            </div>
+          </div>
+        )}
+
+        {health?.meta?.live?.issues && health.meta.live.issues.length > 0 && (
+          <div className="space-y-1.5 mb-3">
+            {health.meta.live.issues.map((iss, i) => (
+              <div key={i} className="px-3 py-1.5 rounded-xl text-xs" style={{ background: "#FEF3C7", color: "#92400E" }}>⚠ {iss}</div>
+            ))}
+          </div>
+        )}
+
+        {health && (
+          <details>
+            <summary className="text-xs font-semibold cursor-pointer" style={{ color: "#64748B" }}>Meta secrets</summary>
+            <div className="mt-2">
+              {Object.values(health.meta.secrets).map((s) => <SecretRow key={s.key} s={s} />)}
+            </div>
+          </details>
+        )}
+      </div>
+
+      {/* ── Social Platforms ──────────────────────────────────────────────────── */}
       <div>
         <div className="flex items-center justify-between mb-4">
           <div>
-            <h3 className="text-lg font-black" style={{ color: "#0F172A" }}>Social Platform Integrations</h3>
-            <p className="text-xs mt-0.5" style={{ color: "#64748B" }}>Live status of all organic social posting credentials. No values exposed.</p>
+            <h3 className="text-lg font-black" style={{ color: "#0F172A" }}>Social Platform Publishing</h3>
+            <p className="text-xs mt-0.5" style={{ color: "#64748B" }}>
+              Live organic posting credential status — no secret values exposed.
+              {social && (
+                <span className="ml-2" style={{ color: "#4285C7" }}>Checked {timeAgo(social.checked_at)}</span>
+              )}
+            </p>
           </div>
           <button
-            onClick={runSocialCheck}
+            onClick={() => { fetchSocial(); showToast("Social platform check running…", true); }}
             disabled={socialLoading}
             className="px-4 py-2 rounded-xl text-sm font-bold text-white transition-all hover:opacity-90 disabled:opacity-50"
             style={{ background: "linear-gradient(135deg, #4285C7, #C13A2A)" }}
           >
-            {socialLoading ? "Checking..." : "Test Integrations"}
+            {socialLoading ? "Checking…" : "Test Social"}
           </button>
         </div>
 
-        {socialData && (
+        {social && (
           <>
+            {social.dry_run_mode && (
+              <div className="mb-4 px-4 py-2.5 rounded-xl text-sm font-semibold" style={{ background: "#EFF6FF", color: "#1D4ED8", border: "1px solid #BFDBFE" }}>
+                🧪 DRY RUN MODE — posts are simulated (SOCIAL_DRY_RUN=true)
+              </div>
+            )}
             <div className="grid grid-cols-4 gap-3 mb-4">
               {[
-                { label: "Ready to post", count: socialData.summary.readyToPost.length, items: socialData.summary.readyToPost, color: "#16A34A" },
-                { label: "Needs OAuth", count: socialData.summary.needsOAuth.length, items: socialData.summary.needsOAuth, color: "#D97706" },
-                { label: "Needs approval", count: socialData.summary.needsAppApproval.length, items: socialData.summary.needsAppApproval, color: "#7C3AED" },
-                { label: "Not configured", count: socialData.summary.notConfigured.length, items: socialData.summary.notConfigured, color: "#6B7280" },
+                { label: "Ready to post",   count: social.summary.readyToPost.length,      items: social.summary.readyToPost,       color: "#16A34A" },
+                { label: "Needs OAuth",     count: social.summary.needsOAuth.length,        items: social.summary.needsOAuth,         color: "#D97706" },
+                { label: "Needs approval",  count: social.summary.needsAppApproval.length,  items: social.summary.needsAppApproval,   color: "#7C3AED" },
+                { label: "Not configured",  count: social.summary.notConfigured.length,     items: social.summary.notConfigured,      color: "#6B7280" },
               ].map((s) => (
                 <div key={s.label} className="rounded-2xl p-4" style={{ background: "white", border: "1px solid #E2E8F0" }}>
                   <p className="text-xl font-black" style={{ color: s.color }}>{s.count}</p>
@@ -205,106 +565,100 @@ export default function AdminIntegrations() {
                 </div>
               ))}
             </div>
-
-            {socialData.dry_run_mode && (
-              <div className="mb-4 px-4 py-2.5 rounded-xl text-sm font-semibold" style={{ background: "#EFF6FF", color: "#1D4ED8", border: "1px solid #BFDBFE" }}>
-                🧪 DRY RUN MODE active — posts are simulated, not published publicly (SOCIAL_DRY_RUN=true)
-              </div>
-            )}
-
             <div className="grid sm:grid-cols-2 gap-3">
-              <SocialPlatformCard
-                icon="📘" name="Meta — Facebook & Instagram"
-                level={socialLevelFor("facebook", socialData)}
+              <PlatformCard
+                platform="meta" name="Meta — Facebook & Instagram"
+                level={socialLevel("facebook", social)}
                 details={[
-                  { label: "Token valid", value: socialData.meta.tokenValid },
-                  { label: "Token", value: socialData.meta.tokenMasked },
-                  { label: "Facebook page", value: socialData.meta.pagesFound },
-                  { label: "Instagram account", value: socialData.meta.instagramBusinessFound },
+                  { label: "Token valid",          value: social.meta.tokenValid },
+                  { label: "Token (masked)",        value: social.meta.tokenMasked },
+                  { label: "Facebook page",         value: social.meta.pagesFound },
+                  { label: "Instagram account",     value: social.meta.instagramBusinessFound },
+                  { label: "Can post Facebook",     value: social.meta.canPostFacebook },
+                  { label: "Can post Instagram",    value: social.meta.canPostInstagram },
                 ]}
-                issues={socialData.meta.issues}
+                issues={social.meta.issues}
               />
-              <SocialPlatformCard
-                icon="🎵" name="TikTok"
-                level={socialLevelFor("tiktok", socialData)}
+              <PlatformCard
+                platform="tiktok" name="TikTok"
+                level={socialLevel("tiktok", social)}
                 details={[
-                  { label: "Site verification", value: socialData.tiktok.siteVerificationConfigured },
-                  { label: "Meta tag in HTML", value: socialData.tiktok.verificationMetaTag },
-                  { label: "Posting ready", value: socialData.tiktok.postingReady },
+                  { label: "Site verification set",  value: social.tiktok.siteVerificationConfigured },
+                  { label: "Meta tag in HTML",        value: social.tiktok.verificationMetaTag },
+                  { label: "Posting ready",           value: social.tiktok.postingReady },
                 ]}
-                issues={socialData.tiktok.issues}
+                issues={social.tiktok.issues}
               />
-              <SocialPlatformCard
-                icon="▶️" name="YouTube"
-                level={socialLevelFor("youtube", socialData)}
+              <PlatformCard
+                platform="youtube" name="YouTube"
+                level={socialLevel("youtube", social)}
                 details={[
-                  { label: "API key", value: socialData.youtube.apiKeyMasked },
-                  { label: "API key valid", value: socialData.youtube.apiKeyValid },
-                  { label: "OAuth configured", value: socialData.youtube.oauthConfigured },
-                  { label: "Upload ready", value: socialData.youtube.uploadReady },
+                  { label: "API key",            value: social.youtube.apiKeyMasked },
+                  { label: "API key valid",      value: social.youtube.apiKeyValid },
+                  { label: "OAuth configured",   value: social.youtube.oauthConfigured },
+                  { label: "Upload ready",       value: social.youtube.uploadReady },
                 ]}
-                issues={socialData.youtube.issues}
+                issues={social.youtube.issues}
               />
-              <SocialPlatformCard
-                icon="💼" name="LinkedIn"
-                level={socialLevelFor("linkedin", socialData)}
+              <PlatformCard
+                platform="linkedin" name="LinkedIn"
+                level={socialLevel("linkedin", social)}
                 details={[
-                  { label: "App credentials", value: socialData.linkedin.clientConfigured },
-                  { label: "Access token", value: socialData.linkedin.accessTokenMasked },
-                  { label: "Organization set", value: socialData.linkedin.organizationConfigured },
-                  { label: "Posting ready", value: socialData.linkedin.postingReady },
+                  { label: "App credentials",    value: social.linkedin.clientConfigured },
+                  { label: "Access token",       value: social.linkedin.accessTokenMasked },
+                  { label: "Organization set",   value: social.linkedin.organizationConfigured },
+                  { label: "Posting ready",      value: social.linkedin.postingReady },
                 ]}
-                issues={socialData.linkedin.issues}
+                issues={social.linkedin.issues}
               />
-              <SocialPlatformCard
-                icon="𝕏" name="X (Twitter)"
-                level={socialLevelFor("x", socialData)}
+              <PlatformCard
+                platform="x" name="X (Twitter)"
+                level={socialLevel("x", social)}
                 details={[
-                  { label: "All credentials set", value: socialData.x.configured },
-                  { label: "Credentials valid", value: socialData.x.credentialsValid },
-                  { label: "Handle", value: socialData.x.userHandle },
-                  { label: "Read+Write access", value: socialData.x.readWriteAccess },
+                  { label: "Credentials set",    value: social.x.configured },
+                  { label: "Credentials valid",  value: social.x.credentialsValid },
+                  { label: "Handle",             value: social.x.userHandle },
+                  { label: "Read+Write access",  value: social.x.readWriteAccess },
                 ]}
-                issues={socialData.x.issues}
+                issues={social.x.issues}
               />
+              {/* Snapchat — custom card with OAuth link */}
               <div className="rounded-2xl p-5" style={{ background: "white", border: "1px solid #E2E8F0" }}>
                 <div className="flex items-center justify-between mb-3">
                   <div className="flex items-center gap-2">
-                    <span className="text-xl">👻</span>
+                    <PlatformIcon platform="snapchat" size={22} />
                     <span className="font-bold text-sm" style={{ color: "#0F172A" }}>Snapchat Marketing</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    {(() => {
-                      const level = socialLevelFor("snapchat", socialData);
-                      const s = SOCIAL_LEVEL_STYLE[level];
-                      return <span className="px-2.5 py-1 rounded-full text-xs font-bold" style={{ background: s.bg, color: s.color }}>{s.label}</span>;
-                    })()}
-                    <a href="/admin/integrations/snapchat" className="px-2.5 py-1 rounded-full text-xs font-bold" style={{ background: "rgba(255,193,7,0.1)", color: "#D97706" }}>Setup →</a>
+                    <LevelBadge level={socialLevel("snapchat", social)} />
+                    <a href="/admin/integrations/snapchat" className="px-2.5 py-1 rounded-full text-xs font-bold" style={{ background: "rgba(255,193,7,0.1)", color: "#D97706" }}>
+                      Setup →
+                    </a>
                   </div>
                 </div>
                 <div className="grid grid-cols-2 gap-x-4 gap-y-1 mb-2">
                   {[
-                    { label: "Client ID", value: socialData.snapchat.clientIdSet },
-                    { label: "Client Secret", value: socialData.snapchat.clientSecretSet },
-                    { label: "Access Token", value: socialData.snapchat.accessTokenSet ? (socialData.snapchat.tokenExpired ? "Expired" : socialData.snapchat.accessTokenMasked) : false },
-                    { label: "Refresh Token", value: socialData.snapchat.refreshTokenSet },
-                    { label: "Ad Account ID", value: socialData.snapchat.adAccountIdSet },
-                    { label: "Marketing API ready", value: socialData.snapchat.marketingApiReady },
+                    { label: "Client ID",           value: social.snapchat.clientIdSet },
+                    { label: "Client Secret",       value: social.snapchat.clientSecretSet },
+                    { label: "Access Token",        value: social.snapchat.accessTokenSet ? (!social.snapchat.tokenExpired ? social.snapchat.accessTokenMasked : "Expired") : false },
+                    { label: "Refresh Token",       value: social.snapchat.refreshTokenSet },
+                    { label: "Ad Account ID",       value: social.snapchat.adAccountIdSet },
+                    { label: "Marketing API ready", value: social.snapchat.marketingApiReady },
                   ].map(({ label, value }) => (
                     <div key={label} className="flex items-center justify-between text-xs">
                       <span style={{ color: "#94A3B8" }}>{label}</span>
                       <span className="font-medium" style={{ color: value === true ? "#16A34A" : value === false ? "#DC2626" : typeof value === "string" && value === "Expired" ? "#D97706" : "#374151" }}>
-                        {value === true ? "✓ Yes" : value === false ? "✗ No" : value ?? "—"}
+                        {value === true ? "✓ Yes" : value === false ? "✗ No" : (value ?? "—")}
                       </span>
                     </div>
                   ))}
                 </div>
-                {socialData.snapchat.tokenExpired && socialData.snapchat.canRefresh && (
+                {social.snapchat.tokenExpired && social.snapchat.canRefresh && (
                   <div className="mt-2 px-3 py-1.5 rounded-xl text-xs" style={{ background: "#FEF3C7", color: "#92400E" }}>
-                    ⚠ Token expired — refresh token available. <a href="/admin/integrations/snapchat" className="font-bold underline">Click Setup to refresh</a>
+                    ⚠ Token expired — refresh available. <a href="/admin/integrations/snapchat" className="font-bold underline">Click Setup to refresh</a>
                   </div>
                 )}
-                {socialData.snapchat.issues.filter(i => !i.includes("expired")).map((iss, i) => (
+                {social.snapchat.issues.filter((i) => !i.includes("expired")).map((iss, i) => (
                   <div key={i} className="mt-1 px-3 py-1.5 rounded-xl text-xs" style={{ background: "#FEF3C7", color: "#92400E" }}>⚠ {iss}</div>
                 ))}
               </div>
@@ -312,53 +666,104 @@ export default function AdminIntegrations() {
           </>
         )}
 
-        {socialLoading && !socialData && (
+        {socialLoading && !social && (
           <div className="flex justify-center py-10">
             <div className="w-6 h-6 border-2 border-blue-500 border-t-transparent rounded-full animate-spin" />
           </div>
         )}
       </div>
 
-      <div>
-        <h3 className="text-lg font-black mb-4" style={{ color: "#0F172A" }}>API Key & Service Health</h3>
-      </div>
+      {/* ── Other Service Secrets ─────────────────────────────────────────────── */}
+      {health && (
+        <div className="space-y-3">
+          <h3 className="text-lg font-black" style={{ color: "#0F172A" }}>All Service Secrets</h3>
+          <p className="text-xs -mt-2" style={{ color: "#64748B" }}>{health.envNote}</p>
 
-      {loading ? (
-        <div className="flex justify-center h-40 items-center">
-          <div className="w-6 h-6 border-2 border-blue-500 border-t-transparent rounded-full animate-spin" />
-        </div>
-      ) : (
-        <div className="rounded-2xl overflow-hidden" style={{ background: "white", border: "1px solid #E2E8F0" }}>
-          <table className="w-full">
-            <thead>
-              <tr style={{ background: "#F8FAFC", borderBottom: "1px solid #E2E8F0" }}>
-                {["Integration", "Secret Key", "Masked Value", "Status", "Notes"].map((h) => (
-                  <th key={h} className="text-left px-5 py-3 text-xs font-bold uppercase tracking-wide" style={{ color: "#64748B" }}>{h}</th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {items.map((item) => (
-                <tr key={item.key} className="hover:bg-slate-50 transition-colors border-b last:border-0" style={{ borderColor: "#F8FAFC" }}>
-                  <td className="px-5 py-3">
-                    <div className="flex items-center gap-2">
-                      <StatusIcon status={item.status} />
-                      <span className="text-sm font-semibold" style={{ color: "#0F172A" }}>{item.name}</span>
-                    </div>
-                  </td>
-                  <td className="px-5 py-3 text-xs font-mono" style={{ color: "#94A3B8" }}>{item.key}</td>
-                  <td className="px-5 py-3 text-xs font-mono" style={{ color: "#64748B" }}>{item.value}</td>
-                  <td className="px-5 py-3"><StatusBadge status={item.status} /></td>
-                  <td className="px-5 py-3 text-xs" style={{ color: "#94A3B8" }}>
-                    {item.warning && <span className="text-yellow-600 font-medium block">{item.warning}</span>}
-                    {item.note && <span>{item.note}</span>}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          {[
+            { label: "Stripe",    icon: "💳",          data: health.stripe.secrets,   note: health.stripe.mode === "live" ? "live mode ✓" : "test mode" },
+            { label: "Snapchat Ads", platform: "snapchat", data: health.snapchat.secrets },
+            { label: "Google Ads",   platform: "google",   data: health.google.secrets },
+            { label: "LinkedIn",     platform: "linkedin",  data: health.linkedin.secrets },
+            { label: "YouTube",      platform: "youtube",   data: health.youtube.secrets },
+            { label: "X (Twitter)",  platform: "x",         data: health.x.secrets },
+            { label: "TikTok",       platform: "tiktok",    data: health.tiktok.secrets },
+            { label: "AI (OpenAI)",  icon: "🤖",            data: health.ai.secrets },
+            { label: "AWS / S3",     icon: "☁️",            data: health.aws.secrets },
+          ].map(({ label, icon, platform, data, note }) => (
+            <div key={label} className="rounded-2xl p-5" style={{ background: "white", border: "1px solid #E2E8F0" }}>
+              <div className="flex items-center gap-2 mb-3">
+                {platform ? <PlatformIcon platform={platform} size={20} /> : <span>{icon}</span>}
+                <span className="font-bold text-sm" style={{ color: "#0F172A" }}>{label}</span>
+                {note && (
+                  <span className="ml-auto text-xs font-semibold px-2 py-0.5 rounded-full"
+                    style={{ background: note.includes("live") ? "rgba(22,163,74,0.1)" : "rgba(234,179,8,0.1)", color: note.includes("live") ? "#16A34A" : "#CA8A04" }}>
+                    {note}
+                  </span>
+                )}
+              </div>
+              {Object.values(data).map((s) => <SecretRow key={s.key} s={s} />)}
+            </div>
+          ))}
         </div>
       )}
+
+      {/* ── Integration Event Log ─────────────────────────────────────────────── */}
+      <div>
+        <div className="flex items-center justify-between mb-3">
+          <h3 className="text-lg font-black" style={{ color: "#0F172A" }}>Integration Event Log</h3>
+          <button
+            onClick={fetchEvents}
+            className="text-xs font-semibold px-3 py-1.5 rounded-xl border hover:bg-slate-50 transition-colors"
+            style={{ color: "#4285C7", borderColor: "#E2E8F0" }}
+          >
+            Refresh
+          </button>
+        </div>
+        {events.length === 0 ? (
+          <div className="rounded-2xl p-8 text-center" style={{ background: "white", border: "1px solid #E2E8F0" }}>
+            <p className="text-sm" style={{ color: "#94A3B8" }}>No events recorded yet. Run a health check to generate log entries.</p>
+          </div>
+        ) : (
+          <div className="rounded-2xl overflow-hidden" style={{ background: "white", border: "1px solid #E2E8F0" }}>
+            <table className="w-full">
+              <thead>
+                <tr style={{ background: "#F8FAFC", borderBottom: "1px solid #E2E8F0" }}>
+                  {["Event", "Result", "Details", "Time"].map((h) => (
+                    <th key={h} className="text-left px-4 py-3 text-xs font-bold uppercase tracking-wide" style={{ color: "#64748B" }}>{h}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {events.map((ev) => (
+                  <tr key={ev._id} className="hover:bg-slate-50 border-b last:border-0" style={{ borderColor: "#F8FAFC" }}>
+                    <td className="px-4 py-2.5">
+                      <span className="text-xs font-semibold" style={{ color: "#374151" }}>
+                        {ev.eventType === "test_email_sent" ? "📧 Test email sent" : "🔍 Health check"}
+                      </span>
+                    </td>
+                    <td className="px-4 py-2.5">
+                      <span className="px-2 py-0.5 rounded-full text-xs font-bold"
+                        style={{ background: ev.status === "processed" ? "rgba(22,163,74,0.1)" : "rgba(239,68,68,0.1)", color: ev.status === "processed" ? "#16A34A" : "#DC2626" }}>
+                        {ev.status}
+                      </span>
+                    </td>
+                    <td className="px-4 py-2.5 text-xs" style={{ color: "#64748B" }}>
+                      {ev.eventType === "test_email_sent" && ev.summary["toEmail"]
+                        ? `→ ${ev.summary["toEmail"] as string}`
+                        : ev.eventType === "integrations_check" && ev.summary
+                          ? `Meta ${(ev.summary["metaTokenValid"] as boolean) ? "✓" : "✗"} · IG ${(ev.summary["instagramFound"] as boolean) ? "✓" : "✗"} · SG ${(ev.summary["sendGridSenderVerified"] as boolean) ? "verified" : "unverified"}`
+                          : "—"}
+                    </td>
+                    <td className="px-4 py-2.5 text-xs whitespace-nowrap" style={{ color: "#94A3B8" }}>
+                      {timeAgo(ev.receivedAt)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

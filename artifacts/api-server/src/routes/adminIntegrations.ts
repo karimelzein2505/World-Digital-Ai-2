@@ -206,7 +206,7 @@ router.get("/v1/admin/integrations/health", async (req: Request, res: Response) 
           sendGridSenderVerified: sendgridLive.senderVerified,
         },
         receivedAt: new Date(),
-      });
+      } as Record<string, unknown>);
     } catch { /* non-fatal */ }
 
     logger.info({ checkedAt }, "Admin integrations health check");
@@ -370,7 +370,7 @@ router.post("/v1/admin/integrations/send-test-email", async (req: Request, res: 
             status: "processed",
             summary: { toEmail, fromEmail },
             receivedAt: new Date(),
-          });
+          } as Record<string, unknown>);
         } catch { /* non-fatal */ }
         res.json({ success: true, message: `Test email sent to ${toEmail}` });
       } else {
@@ -383,6 +383,75 @@ router.post("/v1/admin/integrations/send-test-email", async (req: Request, res: 
     } catch (e) {
       res.status(500).json({ success: false, message: e instanceof Error ? e.message : "Network error" });
     }
+  });
+});
+
+// ── GET /api/sendgrid/debug — public SendGrid status (no secrets exposed) ─────
+
+router.get("/sendgrid/debug", async (_req: Request, res: Response) => {
+  noCacheHeaders(res);
+  const checkedAt = new Date().toISOString();
+  const key = process.env["SENDGRID_API_KEY"];
+  const senderEmail =
+    process.env["SENDGRID_FROM_EMAIL"] ||
+    process.env["EMAIL_FROM"] ||
+    "support@worlddigital.ai";
+  const issues: string[] = [];
+
+  if (!key) {
+    issues.push("SENDGRID_API_KEY is not set");
+    res.json({ apiKeyPresent: false, senderEmail, senderVerified: false, canSendEmail: false, checkedAt, issues });
+    return;
+  }
+
+  // Manual override
+  if (process.env["SENDGRID_SENDER_VERIFIED"] === "true") {
+    res.json({ apiKeyPresent: true, senderEmail, senderVerified: true, canSendEmail: true, checkedAt, issues });
+    return;
+  }
+
+  let apiKeyValid = false;
+  let senderVerified = false;
+
+  try {
+    const accountResp = await fetch("https://api.sendgrid.com/v3/user/account", {
+      headers: { Authorization: `Bearer ${key}` },
+      signal: AbortSignal.timeout(8000),
+    });
+    apiKeyValid = accountResp.ok;
+    if (!accountResp.ok) issues.push(`API key invalid: HTTP ${accountResp.status}`);
+  } catch (e) {
+    issues.push(`SendGrid unreachable: ${e instanceof Error ? e.message : "network error"}`);
+  }
+
+  if (apiKeyValid) {
+    try {
+      const sendersResp = await fetch("https://api.sendgrid.com/v3/verified_senders", {
+        headers: { Authorization: `Bearer ${key}` },
+        signal: AbortSignal.timeout(8000),
+      });
+      if (sendersResp.ok) {
+        const data = (await sendersResp.json()) as { results?: Array<{ from_email: string; verified: boolean }> };
+        const verified = (data.results ?? []).filter((s) => s.verified).map((s) => s.from_email);
+        senderVerified = verified.some((e) => e.toLowerCase() === senderEmail.toLowerCase());
+        if (!senderVerified) {
+          issues.push(`Sender ${senderEmail} is not in the verified senders list. Verify it in SendGrid, then set SENDGRID_SENDER_VERIFIED=true.`);
+        }
+      } else {
+        issues.push("Could not fetch verified senders — key may lack sender authentication permissions");
+      }
+    } catch {
+      issues.push("Could not check verified senders — network error");
+    }
+  }
+
+  res.json({
+    apiKeyPresent: true,
+    senderEmail,
+    senderVerified,
+    canSendEmail: apiKeyValid && senderVerified,
+    checkedAt,
+    issues,
   });
 });
 
