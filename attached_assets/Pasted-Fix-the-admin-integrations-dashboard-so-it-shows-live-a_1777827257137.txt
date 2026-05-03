@@ -1,0 +1,279 @@
+Fix the admin integrations dashboard so it shows live, accurate integration status immediately after secrets or external services are updated.
+
+Problem:
+I added INSTAGRAM_BUSINESS_ACCOUNT_ID and the owner says SendGrid is verified, but the admin integrations page still shows old status. The page may be caching, not reloading env vars, not calling the real backend status route, or not refreshing after updates.
+
+Do not redesign the whole site.
+Do not break existing integrations.
+Focus on making integrations status accurate, live, and trustworthy.
+
+1. Make /admin/integrations always fetch fresh status
+
+The integrations dashboard must call the backend live status endpoints every time the page opens and every time “Test Integrations” is clicked.
+
+Disable stale caching:
+- no frontend hardcoded status
+- no static mocked integration values
+- no old cached JSON
+- no localStorage status as source of truth
+- no build-time env values for backend secrets
+
+Use live backend endpoints only:
+- /api/social/debug
+- /api/integrations/health
+- /api/stripe/debug if it exists
+- /api/sendgrid/debug if needed
+
+Add cache-control headers to all integration health endpoints:
+Cache-Control: no-store, no-cache, must-revalidate, proxy-revalidate
+Pragma: no-cache
+Expires: 0
+
+Add timestamp to every response:
+checkedAt: new Date().toISOString()
+
+Show “Last checked: X seconds ago” on the page.
+
+2. Add real refresh behavior
+
+On /admin/integrations:
+- Add “Test Integrations” button
+- When clicked, force fresh backend calls
+- Show loading state per card
+- Show success/error toast after refresh
+- Update every integration card immediately
+- Do not require full browser refresh if possible
+
+Also add auto-refresh every 15 seconds while admin is on the page.
+
+3. Fix environment secret reading
+
+Backend must read secrets from process.env at request time, not only once at server startup where possible.
+
+Specifically check:
+- FB_PAGE_ID
+- INSTAGRAM_BUSINESS_ACCOUNT_ID
+- SENDGRID_API_KEY
+- SENDGRID_FROM_EMAIL
+- SENDGRID_VERIFIED_SENDER
+- META_ACCESS_TOKEN
+- SNAP_ACCESS_TOKEN
+- SNAP_REFRESH_TOKEN
+- YOUTUBE_REFRESH_TOKEN
+- LINKEDIN_ACCESS_TOKEN
+
+If Replit requires restart for new secrets, show a clear warning:
+“New Replit Secrets may require server restart before they appear.”
+
+Add a visible “Server env seen” field for each required secret:
+- present true/false
+- masked value if present
+Never expose full secret.
+
+4. Fix Instagram integration detection
+
+Current issue:
+INSTAGRAM_BUSINESS_ACCOUNT_ID was added but admin still says missing.
+
+Fix logic:
+- Read INSTAGRAM_BUSINESS_ACCOUNT_ID from process.env
+- If present, show “Secret present”
+- Then test it using Meta Graph API with META_ACCESS_TOKEN:
+GET https://graph.facebook.com/v19.0/{INSTAGRAM_BUSINESS_ACCOUNT_ID}?fields=id,username,name
+
+If successful:
+Instagram account: Yes
+Posting ready: Yes if permissions allow publishing
+
+If failed:
+Show exact safe reason:
+- token cannot access IG account
+- wrong IG business account ID
+- missing permissions
+- expired token
+- not connected to Facebook page
+
+Also cross-check:
+GET https://graph.facebook.com/v19.0/{FB_PAGE_ID}?fields=instagram_business_account
+
+If returned ID does not match INSTAGRAM_BUSINESS_ACCOUNT_ID, show warning:
+“Instagram ID does not match linked Facebook page.”
+
+5. Fix Facebook integration detection
+
+Use:
+FB_PAGE_ID=270977466108280
+
+Test:
+GET https://graph.facebook.com/v19.0/{FB_PAGE_ID}?fields=id,name,access_token
+
+Show:
+- page ID present
+- page accessible
+- page name
+- can post true/false
+
+6. Fix SendGrid verification status
+
+Owner says sender was verified, but dashboard may still show old warning.
+
+Implement real SendGrid check.
+
+Use SendGrid API if available:
+GET https://api.sendgrid.com/v3/verified_senders
+
+Check if SENDGRID_FROM_EMAIL or support@worlddigital.ai is verified.
+
+If verified:
+- remove yellow warning
+- show “Verified sender”
+- email sending ready = true
+
+If SendGrid API does not expose this endpoint with current permissions:
+- add manual secret override:
+SENDGRID_SENDER_VERIFIED=true
+
+If SENDGRID_SENDER_VERIFIED=true:
+- show verified
+- remove warning
+
+Also add:
+- Test Email button
+- sends a test email to admin email
+- shows success/failure
+- logs result safely
+
+7. Improve integrations dashboard cards
+
+Each card must show:
+
+- Status:
+  Ready
+  Connected
+  Needs OAuth
+  Needs Approval
+  Missing Secret
+  Expired Token
+  Broken
+
+- Last checked time
+- Required secrets:
+  present/missing with masked values
+- API test result
+- Exact next step
+
+Example Meta card:
+Facebook Page: Yes
+Instagram Account: Yes/No
+Token Valid: Yes/No
+Last Checked: 12:45:02
+Next Step: None / Add IG ID / Fix permissions
+
+8. Add backend debug endpoints
+
+Create or fix:
+
+GET /api/integrations/health
+GET /api/sendgrid/debug
+GET /api/meta/debug
+GET /api/snapchat/debug
+
+Admin-only where needed.
+
+All must:
+- return fresh status
+- mask secrets
+- never expose raw tokens
+- include checkedAt timestamp
+
+9. Fix platform icons across entire website
+
+Replace inconsistent icons across public website, packages, services, dashboard, admin, integration cards, content studio, custom package builder, and floating homepage icons.
+
+Use the uploaded icon assets already in the project for:
+- Facebook
+- Instagram
+- Meta
+- Google
+- Snapchat
+- TikTok
+- YouTube
+- LinkedIn
+- X/Twitter
+
+Rules:
+- Use the same icon file everywhere for the same platform
+- Do not mix emoji icons with real uploaded icons
+- Do not stretch or crop icons
+- Icons must be centered in their containers
+- Use consistent sizes:
+  - small badges: 20–24px
+  - cards: 36–48px
+  - hero floating icons: 48–72px
+- Add fallback icon only if asset missing
+- Create a central platform icon map, for example:
+  platformIcons.ts
+  platformIcons = {
+    facebook,
+    instagram,
+    meta,
+    google,
+    snapchat,
+    tiktok,
+    youtube,
+    linkedin,
+    x
+  }
+
+Update all components to import from the central map instead of manually referencing random icons.
+
+10. Fix homepage floating icons
+
+Homepage floating icons should include:
+- Facebook
+- Instagram
+- Meta
+- Google
+- Snapchat
+- TikTok
+- YouTube
+- LinkedIn
+- X
+
+They should:
+- float softly
+- some blurred in background
+- not overlap important text
+- be responsive on mobile
+- use uploaded icons only
+
+11. Add integration event logs
+
+Whenever admin clicks Test Integrations, log:
+- integration tested
+- result
+- timestamp
+- safe issue summary
+
+Show recent integration events at bottom of /admin/integrations.
+
+12. Final tests
+
+After changes, run and report:
+
+- Added INSTAGRAM_BUSINESS_ACCOUNT_ID is detected: yes/no
+- Facebook page accessible: yes/no
+- Instagram business account accessible: yes/no
+- SendGrid verified: yes/no
+- SendGrid test email works: yes/no
+- /admin/integrations refreshes without browser reload: yes/no
+- No stale cached status: yes/no
+- Platform icons replaced globally: yes/no
+- Files changed
+- Routes changed
+- Remaining manual steps
+
+Important:
+Do not expose full secrets.
+Do not fake green statuses.
+If something is not working, say exactly why.

@@ -21,6 +21,7 @@ import snapchatOauthRouter from "./snapchatOauth.js";
 import adminPublishingRouter from "./adminPublishing.js";
 import adminLogsRouter from "./adminLogs.js";
 import featureFlagsRouter from "./featureFlags.js";
+import adminIntegrationsRouter from "./adminIntegrations.js";
 
 const router: IRouter = Router();
 
@@ -46,5 +47,6 @@ router.use(snapchatOauthRouter);
 router.use(adminPublishingRouter);
 router.use(adminLogsRouter);
 router.use(featureFlagsRouter);
+router.use(adminIntegrationsRouter);
 
 export default router;
