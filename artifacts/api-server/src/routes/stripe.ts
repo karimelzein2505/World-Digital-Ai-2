@@ -18,6 +18,8 @@ import {
   sendSubscriptionWillEndEmail,
 } from "../lib/email.js";
 import { logger } from "../lib/logger.js";
+import { logWebhookEvent } from "../lib/activityLogger.js";
+import { ensureUserCredits } from "../lib/credits.js";
 
 const router: IRouter = Router();
 
@@ -150,50 +152,185 @@ router.post(
       subscriptionStatus?: string;
     }>("users");
 
+    // Log every webhook event received
+    await logWebhookEvent("stripe", event.type, "received", { eventId: event.id }).catch(() => {});
+
     try {
       switch (event.type) {
+
+        // ── Checkout completed — activate subscription + seed credits ──────────
         case "checkout.session.completed": {
-          const session = event.data.object as { customer?: string; metadata?: { userId?: string; plan?: string } };
+          const session = event.data.object as {
+            customer?: string;
+            subscription?: string;
+            metadata?: { userId?: string; plan?: string };
+            amount_total?: number;
+          };
           const userId = session.metadata?.userId;
-          const plan = session.metadata?.plan;
+          const plan   = session.metadata?.plan;
           const customerId = session.customer as string | undefined;
 
           if (userId && customerId) {
+            const planId = plan || "active";
             await users.updateOne(
               { _id: new ObjectId(userId) },
-              { $set: { stripeCustomerId: customerId, subscriptionStatus: "active", ...(plan ? { subscriptionPlan: plan } : {}) } }
+              {
+                $set: {
+                  stripeCustomerId: customerId,
+                  subscriptionStatus: "active",
+                  subscriptionPlan: planId,
+                  ...(session.subscription ? { stripeSubscriptionId: session.subscription } : {}),
+                  subscriptionActivatedAt: new Date(),
+                },
+              }
             );
+            // Seed usage credits for new subscriber
+            await ensureUserCredits(userId, planId).catch((e) => logger.warn({ e }, "Credit seed failed"));
+
             const user = await users.findOne({ _id: new ObjectId(userId) });
-            if (user) {
-              sendSubscriptionCreatedEmail(user.email, plan || "subscription").catch(() => {});
-            }
-            logger.info({ userId, plan }, "Subscription activated");
+            if (user) sendSubscriptionCreatedEmail(user.email, planId).catch(() => {});
+
+            await logWebhookEvent("stripe", event.type, "processed", {
+              eventId: event.id,
+              metadata: { userId, plan: planId, amountTotal: session.amount_total },
+            }).catch(() => {});
+            logger.info({ userId, plan: planId }, "Subscription activated via checkout");
+          } else {
+            await logWebhookEvent("stripe", event.type, "ignored", {
+              eventId: event.id,
+              metadata: { reason: "no userId or customerId in metadata" },
+            }).catch(() => {});
           }
           break;
         }
 
+        // ── Subscription updated (plan change, renewal) ────────────────────────
+        case "customer.subscription.updated": {
+          const sub = event.data.object as {
+            customer?: string;
+            status?: string;
+            current_period_end?: number;
+            items?: { data?: Array<{ price?: { id?: string; nickname?: string } }> };
+          };
+          const status = sub.status === "active" ? "active"
+            : sub.status === "past_due" ? "paused"
+            : sub.status === "canceled" ? "cancelled"
+            : "active";
+
+          const priceId   = sub.items?.data?.[0]?.price?.id;
+          const priceName = sub.items?.data?.[0]?.price?.nickname;
+          const periodEnd = sub.current_period_end
+            ? new Date(sub.current_period_end * 1000)
+            : undefined;
+
+          await users.updateOne(
+            { stripeCustomerId: sub.customer },
+            {
+              $set: {
+                subscriptionStatus: status,
+                ...(priceId ? { stripePriceId: priceId } : {}),
+                ...(priceName ? { subscriptionPlan: priceName } : {}),
+                ...(periodEnd ? { subscriptionCurrentPeriodEnd: periodEnd } : {}),
+              },
+            }
+          );
+
+          await logWebhookEvent("stripe", event.type, "processed", {
+            eventId: event.id,
+            metadata: { customer: sub.customer, status, priceId },
+          }).catch(() => {});
+          break;
+        }
+
+        // ── Invoice paid (renewal confirmation) ───────────────────────────────
+        case "invoice.paid": {
+          const inv = event.data.object as {
+            customer?: string;
+            subscription?: string;
+            amount_paid?: number;
+            hosted_invoice_url?: string;
+          };
+          // Ensure subscription stays active on successful payment
+          await users.updateOne(
+            { stripeCustomerId: inv.customer },
+            { $set: { subscriptionStatus: "active" } }
+          );
+          await logWebhookEvent("stripe", event.type, "processed", {
+            eventId: event.id,
+            metadata: { customer: inv.customer, amountPaid: inv.amount_paid },
+          }).catch(() => {});
+          logger.info({ customer: inv.customer }, "Invoice paid — subscription confirmed active");
+          break;
+        }
+
+        // ── Invoice payment failed ─────────────────────────────────────────────
+        case "invoice.payment_failed": {
+          const inv = event.data.object as {
+            customer?: string;
+            attempt_count?: number;
+            next_payment_attempt?: number;
+          };
+          await users.updateOne(
+            { stripeCustomerId: inv.customer },
+            { $set: { subscriptionStatus: "paused", lastPaymentFailedAt: new Date() } }
+          );
+          await logWebhookEvent("stripe", event.type, "processed", {
+            eventId: event.id,
+            metadata: {
+              customer: inv.customer,
+              attemptCount: inv.attempt_count,
+              nextAttempt: inv.next_payment_attempt,
+            },
+          }).catch(() => {});
+          logger.warn({ customer: inv.customer }, "Invoice payment failed — subscription paused");
+          break;
+        }
+
+        // ── Refund issued ──────────────────────────────────────────────────────
+        case "charge.refunded": {
+          const charge = event.data.object as {
+            customer?: string;
+            amount_refunded?: number;
+            refunds?: { data?: Array<{ reason?: string }> };
+          };
+          const reason = charge.refunds?.data?.[0]?.reason;
+          await logWebhookEvent("stripe", event.type, "processed", {
+            eventId: event.id,
+            metadata: { customer: charge.customer, amountRefunded: charge.amount_refunded, reason },
+          }).catch(() => {});
+          logger.info({ customer: charge.customer, amountRefunded: charge.amount_refunded }, "Charge refunded");
+          break;
+        }
+
+        // ── Subscription paused ────────────────────────────────────────────────
         case "customer.subscription.paused": {
           const sub = event.data.object as { customer?: string };
           await users.updateOne({ stripeCustomerId: sub.customer }, { $set: { subscriptionStatus: "paused" } });
           const user = await users.findOne({ stripeCustomerId: sub.customer });
           if (user) sendSubscriptionPausedEmail(user.email).catch(() => {});
+          await logWebhookEvent("stripe", event.type, "processed", { eventId: event.id }).catch(() => {});
           break;
         }
 
+        // ── Subscription resumed ───────────────────────────────────────────────
         case "customer.subscription.resumed": {
           const sub = event.data.object as { customer?: string };
           await users.updateOne({ stripeCustomerId: sub.customer }, { $set: { subscriptionStatus: "active" } });
           const user = await users.findOne({ stripeCustomerId: sub.customer });
           if (user) sendSubscriptionResumedEmail(user.email).catch(() => {});
+          await logWebhookEvent("stripe", event.type, "processed", { eventId: event.id }).catch(() => {});
           break;
         }
 
+        // ── Subscription cancelled ─────────────────────────────────────────────
         case "customer.subscription.deleted": {
           const sub = event.data.object as { customer?: string };
           await users.updateOne({ stripeCustomerId: sub.customer }, { $set: { subscriptionStatus: "cancelled" } });
+          await logWebhookEvent("stripe", event.type, "processed", { eventId: event.id }).catch(() => {});
           break;
         }
 
+        // ── Trial ending soon ──────────────────────────────────────────────────
         case "customer.subscription.trial_will_end": {
           const sub = event.data.object as { customer?: string; trial_end?: number };
           const endDate = sub.trial_end
@@ -201,14 +338,20 @@ router.post(
             : "soon";
           const user = await users.findOne({ stripeCustomerId: sub.customer });
           if (user) sendSubscriptionWillEndEmail(user.email, endDate).catch(() => {});
+          await logWebhookEvent("stripe", event.type, "processed", { eventId: event.id }).catch(() => {});
           break;
         }
 
         default:
+          await logWebhookEvent("stripe", event.type, "ignored", { eventId: event.id }).catch(() => {});
           break;
       }
     } catch (err) {
       logger.error({ err, eventType: event.type }, "Webhook handler error");
+      await logWebhookEvent("stripe", event.type, "failed", {
+        eventId: event.id,
+        error: err instanceof Error ? err.message : "unknown",
+      }).catch(() => {});
     }
 
     res.json({ received: true });

@@ -10,18 +10,22 @@ interface PublishingJob {
   destinationUrl: string;
   customerBusinessName: string;
   scheduledFor?: string;
-  status: "queued" | "publishing" | "published" | "failed" | "cancelled";
+  status: string;
   platformResults?: Record<string, { success: boolean; error?: string; postUrl?: string }>;
   error?: string;
+  rejectionReason?: string;
   createdAt: string;
 }
 
 const STATUS_STYLES: Record<string, { label: string; color: string; bg: string }> = {
-  queued:     { label: "Queued",     color: "#D97706", bg: "rgba(217,119,6,0.1)" },
-  publishing: { label: "Publishing", color: "#4285C7", bg: "rgba(66,133,199,0.1)" },
-  published:  { label: "Published",  color: "#16A34A", bg: "rgba(22,163,74,0.1)" },
-  failed:     { label: "Failed",     color: "#C13A2A", bg: "rgba(193,58,42,0.08)" },
-  cancelled:  { label: "Cancelled",  color: "#9CA3AF", bg: "rgba(0,0,0,0.06)" },
+  queued:         { label: "Queued",          color: "#D97706", bg: "rgba(217,119,6,0.1)" },
+  pending_review: { label: "Pending Review",  color: "#7C3AED", bg: "rgba(124,58,237,0.1)" },
+  approved:       { label: "Approved",        color: "#16A34A", bg: "rgba(22,163,74,0.1)" },
+  publishing:     { label: "Publishing…",     color: "#4285C7", bg: "rgba(66,133,199,0.1)" },
+  published:      { label: "Published",       color: "#16A34A", bg: "rgba(22,163,74,0.1)" },
+  failed:         { label: "Failed",          color: "#C13A2A", bg: "rgba(193,58,42,0.08)" },
+  rejected:       { label: "Rejected",        color: "#DC2626", bg: "rgba(220,38,38,0.08)" },
+  cancelled:      { label: "Cancelled",       color: "#9CA3AF", bg: "rgba(0,0,0,0.06)" },
 };
 
 export default function PublishingPage() {
@@ -44,7 +48,15 @@ export default function PublishingPage() {
 
   const flash = (text: string, ok: boolean) => {
     setMsg({ text, ok });
-    setTimeout(() => setMsg(null), 5000);
+    setTimeout(() => setMsg(null), 6000);
+  };
+
+  const submitForReview = async (id: string) => {
+    setActionLoading(id + "review");
+    const res = await apiFetch(`/v1/dashboard/publishing/${id}/submit-review`, { method: "POST" });
+    if (res.ok) { flash("Submitted for admin review. You'll be notified when approved.", true); load(); }
+    else flash((res as { error?: string }).error || "Could not submit", false);
+    setActionLoading(null);
   };
 
   const publish = async (id: string) => {
@@ -59,13 +71,13 @@ export default function PublishingPage() {
         const errors = Object.entries(results).map(([p, r]) => `${p}: ${r.error}`).join("; ");
         flash(`Publishing attempted — platforms need API setup: ${errors}`, false);
       } else {
-        flash("✓ Published successfully to configured platforms!", true);
+        flash("Published successfully to configured platforms!", true);
       }
       load();
     } else if (res.status === 403) {
       flash("Publishing limit reached. Upgrade your plan.", false);
     } else {
-      flash(res.error || "Publishing failed", false);
+      flash((res as { error?: string }).error || "Publishing failed", false);
     }
     setActionLoading(null);
   };
@@ -74,18 +86,23 @@ export default function PublishingPage() {
     setActionLoading(id + "cancel");
     const res = await apiFetch(`/v1/dashboard/publishing/${id}/cancel`, { method: "POST" });
     if (res.ok) { flash("Job cancelled", true); load(); }
-    else flash(res.error || "Could not cancel", false);
+    else flash((res as { error?: string }).error || "Could not cancel", false);
     setActionLoading(null);
   };
 
-  const FILTER_OPTIONS = ["all", "queued", "published", "failed", "cancelled"];
+  const FILTER_OPTIONS = ["all", "queued", "pending_review", "approved", "published", "failed", "rejected", "cancelled"];
+
+  const counts = FILTER_OPTIONS.slice(1).reduce((acc, s) => ({
+    ...acc,
+    [s]: jobs.filter(j => j.status === s).length,
+  }), {} as Record<string, number>);
 
   return (
     <div className="max-w-4xl mx-auto space-y-5">
       <div>
         <h1 className="text-2xl font-black" style={{ color: "#111827" }}>Publishing Queue</h1>
         <p className="text-sm mt-1" style={{ color: "#6B7280" }}>
-          Approved content ready to publish from WorldDigital.ai's social accounts
+          Track and manage your content publishing jobs
         </p>
       </div>
 
@@ -95,23 +112,25 @@ export default function PublishingPage() {
         </div>
       )}
 
-      {/* Publishing disclosure */}
+      {/* Info banner */}
       <div className="rounded-xl px-4 py-3 text-xs" style={{ background: "rgba(66,133,199,0.06)", border: "1px solid rgba(66,133,199,0.2)", color: "#1E40AF" }}>
-        <strong>Publishing from:</strong> WorldDigital.ai social accounts
-        <br />
-        <strong>Traffic goes to:</strong> Your destination URL (set in Business Profile)
-        <br />
-        <strong>Note:</strong> Social platform API keys must be configured before publishing goes live. Until then, jobs are recorded but not posted externally.
+        <strong>How publishing works:</strong> Submit your content for admin review →
+        Admin approves → Content is published to WorldDigital.ai's social accounts →
+        Traffic flows to your destination URL.
       </div>
 
       {/* Filters */}
       <div className="flex gap-2 flex-wrap">
         {FILTER_OPTIONS.map(s => (
-          <button key={s} onClick={() => setStatusFilter(s)} className="px-3 py-1 rounded-full text-xs font-semibold capitalize transition-all" style={{
-            background: statusFilter === s ? "rgba(193,58,42,0.1)" : "rgba(0,0,0,0.04)",
-            border: `1.5px solid ${statusFilter === s ? "#C13A2A" : "rgba(0,0,0,0.08)"}`,
-            color: statusFilter === s ? "#C13A2A" : "#6B7280",
-          }}>{s}</button>
+          <button key={s} onClick={() => setStatusFilter(s)}
+            className="px-3 py-1 rounded-full text-xs font-semibold capitalize transition-all"
+            style={{
+              background: statusFilter === s ? "rgba(193,58,42,0.1)" : "rgba(0,0,0,0.04)",
+              border: `1.5px solid ${statusFilter === s ? "#C13A2A" : "rgba(0,0,0,0.08)"}`,
+              color: statusFilter === s ? "#C13A2A" : "#6B7280",
+            }}>
+            {s === "all" ? `All (${jobs.length})` : `${s.replace("_", " ")}${counts[s] ? ` (${counts[s]})` : ""}`}
+          </button>
         ))}
       </div>
 
@@ -134,19 +153,18 @@ export default function PublishingPage() {
       ) : (
         <div className="space-y-4">
           {jobs.map((job) => {
-            const s = STATUS_STYLES[job.status] || STATUS_STYLES["queued"];
+            const s = STATUS_STYLES[job.status] ?? STATUS_STYLES["queued"];
             return (
               <div key={job.id} className="rounded-2xl p-5" style={{ background: "white", border: "1px solid rgba(0,0,0,0.07)" }}>
                 <div className="flex items-start justify-between gap-4 mb-3">
                   <div className="min-w-0">
                     <div className="flex items-center gap-2 mb-1 flex-wrap">
-                      <p className="text-sm font-bold" style={{ color: "#111827" }}>Promoting: {job.customerBusinessName}</p>
+                      <p className="text-sm font-bold" style={{ color: "#111827" }}>{job.customerBusinessName}</p>
                       <span className="text-[10px] font-bold px-2 py-0.5 rounded-full" style={{ background: s.bg, color: s.color }}>{s.label}</span>
                     </div>
                     <p className="text-xs leading-relaxed line-clamp-2 mb-2" style={{ color: "#6B7280" }}>{job.caption}</p>
                     <div className="flex items-center gap-2 text-[10px] flex-wrap" style={{ color: "#9CA3AF" }}>
-                      <span>→ {job.destinationUrl}</span>
-                      <span>·</span>
+                      {job.destinationUrl && <span>→ {job.destinationUrl}</span>}
                       {job.platforms.map(p => (
                         <span key={p} className="px-2 py-0.5 rounded-full capitalize" style={{ background: "rgba(66,133,199,0.08)", color: "#1D4ED8" }}>{p.replace("_", " ")}</span>
                       ))}
@@ -157,6 +175,23 @@ export default function PublishingPage() {
                   </p>
                 </div>
 
+                {/* Status-specific info */}
+                {job.status === "pending_review" && (
+                  <div className="mb-3 px-3 py-2 rounded-lg text-xs" style={{ background: "rgba(124,58,237,0.06)", border: "1px solid rgba(124,58,237,0.2)", color: "#7C3AED" }}>
+                    Under admin review — you'll be notified once it's approved or if changes are needed.
+                  </div>
+                )}
+                {job.status === "approved" && (
+                  <div className="mb-3 px-3 py-2 rounded-lg text-xs" style={{ background: "rgba(22,163,74,0.06)", border: "1px solid rgba(22,163,74,0.2)", color: "#16A34A" }}>
+                    Approved! This content is queued for publishing.
+                  </div>
+                )}
+                {job.status === "rejected" && job.rejectionReason && (
+                  <div className="mb-3 px-3 py-2 rounded-lg text-xs" style={{ background: "rgba(220,38,38,0.06)", border: "1px solid rgba(220,38,38,0.2)", color: "#DC2626" }}>
+                    <strong>Rejected:</strong> {job.rejectionReason}. Please update your content and resubmit.
+                  </div>
+                )}
+
                 {/* Platform results */}
                 {job.platformResults && Object.keys(job.platformResults).length > 0 && (
                   <div className="mb-3 space-y-1">
@@ -164,7 +199,9 @@ export default function PublishingPage() {
                       <div key={platform} className="flex items-center gap-2 text-[10px]">
                         <span className="font-semibold capitalize">{platform}:</span>
                         {result.success ? (
-                          <span style={{ color: "#16A34A" }}>✓ Published{result.postUrl ? ` — ` : ""}{result.postUrl && <a href={result.postUrl} target="_blank" rel="noreferrer" className="underline">View post</a>}</span>
+                          <span style={{ color: "#16A34A" }}>
+                            Published{result.postUrl ? " — " : ""}{result.postUrl && <a href={result.postUrl} target="_blank" rel="noreferrer" className="underline">View post</a>}
+                          </span>
                         ) : (
                           <span style={{ color: "#C13A2A" }}>✗ {result.error}</span>
                         )}
@@ -177,26 +214,49 @@ export default function PublishingPage() {
                 <div className="flex gap-2 flex-wrap">
                   {job.status === "queued" && (
                     <>
-                      <button onClick={() => publish(job.id)} disabled={actionLoading === job.id} className="px-4 py-2 rounded-lg text-xs font-bold text-white hover:opacity-90 disabled:opacity-60 transition-all" style={{ background: "linear-gradient(to right,#4285C7,#C13A2A)" }}>
-                        {actionLoading === job.id ? (
-                          <span className="flex items-center gap-1.5">
-                            <svg className="w-3 h-3 animate-spin" fill="none" viewBox="0 0 24 24">
-                              <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                              <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-                            </svg>
-                            Publishing…
-                          </span>
-                        ) : "Publish Now"}
+                      <button onClick={() => submitForReview(job.id)}
+                        disabled={actionLoading === job.id + "review"}
+                        className="px-4 py-2 rounded-lg text-xs font-bold text-white hover:opacity-90 disabled:opacity-60 transition-all"
+                        style={{ background: "linear-gradient(to right,#7C3AED,#4285C7)" }}>
+                        {actionLoading === job.id + "review" ? "Submitting…" : "Submit for Review"}
                       </button>
-                      <button onClick={() => cancel(job.id)} disabled={actionLoading === job.id + "cancel"} className="px-4 py-2 rounded-lg text-xs font-semibold border hover:bg-gray-50 disabled:opacity-60 transition-all" style={{ border: "1px solid rgba(0,0,0,0.1)", color: "#6B7280" }}>
+                      <button onClick={() => publish(job.id)}
+                        disabled={actionLoading === job.id}
+                        className="px-4 py-2 rounded-lg text-xs font-bold text-white hover:opacity-90 disabled:opacity-60 transition-all"
+                        style={{ background: "linear-gradient(to right,#4285C7,#C13A2A)" }}>
+                        {actionLoading === job.id ? "Publishing…" : "Publish Now"}
+                      </button>
+                      <button onClick={() => cancel(job.id)}
+                        disabled={actionLoading === job.id + "cancel"}
+                        className="px-4 py-2 rounded-lg text-xs font-semibold border hover:bg-gray-50 disabled:opacity-60 transition-all"
+                        style={{ border: "1px solid rgba(0,0,0,0.1)", color: "#6B7280" }}>
                         Cancel
                       </button>
                     </>
                   )}
-                  {job.status === "failed" && (
-                    <button onClick={() => publish(job.id)} disabled={actionLoading === job.id} className="px-4 py-2 rounded-lg text-xs font-bold text-white hover:opacity-90 disabled:opacity-60" style={{ background: "#D97706" }}>
-                      Retry
+                  {job.status === "rejected" && (
+                    <button onClick={() => submitForReview(job.id)}
+                      disabled={actionLoading === job.id + "review"}
+                      className="px-4 py-2 rounded-lg text-xs font-bold text-white hover:opacity-90 disabled:opacity-60"
+                      style={{ background: "linear-gradient(to right,#7C3AED,#4285C7)" }}>
+                      {actionLoading === job.id + "review" ? "Submitting…" : "Resubmit for Review"}
                     </button>
+                  )}
+                  {job.status === "failed" && (
+                    <>
+                      <button onClick={() => submitForReview(job.id)}
+                        disabled={actionLoading === job.id + "review"}
+                        className="px-4 py-2 rounded-lg text-xs font-bold text-white hover:opacity-90 disabled:opacity-60"
+                        style={{ background: "linear-gradient(to right,#7C3AED,#4285C7)" }}>
+                        {actionLoading === job.id + "review" ? "Submitting…" : "Resubmit"}
+                      </button>
+                      <button onClick={() => publish(job.id)}
+                        disabled={actionLoading === job.id}
+                        className="px-4 py-2 rounded-lg text-xs font-bold text-white hover:opacity-90 disabled:opacity-60"
+                        style={{ background: "#D97706" }}>
+                        Retry Direct
+                      </button>
+                    </>
                   )}
                 </div>
               </div>

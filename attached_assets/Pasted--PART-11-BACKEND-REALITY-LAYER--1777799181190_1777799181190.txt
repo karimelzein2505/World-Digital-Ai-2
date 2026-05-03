@@ -1,0 +1,165 @@
+==================================================
+PART 11 — BACKEND REALITY LAYER
+==================================================
+
+Do not make this dashboard fake-only.
+
+Create/extend real backend models and API routes for:
+
+- users
+- business profiles
+- subscriptions
+- services purchased
+- usage credits
+- generated content
+- publishing jobs
+- campaigns
+- analytics records
+- activity logs
+- admin audit logs
+- integration status
+
+Every dashboard card must use real API data when available.
+If no real data exists, show clean empty states.
+
+==================================================
+PART 12 — ROLES + PERMISSIONS
+==================================================
+
+Implement strict role-based access:
+
+Roles:
+- user
+- admin
+- super_admin
+
+Rules:
+- normal users only see their own dashboard data
+- admins see all customers
+- only super_admin can use refunds, cancellations, feature flags, and secret/integration actions
+
+Block all /admin routes for non-admins.
+
+==================================================
+PART 13 — USAGE + CREDIT ENFORCEMENT
+==================================================
+
+Track package limits:
+
+- images generated
+- reels generated
+- captions generated
+- posts published
+- campaigns launched
+
+Before generation or publishing:
+- check user credits
+- block if limit reached
+- show upgrade CTA
+- log every usage event
+
+==================================================
+PART 14 — PUBLISHING QUEUE + APPROVALS
+==================================================
+
+Create proper publishing workflow:
+
+Statuses:
+- draft
+- pending_review
+- approved
+- scheduled
+- publishing
+- published
+- failed
+
+Admin can:
+- approve
+- reject
+- retry
+- manually mark complete
+
+Users can:
+- submit for review
+- view status
+- edit drafts before approval
+
+==================================================
+PART 15 — STRIPE WEBHOOK SYNC
+==================================================
+
+Ensure Stripe webhooks update:
+
+- subscription status
+- plan
+- invoices
+- payment failures
+- cancellations
+- refunds
+- user credits
+
+Dashboard must reflect Stripe truth, not frontend assumptions.
+
+==================================================
+PART 16 — INTEGRATION TESTING + SAFE MODE
+==================================================
+
+Add safe test modes:
+
+SOCIAL_DRY_RUN=true
+ADS_DRY_RUN=true
+AI_DRY_RUN=false
+
+Admin integrations must show:
+- connected
+- missing secret
+- expired token
+- needs OAuth
+- needs approval
+- ready
+
+Never expose raw secrets.
+
+==================================================
+PART 17 — RELIABILITY + LOGGING
+==================================================
+
+Add:
+
+- retry logic for failed publishing jobs
+- error logs
+- API call logs
+- admin action logs
+- webhook logs
+- failed AI generation logs
+
+Logs must be searchable in admin.
+
+==================================================
+PART 18 — FINAL QA REQUIREMENT
+==================================================
+
+Before reporting complete, test:
+
+- user login
+- admin login
+- non-admin blocked from admin
+- signup
+- subscription checkout
+- Stripe webhook handling
+- content generation
+- usage credit deduction
+- publishing queue
+- admin approval
+- social debug
+- AI debug
+- mobile layout
+- no horizontal overflow
+- no exposed secrets
+
+Final report must clearly say:
+- real features working
+- mock/demo features
+- missing API keys
+- manual setup still needed
+- exact test results

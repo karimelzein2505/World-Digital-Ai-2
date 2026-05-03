@@ -1,0 +1,698 @@
+Build the ultimate WorldDigital.ai experience: premium website, customer dashboard, admin control panel, and two AI assistants.
+
+This is a refinement + architecture upgrade.
+Do NOT make the platform messy.
+Do NOT add random sections.
+Everything must feel intentional, premium, Apple-level, and enterprise-grade.
+
+Goal:
+WorldDigital.ai should feel like a powerful AI marketing operating system.
+
+There are 3 main experiences:
+1. Public website
+2. Customer dashboard
+3. Admin control panel
+
+There are 2 AI assistants:
+1. Customer AI Growth Operator
+2. Admin AI Command Assistant
+
+Use existing backend, auth, Stripe, integrations, chatbot, dashboard, and admin structure.
+Do not break current features.
+
+==================================================
+PART 1 — PUBLIC WEBSITE
+==================================================
+
+The public website should feel premium, sharp, and clear.
+
+Main flow:
+Homepage → Platform/Services → Packages/Subscribe → Signup/Login → Dashboard
+
+Homepage layout:
+
+1. Hero section
+2. Floating social icons
+3. Dashboard/product preview
+4. Instant demo section
+5. Platform capabilities preview
+6. Social proof / live activity
+7. Explore packages CTA
+8. Footer
+
+Rules:
+- Do not overload homepage.
+- No giant pricing tables on homepage.
+- Keep pricing mostly on Packages/Subscribe.
+- One subtle line is okay: “Plans start at $350/month.”
+- No “Start Free”.
+- No cheap language.
+
+Hero:
+Headline:
+“Your AI Marketing Team, Built Into One Platform.”
+
+Subheadline:
+“Generate content, launch campaigns, publish to social channels, and track performance from one intelligent system.”
+
+Primary CTA:
+“Explore Packages”
+
+Secondary CTA:
+“Try Demo”
+
+Hero visuals:
+- floating icons for Google, Meta, Facebook, Instagram, TikTok, Snapchat, YouTube, LinkedIn, X
+- icons should float slowly
+- some blurred in background
+- no overlap with text
+- mobile should reduce icon count
+
+Dashboard preview:
+- use clean carousel or product mockup
+- no broken screenshots
+- images must be sharp
+- rounded corners, soft shadows, subtle glow
+
+Homepage should feel:
+- confident
+- clean
+- futuristic
+- not crowded
+
+==================================================
+PART 2 — CUSTOMER DASHBOARD EXACT LAYOUT
+==================================================
+
+Customer dashboard should feel like a control center.
+
+Main route:
+/dashboard
+
+Sidebar layout:
+
+Top:
+- WorldDigital.ai logo
+- Customer business name if available
+
+Sidebar sections:
+
+MY ACCOUNT
+- Overview
+- Business Profile
+- My Services
+- Billing
+- Usage & Credits
+
+CONTENT
+- AI Content Studio
+- Content Library
+- Generated Images
+- Generated Reels
+- Generated Captions
+
+PUBLISHING
+- Publishing Queue
+- Published Posts
+- Analytics
+
+GROWTH
+- Strategy Report
+- Recommendations
+
+Bottom:
+- Settings
+- Logout
+
+Dashboard overview layout:
+
+Top row:
+- Welcome card
+- Package/status card
+- Credits remaining card
+
+Second row:
+- Quick action cards:
+  1. Generate Content
+  2. Build Campaign
+  3. View Analytics
+  4. Complete Business Profile
+
+Third row:
+- Recent generated content
+- Publishing queue
+- Performance snapshot
+
+Performance snapshot should show:
+- impressions
+- clicks
+- engagement rate
+- published posts
+- top platform
+
+Usage cards:
+- image posts used / remaining
+- reels used / remaining
+- captions used / remaining
+- published posts used / remaining
+
+Use progress bars.
+Warn at 80%.
+Show upgrade CTA when limit reached.
+
+Business profile page:
+Fields:
+- business name
+- website URL
+- destination URL
+- industry
+- business description
+- location
+- target audience
+- brand tone
+- logo
+- brand colors
+- social links
+- booking/order/contact URL
+
+Important:
+Destination URL must be used automatically in generated posts.
+Posts promote the customer’s business.
+Posts are published from WorldDigital.ai socials.
+CTA links go to customer website, not WorldDigital.ai.
+
+Content Studio layout:
+
+Left column:
+- content type selector
+- platform selector
+- prompt/campaign details
+- tone
+- goal
+- generate button
+
+Right column:
+- preview panel
+- caption preview
+- image prompt/preview
+- reel script
+- platform-specific previews
+
+Bottom sticky action bar:
+- Save Draft
+- Regenerate
+- Approve
+- Send to Publishing Queue
+
+Publishing preview must clearly show:
+Publishing from: WorldDigital.ai socials
+Promoting: Customer Business Name
+CTA link: Customer Destination URL
+
+Analytics page:
+Show:
+- total impressions
+- clicks
+- CTR
+- engagement
+- best platform
+- top post
+- platform breakdown
+- post table
+
+If APIs are missing:
+show “Analytics integration pending” cleanly.
+
+==================================================
+PART 3 — CUSTOMER AI GROWTH OPERATOR
+==================================================
+
+This is the public/customer assistant.
+It replaces basic chatbot behavior.
+
+Name:
+AI Growth Operator
+
+Placement:
+- floating bottom-right
+- desktop: right-side panel
+- mobile: bottom sheet
+- must not block checkout buttons or sticky bars
+
+Purpose:
+Help customers understand, create, and improve.
+
+It can:
+- explain packages
+- guide signup
+- help complete business profile
+- generate content ideas
+- send user to Content Studio
+- explain analytics
+- suggest next actions
+- recommend services/packages
+
+If logged out:
+Assistant should help user understand the platform and push toward signup/packages.
+
+If logged in:
+Assistant should use:
+- business profile
+- purchased services
+- usage credits
+- content history
+- analytics if available
+
+Assistant sections:
+- Chat
+- Recommended Actions
+- Growth Opportunities
+- Quick Tools
+
+Quick Tools:
+- Generate Content
+- View Analytics
+- Complete Business Profile
+- Build Custom Package
+- Open Strategy Report
+
+Example messages:
+- “Your business profile is missing a destination URL. Add it so posts can link to your website.”
+- “You still have 6 reels available this month. Want me to create reel ideas?”
+- “Your Meta content is getting more engagement than X. Want to generate more Meta posts?”
+
+Rules:
+- short actionable responses
+- no giant paragraphs
+- buttons for next action
+- no fake analytics
+- if data missing, say what is missing
+
+AI backend:
+Use existing CHAT_BOT secret only.
+Do not use OPENAI_API_KEY.
+All AI calls backend only.
+
+==================================================
+PART 4 — ADMIN CONTROL PANEL EXACT LAYOUT
+==================================================
+
+Admin panel should feel like Stripe + Meta Ads Manager + Linear combined.
+
+Route:
+/admin
+
+Admin sidebar:
+
+OVERVIEW
+- Dashboard
+
+BUSINESS
+- Users
+- Customers
+- Subscriptions
+- Revenue
+
+CAMPAIGNS
+- Campaign Manager
+- Publishing Queue
+- Content Review
+
+ANALYTICS
+- Performance
+- Reports
+- Forecasting
+
+INTEGRATIONS
+- Social APIs
+- Ads APIs
+- Stripe
+- System Health
+
+SYSTEM
+- Logs
+- Feature Flags
+- Settings
+
+AI
+- Admin Assistant
+- AI Insights
+
+Admin dashboard layout:
+
+Top row KPI cards:
+1. Total Users
+2. Active Users
+3. MRR
+4. Active Subscriptions
+5. Campaigns Running
+6. Posts Published
+
+Second row:
+- revenue chart
+- campaign performance chart
+
+Third row:
+- platform breakdown
+  - Meta
+  - Google
+  - Snapchat
+  - TikTok
+  - LinkedIn
+  - YouTube
+  - X
+- integration health summary
+
+Fourth row:
+- recent activity logs
+- alerts and errors
+- pending publishing approvals
+
+Admin Users page:
+- searchable user table
+- columns:
+  - name
+  - email
+  - business
+  - package
+  - status
+  - credits used
+  - created date
+- user detail page:
+  - account info
+  - business profile
+  - purchases
+  - content generated
+  - publishing jobs
+  - analytics
+
+Admin Revenue page:
+Use Stripe if connected.
+
+Show:
+- MRR
+- total revenue
+- subscriptions
+- failed payments
+- invoices
+- refunds
+- cancellations
+
+Actions:
+- cancel subscription
+- refund payment
+- view invoice
+- view Stripe customer
+
+Admin Campaign Manager:
+Show all campaigns and publishing jobs.
+
+Fields:
+- customer
+- business promoted
+- platforms
+- status
+- budget if ad campaign
+- destination URL
+- scheduled date
+- performance
+
+Actions:
+- approve
+- reject
+- publish
+- retry
+- mark manual complete
+
+Admin Analytics:
+Show:
+- impressions
+- clicks
+- CTR
+- CPC
+- ROI
+- conversions
+- engagement rate
+- top customers
+- top platforms
+- top posts
+
+Charts:
+- line chart
+- bar chart
+- funnel chart
+- platform comparison
+
+Admin Reports:
+Filters:
+- date range
+- customer
+- platform
+- campaign
+- service
+
+Export:
+- CSV
+- PDF
+
+Admin Integrations:
+Show cards for:
+- Stripe
+- MongoDB
+- OpenAI/CHAT_BOT
+- SendGrid
+- S3
+- Meta/Facebook/Instagram
+- TikTok
+- YouTube
+- LinkedIn
+- X
+- Snapchat
+- Google OAuth
+- Google Ads
+- Meta Ads
+- Snapchat Ads
+
+Each card:
+- connected/missing/broken
+- masked secret names
+- exact missing secrets
+- test button
+- last checked time
+
+Admin System:
+- health checks
+- logs viewer
+- error logs
+- API call logs
+- feature flags
+
+Feature flags:
+- AI generation
+- publishing
+- ads
+- analytics
+- demo mode
+- custom package builder
+- blog
+- assistant
+
+==================================================
+PART 5 — ADMIN AI COMMAND ASSISTANT
+==================================================
+
+This is separate from the customer AI Growth Operator.
+
+Name:
+Admin Command Assistant
+
+Placement:
+/admin/assistant
+and small button inside admin header.
+
+Purpose:
+Help admin manage the business.
+
+It can answer:
+- “Which users are most active?”
+- “Which campaigns failed today?”
+- “Which integrations are broken?”
+- “What is our MRR?”
+- “Which platform performs best?”
+- “Show customers near credit limit.”
+- “Summarize today’s errors.”
+- “Generate a weekly performance report.”
+
+It should read admin-safe data:
+- users
+- purchases
+- subscriptions
+- campaigns
+- integrations
+- analytics
+- logs
+
+It must not expose raw secrets.
+
+Admin assistant should provide:
+- short answer
+- supporting metrics
+- suggested action buttons
+
+Example:
+“Meta posting is ready, but Instagram needs INSTAGRAM_BUSINESS_ACCOUNT_ID. Add it in Replit Secrets, then retest integrations.”
+
+Action buttons:
+- Open Integrations
+- Open Failed Campaigns
+- Export Report
+- View User
+- View Revenue
+
+Use CHAT_BOT key only.
+
+==================================================
+PART 6 — PREMIUM UI SYSTEM
+==================================================
+
+Make both dashboards visually consistent.
+
+Design:
+- clean sidebar
+- sticky top header
+- soft background
+- white/glass cards
+- subtle gradients
+- consistent border radius
+- smooth hover states
+- clear badges
+- readable charts
+- no clutter
+
+Spacing:
+- page max width where needed
+- cards aligned
+- tables clean
+- mobile responsive
+
+Badges:
+- active = green
+- warning = amber
+- failed = red
+- pending = gray/blue
+
+No raw browser alerts.
+Use toast notifications.
+
+==================================================
+PART 7 — RESPONSIVE BEHAVIOR
+==================================================
+
+Public website:
+- perfect on 375px, 390px, 430px, 768px, desktop
+
+Customer dashboard:
+- sidebar collapses on mobile
+- cards stack cleanly
+- tables become scrollable cards
+- assistant becomes bottom sheet
+
+Admin:
+- desktop-first but usable on tablet/mobile
+- sidebar collapsible
+- tables responsive
+
+No horizontal overflow.
+
+==================================================
+PART 8 — DATA + API SAFETY
+==================================================
+
+Do not expose:
+- Stripe secrets
+- social tokens
+- CHAT_BOT key
+- API keys
+- admin-only data to normal users
+
+Dashboard routes:
+- normal users see own data only
+- admin sees all data
+- non-admin blocked from /admin
+
+If integration missing:
+show clean empty state, not crash.
+
+==================================================
+PART 9 — DO NOT OVERCOMPLICATE
+==================================================
+
+Do not add random new products.
+Do not add unnecessary pages.
+Do not duplicate routes.
+Do not create three versions of the same thing.
+
+Refine existing pages where possible.
+Only create new routes when needed.
+
+==================================================
+PART 10 — FINAL TESTS
+==================================================
+
+Test:
+
+Public:
+- homepage
+- packages
+- platform/services
+- login/signup
+- My Account link
+
+Customer:
+- dashboard overview
+- account
+- business profile
+- content studio
+- publishing queue
+- analytics
+- AI Growth Operator
+
+Admin:
+- dashboard
+- users
+- revenue
+- campaigns
+- integrations
+- reports
+- logs
+- feature flags
+- admin assistant
+
+Integrations:
+- Stripe debug
+- social debug
+- CHAT_BOT debug
+- auth
+
+Mobile:
+- homepage
+- nav
+- dashboard
+- assistant
+
+==================================================
+FINAL REPORT
+==================================================
+
+Report:
+
+1. Public website refinements
+2. Customer dashboard refinements
+3. Admin control panel pages added/refined
+4. Customer AI Growth Operator changes
+5. Admin Command Assistant changes
+6. Data/API routes added
+7. Security protections
+8. Mobile fixes
+9. Files changed
+10. What still needs manual API/secrets setup

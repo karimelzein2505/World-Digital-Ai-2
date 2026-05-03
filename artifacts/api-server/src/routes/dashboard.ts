@@ -600,6 +600,26 @@ router.post("/v1/dashboard/publishing/:id/cancel", requireAuth, async (req: Auth
   }
 });
 
+// Submit for admin review
+router.post("/v1/dashboard/publishing/:id/submit-review", requireAuth, async (req: AuthRequest, res: Response) => {
+  try {
+    const userId = req.user!.userId;
+    const jobCol = getCollection<PublishingJobDoc>("publishingJobs");
+    const result = await jobCol.updateOne(
+      { _id: new ObjectId(req.params["id"]), userId, status: { $in: ["queued", "failed", "rejected"] } } as Parameters<typeof jobCol.updateOne>[0],
+      { $set: { status: "pending_review", submittedAt: new Date(), updatedAt: new Date() } }
+    );
+    if (result.matchedCount === 0) {
+      res.status(404).json({ message: "Job not found or already under review" });
+      return;
+    }
+    res.json({ message: "Submitted for admin review" });
+  } catch (err) {
+    logger.error({ err }, "POST /dashboard/publishing/:id/submit-review error");
+    res.status(500).json({ message: "Failed to submit for review" });
+  }
+});
+
 // ── ANALYTICS ─────────────────────────────────────────────────────────────────
 
 router.get("/v1/dashboard/analytics", requireAuth, async (req: AuthRequest, res: Response) => {

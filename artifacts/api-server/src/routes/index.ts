@@ -18,6 +18,9 @@ import socialDebugRouter from "./socialDebug.js";
 import socialPublishRouter from "./socialPublish.js";
 import adsLaunchRouter from "./adsLaunch.js";
 import snapchatOauthRouter from "./snapchatOauth.js";
+import adminPublishingRouter from "./adminPublishing.js";
+import adminLogsRouter from "./adminLogs.js";
+import featureFlagsRouter from "./featureFlags.js";
 
 const router: IRouter = Router();
 
@@ -40,5 +43,8 @@ router.use(socialDebugRouter);
 router.use(socialPublishRouter);
 router.use(adsLaunchRouter);
 router.use(snapchatOauthRouter);
+router.use(adminPublishingRouter);
+router.use(adminLogsRouter);
+router.use(featureFlagsRouter);
 
 export default router;
