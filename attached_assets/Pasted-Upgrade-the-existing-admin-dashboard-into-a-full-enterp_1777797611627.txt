@@ -1,0 +1,358 @@
+Upgrade the existing admin dashboard into a full enterprise-level control panel.
+
+IMPORTANT:
+- Do NOT break existing functionality
+- Extend current admin + integrations + content system
+- Keep UI clean, Apple-level, not cluttered
+- Everything modular and scalable
+
+----------------------------------
+CORE STRUCTURE (REORGANIZE ADMIN)
+----------------------------------
+
+Create structured admin sections:
+
+1. Overview
+2. Users
+3. Revenue
+4. Campaigns
+5. Analytics
+6. Integrations
+7. Reports
+8. System
+9. AI Assistant
+
+Sidebar groups:
+
+OVERVIEW
+- Dashboard
+
+BUSINESS
+- Users
+- Revenue
+- Subscriptions
+
+CAMPAIGNS
+- Campaign Manager
+- Platform Performance
+
+ANALYTICS
+- Analytics Dashboard
+- Custom Reports
+
+INTEGRATIONS
+- Social Integrations (existing)
+- Ads Integrations
+
+SYSTEM
+- Logs
+- Health
+- Feature Flags
+
+AI
+- AI Insights
+- Assistant
+
+----------------------------------
+1. ADMIN OVERVIEW DASHBOARD
+----------------------------------
+
+Create /admin/dashboard with:
+
+Cards:
+
+- Total Users
+- Active Users (last 7 days)
+- Churn Rate
+- Monthly Revenue (MRR)
+- Active Subscriptions
+- Campaigns Running
+
+Charts:
+
+- Revenue over time
+- Campaign performance (clicks, conversions)
+- Platform breakdown (Meta, Google, Snap)
+
+Live feed:
+
+- Latest activity (user actions, campaign launches)
+
+----------------------------------
+2. USER MANAGEMENT
+----------------------------------
+
+/admin/users
+
+Features:
+
+- List users
+- Search / filter
+- View profile:
+  - email
+  - business info
+  - website
+  - subscription
+  - usage (posts used)
+
+Add:
+
+- Activity logs:
+  - logins
+  - content generation
+  - posts published
+
+----------------------------------
+3. REVENUE + STRIPE CONTROL
+----------------------------------
+
+/admin/revenue
+
+Integrate Stripe fully:
+
+- Show:
+  - MRR
+  - total revenue
+  - active subscriptions
+  - failed payments
+
+Per user:
+- subscription status
+- plan
+- billing history
+
+Actions:
+- cancel subscription
+- refund payment
+- pause subscription
+
+----------------------------------
+4. CAMPAIGN MANAGER (ADS)
+----------------------------------
+
+/admin/campaigns
+
+Create internal campaign system:
+
+Each campaign:
+- user
+- platform (meta/google/snap)
+- targeting
+- budget
+- status
+
+Show:
+- clicks
+- impressions
+- conversions
+
+Add:
+
+“Create Campaign”:
+- auto-fill targeting:
+  - age: 18+
+  - gender: all
+  - location: from user profile
+  - radius: 5 miles
+- allow override
+
+Important:
+If API not fully ready:
+- simulate campaigns (placeholder mode)
+- mark as “pending external API”
+
+----------------------------------
+5. ANALYTICS DASHBOARD
+----------------------------------
+
+/admin/analytics
+
+Show:
+
+- CTR
+- CPC
+- ROI
+- conversions
+
+Charts:
+- line graphs (time)
+- bar charts (platform comparison)
+- funnel (impressions → clicks → conversions)
+
+Platform breakdown:
+- Meta
+- Google
+- Snapchat
+
+----------------------------------
+6. CUSTOM REPORTS
+----------------------------------
+
+/admin/reports
+
+Features:
+
+- filter by:
+  - date range
+  - platform
+  - campaign
+  - user
+
+Generate:
+- performance report
+
+Export:
+- CSV
+- PDF
+
+----------------------------------
+7. INTEGRATIONS (EXTEND EXISTING)
+----------------------------------
+
+Extend current /admin/integrations:
+
+Add Ads section:
+
+Meta Ads:
+- connected?
+- ad account id?
+- permissions?
+
+Google Ads:
+- OAuth status
+- refresh token
+
+Snapchat Ads:
+- access token
+- ad account
+- marketing API ready
+
+Show status:
+- READY
+- NEEDS OAUTH
+- NEEDS APPROVAL
+
+----------------------------------
+8. SYSTEM CONTROL PANEL
+----------------------------------
+
+/admin/system
+
+Add:
+
+Feature Flags:
+- toggle features:
+  - AI generation
+  - publishing
+  - ads
+  - analytics
+
+System Health:
+- API uptime
+- error rate
+- last failures
+
+Logs Viewer:
+- API calls
+- errors
+- social publish logs
+
+----------------------------------
+9. REAL-TIME NOTIFICATIONS
+----------------------------------
+
+Global system:
+
+- campaign failed
+- API error
+- budget exceeded
+
+Show:
+- top-right notifications bell
+
+----------------------------------
+10. AI INSIGHTS ENGINE
+----------------------------------
+
+/admin/ai-insights
+
+Use OpenAI (existing key)
+
+Generate:
+
+- “Your CPC increased 22% today”
+- “Meta campaigns outperform Google by 34%”
+- “Best posting time: 6PM”
+
+----------------------------------
+11. AI CHAT ASSISTANT (ADMIN)
+----------------------------------
+
+/admin/assistant
+
+Chat UI:
+
+Admin can ask:
+- “which campaign is best?”
+- “show low performing ads”
+- “which users generate most revenue?”
+
+AI reads:
+- campaigns
+- analytics
+- users
+
+----------------------------------
+12. MULTI-TENANT SUPPORT
+----------------------------------
+
+Ensure:
+
+- each user data is isolated
+- admin can view all users
+- normal users only see their own
+
+----------------------------------
+13. DATA MODELS (IMPORTANT)
+----------------------------------
+
+Create or extend:
+
+Users
+Subscriptions
+Campaigns
+Posts
+Analytics
+ActivityLogs
+Reports
+
+----------------------------------
+14. SAFE FALLBACKS
+----------------------------------
+
+If APIs missing:
+- show “Not connected”
+- do not crash
+- simulate data if needed
+
+----------------------------------
+15. UI RULES
+----------------------------------
+
+- clean
+- premium
+- minimal
+- no clutter
+- cards + charts
+- smooth transitions
+
+----------------------------------
+FINAL REPORT
+----------------------------------
+
+After build, show:
+
+- pages created
+- features added
+- APIs connected vs pending
+- what still needs manual setup

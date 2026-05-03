@@ -14,7 +14,14 @@ interface SocialDebugResult {
   youtube: { apiKeyConfigured: boolean; apiKeyValid: boolean; apiKeyMasked: string | null; oauthConfigured: boolean; uploadReady: boolean; issues: string[] };
   linkedin: { clientConfigured: boolean; accessTokenConfigured: boolean; accessTokenMasked: string | null; organizationConfigured: boolean; postingReady: boolean; issues: string[] };
   x: { configured: boolean; credentialsValid: boolean; userHandle: string | null; readWriteAccess: boolean; postingReady: boolean; issues: string[] };
-  snapchat: { clientConfigured: boolean; accessTokenConfigured: boolean; accessTokenMasked: string | null; marketingApiReady: boolean; issues: string[] };
+  snapchat: {
+    clientIdSet: boolean; clientSecretSet: boolean; accessTokenSet: boolean;
+    refreshTokenSet: boolean; adAccountIdSet: boolean;
+    accessTokenMasked: string | null; refreshTokenMasked: string | null;
+    clientConfigured: boolean; marketingApiReady: boolean;
+    tokenExpired: boolean; canRefresh: boolean;
+    issues: string[]; oauthSetupUrl: string;
+  };
 }
 
 type SocialLevel = "ready" | "oauth" | "approval" | "partial" | "missing";
@@ -260,16 +267,47 @@ export default function AdminIntegrations() {
                 ]}
                 issues={socialData.x.issues}
               />
-              <SocialPlatformCard
-                icon="👻" name="Snapchat"
-                level={socialLevelFor("snapchat", socialData)}
-                details={[
-                  { label: "Client configured", value: socialData.snapchat.clientConfigured },
-                  { label: "Access token", value: socialData.snapchat.accessTokenMasked },
-                  { label: "Marketing API ready", value: socialData.snapchat.marketingApiReady },
-                ]}
-                issues={socialData.snapchat.issues}
-              />
+              <div className="rounded-2xl p-5" style={{ background: "white", border: "1px solid #E2E8F0" }}>
+                <div className="flex items-center justify-between mb-3">
+                  <div className="flex items-center gap-2">
+                    <span className="text-xl">👻</span>
+                    <span className="font-bold text-sm" style={{ color: "#0F172A" }}>Snapchat Marketing</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    {(() => {
+                      const level = socialLevelFor("snapchat", socialData);
+                      const s = SOCIAL_LEVEL_STYLE[level];
+                      return <span className="px-2.5 py-1 rounded-full text-xs font-bold" style={{ background: s.bg, color: s.color }}>{s.label}</span>;
+                    })()}
+                    <a href="/admin/integrations/snapchat" className="px-2.5 py-1 rounded-full text-xs font-bold" style={{ background: "rgba(255,193,7,0.1)", color: "#D97706" }}>Setup →</a>
+                  </div>
+                </div>
+                <div className="grid grid-cols-2 gap-x-4 gap-y-1 mb-2">
+                  {[
+                    { label: "Client ID", value: socialData.snapchat.clientIdSet },
+                    { label: "Client Secret", value: socialData.snapchat.clientSecretSet },
+                    { label: "Access Token", value: socialData.snapchat.accessTokenSet ? (socialData.snapchat.tokenExpired ? "Expired" : socialData.snapchat.accessTokenMasked) : false },
+                    { label: "Refresh Token", value: socialData.snapchat.refreshTokenSet },
+                    { label: "Ad Account ID", value: socialData.snapchat.adAccountIdSet },
+                    { label: "Marketing API ready", value: socialData.snapchat.marketingApiReady },
+                  ].map(({ label, value }) => (
+                    <div key={label} className="flex items-center justify-between text-xs">
+                      <span style={{ color: "#94A3B8" }}>{label}</span>
+                      <span className="font-medium" style={{ color: value === true ? "#16A34A" : value === false ? "#DC2626" : typeof value === "string" && value === "Expired" ? "#D97706" : "#374151" }}>
+                        {value === true ? "✓ Yes" : value === false ? "✗ No" : value ?? "—"}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+                {socialData.snapchat.tokenExpired && socialData.snapchat.canRefresh && (
+                  <div className="mt-2 px-3 py-1.5 rounded-xl text-xs" style={{ background: "#FEF3C7", color: "#92400E" }}>
+                    ⚠ Token expired — refresh token available. <a href="/admin/integrations/snapchat" className="font-bold underline">Click Setup to refresh</a>
+                  </div>
+                )}
+                {socialData.snapchat.issues.filter(i => !i.includes("expired")).map((iss, i) => (
+                  <div key={i} className="mt-1 px-3 py-1.5 rounded-xl text-xs" style={{ background: "#FEF3C7", color: "#92400E" }}>⚠ {iss}</div>
+                ))}
+              </div>
             </div>
           </>
         )}

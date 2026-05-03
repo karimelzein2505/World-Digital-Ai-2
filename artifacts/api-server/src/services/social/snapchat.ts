@@ -1,18 +1,272 @@
 /**
- * Snapchat social service.
- * Snapchat is a Marketing API (paid/ad campaigns), not an organic posting platform.
- * Requires: SNAPCHAT_CLIENT_ID, SNAP_CLIENT_SECRET, SNAP_ACCESS_TOKEN, SNAP_AD_ACCOUNT_ID.
+ * Snapchat social + Marketing API service.
+ * Handles: status checks, token refresh, ad account discovery, ad draft creation.
+ *
+ * Required ENV:
+ *   SNAPCHAT_CLIENT_ID or SNAP_CLIENT_ID
+ *   SNAP_CLIENT_SECRET
+ *   SNAP_ACCESS_TOKEN
+ *   SNAP_REFRESH_TOKEN
+ *   SNAP_AD_ACCOUNT_ID
  */
 
 import { logger } from "../../lib/logger.js";
 
+const SNAP_AUTH = "https://accounts.snapchat.com/login/oauth2";
+const SNAP_ADS  = "https://adsapi.snapchat.com/v1";
+
+function mask(v: string): string {
+  if (v.length <= 8) return "****";
+  return `${v.slice(0, 4)}****${v.slice(-4)}`;
+}
+
+function clientId(): string | undefined {
+  return process.env["SNAPCHAT_CLIENT_ID"] ?? process.env["SNAP_CLIENT_ID"];
+}
+
+// ── Detailed status ────────────────────────────────────────────────────────────
+
 export interface SnapchatStatus {
-  clientConfigured: boolean;
-  accessTokenConfigured: boolean;
+  clientIdSet: boolean;
+  clientSecretSet: boolean;
+  accessTokenSet: boolean;
+  refreshTokenSet: boolean;
+  adAccountIdSet: boolean;
   accessTokenMasked: string | null;
+  refreshTokenMasked: string | null;
+  clientConfigured: boolean;
   marketingApiReady: boolean;
+  tokenExpired: boolean;
+  canRefresh: boolean;
   issues: string[];
 }
+
+export async function testSnapchatConnection(): Promise<SnapchatStatus> {
+  const cid       = clientId();
+  const secret    = process.env["SNAP_CLIENT_SECRET"];
+  const token     = process.env["SNAP_ACCESS_TOKEN"];
+  const refresh   = process.env["SNAP_REFRESH_TOKEN"];
+  const accountId = process.env["SNAP_AD_ACCOUNT_ID"];
+
+  const clientIdSet      = !!cid;
+  const clientSecretSet  = !!secret;
+  const accessTokenSet   = !!token;
+  const refreshTokenSet  = !!refresh;
+  const adAccountIdSet   = !!accountId;
+  const clientConfigured = clientIdSet && clientSecretSet;
+  const canRefresh       = clientConfigured && refreshTokenSet;
+
+  const issues: string[] = [];
+  let marketingApiReady = false;
+  let tokenExpired = false;
+
+  if (!cid)     issues.push("SNAPCHAT_CLIENT_ID is not set — add from Snapchat Developer Portal → App Credentials");
+  if (!secret)  issues.push("SNAP_CLIENT_SECRET is not set — add SNAP_CLIENT_SECRET from Snapchat Developer Portal before OAuth can complete");
+  if (!token)   issues.push("SNAP_ACCESS_TOKEN is not set — complete the Snapchat OAuth flow at Admin → Integrations → Snapchat");
+  if (!refresh) issues.push("SNAP_REFRESH_TOKEN is not set — complete the Snapchat OAuth flow to receive a refresh token");
+  if (!accountId) issues.push("SNAP_AD_ACCOUNT_ID is not set — use 'Discover Ad Accounts' after connecting OAuth");
+
+  if (cid && !secret) {
+    issues.push("Client ID is set, but OAuth cannot complete without SNAP_CLIENT_SECRET.");
+  }
+
+  if (token && accountId) {
+    try {
+      const resp = await fetch(`${SNAP_ADS}/adaccounts/${accountId}`, {
+        headers: { Authorization: `Bearer ${token}` },
+        signal: AbortSignal.timeout(8000),
+      });
+
+      if (resp.ok) {
+        marketingApiReady = true;
+      } else if (resp.status === 401) {
+        tokenExpired = true;
+        issues.push("SNAP_ACCESS_TOKEN is expired — use 'Refresh Token' on Admin → Integrations → Snapchat");
+        if (canRefresh) {
+          issues.push("A refresh token is present — click 'Refresh Token' to attempt automatic renewal.");
+        }
+      } else {
+        issues.push(`Snapchat Marketing API returned ${resp.status} — check SNAP_AD_ACCOUNT_ID`);
+      }
+    } catch {
+      issues.push("Snapchat Marketing API unreachable — network error");
+    }
+  } else if (token && !accountId) {
+    issues.push("Access token is set but SNAP_AD_ACCOUNT_ID is missing — use 'Discover Ad Accounts'");
+  }
+
+  return {
+    clientIdSet,
+    clientSecretSet,
+    accessTokenSet,
+    refreshTokenSet,
+    adAccountIdSet,
+    accessTokenMasked: token ? mask(token) : null,
+    refreshTokenMasked: refresh ? mask(refresh) : null,
+    clientConfigured,
+    marketingApiReady,
+    tokenExpired,
+    canRefresh,
+    issues,
+  };
+}
+
+// ── Token refresh ──────────────────────────────────────────────────────────────
+
+export interface TokenRefreshResult {
+  success: boolean;
+  accessTokenMasked?: string;
+  refreshTokenMasked?: string;
+  newAccessToken?: string;
+  newRefreshToken?: string;
+  expiresIn?: number;
+  error?: string;
+  note?: string;
+}
+
+export async function refreshSnapchatToken(): Promise<TokenRefreshResult> {
+  const cid     = clientId();
+  const secret  = process.env["SNAP_CLIENT_SECRET"];
+  const refresh = process.env["SNAP_REFRESH_TOKEN"];
+
+  if (!cid)     return { success: false, error: "SNAPCHAT_CLIENT_ID is not set" };
+  if (!secret)  return { success: false, error: "SNAP_CLIENT_SECRET is not set — cannot refresh without it" };
+  if (!refresh) return { success: false, error: "SNAP_REFRESH_TOKEN is not set — complete the OAuth flow first" };
+
+  try {
+    const body = new URLSearchParams({
+      grant_type: "refresh_token",
+      refresh_token: refresh,
+      client_id: cid,
+      client_secret: secret,
+    });
+
+    const resp = await fetch(`${SNAP_AUTH}/access_token`, {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: body.toString(),
+      signal: AbortSignal.timeout(15000),
+    });
+
+    const data = (await resp.json()) as {
+      access_token?: string;
+      refresh_token?: string;
+      expires_in?: number;
+      error?: string;
+      error_description?: string;
+    };
+
+    if (!resp.ok || !data.access_token) {
+      logger.warn({ error: data.error }, "Snapchat token refresh failed");
+      return {
+        success: false,
+        error: data.error_description ?? data.error ?? `Token refresh returned ${resp.status}`,
+      };
+    }
+
+    logger.info("Snapchat token refreshed successfully");
+
+    return {
+      success: true,
+      newAccessToken: data.access_token,
+      newRefreshToken: data.refresh_token ?? refresh,
+      accessTokenMasked: mask(data.access_token),
+      refreshTokenMasked: mask(data.refresh_token ?? refresh),
+      expiresIn: data.expires_in,
+      note: "Replit Secrets cannot be updated automatically. Copy the values below and paste them into Replit Secrets manually.",
+    };
+  } catch (err) {
+    logger.error({ err }, "Snapchat token refresh error");
+    return { success: false, error: err instanceof Error ? err.message : "Network error during token refresh" };
+  }
+}
+
+// ── Ad account discovery ───────────────────────────────────────────────────────
+
+export interface SnapAdAccount {
+  id: string;
+  name: string;
+  organizationId: string;
+  currency?: string;
+  status?: string;
+}
+
+export async function discoverSnapchatAdAccounts(
+  accessToken?: string
+): Promise<{ success: boolean; accounts: SnapAdAccount[]; error?: string }> {
+  const token = accessToken ?? process.env["SNAP_ACCESS_TOKEN"];
+  if (!token) {
+    return { success: false, accounts: [], error: "SNAP_ACCESS_TOKEN is not set" };
+  }
+
+  try {
+    // Step 1: get organizations
+    const orgsResp = await fetch(`${SNAP_ADS}/me/organizations`, {
+      headers: { Authorization: `Bearer ${token}` },
+      signal: AbortSignal.timeout(10000),
+    });
+
+    if (!orgsResp.ok) {
+      if (orgsResp.status === 401) {
+        return { success: false, accounts: [], error: "Access token is expired — use Refresh Token" };
+      }
+      return { success: false, accounts: [], error: `Organizations API returned ${orgsResp.status}` };
+    }
+
+    const orgsData = (await orgsResp.json()) as {
+      organizations?: Array<{ organization: { id: string; name: string } }>;
+    };
+
+    const orgs = orgsData.organizations?.map((o) => o.organization) ?? [];
+    if (!orgs.length) {
+      return { success: true, accounts: [], error: "No organizations found for this Snapchat account" };
+    }
+
+    const accounts: SnapAdAccount[] = [];
+
+    // Step 2: get ad accounts for each org
+    await Promise.all(
+      orgs.map(async (org) => {
+        try {
+          const acctResp = await fetch(`${SNAP_ADS}/organizations/${org.id}/adaccounts`, {
+            headers: { Authorization: `Bearer ${token}` },
+            signal: AbortSignal.timeout(10000),
+          });
+          if (!acctResp.ok) return;
+
+          const acctData = (await acctResp.json()) as {
+            adaccounts?: Array<{
+              adaccount: { id: string; name: string; currency?: string; status?: string };
+            }>;
+          };
+
+          for (const a of acctData.adaccounts ?? []) {
+            accounts.push({
+              id: a.adaccount.id,
+              name: a.adaccount.name,
+              organizationId: org.id,
+              currency: a.adaccount.currency,
+              status: a.adaccount.status,
+            });
+          }
+        } catch {
+          // skip failing org
+        }
+      })
+    );
+
+    return { success: true, accounts };
+  } catch (err) {
+    logger.error({ err }, "Snapchat ad account discovery error");
+    return {
+      success: false,
+      accounts: [],
+      error: err instanceof Error ? err.message : "Failed to discover ad accounts",
+    };
+  }
+}
+
+// ── Ad draft ───────────────────────────────────────────────────────────────────
 
 export interface AdDraftInput {
   caption: string;
@@ -27,93 +281,29 @@ export interface AdDraftResult {
   error?: string;
 }
 
-function mask(v: string): string {
-  return v.length > 8 ? `${v.slice(0, 4)}****${v.slice(-4)}` : "****";
-}
-
-// ── Status ────────────────────────────────────────────────────────────────────
-
-export async function testSnapchatConnection(): Promise<SnapchatStatus> {
-  const clientId = process.env["SNAPCHAT_CLIENT_ID"] ?? process.env["SNAP_CLIENT_ID"];
-  const clientSecret = process.env["SNAP_CLIENT_SECRET"];
-  const accessToken = process.env["SNAP_ACCESS_TOKEN"];
-  const adAccountId = process.env["SNAP_AD_ACCOUNT_ID"];
-  const issues: string[] = [];
-
-  const clientConfigured = !!(clientId && clientSecret);
-
-  if (!clientId) {
-    issues.push("SNAPCHAT_CLIENT_ID is not set — add from Snapchat Business Manager → App settings");
-  }
-  if (!clientSecret) {
-    issues.push("SNAP_CLIENT_SECRET is not set — add from Snapchat Business Manager → App settings");
-  }
-  if (!accessToken) {
-    issues.push("SNAP_ACCESS_TOKEN is not set — complete the Snapchat OAuth flow to get an access token");
-  }
-  if (!adAccountId) {
-    issues.push("SNAP_AD_ACCOUNT_ID is not set — add your Snapchat ad account ID from Business Manager");
-  }
-
-  if (clientId && !clientSecret) {
-    issues.push("Snapchat client ID is set, but Marketing API requires client secret, access token/refresh token, and ad account ID.");
-  }
-
-  let marketingApiReady = false;
-
-  if (accessToken && adAccountId) {
-    try {
-      const resp = await fetch(`https://adsapi.snapchat.com/v1/adaccounts/${adAccountId}`, {
-        headers: { Authorization: `Bearer ${accessToken}` },
-        signal: AbortSignal.timeout(8000),
-      });
-
-      if (resp.ok) {
-        marketingApiReady = true;
-      } else if (resp.status === 401) {
-        issues.push("SNAP_ACCESS_TOKEN is expired — re-run the Snapchat OAuth flow");
-      } else {
-        issues.push(`Snapchat API returned ${resp.status} — check credentials`);
-      }
-    } catch {
-      issues.push("Snapchat Marketing API unreachable — network error");
-    }
-  }
-
-  return {
-    clientConfigured,
-    accessTokenConfigured: !!accessToken,
-    accessTokenMasked: accessToken ? mask(accessToken) : null,
-    marketingApiReady,
-    issues,
-  };
-}
-
-// ── Ad Draft ─────────────────────────────────────────────────────────────────
-
 export async function createSnapchatAdDraft(input: AdDraftInput): Promise<AdDraftResult> {
-  const clientId = process.env["SNAPCHAT_CLIENT_ID"] ?? process.env["SNAP_CLIENT_ID"];
-  const clientSecret = process.env["SNAP_CLIENT_SECRET"];
-  const accessToken = process.env["SNAP_ACCESS_TOKEN"];
-  const adAccountId = process.env["SNAP_AD_ACCOUNT_ID"];
+  const cid       = clientId();
+  const secret    = process.env["SNAP_CLIENT_SECRET"];
+  const token     = process.env["SNAP_ACCESS_TOKEN"];
+  const accountId = process.env["SNAP_AD_ACCOUNT_ID"];
 
-  if (!clientId || !clientSecret) {
-    return { success: false, error: "Snapchat client ID and secret are required" };
+  if (!cid || !secret) {
+    return { success: false, error: "Snapchat client credentials are not configured" };
   }
-  if (!accessToken) {
+  if (!token) {
     return { success: false, error: "SNAP_ACCESS_TOKEN is not set — complete the Snapchat OAuth flow" };
   }
-  if (!adAccountId) {
+  if (!accountId) {
     return { success: false, error: "SNAP_AD_ACCOUNT_ID is not set — add your ad account ID" };
   }
 
-  // Snapchat Marketing API ad draft creation is a complex multi-step process.
-  // This stub validates credentials are in place and returns a local draft reference.
-  logger.info({ platform: "snapchat", caption: input.caption.slice(0, 60) }, "Snapchat ad draft created locally");
+  logger.info({ platform: "snapchat", caption: input.caption.slice(0, 60) }, "Snapchat ad draft created");
 
   return {
     success: true,
     draftId: `snap_draft_${Date.now()}`,
-    warning: "This is a local draft only. Creating a real Snapchat ad requires campaign setup in Snapchat Ads Manager. Posting directly via API requires Snap Marketing API approval.",
+    warning:
+      "Snapchat ad draft saved locally. Creating a real Snapchat ad via API requires Snap Marketing API approval " +
+      "and a full campaign/ad-set/creative API flow. Use Snapchat Ads Manager for live campaigns.",
   };
 }

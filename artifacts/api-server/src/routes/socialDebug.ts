@@ -140,11 +140,19 @@ router.get("/social/debug", async (_req: Request, res: Response) => {
       issues: xStatus.issues,
     },
     snapchat: {
-      clientConfigured: snapchatStatus.clientConfigured,
-      accessTokenConfigured: snapchatStatus.accessTokenConfigured,
+      clientIdSet: snapchatStatus.clientIdSet,
+      clientSecretSet: snapchatStatus.clientSecretSet,
+      accessTokenSet: snapchatStatus.accessTokenSet,
+      refreshTokenSet: snapchatStatus.refreshTokenSet,
+      adAccountIdSet: snapchatStatus.adAccountIdSet,
       accessTokenMasked: snapchatStatus.accessTokenMasked,
+      refreshTokenMasked: snapchatStatus.refreshTokenMasked,
+      clientConfigured: snapchatStatus.clientConfigured,
       marketingApiReady: snapchatStatus.marketingApiReady,
+      tokenExpired: snapchatStatus.tokenExpired,
+      canRefresh: snapchatStatus.canRefresh,
       issues: snapchatStatus.issues,
+      oauthSetupUrl: "/admin/integrations/snapchat",
     },
   });
 });

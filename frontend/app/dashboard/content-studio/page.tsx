@@ -54,6 +54,52 @@ const PLATFORMS = [
 
 const TONES = ["Professional", "Friendly", "Energetic", "Playful", "Luxurious", "Bold", "Casual", "Inspirational"];
 
+type AdGender = "all" | "male" | "female";
+
+interface AdSettings {
+  ageMin: number;
+  ageMax: number;
+  gender: AdGender;
+  location: string;
+  radiusMiles: number;
+  targetingMode: "broad";
+  budget: number;
+  durationDays: number;
+  platforms: string[];
+}
+
+interface PlatformAdResult {
+  platform: string;
+  status: "draft" | "ready" | "running" | "failed";
+  campaignId?: string;
+  adSetId?: string;
+  adId?: string;
+  dryRun?: boolean;
+  message?: string;
+  error?: string;
+}
+
+interface AdLaunchResult {
+  success: boolean;
+  dry_run: boolean;
+  summary: { total: number; launched: number; failed: number };
+  adSettings: AdSettings;
+  results: PlatformAdResult[];
+}
+
+const AD_PLATFORMS = [
+  { value: "meta",     label: "Meta (Facebook + Instagram)", icon: "📘" },
+  { value: "tiktok",  label: "TikTok",                      icon: "🎵" },
+  { value: "snapchat",label: "Snapchat",                    icon: "👻" },
+];
+
+const AD_STATUS_STYLE: Record<string, { label: string; color: string; bg: string }> = {
+  running: { label: "Running",      color: "#16A34A", bg: "rgba(22,163,74,0.1)" },
+  draft:   { label: "Draft",        color: "#D97706", bg: "rgba(217,119,6,0.1)" },
+  ready:   { label: "Ready",        color: "#4285C7", bg: "rgba(66,133,199,0.1)" },
+  failed:  { label: "Failed",       color: "#C13A2A", bg: "rgba(193,58,42,0.08)" },
+};
+
 export default function ContentStudioPage() {
   const [profile, setProfile] = useState<BusinessProfile | null>(null);
   const [profileLoading, setProfileLoading] = useState(true);
@@ -71,6 +117,14 @@ export default function ContentStudioPage() {
   const [activeTab, setActiveTab] = useState<"caption" | "platforms" | "reel" | "image">("caption");
   const [approving, setApproving] = useState(false);
   const [socialReady, setSocialReady] = useState<Record<string, boolean>>({});
+  const [isAd, setIsAd] = useState(false);
+  const [adSettings, setAdSettings] = useState<AdSettings>({
+    ageMin: 18, ageMax: 65, gender: "all",
+    location: "", radiusMiles: 5, targetingMode: "broad",
+    budget: 0, durationDays: 7, platforms: ["meta"],
+  });
+  const [adLaunching, setAdLaunching] = useState(false);
+  const [adResult, setAdResult] = useState<AdLaunchResult | null>(null);
 
   useEffect(() => {
     fetch("/api/social/debug")
@@ -103,6 +157,7 @@ export default function ContentStudioPage() {
         setTone(res.data.brandTone || "Friendly");
         setAudience(res.data.targetAudience || "");
         setOffer(res.data.mainOffer || "");
+        if (res.data.location) setAdSettings(prev => ({ ...prev, location: res.data!.location }));
       }
       setProfileLoading(false);
     });
@@ -152,6 +207,46 @@ export default function ContentStudioPage() {
     }
     setApproving(false);
   };
+
+  const handleLaunchAd = async () => {
+    if (!result) return;
+    if (!isAd) return;
+    if (adSettings.budget <= 0) {
+      setError("Please set a daily budget before launching an ad.");
+      return;
+    }
+    setAdLaunching(true);
+    setAdResult(null);
+    setError(null);
+
+    const res = await apiFetch<AdLaunchResult>("/ads/launch", {
+      method: "POST",
+      body: {
+        campaignName: `${profile?.businessName || "WorldDigital AI"} — ${campaignGoal.slice(0, 40)}`,
+        caption: result.caption,
+        destinationUrl: result.destinationUrl || profile?.destinationUrl || profile?.websiteUrl || "",
+        adSettings,
+      },
+    });
+
+    if (res.ok) {
+      setAdResult(res.data);
+      setSavedMsg(res.data.dry_run ? "Ad simulated (dry-run mode)" : "Ad campaign launched!");
+      setTimeout(() => setSavedMsg(""), 6000);
+    } else {
+      setError(res.error || "Ad launch failed. Check your ad settings and try again.");
+    }
+    setAdLaunching(false);
+  };
+
+  function toggleAdPlatform(p: string) {
+    setAdSettings(prev => ({
+      ...prev,
+      platforms: prev.platforms.includes(p)
+        ? prev.platforms.filter(x => x !== p)
+        : [...prev.platforms, p],
+    }));
+  }
 
   const inputClass = "w-full px-3 py-2.5 rounded-xl text-sm border focus:outline-none focus:ring-2 focus:ring-blue-200 transition-all";
   const inputStyle = { background: "white", border: "1px solid rgba(0,0,0,0.12)", color: "#1A1A1A" };
@@ -288,6 +383,147 @@ export default function ContentStudioPage() {
             </div>
           </div>
 
+          {/* 4. POST TYPE — organic vs ad */}
+          <div className="rounded-2xl p-5" style={{ background: "white", border: "1px solid rgba(0,0,0,0.07)" }}>
+            <p className="text-xs font-black mb-3" style={{ color: "#111827" }}>4. POST TYPE</p>
+            <div className="grid grid-cols-2 gap-2">
+              {[
+                { value: false, label: "Post Organically", icon: "M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z", desc: "Free — post to followers" },
+                { value: true,  label: "Run as Paid Ad",   icon: "M13 10V3L4 14h7v7l9-11h-7z",                                                                                                                                                                                                                                                                                                                       desc: "Reach new audiences" },
+              ].map(({ value, label, icon, desc }) => (
+                <button
+                  key={String(value)}
+                  onClick={() => { setIsAd(value); setError(null); }}
+                  className="flex items-center gap-3 p-3 rounded-xl text-left transition-all"
+                  style={{
+                    background: isAd === value ? (value ? "rgba(193,58,42,0.07)" : "rgba(66,133,199,0.07)") : "rgba(0,0,0,0.02)",
+                    border: `1.5px solid ${isAd === value ? (value ? "#C13A2A" : "#4285C7") : "rgba(0,0,0,0.08)"}`,
+                  }}
+                >
+                  <div className="w-8 h-8 rounded-xl flex items-center justify-center flex-shrink-0"
+                    style={{ background: isAd === value ? (value ? "rgba(193,58,42,0.12)" : "rgba(66,133,199,0.12)") : "rgba(0,0,0,0.04)" }}>
+                    <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}
+                      style={{ color: isAd === value ? (value ? "#C13A2A" : "#4285C7") : "#9CA3AF" }}>
+                      <path strokeLinecap="round" strokeLinejoin="round" d={icon} />
+                    </svg>
+                  </div>
+                  <div>
+                    <p className="text-xs font-bold" style={{ color: isAd === value ? (value ? "#C13A2A" : "#1D4ED8") : "#374151" }}>{label}</p>
+                    <p className="text-[10px]" style={{ color: "#9CA3AF" }}>{desc}</p>
+                  </div>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* 5. AD SETTINGS (only shown when Run as Ad is selected) */}
+          {isAd && (
+            <div className="rounded-2xl p-5 space-y-4" style={{ background: "rgba(193,58,42,0.03)", border: "1.5px solid rgba(193,58,42,0.18)" }}>
+              <div className="flex items-center gap-2">
+                <div className="w-2 h-2 rounded-full bg-red-500 animate-pulse" />
+                <p className="text-xs font-black" style={{ color: "#C13A2A" }}>5. AD CAMPAIGN SETTINGS</p>
+              </div>
+
+              {/* Platform selection */}
+              <div>
+                <label className="block text-xs font-bold mb-2" style={{ color: "#374151" }}>Ad Networks</label>
+                <div className="flex flex-col gap-1.5">
+                  {AD_PLATFORMS.map(({ value, label, icon }) => {
+                    const on = adSettings.platforms.includes(value);
+                    return (
+                      <button
+                        key={value}
+                        onClick={() => toggleAdPlatform(value)}
+                        className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold transition-all text-left"
+                        style={{
+                          background: on ? "white" : "rgba(0,0,0,0.02)",
+                          border: `1.5px solid ${on ? "#C13A2A" : "rgba(0,0,0,0.08)"}`,
+                          color: on ? "#C13A2A" : "#6B7280",
+                        }}
+                      >
+                        <span>{icon}</span>
+                        <span className="flex-1">{label}</span>
+                        {on && <span className="text-green-500">✓</span>}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Budget + Duration */}
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-bold mb-1.5" style={{ color: "#374151" }}>
+                    Daily Budget (USD) <span className="text-red-500">*</span>
+                  </label>
+                  <div className="relative">
+                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm font-bold" style={{ color: "#94A3B8" }}>$</span>
+                    <input
+                      type="number" min={1} step={1}
+                      className={inputClass} style={{ ...inputStyle, paddingLeft: "1.5rem" }}
+                      placeholder="10"
+                      value={adSettings.budget || ""}
+                      onChange={e => setAdSettings(prev => ({ ...prev, budget: Number(e.target.value) }))}
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label className="block text-xs font-bold mb-1.5" style={{ color: "#374151" }}>Duration (days)</label>
+                  <select className={inputClass} style={inputStyle}
+                    value={adSettings.durationDays}
+                    onChange={e => setAdSettings(prev => ({ ...prev, durationDays: Number(e.target.value) }))}>
+                    {[1,3,7,14,30].map(d => <option key={d} value={d}>{d} {d === 1 ? "day" : "days"}</option>)}
+                  </select>
+                </div>
+              </div>
+
+              {/* Targeting */}
+              <div>
+                <label className="block text-xs font-bold mb-1.5" style={{ color: "#374151" }}>Targeting</label>
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-[10px] mb-1" style={{ color: "#94A3B8" }}>Minimum Age</label>
+                    <input type="number" min={13} max={65} className={inputClass} style={inputStyle}
+                      value={adSettings.ageMin}
+                      onChange={e => setAdSettings(prev => ({ ...prev, ageMin: Number(e.target.value) }))} />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] mb-1" style={{ color: "#94A3B8" }}>Gender</label>
+                    <select className={inputClass} style={inputStyle}
+                      value={adSettings.gender}
+                      onChange={e => setAdSettings(prev => ({ ...prev, gender: e.target.value as AdGender }))}>
+                      <option value="all">All genders</option>
+                      <option value="male">Male</option>
+                      <option value="female">Female</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-[10px] mb-1" style={{ color: "#94A3B8" }}>Location</label>
+                    <input className={inputClass} style={inputStyle}
+                      placeholder="City, State or Country"
+                      value={adSettings.location}
+                      onChange={e => setAdSettings(prev => ({ ...prev, location: e.target.value }))} />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] mb-1" style={{ color: "#94A3B8" }}>Radius (miles)</label>
+                    <select className={inputClass} style={inputStyle}
+                      value={adSettings.radiusMiles}
+                      onChange={e => setAdSettings(prev => ({ ...prev, radiusMiles: Number(e.target.value) }))}>
+                      {[1,2,5,10,25,50].map(r => <option key={r} value={r}>{r} miles</option>)}
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              {/* Campaign preview chip */}
+              <div className="rounded-xl px-3 py-2 text-xs" style={{ background: "rgba(193,58,42,0.06)", color: "#C13A2A" }}>
+                <span className="font-bold">Ad Targeting: </span>
+                {adSettings.ageMin}+ · {adSettings.gender === "all" ? "All genders" : adSettings.gender} · {adSettings.radiusMiles}mi · Broad ·{" "}
+                ${adSettings.budget}/day · {adSettings.durationDays}d · Total ≈ ${adSettings.budget * adSettings.durationDays}
+              </div>
+            </div>
+          )}
+
           {error && (
             <div className="px-4 py-3 rounded-xl text-sm text-red-700 bg-red-50 border border-red-200">{error}</div>
           )}
@@ -351,12 +587,39 @@ export default function ContentStudioPage() {
                       Promoting: {profile?.businessName} → {result.destinationUrl}
                     </p>
                   </div>
-                  {!result.aiAvailable && (
-                    <span className="text-[10px] px-2 py-0.5 rounded-full shrink-0" style={{ background: "rgba(245,158,11,0.1)", color: "#D97706" }}>
-                      AI not connected — sample content
-                    </span>
-                  )}
+                  <div className="flex items-center gap-1.5 flex-shrink-0">
+                    {isAd && (
+                      <span className="text-[10px] px-2 py-0.5 rounded-full font-bold" style={{ background: "rgba(193,58,42,0.1)", color: "#C13A2A" }}>
+                        ⚡ Paid Ad
+                      </span>
+                    )}
+                    {!result.aiAvailable && (
+                      <span className="text-[10px] px-2 py-0.5 rounded-full" style={{ background: "rgba(245,158,11,0.1)", color: "#D97706" }}>
+                        AI not connected — sample content
+                      </span>
+                    )}
+                  </div>
                 </div>
+
+                {/* Campaign Preview — shown when Run as Ad is selected */}
+                {isAd && (
+                  <div className="mt-3 p-3 rounded-xl space-y-1" style={{ background: "rgba(193,58,42,0.04)", border: "1px solid rgba(193,58,42,0.14)" }}>
+                    <p className="text-[10px] font-black uppercase tracking-wider mb-1.5" style={{ color: "#C13A2A" }}>Campaign Preview</p>
+                    <div className="grid grid-cols-2 gap-x-4 gap-y-0.5">
+                      {[
+                        ["Networks", adSettings.platforms.map(p => p === "meta" ? "Meta (FB+IG)" : p.charAt(0).toUpperCase() + p.slice(1)).join(", ")],
+                        ["Targeting", `${adSettings.ageMin}+ · ${adSettings.gender === "all" ? "All" : adSettings.gender} · Broad`],
+                        ["Location", `${adSettings.location || "United States"} (${adSettings.radiusMiles}mi)`],
+                        ["Budget", `$${adSettings.budget}/day × ${adSettings.durationDays}d = $${adSettings.budget * adSettings.durationDays} total`],
+                      ].map(([k, v]) => (
+                        <div key={k} className="flex items-baseline gap-1 text-[10px]">
+                          <span style={{ color: "#9CA3AF" }}>{k}:</span>
+                          <span className="font-semibold" style={{ color: "#374151" }}>{v}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
 
               <div className="flex border-b" style={{ borderColor: "rgba(0,0,0,0.06)" }}>
@@ -450,15 +713,80 @@ export default function ContentStudioPage() {
               {savedMsg && (
                 <div className="mx-5 mb-3 px-3 py-2 rounded-xl text-xs font-medium text-green-800 bg-green-50 border border-green-200">{savedMsg}</div>
               )}
+
+              {/* Ad launch result */}
+              {adResult && (
+                <div className="mx-5 mb-3 rounded-xl overflow-hidden" style={{ border: "1px solid rgba(193,58,42,0.2)" }}>
+                  <div className="px-4 py-2.5 flex items-center justify-between" style={{ background: "rgba(193,58,42,0.06)" }}>
+                    <p className="text-xs font-black" style={{ color: "#C13A2A" }}>
+                      {adResult.dry_run ? "🧪 Dry Run Complete" : "⚡ Ad Campaign Launched"}
+                    </p>
+                    <span className="text-[10px]" style={{ color: "#94A3B8" }}>
+                      {adResult.summary.launched}/{adResult.summary.total} platforms launched
+                    </span>
+                  </div>
+                  <div className="divide-y" style={{ divideColor: "rgba(0,0,0,0.05)" }}>
+                    {adResult.results.map((r) => {
+                      const s = AD_STATUS_STYLE[r.status] ?? AD_STATUS_STYLE.draft;
+                      return (
+                        <div key={r.platform} className="px-4 py-2 flex items-start justify-between gap-2">
+                          <div className="min-w-0">
+                            <span className="text-xs font-semibold capitalize" style={{ color: "#374151" }}>{r.platform}</span>
+                            {r.dryRun && <span className="ml-1 text-[10px]" style={{ color: "#9CA3AF" }}>(simulated)</span>}
+                            {(r.message || r.error) && (
+                              <p className="text-[10px] mt-0.5 truncate" style={{ color: r.error && !r.dryRun ? "#DC2626" : "#9CA3AF" }}>
+                                {r.error && !r.dryRun ? r.error : r.message}
+                              </p>
+                            )}
+                            {r.campaignId && !r.dryRun && (
+                              <p className="text-[10px] font-mono mt-0.5" style={{ color: "#9CA3AF" }}>Campaign: {r.campaignId}</p>
+                            )}
+                          </div>
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold flex-shrink-0" style={{ background: s.bg, color: s.color }}>
+                            {s.label}
+                          </span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
               <div className="px-5 pb-5 flex gap-2">
-                <button
-                  onClick={handleApprove}
-                  disabled={approving}
-                  className="flex-1 py-3 rounded-xl text-sm font-bold text-white transition-all hover:opacity-90 disabled:opacity-60"
-                  style={{ background: "#16A34A" }}
-                >
-                  {approving ? "Approving…" : "✓ Approve & Save"}
-                </button>
+                {isAd ? (
+                  <button
+                    onClick={handleLaunchAd}
+                    disabled={adLaunching || !result}
+                    className="flex-1 py-3 rounded-xl text-sm font-black text-white transition-all hover:opacity-90 disabled:opacity-50 flex items-center justify-center gap-2"
+                    style={{ background: "linear-gradient(135deg, #C13A2A, #7C3AED)", boxShadow: "0 6px 20px rgba(193,58,42,0.3)" }}
+                  >
+                    {adLaunching ? (
+                      <>
+                        <svg className="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
+                          <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                          <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                        </svg>
+                        Launching ad…
+                      </>
+                    ) : (
+                      <>
+                        <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                        </svg>
+                        Launch Ad Campaign
+                      </>
+                    )}
+                  </button>
+                ) : (
+                  <button
+                    onClick={handleApprove}
+                    disabled={approving}
+                    className="flex-1 py-3 rounded-xl text-sm font-bold text-white transition-all hover:opacity-90 disabled:opacity-60"
+                    style={{ background: "#16A34A" }}
+                  >
+                    {approving ? "Approving…" : "✓ Approve & Save"}
+                  </button>
+                )}
                 <button
                   onClick={handleGenerate}
                   disabled={generating}

@@ -1,0 +1,180 @@
+Implement a full “Ads System (Phase 1)” inside the dashboard.
+
+IMPORTANT:
+This is NOT replacing organic posting — this is an ADD-ON system for paid ads.
+Do not break existing social publishing.
+
+----------------------------------
+1. ADD “RUN AS AD” TO CONTENT FLOW
+----------------------------------
+
+Inside:
+- /dashboard/content-studio
+- or publishing flow
+
+Add toggle:
+
+[ ] Post organically
+[ ] Run as Ad
+
+If “Run as Ad” is selected → show Ad Settings panel.
+
+----------------------------------
+2. CREATE AD SETTINGS PANEL
+----------------------------------
+
+Section title: “Ad Campaign Settings”
+
+Fields (default values):
+
+- Age: 18+
+- Gender: All
+- Location: auto-fill from user Business Profile
+- Radius: 5 miles
+- Targeting: Broad/Open
+
+Add:
+
+- Budget (daily or total)
+- Duration (days)
+- Platform selection:
+  - Meta (Facebook/Instagram)
+  - TikTok
+  - Snapchat
+
+----------------------------------
+3. DATA MODEL
+----------------------------------
+
+Extend campaign/publish model:
+
+{
+  isAd: boolean,
+  adSettings: {
+    ageMin: number,
+    gender: "all",
+    location: string,
+    radiusMiles: number,
+    targetingMode: "broad",
+    budget: number,
+    durationDays: number,
+    platforms: string[]
+  }
+}
+
+----------------------------------
+4. BACKEND SERVICE (ADS)
+----------------------------------
+
+Create:
+services/ads/adManager.ts
+
+Functions:
+
+createAdCampaign(data)
+createAdSet(data)
+createAdCreative(data)
+launchAdCampaign(data)
+
+----------------------------------
+5. META ADS INTEGRATION (FIRST PRIORITY)
+----------------------------------
+
+Use Meta Marketing API.
+
+Required ENV (detect automatically):
+- META_ACCESS_TOKEN
+- FB_AD_ACCOUNT_ID
+
+Implement:
+
+createMetaAdCampaign()
+createMetaAdSet()
+createMetaAdCreative()
+launchMetaAd()
+
+Use targeting:
+- geo radius (5 miles)
+- age 18+
+- gender all
+- broad audience (no interests)
+
+----------------------------------
+6. OTHER PLATFORMS (PREP ONLY)
+----------------------------------
+
+TikTok / Snapchat:
+- DO NOT fully implement posting yet
+- Just structure placeholders:
+
+createTikTokAd()
+createSnapchatAd()
+
+Return:
+“Pending API approval”
+
+----------------------------------
+7. UNIFIED ROUTE
+----------------------------------
+
+POST /api/ads/launch
+
+Input:
+{
+  campaignId
+}
+
+Behavior:
+- validate user
+- check if isAd = true
+- send to correct platform service
+- return result
+
+----------------------------------
+8. DASHBOARD UI
+----------------------------------
+
+Add:
+
+Campaign Preview:
+
+Show:
+“Ad Targeting:
+18+ · All · 5mi · Broad”
+
+Show:
+Budget + Duration
+
+----------------------------------
+9. STATUS SYSTEM
+----------------------------------
+
+Add status:
+
+- Draft
+- Ready
+- Running
+- Failed
+
+----------------------------------
+10. DRY RUN MODE
+----------------------------------
+
+Add ENV:
+ADS_DRY_RUN=true
+
+If enabled:
+- simulate ad creation
+- DO NOT launch real ads
+- return mock success
+
+----------------------------------
+FINAL REPORT
+----------------------------------
+
+Report:
+- files created
+- routes created
+- whether Meta ads are launchable
+- what is simulated vs real
+- what APIs still missing

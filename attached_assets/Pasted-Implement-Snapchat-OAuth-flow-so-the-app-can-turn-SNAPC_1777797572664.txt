@@ -1,0 +1,137 @@
+Implement Snapchat OAuth flow so the app can turn SNAPCHAT_CLIENT_ID into real usable Snapchat tokens.
+
+Current Replit Secret already added:
+SNAPCHAT_CLIENT_ID
+
+Goal:
+Build the Snapchat OAuth connection flow safely so we can generate and store:
+SNAP_CLIENT_SECRET
+SNAP_ACCESS_TOKEN
+SNAP_REFRESH_TOKEN
+SNAP_AD_ACCOUNT_ID
+
+Important:
+Do not expose secrets in frontend.
+Do not print full tokens.
+Mask all tokens in logs and admin UI.
+
+Step 1 — Detect Snapchat config
+
+Update /api/social/debug and /admin/integrations to show:
+
+Snapchat:
+- client ID exists
+- client secret exists or missing
+- access token exists or missing
+- refresh token exists or missing
+- ad account ID exists or missing
+- token valid or expired
+- marketing API ready true/false
+
+If only SNAPCHAT_CLIENT_ID exists, show:
+“Snapchat client ID is set, but OAuth must be completed to generate access and refresh tokens.”
+
+Step 2 — Add Snapchat OAuth setup page
+
+Create admin-only route:
+
+/admin/integrations/snapchat
+
+This page should show:
+- Snapchat connection status
+- missing secrets
+- button: “Connect Snapchat”
+- callback URL to copy into Snapchat developer portal
+
+Callback URL should be:
+https://CURRENT_DOMAIN/api/social/snapchat/callback
+
+Step 3 — Backend OAuth routes
+
+Create routes:
+
+GET /api/social/snapchat/connect
+GET /api/social/snapchat/callback
+
+Connect route:
+- requires admin auth
+- builds Snapchat OAuth authorization URL
+- uses SNAPCHAT_CLIENT_ID
+- uses SNAP_CLIENT_SECRET if needed
+- requested scopes should include Snapchat Marketing API permissions if available
+- redirects admin to Snapchat OAuth page
+
+Callback route:
+- receives code
+- exchanges code for access token and refresh token
+- stores or displays masked result safely
+
+Important:
+If Replit Secrets cannot be updated programmatically, show the values ONCE in admin-only UI with copy buttons:
+- SNAP_ACCESS_TOKEN
+- SNAP_REFRESH_TOKEN
+
+Also tell admin to paste them into Replit Secrets manually.
+
+Step 4 — Client secret handling
+
+If SNAP_CLIENT_SECRET is missing:
+- admin page should clearly say:
+“Add SNAP_CLIENT_SECRET from Snapchat Developer Portal before OAuth can complete.”
+
+Do not attempt token exchange without client secret.
+
+Step 5 — Ad account discovery
+
+After token exists:
+- call Snapchat Marketing API to list available organizations/ad accounts
+- show available ad accounts in admin UI
+- let admin select one
+- if Replit Secrets cannot be updated automatically, show:
+SNAP_AD_ACCOUNT_ID = selected ad account ID
+
+Step 6 — Refresh expired tokens
+
+Create function:
+refreshSnapchatToken()
+
+Use:
+SNAP_CLIENT_ID
+SNAP_CLIENT_SECRET
+SNAP_REFRESH_TOKEN
+
+If SNAP_ACCESS_TOKEN is expired:
+- refresh it automatically before API calls
+- if new token generated and cannot update secrets automatically, show admin warning to update SNAP_ACCESS_TOKEN manually
+
+Step 7 — Ads readiness
+
+Update Snapchat service:
+
+testSnapchatConnection()
+createSnapchatAdDraft()
+createSnapchatCampaignPlaceholder()
+
+For now:
+- if full Marketing API permissions are present, mark marketingApiReady true
+- if not, mark false with exact missing scopes/permissions
+
+Step 8 — Security
+
+- admin-only connection page
+- no frontend token exposure
+- no raw token logs
+- mask values like abc...xyz
+- callback should not be accessible for normal users
+
+Step 9 — Final report
+
+Report:
+1. routes created
+2. admin page created
+3. current Snapchat status
+4. which secrets are still missing
+5. exact callback URL to add in Snapchat developer portal
+6. how to complete OAuth
+7. whether ad account discovery works
+8. whether Snapchat ads are ready or still pending approval/permissions
