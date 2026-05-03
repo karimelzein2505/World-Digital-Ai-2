@@ -7,11 +7,7 @@ import { apiFetch } from "@/lib/api";
 
 function WDLogo() {
   return (
-    <svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <rect width="36" height="36" rx="8" fill="white" />
-      <path d="M5 8L10 28L15 16L20 28L25 8" stroke="#C13A2A" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M18 8L23 28L28 16L31 22" stroke="#4285C7" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" opacity="0.7" />
-    </svg>
+    <img src="/icons/wdlogo.jpeg" alt="WorldDigital.ai" width={36} height={36} style={{ borderRadius: 8, objectFit: "contain", display: "block" }} />
   );
 }
 

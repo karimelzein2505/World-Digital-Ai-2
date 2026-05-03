@@ -79,7 +79,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       {/* Logo */}
       <div className="px-5 py-5 border-b shrink-0" style={{ borderColor: "rgba(255,255,255,0.07)" }}>
         <Link href="/" className="flex items-center gap-2.5" onClick={() => setSidebarOpen(false)}>
-          <div className="w-7 h-7 rounded-lg flex items-center justify-center text-white font-black text-sm" style={{ background: "linear-gradient(135deg,#4285C7,#C13A2A)" }}>W</div>
+          <img src="/icons/wdlogo.jpeg" alt="WorldDigital.ai" width={28} height={28} style={{ borderRadius: 6, objectFit: "contain", display: "block" }} />
           <span className="text-sm font-black text-white tracking-tight">WorldDigital.ai</span>
         </Link>
         <p className="text-[10px] mt-1 font-medium" style={{ color: "#475569" }}>Customer Dashboard</p>

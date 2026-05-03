@@ -91,9 +91,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         <div className="w-full max-w-sm">
           <div className="text-center mb-8">
             <div className="inline-flex items-center gap-2 mb-4">
-              <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ background: "linear-gradient(135deg,#4285C7,#C13A2A)" }}>
-                <span className="text-white font-black text-lg">W</span>
-              </div>
+              <img src="/icons/wdlogo.jpeg" alt="WorldDigital.ai" width={40} height={40} style={{ borderRadius: 10, objectFit: "contain", display: "block" }} />
               <span className="text-white font-black text-xl">Admin Portal</span>
             </div>
             <p className="text-slate-400 text-sm">WorldDigital.ai internal dashboard</p>
@@ -148,9 +146,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         >
           <div className="px-6 py-5 border-b border-slate-700/50">
             <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0" style={{ background: "linear-gradient(135deg,#4285C7,#C13A2A)" }}>
-                <span className="text-white font-black text-sm">W</span>
-              </div>
+              <img src="/icons/wdlogo.jpeg" alt="WorldDigital.ai" width={32} height={32} style={{ borderRadius: 8, objectFit: "contain", flexShrink: 0, display: "block" }} />
               <div>
                 <p className="text-white font-bold text-sm leading-none">WorldDigital.ai</p>
                 <p className="text-slate-500 text-[10px] mt-0.5">Admin Portal</p>
