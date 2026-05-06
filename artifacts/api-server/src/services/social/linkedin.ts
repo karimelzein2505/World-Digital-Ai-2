@@ -5,6 +5,7 @@
  */
 
 import { logger } from "../../lib/logger.js";
+import { resolveEnv } from "../../lib/secretResolver.js";
 
 export interface LinkedInStatus {
   clientConfigured: boolean;
@@ -35,10 +36,10 @@ function mask(v: string): string {
 // ── Status ────────────────────────────────────────────────────────────────────
 
 export async function testLinkedInConnection(): Promise<LinkedInStatus> {
-  const clientId = process.env["LINKEDIN_CLIENT_ID"];
-  const clientSecret = process.env["LINKEDIN_CLIENT_SECRET"];
-  const accessToken = process.env["LINKEDIN_ACCESS_TOKEN"];
-  const orgId = process.env["LINKEDIN_ORGANIZATION_ID"];
+  const clientId = resolveEnv("LINKEDIN_CLIENT_ID", "LINKEDIN_APP_ID");
+  const clientSecret = resolveEnv("LINKEDIN_CLIENT_SECRET", "LINKEDIN_APP_SECRET");
+  const accessToken = resolveEnv("LINKEDIN_ACCESS_TOKEN", "LINKEDIN_TOKEN", "LINKEDIN_OAUTH_TOKEN", "LINKEDIN_PAGE_ACCESS_TOKEN");
+  const orgId = resolveEnv("LINKEDIN_ORGANIZATION_ID", "LINKEDIN_COMPANY_ID", "LINKEDIN_PAGE_ID", "LINKEDIN_ORG_ID");
   const issues: string[] = [];
 
   const clientConfigured = !!(clientId && clientSecret);
@@ -74,14 +75,14 @@ export async function testLinkedInConnection(): Promise<LinkedInStatus> {
 // ── Publish ───────────────────────────────────────────────────────────────────
 
 export async function publishToLinkedIn(input: PostInput): Promise<PublishResult> {
-  const accessToken = process.env["LINKEDIN_ACCESS_TOKEN"];
-  const orgId = process.env["LINKEDIN_ORGANIZATION_ID"];
+  const accessToken = resolveEnv("LINKEDIN_ACCESS_TOKEN", "LINKEDIN_TOKEN", "LINKEDIN_OAUTH_TOKEN", "LINKEDIN_PAGE_ACCESS_TOKEN");
+  const orgId = resolveEnv("LINKEDIN_ORGANIZATION_ID", "LINKEDIN_COMPANY_ID", "LINKEDIN_PAGE_ID", "LINKEDIN_ORG_ID");
 
   if (!accessToken) {
-    return { success: false, error: "LINKEDIN_ACCESS_TOKEN is not set. Complete OAuth flow at LinkedIn Developer Portal." };
+    return { success: false, error: "No LinkedIn access token found (tried: LINKEDIN_ACCESS_TOKEN, LINKEDIN_TOKEN, LINKEDIN_OAUTH_TOKEN, LINKEDIN_PAGE_ACCESS_TOKEN). Complete OAuth flow at LinkedIn Developer Portal." };
   }
   if (!orgId) {
-    return { success: false, error: "LINKEDIN_ORGANIZATION_ID is not set — add your LinkedIn company page ID" };
+    return { success: false, error: "No LinkedIn organization ID found (tried: LINKEDIN_ORGANIZATION_ID, LINKEDIN_COMPANY_ID, LINKEDIN_PAGE_ID) — add your LinkedIn company page ID" };
   }
 
   const text = input.link ? `${input.caption}\n\n${input.link}` : input.caption;

@@ -814,92 +814,200 @@ export default function AdminIntegrations() {
 
             {/* Integration cards */}
             <div className="space-y-3">
-              {resolver.integrations.map((intg) => (
-                <details key={intg.id} className="rounded-2xl overflow-hidden" style={{ background: "white", border: `1px solid ${!intg.fullyResolved ? "#FCA5A5" : intg.conflicts.length > 0 ? "#FDE68A" : "#E2E8F0"}` }}>
-                  <summary className="flex items-center gap-3 px-5 py-3.5 cursor-pointer select-none list-none" style={{ borderBottom: "1px solid #F1F5F9" }}>
-                    <PlatformIcon platform={intg.id} size={20} />
-                    <span className="font-bold text-sm flex-1" style={{ color: "#0F172A" }}>{intg.name}</span>
-                    <div className="flex items-center gap-2">
-                      <span className="text-xs" style={{ color: "#94A3B8" }}>{intg.presentCount}/{intg.groups.length} secrets set</span>
-                      {intg.conflicts.length > 0 && (
-                        <span className="px-2 py-0.5 rounded-full text-xs font-bold" style={{ background: "rgba(217,119,6,0.1)", color: "#D97706" }}>
-                          {intg.conflicts.length} conflict{intg.conflicts.length > 1 ? "s" : ""}
-                        </span>
-                      )}
-                      {intg.missingRequired.length > 0 ? (
-                        <span className="px-2 py-0.5 rounded-full text-xs font-bold" style={{ background: "rgba(239,68,68,0.1)", color: "#DC2626" }}>
-                          {intg.missingRequired.length} required missing
-                        </span>
-                      ) : (
-                        <span className="px-2 py-0.5 rounded-full text-xs font-bold" style={{ background: "rgba(22,163,74,0.1)", color: "#16A34A" }}>
-                          ✓ Resolved
-                        </span>
-                      )}
-                    </div>
-                  </summary>
+              {resolver.integrations.map((intg) => {
+                // Match to social debug result for live test status
+                const socialMap: Record<string, { ready: boolean; issues: string[] } | null> = {
+                  meta:      social ? { ready: social.meta.canPostFacebook || social.meta.canPostInstagram, issues: social.meta.issues } : null,
+                  linkedin:  social ? { ready: social.linkedin.postingReady, issues: social.linkedin.issues } : null,
+                  x:         social ? { ready: social.x.postingReady, issues: social.x.issues } : null,
+                  youtube:   social ? { ready: social.youtube.uploadReady, issues: social.youtube.issues } : null,
+                  tiktok:    social ? { ready: social.tiktok.postingReady, issues: social.tiktok.issues } : null,
+                  snapchat:  social ? { ready: social.snapchat.marketingApiReady, issues: social.snapchat.issues } : null,
+                };
+                const liveStatus = socialMap[intg.id] ?? null;
 
-                  <div className="px-5 py-3 space-y-3">
-                    {/* Conflict warnings */}
-                    {intg.conflicts.map((c, i) => (
-                      <div key={i} className="px-3 py-2 rounded-xl text-xs" style={{ background: "#FEF3C7", color: "#92400E" }}>
-                        ⚠ Conflict — {c}
+                return (
+                  <details key={intg.id} className="rounded-2xl overflow-hidden" style={{ background: "white", border: `1px solid ${!intg.fullyResolved ? "#FCA5A5" : intg.conflicts.length > 0 ? "#FDE68A" : "#E2E8F0"}` }}>
+                    <summary className="flex items-center gap-3 px-5 py-3.5 cursor-pointer select-none list-none" style={{ borderBottom: "1px solid #F1F5F9" }}>
+                      <PlatformIcon platform={intg.id} size={20} />
+                      <span className="font-bold text-sm flex-1" style={{ color: "#0F172A" }}>{intg.name}</span>
+                      <div className="flex items-center gap-2">
+                        <span className="text-xs" style={{ color: "#94A3B8" }}>{intg.presentCount}/{intg.groups.length} secrets set</span>
+                        {liveStatus && (
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold"
+                            style={{ background: liveStatus.ready ? "rgba(22,163,74,0.1)" : "rgba(239,68,68,0.1)", color: liveStatus.ready ? "#16A34A" : "#DC2626" }}>
+                            {liveStatus.ready ? "Live ✓" : "API fail"}
+                          </span>
+                        )}
+                        {intg.conflicts.length > 0 && (
+                          <span className="px-2 py-0.5 rounded-full text-xs font-bold" style={{ background: "rgba(217,119,6,0.1)", color: "#D97706" }}>
+                            {intg.conflicts.length} conflict{intg.conflicts.length > 1 ? "s" : ""}
+                          </span>
+                        )}
+                        {intg.missingRequired.length > 0 ? (
+                          <span className="px-2 py-0.5 rounded-full text-xs font-bold" style={{ background: "rgba(239,68,68,0.1)", color: "#DC2626" }}>
+                            {intg.missingRequired.length} required missing
+                          </span>
+                        ) : (
+                          <span className="px-2 py-0.5 rounded-full text-xs font-bold" style={{ background: "rgba(22,163,74,0.1)", color: "#16A34A" }}>
+                            ✓ Resolved
+                          </span>
+                        )}
                       </div>
-                    ))}
+                    </summary>
 
-                    {/* Groups */}
-                    {intg.groups.map((group) => (
-                      <div key={group.label} className="rounded-xl p-3" style={{ background: "#F8FAFC", border: "1px solid #E2E8F0" }}>
-                        <div className="flex items-center justify-between mb-2">
-                          <div className="flex items-center gap-1.5">
-                            <span className="text-xs font-bold" style={{ color: "#374151" }}>{group.label}</span>
-                            {group.required && (
-                              <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full" style={{ background: "#EFF6FF", color: "#2563EB" }}>required</span>
-                            )}
-                          </div>
-                          {group.activeKey ? (
-                            <span className="text-[10px] font-bold" style={{ color: "#16A34A" }}>
-                              Active: <span className="font-mono">{group.activeKey}</span>
-                              {group.activeMasked && <span className="ml-1 text-gray-400">({group.activeMasked})</span>}
-                            </span>
-                          ) : (
-                            <span className="text-[10px] font-bold" style={{ color: group.required ? "#DC2626" : "#94A3B8" }}>
-                              {group.required ? "✗ Not set" : "optional — not set"}
-                            </span>
-                          )}
-                        </div>
-
-                        {/* Candidate list */}
-                        <div className="flex flex-wrap gap-1.5">
-                          {group.candidates.map((c) => (
-                            <span
-                              key={c.key}
-                              className="inline-flex items-center gap-1 font-mono text-[10px] px-2 py-1 rounded-lg"
-                              style={{
-                                background: c.isActive ? "rgba(22,163,74,0.1)" : c.present ? "rgba(217,119,6,0.1)" : "rgba(0,0,0,0.04)",
-                                color: c.isActive ? "#15803D" : c.present ? "#D97706" : "#94A3B8",
-                                border: `1px solid ${c.isActive ? "rgba(22,163,74,0.2)" : c.present ? "rgba(217,119,6,0.2)" : "transparent"}`,
-                                fontWeight: c.isActive ? 700 : 400,
-                              }}
-                            >
-                              <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ background: c.isActive ? "#16A34A" : c.present ? "#D97706" : "#D1D5DB" }} />
-                              {c.key}
-                              {c.isActive && " ✓"}
-                            </span>
+                    <div className="px-5 py-3 space-y-3">
+                      {/* Live API test result */}
+                      {liveStatus && liveStatus.issues.length > 0 && (
+                        <div className="rounded-xl p-3" style={{ background: "#FEF2F2", border: "1px solid #FCA5A5" }}>
+                          <p className="text-[10px] font-bold mb-1" style={{ color: "#991B1B" }}>Live API Issues</p>
+                          {liveStatus.issues.map((iss, i) => (
+                            <p key={i} className="text-[10px]" style={{ color: "#DC2626" }}>• {iss}</p>
                           ))}
                         </div>
+                      )}
 
-                        {/* Hint */}
-                        {group.hint && !group.activeKey && (
-                          <p className="mt-2 text-[10px] leading-relaxed" style={{ color: "#64748B" }}>
-                            💡 {group.hint}
-                          </p>
+                      {/* Conflict warnings */}
+                      {intg.conflicts.map((c, i) => (
+                        <div key={i} className="px-3 py-2 rounded-xl text-xs" style={{ background: "#FEF3C7", color: "#92400E" }}>
+                          ⚠ Conflict — {c}
+                        </div>
+                      ))}
+
+                      {/* Groups */}
+                      {intg.groups.map((group) => (
+                        <div key={group.label} className="rounded-xl p-3" style={{ background: "#F8FAFC", border: "1px solid #E2E8F0" }}>
+                          <div className="flex items-center justify-between mb-2">
+                            <div className="flex items-center gap-1.5">
+                              <span className="text-xs font-bold" style={{ color: "#374151" }}>{group.label}</span>
+                              {group.required && (
+                                <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full" style={{ background: "#EFF6FF", color: "#2563EB" }}>required</span>
+                              )}
+                            </div>
+                            {group.activeKey ? (
+                              <span className="text-[10px] font-bold" style={{ color: "#16A34A" }}>
+                                Active: <span className="font-mono">{group.activeKey}</span>
+                                {group.activeMasked && <span className="ml-1 text-gray-400">({group.activeMasked})</span>}
+                              </span>
+                            ) : (
+                              <span className="text-[10px] font-bold" style={{ color: group.required ? "#DC2626" : "#94A3B8" }}>
+                                {group.required ? "✗ Not set" : "optional — not set"}
+                              </span>
+                            )}
+                          </div>
+
+                          {/* Candidate list */}
+                          <div className="flex flex-wrap gap-1.5">
+                            {group.candidates.map((c) => (
+                              <span
+                                key={c.key}
+                                className="inline-flex items-center gap-1 font-mono text-[10px] px-2 py-1 rounded-lg"
+                                style={{
+                                  background: c.isActive ? "rgba(22,163,74,0.1)" : c.present ? "rgba(217,119,6,0.1)" : "rgba(0,0,0,0.04)",
+                                  color: c.isActive ? "#15803D" : c.present ? "#D97706" : "#94A3B8",
+                                  border: `1px solid ${c.isActive ? "rgba(22,163,74,0.2)" : c.present ? "rgba(217,119,6,0.2)" : "transparent"}`,
+                                  fontWeight: c.isActive ? 700 : 400,
+                                }}
+                              >
+                                <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ background: c.isActive ? "#16A34A" : c.present ? "#D97706" : "#D1D5DB" }} />
+                                {c.key}
+                                {c.isActive && " ✓"}
+                                {c.present && !c.isActive && " (alt)"}
+                              </span>
+                            ))}
+                          </div>
+
+                          {/* Hint when not set */}
+                          {group.hint && !group.activeKey && (
+                            <p className="mt-2 text-[10px] leading-relaxed" style={{ color: "#64748B" }}>
+                              💡 {group.hint}
+                            </p>
+                          )}
+                        </div>
+                      ))}
+
+                      {/* Action buttons */}
+                      <div className="flex items-center gap-2 pt-1">
+                        {Object.keys(socialMap).includes(intg.id) && (
+                          <button
+                            onClick={() => { void fetchSocial(); }}
+                            className="text-[10px] font-semibold px-3 py-1.5 rounded-lg border transition-colors hover:bg-slate-50"
+                            style={{ color: "#4285C7", borderColor: "#E2E8F0" }}
+                          >
+                            ↺ Test This Integration
+                          </button>
                         )}
+                        {intg.missingRequired.length > 0 && (
+                          <span className="text-[10px]" style={{ color: "#94A3B8" }}>
+                            Missing: {intg.missingRequired.join(", ")}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  </details>
+                );
+              })}
+            </div>
+
+            {/* ── Cleanup Recommendations (Part 7) ──────────────────────────────── */}
+            {(() => {
+              const recs = resolver.integrations.flatMap((intg) =>
+                intg.groups
+                  .filter((g) => g.conflict && g.conflictingKeys.length > 1 && g.activeKey !== null)
+                  .map((g) => {
+                    const extras = g.conflictingKeys.filter((k) => k !== g.activeKey);
+                    const primaryKey = g.candidates[0]?.key;
+                    const usingAlias = g.activeKey !== primaryKey;
+                    return { intg, group: g, extras, primaryKey, usingAlias };
+                  })
+              );
+              if (recs.length === 0) return null;
+              return (
+                <div className="mt-4 rounded-2xl p-5" style={{ background: "#FFFBEB", border: "1px solid #FDE68A" }}>
+                  <div className="flex items-center gap-2 mb-1">
+                    <span>⚠</span>
+                    <h4 className="text-sm font-black" style={{ color: "#92400E" }}>
+                      Duplicate / Old Secret Suggestions
+                    </h4>
+                    <span className="ml-auto px-2 py-0.5 rounded-full text-[10px] font-bold" style={{ background: "rgba(217,119,6,0.15)", color: "#D97706" }}>
+                      {recs.length} item{recs.length > 1 ? "s" : ""}
+                    </span>
+                  </div>
+                  <p className="text-xs mb-3" style={{ color: "#92400E" }}>
+                    Multiple env vars are set for the same credential. Review and remove unused ones from Replit Secrets to avoid future confusion.
+                  </p>
+                  <div className="space-y-2">
+                    {recs.map((rec, i) => (
+                      <div key={i} className="rounded-xl p-3" style={{ background: "rgba(255,251,235,0.7)", border: "1px solid rgba(253,230,138,0.7)" }}>
+                        <div className="flex items-start gap-2">
+                          <PlatformIcon platform={rec.intg.id} size={14} />
+                          <div className="flex-1 min-w-0">
+                            <p className="text-xs font-bold" style={{ color: "#92400E" }}>
+                              {rec.intg.name} — {rec.group.label}
+                            </p>
+                            <p className="text-[11px] mt-0.5" style={{ color: "#78350F" }}>
+                              <span className="font-mono font-bold">{rec.group.activeKey}</span> is active.
+                              {rec.extras.map((k, j) => (
+                                <span key={j}> <span className="font-mono bg-amber-100 px-1 rounded">{k}</span> is also set but unused.</span>
+                              ))}
+                            </p>
+                            <p className="text-[11px] mt-1 font-medium" style={{ color: "#B45309" }}>
+                              {rec.usingAlias
+                                ? `Recommendation: add ${rec.primaryKey} (canonical name) with the same value and remove ${rec.group.activeKey}, OR remove ${rec.extras.join(", ")} to eliminate the conflict.`
+                                : `Recommendation: remove ${rec.extras.join(", ")} from Replit Secrets — ${rec.group.activeKey} is already the canonical name.`
+                              }
+                            </p>
+                          </div>
+                        </div>
                       </div>
                     ))}
                   </div>
-                </details>
-              ))}
-            </div>
+                  <p className="text-[10px] mt-3 font-medium" style={{ color: "#92400E" }}>
+                    Secrets cannot be deleted automatically — remove unused secrets in your Replit project → Secrets panel.
+                  </p>
+                </div>
+              );
+            })()}
           </>
         )}
       </div>

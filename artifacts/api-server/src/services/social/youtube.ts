@@ -6,6 +6,7 @@
  */
 
 import { logger } from "../../lib/logger.js";
+import { resolveEnv } from "../../lib/secretResolver.js";
 
 export interface YouTubeStatus {
   apiKeyConfigured: boolean;
@@ -36,11 +37,11 @@ function mask(v: string): string {
 // ── Status ────────────────────────────────────────────────────────────────────
 
 export async function testYouTubeConnection(): Promise<YouTubeStatus> {
-  const apiKey = process.env["YOUTUBE_API_KEY"];
-  const clientId = process.env["YOUTUBE_CLIENT_ID"];
-  const clientSecret = process.env["YOUTUBE_CLIENT_SECRET"];
-  const refreshToken = process.env["YOUTUBE_REFRESH_TOKEN"];
-  const channelId = process.env["YOUTUBE_CHANNEL_ID"];
+  const apiKey = resolveEnv("YOUTUBE_API_KEY", "GOOGLE_YOUTUBE_API_KEY", "GOOGLE_API_KEY");
+  const clientId = resolveEnv("YOUTUBE_CLIENT_ID", "GOOGLE_CLIENT_ID");
+  const clientSecret = resolveEnv("YOUTUBE_CLIENT_SECRET", "GOOGLE_CLIENT_SECRET");
+  const refreshToken = resolveEnv("YOUTUBE_REFRESH_TOKEN", "GOOGLE_YOUTUBE_REFRESH_TOKEN", "GOOGLE_REFRESH_TOKEN");
+  const channelId = resolveEnv("YOUTUBE_CHANNEL_ID", "GOOGLE_YOUTUBE_CHANNEL_ID");
   const issues: string[] = [];
 
   if (!apiKey) {
@@ -89,10 +90,10 @@ export async function testYouTubeConnection(): Promise<YouTubeStatus> {
 // ── Publish ───────────────────────────────────────────────────────────────────
 
 export async function publishToYouTubeShorts(input: YouTubeUploadInput): Promise<PublishResult> {
-  const clientId = process.env["YOUTUBE_CLIENT_ID"];
-  const clientSecret = process.env["YOUTUBE_CLIENT_SECRET"];
-  const refreshToken = process.env["YOUTUBE_REFRESH_TOKEN"];
-  const channelId = process.env["YOUTUBE_CHANNEL_ID"];
+  const clientId = resolveEnv("YOUTUBE_CLIENT_ID", "GOOGLE_CLIENT_ID");
+  const clientSecret = resolveEnv("YOUTUBE_CLIENT_SECRET", "GOOGLE_CLIENT_SECRET");
+  const refreshToken = resolveEnv("YOUTUBE_REFRESH_TOKEN", "GOOGLE_YOUTUBE_REFRESH_TOKEN", "GOOGLE_REFRESH_TOKEN");
+  const channelId = resolveEnv("YOUTUBE_CHANNEL_ID", "GOOGLE_YOUTUBE_CHANNEL_ID");
 
   if (!clientId || !clientSecret || !refreshToken || !channelId) {
     const missing = [

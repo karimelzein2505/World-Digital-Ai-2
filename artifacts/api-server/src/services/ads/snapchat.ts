@@ -4,6 +4,8 @@
  * Does NOT automatically launch real paid ads — user confirmation required.
  */
 
+import { resolveEnv } from "../../lib/secretResolver.js";
+
 export interface SnapchatConfig {
   adAccountId: string;
   clientId: string;
@@ -14,12 +16,12 @@ export interface SnapchatConfig {
 }
 
 function getConfig(): SnapchatConfig | null {
-  const adAccountId = process.env["SNAP_AD_ACCOUNT_ID"];
-  const clientId = process.env["SNAP_CLIENT_ID"];
-  const clientSecret = process.env["SNAP_CLIENT_SECRET"];
-  const redirectUri = process.env["SNAP_REDIRECT_URI"];
-  const accessToken = process.env["SNAP_ACCESS_TOKEN"];
-  const refreshToken = process.env["SNAP_REFRESH_TOKEN"];
+  const adAccountId = resolveEnv("SNAP_AD_ACCOUNT_ID", "SNAPCHAT_AD_ACCOUNT_ID");
+  const clientId = resolveEnv("SNAP_CLIENT_ID", "SNAPCHAT_CLIENT_ID");
+  const clientSecret = resolveEnv("SNAP_CLIENT_SECRET", "SNAPCHAT_CLIENT_SECRET");
+  const redirectUri = resolveEnv("SNAP_REDIRECT_URI", "SNAPCHAT_REDIRECT_URI");
+  const accessToken = resolveEnv("SNAP_ACCESS_TOKEN", "SNAPCHAT_ACCESS_TOKEN");
+  const refreshToken = resolveEnv("SNAP_REFRESH_TOKEN", "SNAPCHAT_REFRESH_TOKEN");
 
   if (!adAccountId || !clientId || !clientSecret || !accessToken) return null;
   return { adAccountId, clientId, clientSecret, redirectUri: redirectUri || "", accessToken, refreshToken: refreshToken || "" };

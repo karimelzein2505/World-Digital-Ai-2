@@ -11,8 +11,9 @@
  */
 
 import { logger } from "../../lib/logger.js";
+import { resolveEnv } from "../../lib/secretResolver.js";
 
-const API_VERSION = process.env["META_API_VERSION"] || "v19.0";
+const API_VERSION = resolveEnv("META_API_VERSION") || "v19.0";
 const BASE = `https://graph.facebook.com/${API_VERSION}`;
 
 // ── Config ─────────────────────────────────────────────────────────────────────
@@ -26,11 +27,11 @@ export interface MetaConfig {
 }
 
 function getConfig(): MetaConfig | null {
-  const accessToken = process.env["FB_ACCESS_TOKEN"];
-  const adAccountId = process.env["FB_AD_ACCOUNT_ID"];
-  const pageId = process.env["FB_PAGE_ID"];
-  const apiVersion = process.env["META_API_VERSION"] || "v19.0";
-  const instagramActorId = process.env["INSTAGRAM_ACTOR_ID"] || "";
+  const accessToken = resolveEnv("FB_ACCESS_TOKEN", "META_ACCESS_TOKEN", "FACEBOOK_ACCESS_TOKEN", "FB_PAGE_ACCESS_TOKEN");
+  const adAccountId = resolveEnv("FB_AD_ACCOUNT_ID", "META_AD_ACCOUNT_ID", "FACEBOOK_AD_ACCOUNT_ID");
+  const pageId = resolveEnv("FB_PAGE_ID", "FACEBOOK_PAGE_ID", "META_PAGE_ID");
+  const apiVersion = resolveEnv("META_API_VERSION") || "v19.0";
+  const instagramActorId = resolveEnv("INSTAGRAM_ACTOR_ID", "INSTAGRAM_BUSINESS_ACCOUNT_ID") || "";
   if (!accessToken || !adAccountId || !pageId) return null;
   return { accessToken, adAccountId, pageId, apiVersion, instagramActorId };
 }

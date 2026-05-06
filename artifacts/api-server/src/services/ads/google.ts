@@ -4,6 +4,8 @@
  * Does NOT automatically launch real paid ads — user confirmation required.
  */
 
+import { resolveEnv } from "../../lib/secretResolver.js";
+
 export interface GoogleAdsConfig {
   clientId: string;
   clientSecret: string;
@@ -15,13 +17,13 @@ export interface GoogleAdsConfig {
 }
 
 function getConfig(): GoogleAdsConfig | null {
-  const clientId = process.env["GOOGLE_CLIENT_ID"];
-  const clientSecret = process.env["GOOGLE_CLIENT_SECRET"];
-  const developerToken = process.env["GOOGLE_DEVELOPER_TOKEN"];
-  const redirectUri = process.env["GOOGLE_REDIRECT_URI"];
-  const mccCustomerId = process.env["MCC_CUSTOMER_ID"];
-  const clientCustomerId = process.env["CLIENT_CUSTOMER_ID"];
-  const mccRefreshToken = process.env["MCC_REFRESH_TOKEN"];
+  const clientId = resolveEnv("GOOGLE_CLIENT_ID", "GOOGLE_OAUTH_CLIENT_ID");
+  const clientSecret = resolveEnv("GOOGLE_CLIENT_SECRET", "GOOGLE_OAUTH_CLIENT_SECRET");
+  const developerToken = resolveEnv("GOOGLE_DEVELOPER_TOKEN", "GOOGLE_ADS_DEVELOPER_TOKEN", "GOOGLEADS_DEVELOPER_TOKEN");
+  const redirectUri = resolveEnv("GOOGLE_REDIRECT_URI");
+  const mccCustomerId = resolveEnv("MCC_CUSTOMER_ID", "GOOGLE_MCC_CUSTOMER_ID", "GOOGLE_ADS_CUSTOMER_ID", "GOOGLEADS_CUSTOMER_ID");
+  const clientCustomerId = resolveEnv("CLIENT_CUSTOMER_ID", "GOOGLE_ADS_CLIENT_CUSTOMER_ID");
+  const mccRefreshToken = resolveEnv("MCC_REFRESH_TOKEN", "GOOGLE_MCC_REFRESH_TOKEN", "GOOGLE_ADS_REFRESH_TOKEN", "GOOGLE_REFRESH_TOKEN");
 
   if (!clientId || !clientSecret || !developerToken || !mccRefreshToken) return null;
   return {

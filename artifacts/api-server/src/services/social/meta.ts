@@ -6,6 +6,7 @@
  */
 
 import { logger } from "../../lib/logger.js";
+import { resolveEnv } from "../../lib/secretResolver.js";
 
 const GRAPH = "https://graph.facebook.com/v19.0";
 
@@ -41,9 +42,9 @@ export interface PostResult {
 // ── Status ────────────────────────────────────────────────────────────────────
 
 export async function testMetaConnection(): Promise<MetaSocialStatus> {
-  const token = process.env["META_ACCESS_TOKEN"];
-  const pageId = process.env["FB_PAGE_ID"];
-  const igId = process.env["INSTAGRAM_BUSINESS_ACCOUNT_ID"];
+  const token = resolveEnv("META_ACCESS_TOKEN", "FB_ACCESS_TOKEN", "FACEBOOK_ACCESS_TOKEN", "FB_PAGE_ACCESS_TOKEN", "META_PAGE_ACCESS_TOKEN");
+  const pageId = resolveEnv("FB_PAGE_ID", "FACEBOOK_PAGE_ID", "META_PAGE_ID");
+  const igId = resolveEnv("INSTAGRAM_BUSINESS_ACCOUNT_ID", "IG_BUSINESS_ACCOUNT_ID", "INSTAGRAM_ACCOUNT_ID", "IG_ACCOUNT_ID");
   const issues: string[] = [];
 
   if (!token) {
@@ -172,11 +173,11 @@ export async function testMetaConnection(): Promise<MetaSocialStatus> {
 // ── Publish ───────────────────────────────────────────────────────────────────
 
 export async function publishToFacebook(input: PostInput): Promise<PostResult> {
-  const token = process.env["META_ACCESS_TOKEN"];
-  const pageId = process.env["FB_PAGE_ID"];
+  const token = resolveEnv("META_ACCESS_TOKEN", "FB_ACCESS_TOKEN", "FACEBOOK_ACCESS_TOKEN", "FB_PAGE_ACCESS_TOKEN", "META_PAGE_ACCESS_TOKEN");
+  const pageId = resolveEnv("FB_PAGE_ID", "FACEBOOK_PAGE_ID", "META_PAGE_ID");
 
-  if (!token) return { success: false, error: "META_ACCESS_TOKEN is not set" };
-  if (!pageId) return { success: false, error: "FB_PAGE_ID is not set" };
+  if (!token) return { success: false, error: "No Meta access token found (tried: META_ACCESS_TOKEN, FB_ACCESS_TOKEN, FACEBOOK_ACCESS_TOKEN)" };
+  if (!pageId) return { success: false, error: "No Facebook page ID found (tried: FB_PAGE_ID, FACEBOOK_PAGE_ID, META_PAGE_ID)" };
 
   const text = input.link ? `${input.caption}\n\n${input.link}` : input.caption;
 
@@ -202,11 +203,11 @@ export async function publishToFacebook(input: PostInput): Promise<PostResult> {
 }
 
 export async function publishToInstagram(input: PostInput): Promise<PostResult> {
-  const token = process.env["META_ACCESS_TOKEN"];
-  const igId = process.env["INSTAGRAM_BUSINESS_ACCOUNT_ID"];
+  const token = resolveEnv("META_ACCESS_TOKEN", "FB_ACCESS_TOKEN", "FACEBOOK_ACCESS_TOKEN", "FB_PAGE_ACCESS_TOKEN", "META_PAGE_ACCESS_TOKEN");
+  const igId = resolveEnv("INSTAGRAM_BUSINESS_ACCOUNT_ID", "IG_BUSINESS_ACCOUNT_ID", "INSTAGRAM_ACCOUNT_ID", "IG_ACCOUNT_ID");
 
-  if (!token) return { success: false, error: "META_ACCESS_TOKEN is not set" };
-  if (!igId) return { success: false, error: "INSTAGRAM_BUSINESS_ACCOUNT_ID is not set" };
+  if (!token) return { success: false, error: "No Meta access token found (tried: META_ACCESS_TOKEN, FB_ACCESS_TOKEN, FACEBOOK_ACCESS_TOKEN)" };
+  if (!igId) return { success: false, error: "No Instagram Business Account ID found (tried: INSTAGRAM_BUSINESS_ACCOUNT_ID, IG_BUSINESS_ACCOUNT_ID, INSTAGRAM_ACCOUNT_ID)" };
   if (!input.mediaUrl) return { success: false, error: "Instagram requires a media URL (image or video)" };
 
   const caption = input.link ? `${input.caption}\n\n${input.link}` : input.caption;

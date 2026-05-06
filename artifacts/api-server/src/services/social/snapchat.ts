@@ -11,6 +11,7 @@
  */
 
 import { logger } from "../../lib/logger.js";
+import { resolveEnv } from "../../lib/secretResolver.js";
 
 const SNAP_AUTH = "https://accounts.snapchat.com/login/oauth2";
 const SNAP_ADS  = "https://adsapi.snapchat.com/v1";
@@ -21,7 +22,7 @@ function mask(v: string): string {
 }
 
 function clientId(): string | undefined {
-  return process.env["SNAPCHAT_CLIENT_ID"] ?? process.env["SNAP_CLIENT_ID"];
+  return resolveEnv("SNAPCHAT_CLIENT_ID", "SNAP_CLIENT_ID");
 }
 
 // ── Detailed status ────────────────────────────────────────────────────────────
@@ -43,10 +44,10 @@ export interface SnapchatStatus {
 
 export async function testSnapchatConnection(): Promise<SnapchatStatus> {
   const cid       = clientId();
-  const secret    = process.env["SNAP_CLIENT_SECRET"];
-  const token     = process.env["SNAP_ACCESS_TOKEN"];
-  const refresh   = process.env["SNAP_REFRESH_TOKEN"];
-  const accountId = process.env["SNAP_AD_ACCOUNT_ID"];
+  const secret    = resolveEnv("SNAP_CLIENT_SECRET", "SNAPCHAT_CLIENT_SECRET");
+  const token     = resolveEnv("SNAP_ACCESS_TOKEN", "SNAPCHAT_ACCESS_TOKEN");
+  const refresh   = resolveEnv("SNAP_REFRESH_TOKEN", "SNAPCHAT_REFRESH_TOKEN");
+  const accountId = resolveEnv("SNAP_AD_ACCOUNT_ID", "SNAPCHAT_AD_ACCOUNT_ID");
 
   const clientIdSet      = !!cid;
   const clientSecretSet  = !!secret;
@@ -126,8 +127,8 @@ export interface TokenRefreshResult {
 
 export async function refreshSnapchatToken(): Promise<TokenRefreshResult> {
   const cid     = clientId();
-  const secret  = process.env["SNAP_CLIENT_SECRET"];
-  const refresh = process.env["SNAP_REFRESH_TOKEN"];
+  const secret  = resolveEnv("SNAP_CLIENT_SECRET", "SNAPCHAT_CLIENT_SECRET");
+  const refresh = resolveEnv("SNAP_REFRESH_TOKEN", "SNAPCHAT_REFRESH_TOKEN");
 
   if (!cid)     return { success: false, error: "SNAPCHAT_CLIENT_ID is not set" };
   if (!secret)  return { success: false, error: "SNAP_CLIENT_SECRET is not set — cannot refresh without it" };

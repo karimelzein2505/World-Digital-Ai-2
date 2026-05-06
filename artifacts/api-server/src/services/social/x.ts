@@ -6,6 +6,7 @@
 
 import { createHmac } from "crypto";
 import { logger } from "../../lib/logger.js";
+import { resolveEnv } from "../../lib/secretResolver.js";
 
 export interface XStatus {
   configured: boolean;
@@ -40,10 +41,10 @@ function buildOAuthHeader(
   url: string,
   bodyParams: Record<string, string> = {}
 ): string {
-  const apiKey = process.env["X_API_KEY"]!;
-  const apiSecret = process.env["X_API_SECRET"]!;
-  const token = process.env["X_ACCESS_TOKEN"]!;
-  const tokenSecret = process.env["X_ACCESS_TOKEN_SECRET"]!;
+  const apiKey = resolveEnv("X_API_KEY", "TWITTER_API_KEY", "X_CONSUMER_KEY", "TWITTER_CONSUMER_KEY")!;
+  const apiSecret = resolveEnv("X_API_SECRET", "TWITTER_API_SECRET", "X_CONSUMER_SECRET", "TWITTER_CONSUMER_SECRET")!;
+  const token = resolveEnv("X_ACCESS_TOKEN", "TWITTER_ACCESS_TOKEN")!;
+  const tokenSecret = resolveEnv("X_ACCESS_TOKEN_SECRET", "TWITTER_ACCESS_TOKEN_SECRET")!;
 
   const nonce =
     Math.random().toString(36).substring(2) + Math.random().toString(36).substring(2);
@@ -82,10 +83,10 @@ function buildOAuthHeader(
 
 function allCredsPresent(): boolean {
   return !!(
-    process.env["X_API_KEY"] &&
-    process.env["X_API_SECRET"] &&
-    process.env["X_ACCESS_TOKEN"] &&
-    process.env["X_ACCESS_TOKEN_SECRET"]
+    resolveEnv("X_API_KEY", "TWITTER_API_KEY", "X_CONSUMER_KEY", "TWITTER_CONSUMER_KEY") &&
+    resolveEnv("X_API_SECRET", "TWITTER_API_SECRET", "X_CONSUMER_SECRET", "TWITTER_CONSUMER_SECRET") &&
+    resolveEnv("X_ACCESS_TOKEN", "TWITTER_ACCESS_TOKEN") &&
+    resolveEnv("X_ACCESS_TOKEN_SECRET", "TWITTER_ACCESS_TOKEN_SECRET")
   );
 }
 
@@ -94,10 +95,10 @@ function allCredsPresent(): boolean {
 export async function testXConnection(): Promise<XStatus> {
   const issues: string[] = [];
 
-  if (!process.env["X_API_KEY"]) issues.push("X_API_KEY is not set");
-  if (!process.env["X_API_SECRET"]) issues.push("X_API_SECRET is not set");
-  if (!process.env["X_ACCESS_TOKEN"]) issues.push("X_ACCESS_TOKEN is not set");
-  if (!process.env["X_ACCESS_TOKEN_SECRET"]) issues.push("X_ACCESS_TOKEN_SECRET is not set");
+  if (!resolveEnv("X_API_KEY", "TWITTER_API_KEY", "X_CONSUMER_KEY", "TWITTER_CONSUMER_KEY")) issues.push("X API Key not found (tried: X_API_KEY, TWITTER_API_KEY, X_CONSUMER_KEY, TWITTER_CONSUMER_KEY)");
+  if (!resolveEnv("X_API_SECRET", "TWITTER_API_SECRET", "X_CONSUMER_SECRET", "TWITTER_CONSUMER_SECRET")) issues.push("X API Secret not found (tried: X_API_SECRET, TWITTER_API_SECRET, X_CONSUMER_SECRET)");
+  if (!resolveEnv("X_ACCESS_TOKEN", "TWITTER_ACCESS_TOKEN")) issues.push("X Access Token not found (tried: X_ACCESS_TOKEN, TWITTER_ACCESS_TOKEN)");
+  if (!resolveEnv("X_ACCESS_TOKEN_SECRET", "TWITTER_ACCESS_TOKEN_SECRET")) issues.push("X Access Token Secret not found (tried: X_ACCESS_TOKEN_SECRET, TWITTER_ACCESS_TOKEN_SECRET)");
 
   if (issues.length > 0) {
     return { configured: false, credentialsValid: false, userHandle: null, readWriteAccess: false, postingReady: false, issues };
@@ -150,10 +151,10 @@ export async function testXConnection(): Promise<XStatus> {
 export async function publishToX(input: PostInput): Promise<PublishResult> {
   if (!allCredsPresent()) {
     const missing = [
-      !process.env["X_API_KEY"] && "X_API_KEY",
-      !process.env["X_API_SECRET"] && "X_API_SECRET",
-      !process.env["X_ACCESS_TOKEN"] && "X_ACCESS_TOKEN",
-      !process.env["X_ACCESS_TOKEN_SECRET"] && "X_ACCESS_TOKEN_SECRET",
+      !resolveEnv("X_API_KEY", "TWITTER_API_KEY", "X_CONSUMER_KEY", "TWITTER_CONSUMER_KEY") && "X_API_KEY (or TWITTER_API_KEY)",
+      !resolveEnv("X_API_SECRET", "TWITTER_API_SECRET", "X_CONSUMER_SECRET", "TWITTER_CONSUMER_SECRET") && "X_API_SECRET (or TWITTER_API_SECRET)",
+      !resolveEnv("X_ACCESS_TOKEN", "TWITTER_ACCESS_TOKEN") && "X_ACCESS_TOKEN (or TWITTER_ACCESS_TOKEN)",
+      !resolveEnv("X_ACCESS_TOKEN_SECRET", "TWITTER_ACCESS_TOKEN_SECRET") && "X_ACCESS_TOKEN_SECRET (or TWITTER_ACCESS_TOKEN_SECRET)",
     ].filter(Boolean);
     return { success: false, error: `Missing X credentials: ${missing.join(", ")}` };
   }
