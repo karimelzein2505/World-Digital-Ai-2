@@ -62,6 +62,15 @@ interface AICapabilities {
   checkedAt: string;
 }
 
+interface VideoCapabilityResult {
+  available: boolean;
+  keyPresent: boolean;
+  activeKeyName: string | null;
+  reason: string;
+  videoModels: string[];
+  checkedAt: string;
+}
+
 interface SocialDebugResult {
   checked_at: string;
   dry_run_mode: boolean;
@@ -280,6 +289,8 @@ export default function AdminIntegrations() {
 
   const [aiCaps, setAiCaps] = useState<AICapabilities | null>(null);
   const [aiCapsLoading, setAiCapsLoading] = useState(false);
+  const [videoCaps, setVideoCaps] = useState<VideoCapabilityResult | null>(null);
+  const [videoCapsLoading, setVideoCapsLoading] = useState(false);
 
   const [toast, setToast] = useState<{ msg: string; ok: boolean } | null>(null);
   const [testEmailAddr, setTestEmailAddr] = useState("");
@@ -330,6 +341,19 @@ export default function AdminIntegrations() {
     }
   }, [token]);
 
+  const fetchVideoCaps = useCallback(async () => {
+    if (!token) return;
+    setVideoCapsLoading(true);
+    try {
+      const r = await fetch("/api/v1/admin/integrations/ai-video", {
+        headers: { Authorization: `Bearer ${token}`, "Cache-Control": "no-store" },
+      });
+      if (r.ok) setVideoCaps((await r.json()) as VideoCapabilityResult);
+    } finally {
+      setVideoCapsLoading(false);
+    }
+  }, [token]);
+
   const fetchSocial = useCallback(async () => {
     setSocialLoading(true);
     try {
@@ -377,7 +401,8 @@ export default function AdminIntegrations() {
     fetchEvents();
     fetchResolver();
     fetchAiCaps();
-  }, [token, fetchHealth, fetchSocial, fetchEvents, fetchResolver, fetchAiCaps]);
+    fetchVideoCaps();
+  }, [token, fetchHealth, fetchSocial, fetchEvents, fetchResolver, fetchAiCaps, fetchVideoCaps]);
 
   // Auto-refresh every 15s
   useEffect(() => {
@@ -721,10 +746,14 @@ export default function AdminIntegrations() {
                 },
                 {
                   label: "Video Generation",
-                  ready: false,
+                  ready: videoCaps?.available ?? false,
                   error: undefined,
-                  note: aiCaps.videoNote,
-                  pending: true,
+                  note: videoCaps
+                    ? videoCaps.available
+                      ? `${videoCaps.videoModels[0] ?? "Sora"} — ${videoCaps.videoModels.length} model(s)`
+                      : videoCaps.reason
+                    : aiCaps.videoNote,
+                  pending: !videoCaps,
                 },
               ].map(({ label, ready, error, note, pending }) => (
                 <div
@@ -772,9 +801,60 @@ export default function AdminIntegrations() {
               </div>
             </div>
 
-            {/* Video note banner */}
-            <div className="px-3 py-2 rounded-xl text-xs" style={{ background: "#EFF6FF", color: "#1D4ED8", border: "1px solid #BFDBFE" }}>
-              <span className="font-bold">Video generation:</span> {aiCaps.videoNote}
+            {/* Video capability panel */}
+            <div className="rounded-xl overflow-hidden" style={{ border: "1px solid rgba(0,0,0,0.08)" }}>
+              <div className="flex items-center justify-between px-3 py-2.5" style={{ background: "rgba(0,0,0,0.02)", borderBottom: "1px solid rgba(0,0,0,0.06)" }}>
+                <div className="flex items-center gap-2">
+                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="#4285C7" strokeWidth={1.8}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                  <span className="text-xs font-bold" style={{ color: "#374151" }}>Video Generation (Sora API)</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  {videoCaps && (
+                    <span className="text-[10px] px-2 py-0.5 rounded-full font-bold" style={{
+                      background: videoCaps.available ? "rgba(22,163,74,0.1)" : "rgba(245,158,11,0.1)",
+                      color: videoCaps.available ? "#16A34A" : "#D97706",
+                    }}>
+                      {videoCaps.available ? `✓ Available — ${videoCaps.videoModels.length} model(s)` : "Not enabled"}
+                    </span>
+                  )}
+                  <button
+                    onClick={() => { void fetchVideoCaps(); showToast("Checking video generation availability…", true); }}
+                    disabled={videoCapsLoading}
+                    className="text-[10px] font-bold px-2.5 py-1 rounded-lg transition-all hover:opacity-80 disabled:opacity-50"
+                    style={{ background: "#F1F5F9", color: "#4285C7" }}
+                  >
+                    {videoCapsLoading ? "…" : "Test Video Generation"}
+                  </button>
+                </div>
+              </div>
+              <div className="px-3 py-2.5 space-y-1.5">
+                {videoCaps ? (
+                  <>
+                    <p className="text-[10px]" style={{ color: videoCaps.available ? "#16A34A" : "#D97706" }}>{videoCaps.reason}</p>
+                    {videoCaps.videoModels.length > 0 && (
+                      <div className="flex flex-wrap gap-1 mt-1">
+                        {videoCaps.videoModels.map(m => (
+                          <span key={m} className="px-2 py-0.5 rounded-full text-[10px] font-mono" style={{ background: "rgba(66,133,199,0.08)", color: "#4285C7" }}>{m}</span>
+                        ))}
+                      </div>
+                    )}
+                    <p className="text-[10px]" style={{ color: "#9CA3AF" }}>Checked: {new Date(videoCaps.checkedAt).toLocaleTimeString()}</p>
+                    {!videoCaps.available && (
+                      <a href="https://openai.com/sora" target="_blank" rel="noopener noreferrer"
+                        className="inline-block text-[10px] font-semibold mt-1" style={{ color: "#4285C7" }}>
+                        Apply for Sora API access at openai.com/sora ↗
+                      </a>
+                    )}
+                  </>
+                ) : (
+                  <p className="text-[10px]" style={{ color: "#9CA3AF" }}>
+                    {videoCapsLoading ? "Checking availability…" : "Click 'Test Video Generation' to probe Sora API access."}
+                  </p>
+                )}
+              </div>
             </div>
           </div>
         )}

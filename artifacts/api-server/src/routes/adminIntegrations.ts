@@ -805,6 +805,27 @@ router.get("/v1/admin/integrations/ai-media", (req: Request, res: Response) => {
   });
 });
 
+// ── GET /v1/admin/integrations/ai-video ──────────────────────────────────────
+// Live probe of OpenAI video (Sora) capability. Never deducts credits.
+
+router.get("/v1/admin/integrations/ai-video", (req: Request, res: Response) => {
+  requireAdmin(req, res, () => {
+    noCacheHeaders(res);
+    import("../services/aiVideoService.js").then(({ checkVideoCapability }) => {
+      checkVideoCapability().then((result) => {
+        logger.info({ available: result.available }, "Admin video capability check");
+        res.json(result);
+      }).catch((err: unknown) => {
+        logger.error({ err }, "AI video capability check failed");
+        res.status(500).json({ error: "AI video capability check failed" });
+      });
+    }).catch((err: unknown) => {
+      logger.error({ err }, "Failed to load aiVideoService");
+      res.status(500).json({ error: "Failed to load AI video service" });
+    });
+  });
+});
+
 // ── GET /v1/admin/secret-resolver/scan ────────────────────────────────────────
 
 router.get("/v1/admin/secret-resolver/scan", (req: Request, res: Response) => {

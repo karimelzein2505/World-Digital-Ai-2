@@ -24,6 +24,7 @@ import featureFlagsRouter from "./featureFlags.js";
 import adminIntegrationsRouter from "./adminIntegrations.js";
 import toolCreditsRouter from "./toolCredits.js";
 import contentMediaRouter from "./contentMedia.js";
+import reelVideoRouter from "./reelVideo.js";
 
 const router: IRouter = Router();
 
@@ -52,5 +53,6 @@ router.use(featureFlagsRouter);
 router.use(adminIntegrationsRouter);
 router.use(toolCreditsRouter);
 router.use(contentMediaRouter);
+router.use(reelVideoRouter);
 
 export default router;

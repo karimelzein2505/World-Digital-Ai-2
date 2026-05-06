@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { apiFetch } from "@/lib/api";
 import { PlatformIcon } from "@/components/PlatformIcon";
 
@@ -34,6 +34,27 @@ interface GeneratedContent {
   aiAvailable: boolean;
 }
 
+type VideoStatus = "idle" | "queued" | "generating" | "rendering" | "completed" | "failed" | "unsupported";
+
+interface VideoJobState {
+  jobId: string | null;
+  status: VideoStatus;
+  progress: number;
+  videoUrl: string | null;
+  thumbnailUrl: string | null;
+  error: string | null;
+  unsupportedReason: string | null;
+}
+
+interface PlatformPublishResult {
+  success: boolean;
+  postUrl?: string;
+  postId?: string;
+  error?: string;
+  dryRun?: boolean;
+  preview?: string;
+}
+
 const CONTENT_TYPES = [
   { value: "caption",          label: "Caption Only",        d: "M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" },
   { value: "image_post",       label: "Image Post",          d: "M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" },
@@ -52,6 +73,16 @@ const PLATFORMS = [
   { value: "youtube_shorts", label: "YouTube Shorts",  color: "#FF0000" },
   { value: "snapchat",       label: "Snapchat",        color: "#FFFC00" },
 ];
+
+const PLATFORM_NOT_READY_REASONS: Record<string, string> = {
+  facebook:       "Meta OAuth not connected — set META_APP_ID / META_APP_SECRET",
+  instagram:      "Meta OAuth not connected — set META_APP_ID / META_APP_SECRET",
+  x:              "X API keys not configured — set X_API_KEY / X_API_SECRET",
+  linkedin:       "LinkedIn OAuth not connected",
+  youtube_shorts: "YouTube OAuth not connected",
+  tiktok:         "TikTok Content Posting API approval required",
+  snapchat:       "Snapchat Marketing API not configured",
+};
 
 const TONES = ["Professional", "Friendly", "Energetic", "Playful", "Luxurious", "Bold", "Casual", "Inspirational"];
 
@@ -101,6 +132,26 @@ const AD_STATUS_STYLE: Record<string, { label: string; color: string; bg: string
   failed:  { label: "Failed",       color: "#C13A2A", bg: "rgba(193,58,42,0.08)" },
 };
 
+function Spinner({ size = 6, color = "#C13A2A" }: { size?: number; color?: string }) {
+  return (
+    <svg className={`w-${size} h-${size} animate-spin`} style={{ color }} fill="none" viewBox="0 0 24 24">
+      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+    </svg>
+  );
+}
+
+function ProgressBar({ value, color = "#4285C7" }: { value: number; color?: string }) {
+  return (
+    <div className="w-full rounded-full overflow-hidden" style={{ height: 6, background: "rgba(0,0,0,0.07)" }}>
+      <div
+        className="h-full rounded-full transition-all duration-700"
+        style={{ width: `${Math.min(value, 100)}%`, background: color }}
+      />
+    </div>
+  );
+}
+
 export default function ContentStudioPage() {
   const [profile, setProfile] = useState<BusinessProfile | null>(null);
   const [profileLoading, setProfileLoading] = useState(true);
@@ -115,7 +166,7 @@ export default function ContentStudioPage() {
   const [result, setResult] = useState<GeneratedContent | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [savedMsg, setSavedMsg] = useState("");
-  const [activeTab, setActiveTab] = useState<"caption" | "platforms" | "reel" | "image">("caption");
+  const [activeTab, setActiveTab] = useState<"caption" | "platforms" | "reel" | "image" | "video">("caption");
   const [approving, setApproving] = useState(false);
   const [imageGenerating, setImageGenerating] = useState(false);
   const [imageError, setImageError] = useState<string | null>(null);
@@ -130,6 +181,21 @@ export default function ContentStudioPage() {
   const [adResult, setAdResult] = useState<AdLaunchResult | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
 
+  // Video generation state
+  const [video, setVideo] = useState<VideoJobState>({
+    jobId: null, status: "idle", progress: 0,
+    videoUrl: null, thumbnailUrl: null, error: null, unsupportedReason: null,
+  });
+  const [videoStarting, setVideoStarting] = useState(false);
+  const videoPollRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  // Publishing state
+  const [sendingToQueue, setSendingToQueue] = useState(false);
+  const [publishingNow, setPublishingNow] = useState(false);
+  const [publishResult, setPublishResult] = useState<Record<string, PlatformPublishResult> | null>(null);
+  const [publishMsg, setPublishMsg] = useState("");
+
+  // Load social readiness on mount
   useEffect(() => {
     fetch("/api/social/debug")
       .then((r) => r.json())
@@ -154,6 +220,7 @@ export default function ContentStudioPage() {
       .catch(() => {});
   }, []);
 
+  // Load business profile
   useEffect(() => {
     apiFetch<BusinessProfile | null>("/v1/dashboard/business").then((res) => {
       if (res.ok && res.data) {
@@ -166,6 +233,45 @@ export default function ContentStudioPage() {
       setProfileLoading(false);
     });
   }, []);
+
+  // Video polling
+  useEffect(() => {
+    if (video.jobId && (video.status === "queued" || video.status === "generating" || video.status === "rendering")) {
+      videoPollRef.current = setInterval(async () => {
+        const res = await apiFetch<{
+          jobId: string; status: VideoStatus; progress: number;
+          videoUrl: string | null; thumbnailUrl: string | null;
+          error: string | null; unsupportedReason: string | null;
+        }>(`/v1/ai/reel-video/status/${video.jobId}`);
+
+        if (res.ok && res.data) {
+          const d = res.data;
+          setVideo(prev => ({
+            ...prev,
+            status: d.status,
+            progress: d.progress,
+            videoUrl: d.videoUrl,
+            thumbnailUrl: d.thumbnailUrl,
+            error: d.error,
+            unsupportedReason: d.unsupportedReason,
+          }));
+
+          // Stop polling when terminal state reached
+          if (d.status === "completed" || d.status === "failed" || d.status === "unsupported") {
+            if (videoPollRef.current) clearInterval(videoPollRef.current);
+            if (d.status === "completed") {
+              setSavedMsg("Video generated! Save it to your content library.");
+              setTimeout(() => setSavedMsg(""), 5000);
+            }
+          }
+        }
+      }, 5000);
+    }
+
+    return () => {
+      if (videoPollRef.current) clearInterval(videoPollRef.current);
+    };
+  }, [video.jobId, video.status]);
 
   const togglePlatform = (p: string) => {
     setPlatforms((prev) => prev.includes(p) ? prev.filter((x) => x !== p) : [...prev, p]);
@@ -180,6 +286,9 @@ export default function ContentStudioPage() {
     setError(null);
     setResult(null);
     setImageError(null);
+    setVideo({ jobId: null, status: "idle", progress: 0, videoUrl: null, thumbnailUrl: null, error: null, unsupportedReason: null });
+    setPublishResult(null);
+    setPublishMsg("");
 
     const res = await apiFetch<GeneratedContent>("/v1/dashboard/content/generate", {
       method: "POST",
@@ -235,7 +344,7 @@ export default function ContentStudioPage() {
       body: { status: "approved" },
     });
     if (res.ok) {
-      setSavedMsg("Content approved and moved to library");
+      setSavedMsg("Content approved and saved to library");
       setTimeout(() => setSavedMsg(""), 4000);
     }
     setApproving(false);
@@ -252,8 +361,7 @@ export default function ContentStudioPage() {
   };
 
   const handleLaunchAd = async () => {
-    if (!result) return;
-    if (!isAd) return;
+    if (!result || !isAd) return;
     if (adSettings.budget <= 0) {
       setError("Please set a daily budget before launching an ad.");
       return;
@@ -291,17 +399,186 @@ export default function ContentStudioPage() {
     }));
   }
 
+  // ── Video generation ────────────────────────────────────────────────────────
+
+  const handleStartVideoGeneration = async () => {
+    if (!result) return;
+    if (!result.reelScript?.trim()) {
+      setError("No reel script found. Generate content with Reel Script type first.");
+      return;
+    }
+
+    setVideoStarting(true);
+    setVideo(prev => ({ ...prev, status: "queued", progress: 5, error: null }));
+
+    const res = await apiFetch<{ jobId: string; status: VideoStatus; unsupportedReason?: string }>(
+      "/v1/ai/reel-video/start",
+      {
+        method: "POST",
+        body: {
+          contentId: result.id,
+          script: result.reelScript,
+          shotList: result.shotList || [],
+          businessProfile: profile ? { businessName: profile.businessName } : undefined,
+          platform: platforms[0] || "instagram",
+          durationSeconds: 8,
+          aspectRatio: "9:16",
+          style: tone.toLowerCase(),
+          ctaUrl: result.destinationUrl || profile?.destinationUrl || "",
+        },
+      }
+    );
+
+    if (res.ok && res.data) {
+      setVideo(prev => ({
+        ...prev,
+        jobId: res.data!.jobId,
+        status: res.data!.status,
+        progress: res.data!.status === "unsupported" ? 0 : 10,
+        unsupportedReason: res.data!.unsupportedReason ?? null,
+      }));
+      setActiveTab("video");
+    } else {
+      setVideo(prev => ({
+        ...prev,
+        status: "failed",
+        error: res.error || "Could not start video generation.",
+        progress: 0,
+      }));
+    }
+    setVideoStarting(false);
+  };
+
+  const handleRegenerateVideo = async () => {
+    if (!video.jobId) return;
+    setVideo(prev => ({ ...prev, status: "queued", progress: 5, error: null, videoUrl: null, thumbnailUrl: null, unsupportedReason: null }));
+
+    const res = await apiFetch<{ jobId: string; status: VideoStatus; unsupportedReason?: string }>(
+      "/v1/ai/reel-video/regenerate",
+      { method: "POST", body: { jobId: video.jobId } }
+    );
+
+    if (res.ok && res.data) {
+      setVideo(prev => ({
+        ...prev,
+        jobId: res.data!.jobId,
+        status: res.data!.status,
+        progress: 10,
+        unsupportedReason: res.data!.unsupportedReason ?? null,
+      }));
+    } else {
+      setVideo(prev => ({ ...prev, status: "failed", error: res.error || "Regeneration failed." }));
+    }
+  };
+
+  const handleDownloadVideo = (url: string) => {
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `${result?.title || "reel"}.mp4`;
+    link.target = "_blank";
+    link.click();
+  };
+
+  // ── Publishing ──────────────────────────────────────────────────────────────
+
+  const handleSendToQueue = async () => {
+    if (!result) return;
+    if (!result.destinationUrl && !profile?.destinationUrl) {
+      setError("Add a customer destination URL before sending to queue.");
+      return;
+    }
+    setSendingToQueue(true);
+    setPublishMsg("");
+
+    const res = await apiFetch("/v1/dashboard/publishing", {
+      method: "POST",
+      body: {
+        contentId: result.id,
+        platforms,
+        caption: result.caption,
+        hashtags: result.hashtags,
+        mediaUrl: result.imageUrl ?? undefined,
+        videoUrl: video.videoUrl ?? undefined,
+        destinationUrl: result.destinationUrl || profile?.destinationUrl || "",
+      },
+    });
+
+    if (res.ok) {
+      setPublishMsg("Added to publishing queue!");
+      setTimeout(() => setPublishMsg(""), 4000);
+    } else {
+      setPublishMsg(res.error || "Failed to add to queue.");
+    }
+    setSendingToQueue(false);
+  };
+
+  const handlePostNow = async () => {
+    if (!result) return;
+    if (!result.destinationUrl && !profile?.destinationUrl) {
+      setError("Add a customer destination URL before publishing.");
+      return;
+    }
+    const readyPlatforms = platforms.filter(p => socialReady[p]);
+    if (readyPlatforms.length === 0) {
+      setError("No connected platforms selected. Connect social accounts in Admin → Integrations.");
+      return;
+    }
+    setPublishingNow(true);
+    setPublishResult(null);
+    setPublishMsg("");
+
+    const res = await apiFetch<{
+      success: boolean; dry_run: boolean; partial?: boolean;
+      results: Record<string, PlatformPublishResult>;
+      summary: { total: number; succeeded: number; failed: number };
+    }>("/social/publish", {
+      method: "POST",
+      body: {
+        platforms: readyPlatforms,
+        caption: result.caption,
+        mediaUrl: result.imageUrl ?? undefined,
+        videoUrl: video.videoUrl ?? undefined,
+        link: result.destinationUrl || profile?.destinationUrl || "",
+      },
+    });
+
+    if (res.ok && res.data) {
+      setPublishResult(res.data.results);
+      const { succeeded, failed } = res.data.summary;
+      setPublishMsg(
+        res.data.dry_run
+          ? `Dry-run complete: ${succeeded} platform${succeeded !== 1 ? "s" : ""} simulated`
+          : `Published to ${succeeded} platform${succeeded !== 1 ? "s" : ""}${failed > 0 ? ` (${failed} failed)` : ""}`
+      );
+    } else {
+      setPublishMsg(res.error || "Publishing failed.");
+    }
+    setPublishingNow(false);
+  };
+
   const inputClass = "w-full px-3 py-2.5 rounded-xl text-sm border focus:outline-none focus:ring-2 focus:ring-blue-200 transition-all";
   const inputStyle = { background: "white", border: "1px solid rgba(0,0,0,0.12)", color: "#1A1A1A" };
 
+  // ── Video status label/color helpers ────────────────────────────────────────
+
+  const VIDEO_STATUS_LABELS: Record<VideoStatus, string> = {
+    idle: "", queued: "Video generation queued", generating: "Generating vertical reel…",
+    rendering: "Rendering MP4…", completed: "Video ready!", failed: "Generation failed",
+    unsupported: "Not available on this account",
+  };
+
   if (profileLoading) return (
     <div className="flex items-center justify-center py-24">
-      <svg className="w-7 h-7 animate-spin" style={{ color: "#C13A2A" }} fill="none" viewBox="0 0 24 24">
-        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-      </svg>
+      <Spinner size={7} />
     </div>
   );
+
+  const hasReelScript = !!result?.reelScript?.trim();
+  const videoInProgress = video.status === "queued" || video.status === "generating" || video.status === "rendering";
+
+  const selectedReadyPlatforms = platforms.filter(p => socialReady[p]);
+  const selectedBlockedPlatforms = platforms.filter(p => !socialReady[p]);
+  const destinationUrl = result?.destinationUrl || profile?.destinationUrl || profile?.websiteUrl || "";
 
   return (
     <div className="max-w-5xl mx-auto">
@@ -331,8 +608,9 @@ export default function ContentStudioPage() {
       )}
 
       <div className="grid lg:grid-cols-2 gap-6">
+        {/* ── LEFT COLUMN — config form ─────────────────────────────────────── */}
         <div className="space-y-5">
-          {/* Content type */}
+          {/* 1. Content type */}
           <div className="rounded-2xl p-5" style={{ background: "white", border: "1px solid rgba(0,0,0,0.07)" }}>
             <p className="text-xs font-black mb-3" style={{ color: "#111827" }}>1. CONTENT TYPE</p>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
@@ -356,7 +634,7 @@ export default function ContentStudioPage() {
             </div>
           </div>
 
-          {/* Platforms */}
+          {/* 2. Platforms */}
           <div className="rounded-2xl p-5" style={{ background: "white", border: "1px solid rgba(0,0,0,0.07)" }}>
             <div className="flex items-center justify-between mb-3">
               <p className="text-xs font-black" style={{ color: "#111827" }}>2. PLATFORMS</p>
@@ -374,7 +652,7 @@ export default function ContentStudioPage() {
                   <button
                     key={value}
                     onClick={() => togglePlatform(value)}
-                    title={ready ? `${label}: Connected` : `${label}: Setup needed — check Admin › Integrations`}
+                    title={ready ? `${label}: Connected` : `${label}: ${PLATFORM_NOT_READY_REASONS[value] || "Setup needed"}`}
                     className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-all"
                     style={{
                       background: on ? "rgba(193,58,42,0.1)" : "rgba(0,0,0,0.04)",
@@ -391,13 +669,13 @@ export default function ContentStudioPage() {
             </div>
             {Object.keys(socialReady).length > 0 && Object.values(socialReady).some(v => !v) && (
               <p className="mt-2.5 text-xs" style={{ color: "#9CA3AF" }}>
-                Amber dot = credentials not fully configured. Posting will show an error for that platform.{" "}
+                Amber dot = credentials not fully configured.{" "}
                 <a href="/admin/integrations" className="underline" style={{ color: "#4285C7" }}>Fix in Admin → Integrations</a>
               </p>
             )}
           </div>
 
-          {/* Campaign details */}
+          {/* 3. Campaign details */}
           <div className="rounded-2xl p-5 space-y-4" style={{ background: "white", border: "1px solid rgba(0,0,0,0.07)" }}>
             <p className="text-xs font-black" style={{ color: "#111827" }}>3. CAMPAIGN DETAILS</p>
             <div>
@@ -426,13 +704,13 @@ export default function ContentStudioPage() {
             </div>
           </div>
 
-          {/* 4. POST TYPE — organic vs ad */}
+          {/* 4. Post type */}
           <div className="rounded-2xl p-5" style={{ background: "white", border: "1px solid rgba(0,0,0,0.07)" }}>
             <p className="text-xs font-black mb-3" style={{ color: "#111827" }}>4. POST TYPE</p>
             <div className="grid grid-cols-2 gap-2">
               {[
                 { value: false, label: "Post Organically", icon: "M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z", desc: "Free — post to followers" },
-                { value: true,  label: "Run as Paid Ad",   icon: "M13 10V3L4 14h7v7l9-11h-7z",                                                                                                                                                                                                                                                                                                                       desc: "Reach new audiences" },
+                { value: true,  label: "Run as Paid Ad",   icon: "M13 10V3L4 14h7v7l9-11h-7z", desc: "Reach new audiences" },
               ].map(({ value, label, icon, desc }) => (
                 <button
                   key={String(value)}
@@ -459,15 +737,13 @@ export default function ContentStudioPage() {
             </div>
           </div>
 
-          {/* 5. AD SETTINGS (only shown when Run as Ad is selected) */}
+          {/* 5. Ad settings */}
           {isAd && (
             <div className="rounded-2xl p-5 space-y-4" style={{ background: "rgba(193,58,42,0.03)", border: "1.5px solid rgba(193,58,42,0.18)" }}>
               <div className="flex items-center gap-2">
                 <div className="w-2 h-2 rounded-full bg-red-500 animate-pulse" />
                 <p className="text-xs font-black" style={{ color: "#C13A2A" }}>5. AD CAMPAIGN SETTINGS</p>
               </div>
-
-              {/* Platform selection */}
               <div>
                 <label className="block text-xs font-bold mb-2" style={{ color: "#374151" }}>Ad Networks</label>
                 <div className="flex flex-col gap-1.5">
@@ -492,48 +768,35 @@ export default function ContentStudioPage() {
                   })}
                 </div>
               </div>
-
-              {/* Budget + Duration */}
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold mb-1.5" style={{ color: "#374151" }}>
-                    Daily Budget (USD) <span className="text-red-500">*</span>
-                  </label>
+                  <label className="block text-xs font-bold mb-1.5" style={{ color: "#374151" }}>Daily Budget (USD) <span className="text-red-500">*</span></label>
                   <div className="relative">
                     <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm font-bold" style={{ color: "#94A3B8" }}>$</span>
-                    <input
-                      type="number" min={1} step={1}
-                      className={inputClass} style={{ ...inputStyle, paddingLeft: "1.5rem" }}
-                      placeholder="10"
-                      value={adSettings.budget || ""}
-                      onChange={e => setAdSettings(prev => ({ ...prev, budget: Number(e.target.value) }))}
-                    />
+                    <input type="number" min={1} step={1} className={inputClass} style={{ ...inputStyle, paddingLeft: "1.5rem" }}
+                      placeholder="10" value={adSettings.budget || ""}
+                      onChange={e => setAdSettings(prev => ({ ...prev, budget: Number(e.target.value) }))} />
                   </div>
                 </div>
                 <div>
                   <label className="block text-xs font-bold mb-1.5" style={{ color: "#374151" }}>Duration (days)</label>
-                  <select className={inputClass} style={inputStyle}
-                    value={adSettings.durationDays}
+                  <select className={inputClass} style={inputStyle} value={adSettings.durationDays}
                     onChange={e => setAdSettings(prev => ({ ...prev, durationDays: Number(e.target.value) }))}>
                     {[1,3,7,14,30].map(d => <option key={d} value={d}>{d} {d === 1 ? "day" : "days"}</option>)}
                   </select>
                 </div>
               </div>
-
-              {/* Targeting */}
               <div>
                 <label className="block text-xs font-bold mb-1.5" style={{ color: "#374151" }}>Targeting</label>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <label className="block text-[10px] mb-1" style={{ color: "#94A3B8" }}>Minimum Age</label>
                     <input type="number" min={13} max={65} className={inputClass} style={inputStyle}
-                      value={adSettings.ageMin}
-                      onChange={e => setAdSettings(prev => ({ ...prev, ageMin: Number(e.target.value) }))} />
+                      value={adSettings.ageMin} onChange={e => setAdSettings(prev => ({ ...prev, ageMin: Number(e.target.value) }))} />
                   </div>
                   <div>
                     <label className="block text-[10px] mb-1" style={{ color: "#94A3B8" }}>Gender</label>
-                    <select className={inputClass} style={inputStyle}
-                      value={adSettings.gender}
+                    <select className={inputClass} style={inputStyle} value={adSettings.gender}
                       onChange={e => setAdSettings(prev => ({ ...prev, gender: e.target.value as AdGender }))}>
                       <option value="all">All genders</option>
                       <option value="male">Male</option>
@@ -542,23 +805,18 @@ export default function ContentStudioPage() {
                   </div>
                   <div>
                     <label className="block text-[10px] mb-1" style={{ color: "#94A3B8" }}>Location</label>
-                    <input className={inputClass} style={inputStyle}
-                      placeholder="City, State or Country"
-                      value={adSettings.location}
-                      onChange={e => setAdSettings(prev => ({ ...prev, location: e.target.value }))} />
+                    <input className={inputClass} style={inputStyle} placeholder="City, State or Country"
+                      value={adSettings.location} onChange={e => setAdSettings(prev => ({ ...prev, location: e.target.value }))} />
                   </div>
                   <div>
                     <label className="block text-[10px] mb-1" style={{ color: "#94A3B8" }}>Radius (miles)</label>
-                    <select className={inputClass} style={inputStyle}
-                      value={adSettings.radiusMiles}
+                    <select className={inputClass} style={inputStyle} value={adSettings.radiusMiles}
                       onChange={e => setAdSettings(prev => ({ ...prev, radiusMiles: Number(e.target.value) }))}>
                       {[1,2,5,10,25,50].map(r => <option key={r} value={r}>{r} miles</option>)}
                     </select>
                   </div>
                 </div>
               </div>
-
-              {/* Campaign preview chip */}
               <div className="rounded-xl px-3 py-2 text-xs" style={{ background: "rgba(193,58,42,0.06)", color: "#C13A2A" }}>
                 <span className="font-bold">Ad Targeting: </span>
                 {adSettings.ageMin}+ · {adSettings.gender === "all" ? "All genders" : adSettings.gender} · {adSettings.radiusMiles}mi · Broad ·{" "}
@@ -578,13 +836,7 @@ export default function ContentStudioPage() {
             style={{ background: "linear-gradient(135deg, #4285C7, #C13A2A)", boxShadow: "0 8px 24px rgba(193,58,42,0.28)" }}
           >
             {generating ? (
-              <>
-                <svg className="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
-                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-                </svg>
-                Generating with AI…
-              </>
+              <><Spinner size={4} color="white" /> Generating with AI…</>
             ) : (
               <>
                 <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -596,6 +848,7 @@ export default function ContentStudioPage() {
           </button>
         </div>
 
+        {/* ── RIGHT COLUMN — preview / results ──────────────────────────────── */}
         <div>
           {!result && !generating && (
             <div className="rounded-2xl h-full min-h-64 flex flex-col items-center justify-center p-8 text-center" style={{ background: "white", border: "2px dashed rgba(0,0,0,0.1)" }}>
@@ -611,23 +864,21 @@ export default function ContentStudioPage() {
 
           {generating && (
             <div className="rounded-2xl h-full min-h-64 flex flex-col items-center justify-center p-8 text-center" style={{ background: "white", border: "1px solid rgba(0,0,0,0.07)" }}>
-              <svg className="w-8 h-8 animate-spin mb-3" style={{ color: "#C13A2A" }} fill="none" viewBox="0 0 24 24">
-                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-              </svg>
-              <p className="text-sm font-semibold" style={{ color: "#111827" }}>AI is generating your content…</p>
+              <Spinner size={8} />
+              <p className="text-sm font-semibold mt-3" style={{ color: "#111827" }}>AI is generating your content…</p>
               <p className="text-xs mt-1" style={{ color: "#9CA3AF" }}>This usually takes 5–15 seconds</p>
             </div>
           )}
 
           {result && (
-            <div className="rounded-2xl overflow-hidden" style={{ background: "white", border: "1px solid rgba(0,0,0,0.07)" }}>
+            <div className="rounded-2xl overflow-hidden space-y-0" style={{ background: "white", border: "1px solid rgba(0,0,0,0.07)" }}>
+              {/* Header */}
               <div className="px-5 py-4 border-b" style={{ borderColor: "rgba(0,0,0,0.06)" }}>
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <p className="text-xs font-bold" style={{ color: "#111827" }}>{result.title}</p>
                     <p className="text-[10px] mt-0.5" style={{ color: "#9CA3AF" }}>
-                      Promoting: {profile?.businessName} → {result.destinationUrl}
+                      Promoting: {profile?.businessName} → {result.destinationUrl || profile?.destinationUrl}
                     </p>
                   </div>
                   <div className="flex items-center gap-1.5 flex-shrink-0">
@@ -644,7 +895,6 @@ export default function ContentStudioPage() {
                   </div>
                 </div>
 
-                {/* Campaign Preview — shown when Run as Ad is selected */}
                 {isAd && (
                   <div className="mt-3 p-3 rounded-xl space-y-1" style={{ background: "rgba(193,58,42,0.04)", border: "1px solid rgba(193,58,42,0.14)" }}>
                     <p className="text-[10px] font-black uppercase tracking-wider mb-1.5" style={{ color: "#C13A2A" }}>Campaign Preview</p>
@@ -665,26 +915,37 @@ export default function ContentStudioPage() {
                 )}
               </div>
 
-              <div className="flex border-b" style={{ borderColor: "rgba(0,0,0,0.06)" }}>
-                {(["caption", "platforms", "reel", "image"] as const).map((tab) => (
+              {/* Tab bar */}
+              <div className="flex border-b overflow-x-auto" style={{ borderColor: "rgba(0,0,0,0.06)" }}>
+                {(["caption", "platforms", "reel", "image", ...(hasReelScript ? ["video"] : [])] as const).map((tab) => (
                   <button
                     key={tab}
-                    onClick={() => setActiveTab(tab)}
-                    className="flex-1 py-2.5 text-[11px] font-semibold capitalize transition-all relative"
+                    onClick={() => setActiveTab(tab as typeof activeTab)}
+                    className="flex-shrink-0 flex-1 py-2.5 text-[11px] font-semibold capitalize transition-all relative"
                     style={{
                       borderBottom: activeTab === tab ? "2px solid #C13A2A" : "2px solid transparent",
                       color: activeTab === tab ? "#C13A2A" : "#6B7280",
+                      minWidth: 64,
                     }}
                   >
-                    {tab === "caption" ? "Captions" : tab === "platforms" ? "By Platform" : tab === "reel" ? "Reel Script" : "Image"}
-                    {tab === "image" && result?.imageUrl && (
+                    {tab === "caption" ? "Captions" : tab === "platforms" ? "By Platform" : tab === "reel" ? "Reel Script" : tab === "image" ? "Image" : "Video"}
+                    {tab === "image" && result.imageUrl && (
                       <span className="ml-1 w-1.5 h-1.5 rounded-full bg-green-500 inline-block align-middle" />
+                    )}
+                    {tab === "video" && video.status === "completed" && (
+                      <span className="ml-1 w-1.5 h-1.5 rounded-full bg-green-500 inline-block align-middle" />
+                    )}
+                    {tab === "video" && videoInProgress && (
+                      <span className="ml-1 w-1.5 h-1.5 rounded-full bg-blue-500 animate-pulse inline-block align-middle" />
                     )}
                   </button>
                 ))}
               </div>
 
-              <div className="p-5 space-y-4 max-h-96 overflow-y-auto">
+              {/* Tab content */}
+              <div className="p-5 space-y-4 max-h-[520px] overflow-y-auto">
+
+                {/* ── Caption tab ── */}
                 {activeTab === "caption" && (
                   <>
                     <div>
@@ -731,6 +992,7 @@ export default function ContentStudioPage() {
                   </>
                 )}
 
+                {/* ── Platforms tab ── */}
                 {activeTab === "platforms" && (
                   <div className="space-y-3">
                     {Object.entries(result.platformVersions).map(([platform, text]) => (
@@ -747,6 +1009,7 @@ export default function ContentStudioPage() {
                   </div>
                 )}
 
+                {/* ── Reel Script tab ── */}
                 {activeTab === "reel" && (
                   <>
                     <div>
@@ -769,72 +1032,123 @@ export default function ContentStudioPage() {
                         ))}
                       </ol>
                     </div>
+
+                    {/* Reel metadata */}
+                    <div className="rounded-xl p-3 space-y-1.5" style={{ background: "rgba(66,133,199,0.04)", border: "1px solid rgba(66,133,199,0.12)" }}>
+                      {[
+                        ["Estimated Duration", "8 seconds"],
+                        ["Format", "Vertical 9:16"],
+                        ["Target Platforms", "Instagram Reels, TikTok, YouTube Shorts, Snapchat"],
+                        ["CTA Link", result.destinationUrl || profile?.destinationUrl || "—"],
+                      ].map(([k, v]) => (
+                        <div key={k} className="flex gap-2 text-[10px]">
+                          <span className="font-bold flex-shrink-0" style={{ color: "#4285C7" }}>{k}:</span>
+                          <span style={{ color: "#374151" }}>{v}</span>
+                        </div>
+                      ))}
+                    </div>
+
+                    {/* Proceed to Video Generation */}
+                    {video.status === "idle" && !videoStarting && (
+                      <div className="rounded-xl p-4 text-center space-y-3" style={{ background: "rgba(0,0,0,0.02)", border: "1.5px dashed rgba(0,0,0,0.12)" }}>
+                        <div className="w-10 h-10 rounded-xl mx-auto flex items-center justify-center" style={{ background: "rgba(193,58,42,0.08)" }}>
+                          <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="#C13A2A" strokeWidth={1.8}>
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                          </svg>
+                        </div>
+                        <div>
+                          <p className="text-xs font-bold" style={{ color: "#111827" }}>Ready to generate video from this reel script</p>
+                          <p className="text-[10px] mt-0.5" style={{ color: "#9CA3AF" }}>Uses 1 Video Credit · 8 seconds · 9:16 vertical · MP4</p>
+                        </div>
+                        <button
+                          onClick={handleStartVideoGeneration}
+                          disabled={videoStarting}
+                          className="w-full py-2.5 rounded-xl text-sm font-bold text-white transition-all hover:opacity-90 disabled:opacity-50 flex items-center justify-center gap-2"
+                          style={{ background: "linear-gradient(135deg, #C13A2A, #4285C7)" }}
+                        >
+                          Proceed to Video Generation
+                        </button>
+                      </div>
+                    )}
+
+                    {(videoStarting || videoInProgress) && (
+                      <div className="rounded-xl p-4 flex items-center gap-3" style={{ background: "rgba(66,133,199,0.05)", border: "1px solid rgba(66,133,199,0.15)" }}>
+                        <Spinner size={5} color="#4285C7" />
+                        <div className="flex-1 min-w-0">
+                          <p className="text-xs font-semibold" style={{ color: "#1D4ED8" }}>
+                            {VIDEO_STATUS_LABELS[video.status] || "Processing…"}
+                          </p>
+                          {video.progress > 0 && (
+                            <div className="mt-1.5">
+                              <ProgressBar value={video.progress} />
+                            </div>
+                          )}
+                        </div>
+                        <button onClick={() => setActiveTab("video")} className="text-[10px] font-bold flex-shrink-0" style={{ color: "#4285C7" }}>
+                          View →
+                        </button>
+                      </div>
+                    )}
+
+                    {video.status === "completed" && (
+                      <div className="rounded-xl p-3 flex items-center gap-3" style={{ background: "rgba(22,163,74,0.06)", border: "1px solid rgba(22,163,74,0.2)" }}>
+                        <div className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0" style={{ background: "rgba(22,163,74,0.12)" }}>
+                          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="#16A34A" strokeWidth={2.5}>
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                          </svg>
+                        </div>
+                        <p className="text-xs font-semibold flex-1" style={{ color: "#15803D" }}>Video generated!</p>
+                        <button onClick={() => setActiveTab("video")} className="text-xs font-bold px-3 py-1 rounded-lg" style={{ background: "#16A34A", color: "white" }}>
+                          View Video
+                        </button>
+                      </div>
+                    )}
                   </>
                 )}
 
+                {/* ── Image tab ── */}
                 {activeTab === "image" && (
                   <div className="space-y-4">
-                    {/* Generated image */}
                     {result.imageUrl && !imageGenerating && (
                       <div>
                         <div className="flex items-center justify-between mb-2">
                           <p className="text-[10px] font-bold uppercase tracking-wider" style={{ color: "#9CA3AF" }}>Generated Image</p>
                           <span className="text-[10px] px-2 py-0.5 rounded-full font-bold" style={{ background: "rgba(22,163,74,0.1)", color: "#16A34A" }}>Generated by WorldDigital.ai</span>
                         </div>
-                        <img
-                          src={result.imageUrl}
-                          alt="AI generated marketing image"
-                          className="w-full rounded-xl object-cover"
-                          style={{ maxHeight: 320, border: "1px solid rgba(0,0,0,0.08)" }}
-                        />
+                        <img src={result.imageUrl} alt="AI generated marketing image" className="w-full rounded-xl object-cover" style={{ maxHeight: 320, border: "1px solid rgba(0,0,0,0.08)" }} />
                         <div className="flex gap-2 mt-3">
-                          <button
-                            onClick={() => handleDownloadImage(result.imageUrl!, `${result.title || "image"}.png`)}
-                            className="flex-1 py-2 rounded-xl text-xs font-bold transition-all hover:opacity-80"
-                            style={{ background: "#16A34A", color: "white" }}
-                          >
+                          <button onClick={() => handleDownloadImage(result.imageUrl!, `${result.title || "image"}.png`)}
+                            className="flex-1 py-2 rounded-xl text-xs font-bold transition-all hover:opacity-80" style={{ background: "#16A34A", color: "white" }}>
                             Download PNG
                           </button>
-                          <button
-                            onClick={() => void handleGenerateImage(true)}
-                            disabled={imageGenerating}
+                          <button onClick={() => void handleGenerateImage(true)} disabled={imageGenerating}
                             className="flex-1 py-2 rounded-xl text-xs font-bold transition-all hover:opacity-80 disabled:opacity-50"
-                            style={{ background: "rgba(66,133,199,0.1)", color: "#4285C7", border: "1px solid rgba(66,133,199,0.2)" }}
-                          >
+                            style={{ background: "rgba(66,133,199,0.1)", color: "#4285C7", border: "1px solid rgba(66,133,199,0.2)" }}>
                             Regenerate
                           </button>
                         </div>
                       </div>
                     )}
 
-                    {/* Generating state */}
                     {imageGenerating && (
                       <div className="flex flex-col items-center justify-center py-10 gap-3">
-                        <svg className="w-8 h-8 animate-spin" style={{ color: "#4285C7" }} fill="none" viewBox="0 0 24 24">
-                          <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                          <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-                        </svg>
+                        <Spinner size={8} color="#4285C7" />
                         <p className="text-sm font-semibold" style={{ color: "#111827" }}>Generating image with DALL-E 3…</p>
                         <p className="text-xs" style={{ color: "#9CA3AF" }}>This takes 10–20 seconds</p>
                       </div>
                     )}
 
-                    {/* Error state */}
                     {imageError && !imageGenerating && (
                       <div className="p-3 rounded-xl text-xs" style={{ background: "#FEF3C7", border: "1px solid #FDE68A", color: "#92400E" }}>
                         <p className="font-bold mb-1">Image generation failed</p>
                         <p>{imageError}</p>
-                        <button
-                          onClick={() => void handleGenerateImage(false)}
-                          className="mt-2 px-3 py-1.5 rounded-lg text-xs font-bold"
-                          style={{ background: "#F59E0B", color: "white" }}
-                        >
+                        <button onClick={() => void handleGenerateImage(false)} className="mt-2 px-3 py-1.5 rounded-lg text-xs font-bold" style={{ background: "#F59E0B", color: "white" }}>
                           Try Again
                         </button>
                       </div>
                     )}
 
-                    {/* No image yet — show generate button */}
                     {!result.imageUrl && !imageGenerating && !imageError && (
                       <div className="flex flex-col items-center gap-3 py-6 text-center">
                         <div className="w-12 h-12 rounded-2xl flex items-center justify-center" style={{ background: "rgba(66,133,199,0.08)" }}>
@@ -846,18 +1160,14 @@ export default function ContentStudioPage() {
                           <p className="text-sm font-bold" style={{ color: "#111827" }}>Generate your image</p>
                           <p className="text-xs mt-0.5" style={{ color: "#9CA3AF" }}>Uses 1 image credit — generated with DALL-E 3</p>
                         </div>
-                        <button
-                          onClick={() => void handleGenerateImage(false)}
-                          disabled={imageGenerating}
+                        <button onClick={() => void handleGenerateImage(false)} disabled={imageGenerating}
                           className="px-6 py-2.5 rounded-xl text-sm font-bold text-white transition-all hover:opacity-90 disabled:opacity-50"
-                          style={{ background: "linear-gradient(135deg, #4285C7, #C13A2A)" }}
-                        >
+                          style={{ background: "linear-gradient(135deg, #4285C7, #C13A2A)" }}>
                           Generate Image
                         </button>
                       </div>
                     )}
 
-                    {/* Prompt used — collapsible */}
                     <details className="rounded-xl overflow-hidden" style={{ border: "1px solid rgba(0,0,0,0.08)" }}>
                       <summary className="px-3 py-2 text-[10px] font-bold cursor-pointer" style={{ color: "#9CA3AF", background: "#F8FBFE" }}>
                         Prompt used ▸
@@ -871,93 +1181,384 @@ export default function ContentStudioPage() {
                     </details>
                   </div>
                 )}
+
+                {/* ── Video tab ── */}
+                {activeTab === "video" && (
+                  <div className="space-y-4">
+                    {/* Queued / Generating / Rendering */}
+                    {(video.status === "queued" || video.status === "generating" || video.status === "rendering") && (
+                      <div className="flex flex-col items-center gap-4 py-8 text-center">
+                        <Spinner size={10} color="#4285C7" />
+                        <div>
+                          <p className="text-sm font-bold" style={{ color: "#111827" }}>{VIDEO_STATUS_LABELS[video.status]}</p>
+                          <p className="text-xs mt-1" style={{ color: "#9CA3AF" }}>This can take 2–10 minutes. You can navigate away — polling continues automatically.</p>
+                        </div>
+                        {video.progress > 0 && (
+                          <div className="w-full max-w-xs">
+                            <ProgressBar value={video.progress} color="#4285C7" />
+                            <p className="text-[10px] text-center mt-1" style={{ color: "#9CA3AF" }}>{video.progress}%</p>
+                          </div>
+                        )}
+                        <div className="rounded-xl p-3 w-full text-left space-y-1" style={{ background: "rgba(66,133,199,0.05)", border: "1px solid rgba(66,133,199,0.12)" }}>
+                          <p className="text-[10px] font-bold" style={{ color: "#4285C7" }}>Generation details</p>
+                          <div className="text-[10px] space-y-0.5" style={{ color: "#6B7280" }}>
+                            <p>Format: Vertical 9:16 · 8 seconds · MP4</p>
+                            <p>Platform: Instagram Reels, TikTok, YouTube Shorts, Snapchat</p>
+                            <p>Based on: Your approved reel script + shot list</p>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Completed */}
+                    {video.status === "completed" && video.videoUrl && (
+                      <div className="space-y-4">
+                        <div className="flex items-center justify-between">
+                          <p className="text-[10px] font-bold uppercase tracking-wider" style={{ color: "#9CA3AF" }}>Generated Video</p>
+                          <span className="text-[10px] px-2 py-0.5 rounded-full font-bold" style={{ background: "rgba(22,163,74,0.1)", color: "#16A34A" }}>Generated by WorldDigital.ai</span>
+                        </div>
+                        <video
+                          src={video.videoUrl}
+                          controls
+                          playsInline
+                          className="w-full rounded-xl"
+                          style={{ maxHeight: 400, background: "#000", border: "1px solid rgba(0,0,0,0.08)" }}
+                          poster={video.thumbnailUrl ?? undefined}
+                        />
+                        <div className="grid grid-cols-2 gap-2">
+                          <button
+                            onClick={() => handleDownloadVideo(video.videoUrl!)}
+                            className="py-2.5 rounded-xl text-xs font-bold text-white flex items-center justify-center gap-1.5"
+                            style={{ background: "#16A34A" }}
+                          >
+                            <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                              <path strokeLinecap="round" strokeLinejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                            </svg>
+                            Download MP4
+                          </button>
+                          <button
+                            onClick={handleApprove}
+                            className="py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5"
+                            style={{ background: "rgba(66,133,199,0.1)", color: "#4285C7", border: "1px solid rgba(66,133,199,0.2)" }}
+                          >
+                            Save to Library
+                          </button>
+                          <button
+                            onClick={handleSendToQueue}
+                            disabled={sendingToQueue}
+                            className="py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 disabled:opacity-50"
+                            style={{ background: "rgba(193,58,42,0.08)", color: "#C13A2A", border: "1px solid rgba(193,58,42,0.2)" }}
+                          >
+                            {sendingToQueue ? <Spinner size={3.5} color="#C13A2A" /> : null}
+                            Send to Queue
+                          </button>
+                          <button
+                            onClick={handleRegenerateVideo}
+                            className="py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5"
+                            style={{ background: "rgba(0,0,0,0.04)", color: "#6B7280", border: "1px solid rgba(0,0,0,0.1)" }}
+                          >
+                            Regenerate
+                          </button>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Completed but no URL */}
+                    {video.status === "completed" && !video.videoUrl && (
+                      <div className="p-4 rounded-xl text-center" style={{ background: "rgba(245,158,11,0.06)", border: "1px solid rgba(245,158,11,0.2)" }}>
+                        <p className="text-sm font-semibold mb-1" style={{ color: "#D97706" }}>Video completed but URL unavailable</p>
+                        <p className="text-xs" style={{ color: "#9CA3AF" }}>The video was generated but the URL was not returned. Check your OpenAI dashboard.</p>
+                      </div>
+                    )}
+
+                    {/* Failed */}
+                    {video.status === "failed" && (
+                      <div className="space-y-3">
+                        <div className="p-4 rounded-xl" style={{ background: "#FEF2F2", border: "1px solid #FCA5A5" }}>
+                          <p className="text-sm font-bold mb-1" style={{ color: "#B91C1C" }}>Video generation failed</p>
+                          <p className="text-xs" style={{ color: "#7F1D1D" }}>{video.error || "An unexpected error occurred."}</p>
+                        </div>
+                        <p className="text-[10px]" style={{ color: "#9CA3AF" }}>Your reel script and shot list are saved. Credits were not deducted.</p>
+                        <button onClick={handleRegenerateVideo} className="w-full py-2.5 rounded-xl text-sm font-bold text-white" style={{ background: "#C13A2A" }}>
+                          Retry Video Generation
+                        </button>
+                      </div>
+                    )}
+
+                    {/* Unsupported */}
+                    {video.status === "unsupported" && (
+                      <div className="space-y-4">
+                        <div className="p-4 rounded-xl" style={{ background: "rgba(245,158,11,0.06)", border: "1.5px solid rgba(245,158,11,0.25)" }}>
+                          <div className="flex items-start gap-3">
+                            <div className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 mt-0.5" style={{ background: "rgba(245,158,11,0.12)" }}>
+                              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="#D97706" strokeWidth={2}>
+                                <path strokeLinecap="round" strokeLinejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                              </svg>
+                            </div>
+                            <div>
+                              <p className="text-sm font-bold" style={{ color: "#92400E" }}>Video generation not enabled on this account</p>
+                              <p className="text-xs mt-1" style={{ color: "#78350F" }}>{video.unsupportedReason || "The Sora video API requires special access from OpenAI."}</p>
+                            </div>
+                          </div>
+                        </div>
+                        <div className="space-y-2">
+                          <p className="text-xs font-bold" style={{ color: "#374151" }}>What you can do instead:</p>
+                          <div className="space-y-2">
+                            {[
+                              { icon: "M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2", label: "Copy reel script to produce manually", action: () => copyToClipboard(result?.reelScript || "", "reelScript_unsupported"), actionLabel: copied === "reelScript_unsupported" ? "✓ Copied" : "Copy Script" },
+                              { icon: "M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4", label: "Export shot list as reference", action: () => copyToClipboard((result?.shotList || []).map((s, i) => `${i+1}. ${s}`).join("\n"), "shotList_export"), actionLabel: copied === "shotList_export" ? "✓ Copied" : "Export Shots" },
+                              { icon: "M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z", label: "Save script to content library", action: handleApprove, actionLabel: "Save Script" },
+                            ].map((item, i) => (
+                              <div key={i} className="flex items-center justify-between p-3 rounded-xl" style={{ background: "rgba(0,0,0,0.02)", border: "1px solid rgba(0,0,0,0.08)" }}>
+                                <div className="flex items-center gap-2">
+                                  <svg className="w-4 h-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="#6B7280" strokeWidth={1.8}>
+                                    <path strokeLinecap="round" strokeLinejoin="round" d={item.icon} />
+                                  </svg>
+                                  <p className="text-xs" style={{ color: "#374151" }}>{item.label}</p>
+                                </div>
+                                <button onClick={item.action} className="text-[10px] font-bold px-3 py-1 rounded-lg flex-shrink-0" style={{ background: "rgba(66,133,199,0.1)", color: "#4285C7" }}>
+                                  {item.actionLabel}
+                                </button>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                        <div className="rounded-xl p-3" style={{ background: "rgba(66,133,199,0.04)", border: "1px solid rgba(66,133,199,0.12)" }}>
+                          <p className="text-[10px] font-bold mb-1" style={{ color: "#4285C7" }}>Admin: Enable Video Generation</p>
+                          <p className="text-[10px]" style={{ color: "#6B7280" }}>
+                            Apply for Sora API access at <a href="https://openai.com/sora" target="_blank" rel="noopener noreferrer" className="underline" style={{ color: "#4285C7" }}>openai.com/sora</a>.
+                            Once approved, video generation will work automatically with your existing CHAT_BOT key.
+                          </p>
+                          <a href="/admin/integrations" className="inline-block mt-2 text-[10px] font-bold px-3 py-1 rounded-lg" style={{ background: "rgba(66,133,199,0.1)", color: "#4285C7" }}>
+                            View AI Media Status →
+                          </a>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Idle — before starting */}
+                    {video.status === "idle" && (
+                      <div className="flex flex-col items-center gap-4 py-8 text-center">
+                        <div className="w-14 h-14 rounded-2xl flex items-center justify-center" style={{ background: "rgba(193,58,42,0.06)" }}>
+                          <svg className="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="#C13A2A" strokeWidth={1.6}>
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                          </svg>
+                        </div>
+                        <div>
+                          <p className="text-sm font-bold" style={{ color: "#111827" }}>Ready to generate video</p>
+                          <p className="text-xs mt-1" style={{ color: "#9CA3AF" }}>Generate a vertical 9:16 reel from your script · 8 sec · MP4</p>
+                        </div>
+                        <button
+                          onClick={handleStartVideoGeneration}
+                          disabled={videoStarting}
+                          className="px-8 py-3 rounded-xl text-sm font-bold text-white transition-all hover:opacity-90 disabled:opacity-50 flex items-center gap-2"
+                          style={{ background: "linear-gradient(135deg, #C13A2A, #4285C7)" }}
+                        >
+                          {videoStarting ? <Spinner size={4} color="white" /> : null}
+                          Proceed to Video Generation
+                        </button>
+                        <p className="text-[10px]" style={{ color: "#9CA3AF" }}>1 video credit · Only deducted if generation succeeds</p>
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
 
-              {savedMsg && (
-                <div className="mx-5 mb-3 px-3 py-2 rounded-xl text-xs font-medium text-green-800 bg-green-50 border border-green-200">{savedMsg}</div>
-              )}
+              {/* ── Post Preview + Publishing ─────────────────────────────────── */}
+              <div className="border-t" style={{ borderColor: "rgba(0,0,0,0.06)" }}>
+                <div className="px-5 py-4 space-y-4">
 
-              {/* Ad launch result */}
-              {adResult && (
-                <div className="mx-5 mb-3 rounded-xl overflow-hidden" style={{ border: "1px solid rgba(193,58,42,0.2)" }}>
-                  <div className="px-4 py-2.5 flex items-center justify-between" style={{ background: "rgba(193,58,42,0.06)" }}>
-                    <p className="text-xs font-black" style={{ color: "#C13A2A" }}>
-                      {adResult.dry_run ? "🧪 Dry Run Complete" : "⚡ Ad Campaign Launched"}
-                    </p>
-                    <span className="text-[10px]" style={{ color: "#94A3B8" }}>
-                      {adResult.summary.launched}/{adResult.summary.total} platforms launched
-                    </span>
+                  {/* Publishing banner */}
+                  <div className="rounded-xl p-3 space-y-2" style={{ background: "rgba(66,133,199,0.04)", border: "1px solid rgba(66,133,199,0.12)" }}>
+                    <p className="text-[10px] font-black uppercase tracking-wider" style={{ color: "#4285C7" }}>Final Post Preview</p>
+                    <div className="grid grid-cols-1 gap-1.5">
+                      {[
+                        ["Publishing from", "WorldDigital.ai socials"],
+                        ["Promoting", profile?.businessName || "—"],
+                        ["CTA link", destinationUrl || "Not set — add Destination URL to Business Profile"],
+                      ].map(([k, v]) => (
+                        <div key={k} className="flex items-baseline gap-2 text-[10px]">
+                          <span className="font-bold flex-shrink-0" style={{ color: "#6B7280" }}>{k}:</span>
+                          <span className="font-semibold truncate" style={{ color: destinationUrl || k !== "CTA link" ? "#111827" : "#DC2626" }}>{v}</span>
+                        </div>
+                      ))}
+                    </div>
+
+                    {!destinationUrl && (
+                      <a href="/dashboard/business" className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-1 rounded-lg" style={{ background: "rgba(193,58,42,0.08)", color: "#C13A2A" }}>
+                        + Complete Business Profile
+                      </a>
+                    )}
                   </div>
-                  <div className="divide-y" style={{ divideColor: "rgba(0,0,0,0.05)" }}>
-                    {adResult.results.map((r) => {
-                      const s = AD_STATUS_STYLE[r.status] ?? AD_STATUS_STYLE.draft;
-                      return (
-                        <div key={r.platform} className="px-4 py-2 flex items-start justify-between gap-2">
-                          <div className="min-w-0">
-                            <span className="text-xs font-semibold capitalize" style={{ color: "#374151" }}>{r.platform}</span>
-                            {r.dryRun && <span className="ml-1 text-[10px]" style={{ color: "#9CA3AF" }}>(simulated)</span>}
-                            {(r.message || r.error) && (
-                              <p className="text-[10px] mt-0.5 truncate" style={{ color: r.error && !r.dryRun ? "#DC2626" : "#9CA3AF" }}>
-                                {r.error && !r.dryRun ? r.error : r.message}
-                              </p>
-                            )}
-                            {r.campaignId && !r.dryRun && (
-                              <p className="text-[10px] font-mono mt-0.5" style={{ color: "#9CA3AF" }}>Campaign: {r.campaignId}</p>
+
+                  {/* Per-platform readiness */}
+                  {platforms.length > 0 && (
+                    <div>
+                      <p className="text-[10px] font-bold uppercase tracking-wider mb-2" style={{ color: "#9CA3AF" }}>Platform Readiness</p>
+                      <div className="space-y-1.5">
+                        {platforms.map(p => {
+                          const ready = !!socialReady[p];
+                          const platformLabel = PLATFORMS.find(pl => pl.value === p)?.label || p;
+                          const reason = ready ? "Ready to publish" : PLATFORM_NOT_READY_REASONS[p] || "Not configured";
+                          return (
+                            <div key={p} className="flex items-center gap-2 px-2.5 py-2 rounded-xl" style={{ background: ready ? "rgba(22,163,74,0.05)" : "rgba(239,68,68,0.04)", border: `1px solid ${ready ? "rgba(22,163,74,0.15)" : "rgba(239,68,68,0.15)"}` }}>
+                              <div className={`w-2 h-2 rounded-full flex-shrink-0 ${ready ? "bg-green-500" : "bg-red-400"}`} />
+                              <PlatformIcon platform={p} size={14} rounded="rounded-sm" />
+                              <span className="text-[10px] font-semibold flex-1" style={{ color: "#374151" }}>{platformLabel}</span>
+                              <span className="text-[10px] flex-shrink-0" style={{ color: ready ? "#16A34A" : "#DC2626" }}>
+                                {ready ? "Ready" : "Not connected"}
+                              </span>
+                            </div>
+                          );
+                        })}
+                        {selectedBlockedPlatforms.length > 0 && (
+                          <p className="text-[10px] mt-1" style={{ color: "#9CA3AF" }}>
+                            Blocked platforms will be skipped when posting.{" "}
+                            <a href="/admin/integrations" className="underline" style={{ color: "#4285C7" }}>Fix in Admin</a>
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Status messages */}
+                  {savedMsg && (
+                    <div className="px-3 py-2 rounded-xl text-xs font-medium text-green-800 bg-green-50 border border-green-200">{savedMsg}</div>
+                  )}
+                  {publishMsg && (
+                    <div className="px-3 py-2 rounded-xl text-xs font-medium" style={{
+                      background: publishMsg.toLowerCase().includes("fail") ? "#FEF2F2" : "#F0FDF4",
+                      border: `1px solid ${publishMsg.toLowerCase().includes("fail") ? "#FCA5A5" : "#BBF7D0"}`,
+                      color: publishMsg.toLowerCase().includes("fail") ? "#B91C1C" : "#166534",
+                    }}>{publishMsg}</div>
+                  )}
+
+                  {/* Publish results breakdown */}
+                  {publishResult && (
+                    <div className="rounded-xl overflow-hidden" style={{ border: "1px solid rgba(0,0,0,0.08)" }}>
+                      <div className="px-3 py-2" style={{ background: "rgba(0,0,0,0.02)" }}>
+                        <p className="text-[10px] font-black uppercase tracking-wider" style={{ color: "#374151" }}>Publish Results</p>
+                      </div>
+                      {Object.entries(publishResult).map(([platform, r]) => (
+                        <div key={platform} className="flex items-start justify-between gap-2 px-3 py-2 border-t" style={{ borderColor: "rgba(0,0,0,0.06)" }}>
+                          <div className="flex items-center gap-1.5 min-w-0">
+                            <PlatformIcon platform={platform} size={14} rounded="rounded-sm" />
+                            <span className="text-xs font-semibold capitalize" style={{ color: "#374151" }}>{platform}</span>
+                            {r.dryRun && <span className="text-[10px]" style={{ color: "#9CA3AF" }}>(simulated)</span>}
+                          </div>
+                          <div className="text-right flex-shrink-0">
+                            {r.success ? (
+                              <span className="text-[10px] font-bold" style={{ color: "#16A34A" }}>
+                                {r.postUrl ? <a href={r.postUrl} target="_blank" rel="noopener noreferrer" className="underline">View Post</a> : "Published"}
+                              </span>
+                            ) : (
+                              <span className="text-[10px]" style={{ color: "#DC2626" }}>{r.error?.slice(0, 60)}</span>
                             )}
                           </div>
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold flex-shrink-0" style={{ background: s.bg, color: s.color }}>
-                            {s.label}
-                          </span>
                         </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
+                      ))}
+                    </div>
+                  )}
 
-              <div className="px-5 pb-5 flex gap-2">
-                {isAd ? (
-                  <button
-                    onClick={handleLaunchAd}
-                    disabled={adLaunching || !result}
-                    className="flex-1 py-3 rounded-xl text-sm font-black text-white transition-all hover:opacity-90 disabled:opacity-50 flex items-center justify-center gap-2"
-                    style={{ background: "linear-gradient(135deg, #C13A2A, #7C3AED)", boxShadow: "0 6px 20px rgba(193,58,42,0.3)" }}
-                  >
-                    {adLaunching ? (
-                      <>
-                        <svg className="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
-                          <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                          <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-                        </svg>
-                        Launching ad…
-                      </>
+                  {/* Ad launch result */}
+                  {adResult && (
+                    <div className="rounded-xl overflow-hidden" style={{ border: "1px solid rgba(193,58,42,0.2)" }}>
+                      <div className="px-4 py-2.5 flex items-center justify-between" style={{ background: "rgba(193,58,42,0.06)" }}>
+                        <p className="text-xs font-black" style={{ color: "#C13A2A" }}>
+                          {adResult.dry_run ? "🧪 Dry Run Complete" : "⚡ Ad Campaign Launched"}
+                        </p>
+                        <span className="text-[10px]" style={{ color: "#94A3B8" }}>
+                          {adResult.summary.launched}/{adResult.summary.total} platforms
+                        </span>
+                      </div>
+                      <div className="divide-y" style={{ divideColor: "rgba(0,0,0,0.05)" }}>
+                        {adResult.results.map((r) => {
+                          const s = AD_STATUS_STYLE[r.status] ?? AD_STATUS_STYLE.draft;
+                          return (
+                            <div key={r.platform} className="px-4 py-2 flex items-start justify-between gap-2">
+                              <div className="min-w-0">
+                                <span className="text-xs font-semibold capitalize" style={{ color: "#374151" }}>{r.platform}</span>
+                                {r.dryRun && <span className="ml-1 text-[10px]" style={{ color: "#9CA3AF" }}>(simulated)</span>}
+                                {(r.message || r.error) && (
+                                  <p className="text-[10px] mt-0.5 truncate" style={{ color: r.error && !r.dryRun ? "#DC2626" : "#9CA3AF" }}>
+                                    {r.error && !r.dryRun ? r.error : r.message}
+                                  </p>
+                                )}
+                              </div>
+                              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold flex-shrink-0" style={{ background: s.bg, color: s.color }}>{s.label}</span>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Action buttons */}
+                  <div className="flex flex-wrap gap-2">
+                    {isAd ? (
+                      <button
+                        onClick={handleLaunchAd}
+                        disabled={adLaunching}
+                        className="flex-1 py-3 rounded-xl text-sm font-black text-white transition-all hover:opacity-90 disabled:opacity-50 flex items-center justify-center gap-2"
+                        style={{ background: "linear-gradient(135deg, #C13A2A, #7C3AED)", boxShadow: "0 6px 20px rgba(193,58,42,0.3)" }}
+                      >
+                        {adLaunching ? <><Spinner size={4} color="white" /> Launching…</> : <>
+                          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                          </svg>
+                          Launch Ad Campaign
+                        </>}
+                      </button>
                     ) : (
                       <>
-                        <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                          <path strokeLinecap="round" strokeLinejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
-                        </svg>
-                        Launch Ad Campaign
+                        <button
+                          onClick={handleApprove}
+                          disabled={approving}
+                          className="flex-1 py-2.5 rounded-xl text-sm font-bold text-white transition-all hover:opacity-90 disabled:opacity-60"
+                          style={{ background: "#16A34A" }}
+                        >
+                          {approving ? "Saving…" : "✓ Approve & Save"}
+                        </button>
+
+                        <button
+                          onClick={handleSendToQueue}
+                          disabled={sendingToQueue || !destinationUrl}
+                          title={!destinationUrl ? "Add destination URL to Business Profile first" : "Send to publishing queue"}
+                          className="flex-1 py-2.5 rounded-xl text-sm font-bold transition-all hover:opacity-90 disabled:opacity-50 flex items-center justify-center gap-1.5"
+                          style={{ background: "rgba(193,58,42,0.09)", color: "#C13A2A", border: "1.5px solid rgba(193,58,42,0.25)" }}
+                        >
+                          {sendingToQueue ? <Spinner size={3.5} color="#C13A2A" /> : null}
+                          Queue
+                        </button>
+
+                        <button
+                          onClick={handlePostNow}
+                          disabled={publishingNow || selectedReadyPlatforms.length === 0 || !destinationUrl}
+                          title={
+                            !destinationUrl ? "Add destination URL first" :
+                            selectedReadyPlatforms.length === 0 ? "No connected platforms selected" :
+                            `Post now to: ${selectedReadyPlatforms.join(", ")}`
+                          }
+                          className="flex-1 py-2.5 rounded-xl text-sm font-bold transition-all hover:opacity-90 disabled:opacity-40 flex items-center justify-center gap-1.5"
+                          style={{ background: selectedReadyPlatforms.length > 0 && destinationUrl ? "#4285C7" : "rgba(0,0,0,0.08)", color: selectedReadyPlatforms.length > 0 && destinationUrl ? "white" : "#9CA3AF" }}
+                        >
+                          {publishingNow ? <Spinner size={3.5} color="white" /> : null}
+                          Post Now
+                        </button>
                       </>
                     )}
-                  </button>
-                ) : (
-                  <button
-                    onClick={handleApprove}
-                    disabled={approving}
-                    className="flex-1 py-3 rounded-xl text-sm font-bold text-white transition-all hover:opacity-90 disabled:opacity-60"
-                    style={{ background: "#16A34A" }}
-                  >
-                    {approving ? "Approving…" : "✓ Approve & Save"}
-                  </button>
-                )}
-                <button
-                  onClick={handleGenerate}
-                  disabled={generating}
-                  className="px-4 py-3 rounded-xl text-sm font-semibold transition-all hover:bg-gray-100"
-                  style={{ border: "1px solid rgba(0,0,0,0.12)", color: "#374151" }}
-                >
-                  Regenerate
-                </button>
+
+                    <button
+                      onClick={handleGenerate}
+                      disabled={generating}
+                      className="px-4 py-2.5 rounded-xl text-sm font-semibold transition-all hover:bg-gray-100 flex-shrink-0"
+                      style={{ border: "1px solid rgba(0,0,0,0.12)", color: "#374151" }}
+                    >
+                      Regenerate
+                    </button>
+                  </div>
+                </div>
               </div>
             </div>
           )}
