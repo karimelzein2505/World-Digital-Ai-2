@@ -136,21 +136,24 @@ export default function NewBlogPost() {
   );
 }
 
-function Field({ label, children }: { label: string; children: React.ReactElement }) {
+type FieldChildProps = React.InputHTMLAttributes<HTMLInputElement> & React.TextareaHTMLAttributes<HTMLTextAreaElement>;
+
+function Field({ label, children }: { label: string; children: React.ReactElement<FieldChildProps> }) {
+  const props = children.props as FieldChildProps;
   return (
     <div>
       <label className="block text-xs font-bold mb-1.5" style={{ color: "#475569" }}>{label}</label>
       {children.type === "input"
         ? <input
-            {...children.props}
-            className={`w-full px-3 py-2 rounded-xl text-sm outline-none transition-all ${children.props.className || ""}`}
+            {...props}
+            className={`w-full px-3 py-2 rounded-xl text-sm outline-none transition-all ${props.className ?? ""}`}
             style={{ border: "1px solid #E2E8F0", background: "#F8FAFC" }}
             onFocus={(e) => (e.currentTarget.style.borderColor = "#4285C7")}
             onBlur={(e) => (e.currentTarget.style.borderColor = "#E2E8F0")}
           />
         : <textarea
-            {...children.props}
-            className={`w-full px-3 py-2 rounded-xl text-sm outline-none transition-all resize-none ${children.props.className || ""}`}
+            {...props}
+            className={`w-full px-3 py-2 rounded-xl text-sm outline-none transition-all resize-none ${props.className ?? ""}`}
             style={{ border: "1px solid #E2E8F0", background: "#F8FAFC" }}
             onFocus={(e) => (e.currentTarget.style.borderColor = "#4285C7")}
             onBlur={(e) => (e.currentTarget.style.borderColor = "#E2E8F0")}
