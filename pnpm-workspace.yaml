@@ -42,6 +42,25 @@ onlyBuiltDependencies:
   - unrs-resolver
 
 overrides:
+  # ── Security vulnerability fixes ──────────────────────────────────────────
+  # picomatch: GHSA-c2c7-rcm5-vvqj (High) + GHSA-3v7f-55p6-f55p (Medium)
+  'picomatch@^2': '2.3.2'
+  'picomatch@^4': '4.0.4'
+  # path-to-regexp: GHSA-j3q9-mxjg-w52f (High) + GHSA-27v5-c462-wpq7 (Medium)
+  path-to-regexp: '8.4.2'
+  # lodash: GHSA-r5fr-rjxr-66jc (High) + GHSA-f23m-r3pf-42rh (Medium)
+  lodash: '4.18.1'
+  # yaml: GHSA-48c2-rrv3-qjmp (Medium)
+  yaml: '2.8.4'
+  # brace-expansion: GHSA-f886-m6hf-6m8v (Medium)
+  brace-expansion: '2.1.0'
+  # fast-xml-parser: GHSA-gh4j-gqv2-49f6 (Medium)
+  fast-xml-parser: '5.7.3'
+  # postcss: GHSA-qx2v-qp2m-jg93 (Medium) — covers both 8.4.31 and 8.5.8
+  postcss: '8.5.14'
+  # ip-address: GHSA-v2v4-37r5-5v8g (Medium)
+  ip-address: '10.2.0'
+  # ── Original overrides ────────────────────────────────────────────────────
   '@esbuild-kit/esm-loader': npm:tsx@^4.21.0
   '@expo/ngrok-bin>@expo/ngrok-bin-darwin-arm64': '-'
   '@expo/ngrok-bin>@expo/ngrok-bin-darwin-x64': '-'
