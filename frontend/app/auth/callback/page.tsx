@@ -1,6 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+export const dynamic = "force-dynamic";
+
+import { useEffect, useState, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { setToken } from "@/lib/api";
 
@@ -14,7 +16,7 @@ import { setToken } from "@/lib/api";
  *
  * This page stores the JWT, then forwards the user to their destination.
  */
-export default function AuthCallbackPage() {
+function AuthCallbackContent() {
   const params = useSearchParams();
   const [message, setMessage] = useState("Signing you in…");
 
@@ -48,5 +50,17 @@ export default function AuthCallbackPage() {
         <p className="text-sm text-gray-600 text-center">{message}</p>
       </div>
     </div>
+  );
+}
+
+export default function AuthCallbackPage() {
+  return (
+    <Suspense fallback={
+      <div className="min-h-screen flex flex-col items-center justify-center bg-gray-50">
+        <div className="h-10 w-10 rounded-full border-4 border-gray-200 border-t-[#1D7FE8] animate-spin" />
+      </div>
+    }>
+      <AuthCallbackContent />
+    </Suspense>
   );
 }

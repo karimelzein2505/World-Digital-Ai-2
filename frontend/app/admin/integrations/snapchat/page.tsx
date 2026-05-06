@@ -1,6 +1,8 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+export const dynamic = "force-dynamic";
+
+import { useState, useEffect, useCallback, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { useAdminAuth } from "../../layout";
 import Link from "next/link";
@@ -133,7 +135,7 @@ function TokenRevealBox({ label, value, note }: { label: string; value: string; 
 
 // ── Main page ──────────────────────────────────────────────────────────────────
 
-export default function SnapchatSetupPage() {
+function SnapchatSetupContent() {
   const { token } = useAdminAuth();
   const searchParams = useSearchParams();
 
@@ -586,5 +588,13 @@ export default function SnapchatSetupPage() {
         </a>
       </div>
     </div>
+  );
+}
+
+export default function SnapchatSetupPage() {
+  return (
+    <Suspense fallback={null}>
+      <SnapchatSetupContent />
+    </Suspense>
   );
 }
