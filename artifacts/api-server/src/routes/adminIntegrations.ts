@@ -617,6 +617,25 @@ router.get("/sendgrid/debug", async (_req: Request, res: Response) => {
   });
 });
 
+// ── GET /v1/admin/integrations/ai-media ──────────────────────────────────────
+
+router.get("/v1/admin/integrations/ai-media", (req: Request, res: Response) => {
+  requireAdmin(req, res, () => {
+    noCacheHeaders(res);
+    import("../services/aiMediaService.js").then(({ checkAICapabilities }) => {
+      checkAICapabilities().then((caps) => {
+        res.json(caps);
+      }).catch((err: unknown) => {
+        logger.error({ err }, "AI media health check failed");
+        res.status(500).json({ error: "AI media health check failed" });
+      });
+    }).catch((err: unknown) => {
+      logger.error({ err }, "Failed to load aiMediaService");
+      res.status(500).json({ error: "Failed to load AI media service" });
+    });
+  });
+});
+
 // ── GET /v1/admin/secret-resolver/scan ────────────────────────────────────────
 
 router.get("/v1/admin/secret-resolver/scan", (req: Request, res: Response) => {

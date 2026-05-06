@@ -48,6 +48,18 @@ interface HealthData {
   aws: { secrets: Record<string, SecretInfo> };
 }
 
+interface AICapabilities {
+  keyPresent: boolean;
+  activeKeyName: string | null;
+  textGenerationReady: boolean;
+  imageGenerationReady: boolean;
+  videoGenerationReady: boolean;
+  textGenerationError?: string;
+  imageGenerationError?: string;
+  videoNote: string;
+  checkedAt: string;
+}
+
 interface SocialDebugResult {
   checked_at: string;
   dry_run_mode: boolean;
@@ -264,6 +276,9 @@ export default function AdminIntegrations() {
   const [resolver, setResolver] = useState<ResolverScanResult | null>(null);
   const [resolverLoading, setResolverLoading] = useState(false);
 
+  const [aiCaps, setAiCaps] = useState<AICapabilities | null>(null);
+  const [aiCapsLoading, setAiCapsLoading] = useState(false);
+
   const [toast, setToast] = useState<{ msg: string; ok: boolean } | null>(null);
   const [testEmailAddr, setTestEmailAddr] = useState("");
   const [testEmailLoading, setTestEmailLoading] = useState(false);
@@ -297,6 +312,19 @@ export default function AdminIntegrations() {
       }
     } finally {
       if (!silent) setHealthLoading(false);
+    }
+  }, [token]);
+
+  const fetchAiCaps = useCallback(async () => {
+    if (!token) return;
+    setAiCapsLoading(true);
+    try {
+      const r = await fetch("/api/v1/admin/integrations/ai-media", {
+        headers: { Authorization: `Bearer ${token}`, "Cache-Control": "no-store" },
+      });
+      if (r.ok) setAiCaps((await r.json()) as AICapabilities);
+    } finally {
+      setAiCapsLoading(false);
     }
   }, [token]);
 
@@ -346,7 +374,8 @@ export default function AdminIntegrations() {
     fetchSocial();
     fetchEvents();
     fetchResolver();
-  }, [token, fetchHealth, fetchSocial, fetchEvents, fetchResolver]);
+    fetchAiCaps();
+  }, [token, fetchHealth, fetchSocial, fetchEvents, fetchResolver, fetchAiCaps]);
 
   // Auto-refresh every 15s
   useEffect(() => {
@@ -579,6 +608,141 @@ export default function AdminIntegrations() {
         {/* External action links */}
         <div className="flex flex-wrap gap-1.5 mt-3 pt-3" style={{ borderTop: "1px solid #F1F5F9" }}>
           {(PLATFORM_MANAGE_LINKS["sendgrid"] ?? []).map((link) => (
+            <a key={link.url} href={link.url} target="_blank" rel="noopener noreferrer"
+              className="text-[10px] font-semibold px-2.5 py-1.5 rounded-lg hover:opacity-80"
+              style={{ background: "#F1F5F9", color: "#4285C7", textDecoration: "none" }}>
+              {link.label} ↗
+            </a>
+          ))}
+        </div>
+      </div>
+
+      {/* ── AI Media (DALL-E 3 / OpenAI) ─────────────────────────────────────── */}
+      <div className="rounded-2xl p-5" style={{ background: "white", border: "1px solid #E2E8F0" }}>
+        <div className="flex items-center gap-3 mb-4">
+          <div className="w-7 h-7 rounded-lg flex items-center justify-center" style={{ background: "linear-gradient(135deg, #4285C7, #C13A2A)" }}>
+            <svg className="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            </svg>
+          </div>
+          <div>
+            <p className="font-bold" style={{ color: "#0F172A" }}>AI Media Generation</p>
+            <p className="text-xs" style={{ color: "#64748B" }}>
+              DALL-E 3 image generation — powered by CHAT_BOT key
+            </p>
+          </div>
+          <div className="ml-auto flex items-center gap-2">
+            {aiCapsLoading ? (
+              <span className="text-xs" style={{ color: "#94A3B8" }}>Checking…</span>
+            ) : aiCaps ? (
+              aiCaps.imageGenerationReady ? (
+                <span className="px-2.5 py-1 rounded-full text-xs font-bold" style={{ background: "rgba(22,163,74,0.1)", color: "#16A34A" }}>DALL-E 3 Ready ✓</span>
+              ) : aiCaps.keyPresent ? (
+                <span className="px-2.5 py-1 rounded-full text-xs font-bold" style={{ background: "rgba(217,119,6,0.1)", color: "#D97706" }}>Key present, image access issue</span>
+              ) : (
+                <span className="px-2.5 py-1 rounded-full text-xs font-bold" style={{ background: "rgba(220,38,38,0.1)", color: "#DC2626" }}>No AI key</span>
+              )
+            ) : null}
+            <button
+              onClick={() => { void fetchAiCaps(); showToast("Checking AI capabilities…", true); }}
+              disabled={aiCapsLoading}
+              className="px-3 py-1.5 rounded-lg text-xs font-bold transition-all hover:opacity-80 disabled:opacity-50"
+              style={{ background: "#F1F5F9", color: "#4285C7" }}
+            >
+              {aiCapsLoading ? "…" : "Re-check"}
+            </button>
+          </div>
+        </div>
+
+        {aiCaps && (
+          <div className="space-y-4">
+            {/* Capability matrix */}
+            <div className="grid grid-cols-3 gap-3">
+              {[
+                {
+                  label: "Text Generation",
+                  ready: aiCaps.textGenerationReady,
+                  error: aiCaps.textGenerationError,
+                  note: "GPT-4o captions, scripts",
+                },
+                {
+                  label: "Image Generation",
+                  ready: aiCaps.imageGenerationReady,
+                  error: aiCaps.imageGenerationError,
+                  note: "DALL-E 3 marketing images",
+                },
+                {
+                  label: "Video Generation",
+                  ready: false,
+                  error: undefined,
+                  note: aiCaps.videoNote,
+                  pending: true,
+                },
+              ].map(({ label, ready, error, note, pending }) => (
+                <div
+                  key={label}
+                  className="rounded-xl p-3"
+                  style={{
+                    background: ready ? "rgba(22,163,74,0.04)" : pending ? "rgba(148,163,184,0.06)" : "rgba(220,38,38,0.04)",
+                    border: `1px solid ${ready ? "rgba(22,163,74,0.15)" : pending ? "rgba(148,163,184,0.2)" : "rgba(220,38,38,0.15)"}`,
+                  }}
+                >
+                  <div className="flex items-center gap-1.5 mb-1">
+                    <span className="text-base">{ready ? "✓" : pending ? "—" : "✗"}</span>
+                    <span className="text-xs font-bold" style={{ color: ready ? "#16A34A" : pending ? "#64748B" : "#DC2626" }}>
+                      {label}
+                    </span>
+                  </div>
+                  <p className="text-[10px] leading-tight" style={{ color: "#94A3B8" }}>
+                    {error ?? note}
+                  </p>
+                </div>
+              ))}
+            </div>
+
+            {/* Key info */}
+            <div className="grid grid-cols-2 gap-x-6 gap-y-1.5 text-xs">
+              <div className="flex justify-between">
+                <span style={{ color: "#94A3B8" }}>Active key name</span>
+                <span className="font-mono font-bold" style={{ color: "#374151" }}>
+                  {aiCaps.activeKeyName ?? "— none —"}
+                </span>
+              </div>
+              <div className="flex justify-between">
+                <span style={{ color: "#94A3B8" }}>Key present</span>
+                <span style={{ color: aiCaps.keyPresent ? "#16A34A" : "#DC2626" }}>
+                  {aiCaps.keyPresent ? "✓ Yes" : "✗ No — set CHAT_BOT"}
+                </span>
+              </div>
+              <div className="flex justify-between">
+                <span style={{ color: "#94A3B8" }}>Last checked</span>
+                <span style={{ color: "#374151" }}>{new Date(aiCaps.checkedAt).toLocaleTimeString()}</span>
+              </div>
+              <div className="flex justify-between">
+                <span style={{ color: "#94A3B8" }}>Image model</span>
+                <span style={{ color: "#374151" }}>DALL-E 3 (standard quality)</span>
+              </div>
+            </div>
+
+            {/* Video note banner */}
+            <div className="px-3 py-2 rounded-xl text-xs" style={{ background: "#EFF6FF", color: "#1D4ED8", border: "1px solid #BFDBFE" }}>
+              <span className="font-bold">Video generation:</span> {aiCaps.videoNote}
+            </div>
+          </div>
+        )}
+
+        {!aiCaps && !aiCapsLoading && (
+          <p className="text-xs" style={{ color: "#94A3B8" }}>Click Re-check to test AI capabilities.</p>
+        )}
+
+        {/* External links */}
+        <div className="flex flex-wrap gap-1.5 mt-4 pt-3" style={{ borderTop: "1px solid #F1F5F9" }}>
+          {[
+            { label: "OpenAI Platform", url: "https://platform.openai.com" },
+            { label: "DALL-E 3 Docs", url: "https://platform.openai.com/docs/guides/images" },
+            { label: "Usage & Billing", url: "https://platform.openai.com/usage" },
+            { label: "Model Pricing", url: "https://openai.com/pricing" },
+          ].map((link) => (
             <a key={link.url} href={link.url} target="_blank" rel="noopener noreferrer"
               className="text-[10px] font-semibold px-2.5 py-1.5 rounded-lg hover:opacity-80"
               style={{ background: "#F1F5F9", color: "#4285C7", textDecoration: "none" }}>

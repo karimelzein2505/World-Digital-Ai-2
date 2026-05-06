@@ -54,16 +54,18 @@ Automates social media content creation, publishing, and ad management for SMBs.
 - **Integration Health Engine:** `integrationHealth.ts` provides normalized `IntegrationHealth` type, `MANAGE_LINKS` registry, and `buildHealth()` utility used across admin endpoints.
 - **Dashboard Showcase (code-rendered):** Homepage preview is a fully code-rendered React component (not screenshots) with demo-labeled KPI cards, sparkline chart, and channel breakdown — matches real dashboard design language exactly.
 - **Feature Flags:** DB-backed toggles with admin UI.
+- **DALL-E 3 Image Generation:** `aiMediaService.ts` + `contentMedia.ts` route (`POST /v1/dashboard/content/:id/generate-image`). Credits deducted only on success. Base64 data URL persisted to MongoDB. Platform-aware sizing (1024x1024 / 1024x1792 / 1792x1024).
 
 ## Product
 
 - AI-powered social media content generation (captions, images, reels, video ads).
+- Real DALL-E 3 image generation in Content Studio — generates, previews, and saves images; download PNG; regenerate with one click.
 - Automated publishing to Meta, Instagram, LinkedIn, TikTok, X, YouTube, Snapchat.
 - Managed ad campaigns: Meta, Snapchat, TikTok.
 - Content approval workflow and publishing queue.
 - Analytics dashboard with platform tabs (All, Meta, Google, Snapchat) and pending states.
 - Subscription management and credit-based AI tools.
-- Admin portal: health checks, secret resolver, integration testing, feature flags.
+- Admin portal: health checks, secret resolver, integration testing, feature flags, AI Media health card.
 
 ## User preferences
 

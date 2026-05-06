@@ -26,6 +26,7 @@ interface GeneratedContent {
   cta: string;
   destinationUrl: string;
   imagePrompt: string;
+  imageUrl?: string;
   reelScript: string;
   shotList: string[];
   platformVersions: Record<string, string>;
@@ -116,6 +117,8 @@ export default function ContentStudioPage() {
   const [savedMsg, setSavedMsg] = useState("");
   const [activeTab, setActiveTab] = useState<"caption" | "platforms" | "reel" | "image">("caption");
   const [approving, setApproving] = useState(false);
+  const [imageGenerating, setImageGenerating] = useState(false);
+  const [imageError, setImageError] = useState<string | null>(null);
   const [socialReady, setSocialReady] = useState<Record<string, boolean>>({});
   const [isAd, setIsAd] = useState(false);
   const [adSettings, setAdSettings] = useState<AdSettings>({
@@ -176,6 +179,7 @@ export default function ContentStudioPage() {
     setGenerating(true);
     setError(null);
     setResult(null);
+    setImageError(null);
 
     const res = await apiFetch<GeneratedContent>("/v1/dashboard/content/generate", {
       method: "POST",
@@ -193,6 +197,34 @@ export default function ContentStudioPage() {
       setError(res.error || "Generation failed. Please try again.");
     }
     setGenerating(false);
+  };
+
+  const handleGenerateImage = async (forceRegenerate = false) => {
+    if (!result) return;
+    setImageGenerating(true);
+    setImageError(null);
+
+    const platform = platforms[0] || "instagram";
+    const res = await apiFetch<{ imageUrl: string; cached: boolean; revisedPrompt?: string }>(
+      `/v1/dashboard/content/${result.id}/generate-image`,
+      { method: "POST", body: { platform, forceRegenerate } }
+    );
+
+    if (res.ok && res.data) {
+      setResult((prev) => prev ? { ...prev, imageUrl: res.data!.imageUrl } : prev);
+    } else if (res.status === 403) {
+      setImageError("Image generation limit reached. Purchase an AI Image Pack to generate more.");
+    } else {
+      setImageError(res.error || "Image generation failed. Please try again.");
+    }
+    setImageGenerating(false);
+  };
+
+  const handleDownloadImage = (imageUrl: string, filename = "worlddigitalai-image.png") => {
+    const link = document.createElement("a");
+    link.href = imageUrl;
+    link.download = filename;
+    link.click();
   };
 
   const handleApprove = async () => {
@@ -638,13 +670,16 @@ export default function ContentStudioPage() {
                   <button
                     key={tab}
                     onClick={() => setActiveTab(tab)}
-                    className="flex-1 py-2.5 text-[11px] font-semibold capitalize transition-all"
+                    className="flex-1 py-2.5 text-[11px] font-semibold capitalize transition-all relative"
                     style={{
                       borderBottom: activeTab === tab ? "2px solid #C13A2A" : "2px solid transparent",
                       color: activeTab === tab ? "#C13A2A" : "#6B7280",
                     }}
                   >
-                    {tab === "caption" ? "Captions" : tab === "platforms" ? "By Platform" : tab === "reel" ? "Reel Script" : "Image Prompt"}
+                    {tab === "caption" ? "Captions" : tab === "platforms" ? "By Platform" : tab === "reel" ? "Reel Script" : "Image"}
+                    {tab === "image" && result?.imageUrl && (
+                      <span className="ml-1 w-1.5 h-1.5 rounded-full bg-green-500 inline-block align-middle" />
+                    )}
                   </button>
                 ))}
               </div>
@@ -738,15 +773,102 @@ export default function ContentStudioPage() {
                 )}
 
                 {activeTab === "image" && (
-                  <div>
-                    <div className="flex items-center justify-between mb-1.5">
-                      <p className="text-[10px] font-bold uppercase tracking-wider" style={{ color: "#9CA3AF" }}>AI Image Prompt</p>
-                      <button onClick={() => copyToClipboard(result.imagePrompt, "imagePrompt")} className="text-[10px] px-2 py-0.5 rounded-lg font-semibold transition-all" style={{ background: copied === "imagePrompt" ? "rgba(22,163,74,0.1)" : "rgba(0,0,0,0.05)", color: copied === "imagePrompt" ? "#16A34A" : "#6B7280" }}>
-                        {copied === "imagePrompt" ? "✓ Copied" : "Copy Prompt"}
-                      </button>
-                    </div>
-                    <p className="text-xs leading-relaxed p-3 rounded-xl" style={{ background: "#F8FBFE", color: "#374151" }}>{result.imagePrompt}</p>
-                    <p className="text-[10px] mt-3" style={{ color: "#9CA3AF" }}>Copy this prompt into DALL-E, Midjourney, or any AI image tool to generate your visual.</p>
+                  <div className="space-y-4">
+                    {/* Generated image */}
+                    {result.imageUrl && !imageGenerating && (
+                      <div>
+                        <div className="flex items-center justify-between mb-2">
+                          <p className="text-[10px] font-bold uppercase tracking-wider" style={{ color: "#9CA3AF" }}>Generated Image</p>
+                          <span className="text-[10px] px-2 py-0.5 rounded-full font-bold" style={{ background: "rgba(22,163,74,0.1)", color: "#16A34A" }}>Generated by WorldDigital.ai</span>
+                        </div>
+                        <img
+                          src={result.imageUrl}
+                          alt="AI generated marketing image"
+                          className="w-full rounded-xl object-cover"
+                          style={{ maxHeight: 320, border: "1px solid rgba(0,0,0,0.08)" }}
+                        />
+                        <div className="flex gap-2 mt-3">
+                          <button
+                            onClick={() => handleDownloadImage(result.imageUrl!, `${result.title || "image"}.png`)}
+                            className="flex-1 py-2 rounded-xl text-xs font-bold transition-all hover:opacity-80"
+                            style={{ background: "#16A34A", color: "white" }}
+                          >
+                            Download PNG
+                          </button>
+                          <button
+                            onClick={() => void handleGenerateImage(true)}
+                            disabled={imageGenerating}
+                            className="flex-1 py-2 rounded-xl text-xs font-bold transition-all hover:opacity-80 disabled:opacity-50"
+                            style={{ background: "rgba(66,133,199,0.1)", color: "#4285C7", border: "1px solid rgba(66,133,199,0.2)" }}
+                          >
+                            Regenerate
+                          </button>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Generating state */}
+                    {imageGenerating && (
+                      <div className="flex flex-col items-center justify-center py-10 gap-3">
+                        <svg className="w-8 h-8 animate-spin" style={{ color: "#4285C7" }} fill="none" viewBox="0 0 24 24">
+                          <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                          <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                        </svg>
+                        <p className="text-sm font-semibold" style={{ color: "#111827" }}>Generating image with DALL-E 3…</p>
+                        <p className="text-xs" style={{ color: "#9CA3AF" }}>This takes 10–20 seconds</p>
+                      </div>
+                    )}
+
+                    {/* Error state */}
+                    {imageError && !imageGenerating && (
+                      <div className="p-3 rounded-xl text-xs" style={{ background: "#FEF3C7", border: "1px solid #FDE68A", color: "#92400E" }}>
+                        <p className="font-bold mb-1">Image generation failed</p>
+                        <p>{imageError}</p>
+                        <button
+                          onClick={() => void handleGenerateImage(false)}
+                          className="mt-2 px-3 py-1.5 rounded-lg text-xs font-bold"
+                          style={{ background: "#F59E0B", color: "white" }}
+                        >
+                          Try Again
+                        </button>
+                      </div>
+                    )}
+
+                    {/* No image yet — show generate button */}
+                    {!result.imageUrl && !imageGenerating && !imageError && (
+                      <div className="flex flex-col items-center gap-3 py-6 text-center">
+                        <div className="w-12 h-12 rounded-2xl flex items-center justify-center" style={{ background: "rgba(66,133,199,0.08)" }}>
+                          <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="#4285C7" strokeWidth={1.6}>
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                          </svg>
+                        </div>
+                        <div>
+                          <p className="text-sm font-bold" style={{ color: "#111827" }}>Generate your image</p>
+                          <p className="text-xs mt-0.5" style={{ color: "#9CA3AF" }}>Uses 1 image credit — generated with DALL-E 3</p>
+                        </div>
+                        <button
+                          onClick={() => void handleGenerateImage(false)}
+                          disabled={imageGenerating}
+                          className="px-6 py-2.5 rounded-xl text-sm font-bold text-white transition-all hover:opacity-90 disabled:opacity-50"
+                          style={{ background: "linear-gradient(135deg, #4285C7, #C13A2A)" }}
+                        >
+                          Generate Image
+                        </button>
+                      </div>
+                    )}
+
+                    {/* Prompt used — collapsible */}
+                    <details className="rounded-xl overflow-hidden" style={{ border: "1px solid rgba(0,0,0,0.08)" }}>
+                      <summary className="px-3 py-2 text-[10px] font-bold cursor-pointer" style={{ color: "#9CA3AF", background: "#F8FBFE" }}>
+                        Prompt used ▸
+                      </summary>
+                      <div className="px-3 pb-3 pt-2">
+                        <p className="text-xs leading-relaxed" style={{ color: "#374151" }}>{result.imagePrompt}</p>
+                        <button onClick={() => copyToClipboard(result.imagePrompt, "imagePrompt")} className="text-[10px] mt-2 px-2 py-0.5 rounded-lg font-semibold transition-all" style={{ background: copied === "imagePrompt" ? "rgba(22,163,74,0.1)" : "rgba(0,0,0,0.05)", color: copied === "imagePrompt" ? "#16A34A" : "#6B7280" }}>
+                          {copied === "imagePrompt" ? "✓ Copied" : "Copy Prompt"}
+                        </button>
+                      </div>
+                    </details>
                   </div>
                 )}
               </div>
