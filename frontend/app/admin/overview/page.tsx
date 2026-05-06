@@ -131,7 +131,7 @@ export default function AdminOverview() {
           <h3 className="font-bold text-sm" style={{ color: "#0F172A" }}>Recent Sign-ups</h3>
           <Link href="/admin/customers" className="text-xs font-semibold" style={{ color: "#4285C7" }}>View all →</Link>
         </div>
-        <div className="divide-y" style={{ divideColor: "#F8FAFC" }}>
+        <div className="divide-y divide-slate-100">
           {data.recentUsers.length === 0 ? (
             <p className="text-center py-8 text-sm" style={{ color: "#94A3B8" }}>No users yet</p>
           ) : data.recentUsers.map((u) => (

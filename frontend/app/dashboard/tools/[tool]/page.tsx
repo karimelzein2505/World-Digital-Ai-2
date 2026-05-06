@@ -123,7 +123,7 @@ const TOOL_META: Record<string, {
             <div className="px-5 py-3 border-b" style={{ borderColor: "rgba(0,0,0,0.05)", background: "#F9FAFB" }}>
               <p className="text-xs font-bold uppercase" style={{ color: "#6B7280" }}>Primary Keywords</p>
             </div>
-            <div className="divide-y" style={{ divideColor: "rgba(0,0,0,0.04)" }}>
+            <div className="divide-y divide-black/[0.04]">
               {(r.primaryKeywords as Array<{keyword:string;intent:string;competition:string;cpcRange:string;priority:string}>).map((kw, i) => (
                 <div key={i} className="px-5 py-3 flex items-center gap-4">
                   <span className="flex-1 text-sm font-semibold" style={{ color: "#111827" }}>{kw.keyword}</span>

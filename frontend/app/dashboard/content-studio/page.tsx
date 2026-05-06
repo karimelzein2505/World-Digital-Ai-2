@@ -1472,7 +1472,7 @@ export default function ContentStudioPage() {
                           {adResult.summary.launched}/{adResult.summary.total} platforms
                         </span>
                       </div>
-                      <div className="divide-y" style={{ divideColor: "rgba(0,0,0,0.05)" }}>
+                      <div className="divide-y divide-black/[0.05]">
                         {adResult.results.map((r) => {
                           const s = AD_STATUS_STYLE[r.status] ?? AD_STATUS_STYLE.draft;
                           return (
