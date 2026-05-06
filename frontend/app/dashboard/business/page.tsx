@@ -64,6 +64,7 @@ export default function BusinessProfilePage() {
   const set = (field: keyof BusinessProfile, value: string) => {
     setForm((f) => ({ ...f, [field]: value }));
     setSaved(false);
+    setError(null);
   };
   const setSocial = (platform: string, value: string) => {
     setForm((f) => ({ ...f, socialLinks: { ...f.socialLinks, [platform]: value } }));
@@ -74,9 +75,16 @@ export default function BusinessProfilePage() {
     e.preventDefault();
     setSaving(true);
     setError(null);
-    const res = await apiFetch("/v1/dashboard/business", { method: "PUT", body: form });
-    if (res.ok) { setSaved(true); setTimeout(() => setSaved(false), 4000); }
-    else { setError(res.error || "Failed to save"); }
+    setSaved(false);
+    // destinationUrl mirrors websiteUrl — no separate field needed
+    const body = { ...form, destinationUrl: form.websiteUrl };
+    const res = await apiFetch("/v1/dashboard/business", { method: "PUT", body });
+    if (res.ok) {
+      setSaved(true);
+      setTimeout(() => setSaved(false), 5000);
+    } else {
+      setError(res.error || "Failed to save");
+    }
     setSaving(false);
   };
 
@@ -101,15 +109,6 @@ export default function BusinessProfilePage() {
         </p>
       </div>
 
-      {saved && (
-        <div className="mb-5 px-4 py-3 rounded-xl text-sm font-medium text-green-800 bg-green-50 border border-green-200">
-          ✓ Business profile saved successfully
-        </div>
-      )}
-      {error && (
-        <div className="mb-5 px-4 py-3 rounded-xl text-sm text-red-700 bg-red-50 border border-red-200">{error}</div>
-      )}
-
       <form onSubmit={handleSave} className="space-y-6">
 
         {/* Core info */}
@@ -125,12 +124,11 @@ export default function BusinessProfilePage() {
                 {CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
               </select>
             </Field>
-            <Field label="Website URL" required hint="Your main business website">
-              <input className={input} style={inputStyle} type="url" placeholder="https://yourbusiness.com" value={form.websiteUrl} onChange={e => set("websiteUrl", e.target.value)} required />
-            </Field>
-            <Field label="Destination URL (CTA Link)" required hint="All posts will link here — can be same as website or a landing page">
-              <input className={input} style={inputStyle} type="url" placeholder="https://yourbusiness.com/order" value={form.destinationUrl} onChange={e => set("destinationUrl", e.target.value)} required />
-            </Field>
+            <div className="sm:col-span-2">
+              <Field label="Website URL" required hint="Your business website — all post CTA links will direct here">
+                <input className={input} style={inputStyle} type="url" placeholder="https://yourbusiness.com" value={form.websiteUrl} onChange={e => set("websiteUrl", e.target.value)} required />
+              </Field>
+            </div>
             <div className="sm:col-span-2">
               <Field label="Business Description" required hint="Describe your business for AI content generation">
                 <textarea className={input} style={inputStyle} rows={3} placeholder="We serve authentic Middle Eastern kabob dishes made fresh daily..." value={form.description} onChange={e => set("description", e.target.value)} required />
@@ -207,17 +205,29 @@ export default function BusinessProfilePage() {
 
         {/* Publishing disclosure */}
         <div className="rounded-xl px-4 py-3 text-xs" style={{ background: "rgba(66,133,199,0.08)", border: "1px solid rgba(66,133,199,0.2)", color: "#1E40AF" }}>
-          <strong>Publishing disclosure:</strong> All posts are published from WorldDigital.ai's social accounts and promote your business. Every CTA link directs traffic to your destination URL above.
+          <strong>Publishing disclosure:</strong> All posts are published from WorldDigital.ai's social accounts and promote your business. Every CTA link directs traffic to your website URL above.
         </div>
 
-        <button
-          type="submit"
-          disabled={saving}
-          className="w-full py-4 rounded-xl text-sm font-bold text-white transition-all hover:opacity-90 disabled:opacity-60"
-          style={{ background: "linear-gradient(to right, #4285C7, #C13A2A)", boxShadow: "0 6px 20px rgba(193,58,42,0.28)" }}
-        >
-          {saving ? "Saving…" : "Save Business Profile"}
-        </button>
+        {/* Save button + inline feedback */}
+        <div className="space-y-3">
+          {saved && (
+            <div className="px-4 py-3 rounded-xl text-sm font-medium text-green-800 bg-green-50 border border-green-200">
+              ✓ Business profile saved successfully
+            </div>
+          )}
+          {error && (
+            <div className="px-4 py-3 rounded-xl text-sm text-red-700 bg-red-50 border border-red-200">{error}</div>
+          )}
+          <button
+            type="submit"
+            disabled={saving}
+            className="w-full py-4 rounded-xl text-sm font-bold text-white transition-all hover:opacity-90 disabled:opacity-60"
+            style={{ background: "linear-gradient(to right, #4285C7, #C13A2A)", boxShadow: "0 6px 20px rgba(193,58,42,0.28)" }}
+          >
+            {saving ? "Saving…" : "Save Business Profile"}
+          </button>
+        </div>
+
       </form>
     </div>
   );
