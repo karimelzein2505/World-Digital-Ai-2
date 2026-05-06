@@ -6,7 +6,9 @@ import { CSSProperties } from "react";
 import { PlatformIcon } from "@/components/PlatformIcon";
 import { DashboardShowcase } from "@/components/home/DashboardShowcase";
 
-type Platform = "snapchat" | "meta" | "instagram" | "facebook" | "google";
+type Platform =
+  | "snapchat" | "meta" | "instagram" | "facebook"
+  | "google" | "tiktok" | "x" | "linkedin" | "youtube" | "youtube_shorts";
 
 type FIcon = {
   src: string;
@@ -18,12 +20,13 @@ type FIcon = {
   opacity: number;
   blur: number;
   animClass: string;
-  hide?: "md" | "lg";      // only hide on very small screens if truly needed
-  contain?: boolean;        // object-contain + white bg (Meta, Google)
-  imgScale?: number;        // zoom the image to crop edge whitespace (Snapchat)
+  hide?: "md" | "lg";
+  contain?: boolean;
+  bg?: string;
+  imgScale?: number;
 };
 
-// ── 8 platform icons — foreground 4 always visible, mid-depth 4 always visible
+// ── 8 floating platform icons — layered depth with no blur ────────────────────
 const ICONS: FIcon[] = [
 
   // ── FOREGROUND — sharp, always visible ───────────────────────────────────
@@ -31,7 +34,8 @@ const ICONS: FIcon[] = [
     src: "/icons/snapchat.jpeg", size: 60,
     top: "7%",  left: "3%",
     rotate: -10, opacity: 0.92, blur: 0, animClass: "float-1",
-    imgScale: 1.28,
+    imgScale: 1.35,
+    bg: "#FFFC00",
   },
   {
     src: "/icons/google.webp", size: 58,
@@ -51,7 +55,7 @@ const ICONS: FIcon[] = [
     rotate: -6, opacity: 0.85, blur: 0, animClass: "float-4",
   },
 
-  // ── MID-DEPTH — opacity only for depth, no blur ───────────────────────────
+  // ── MID-DEPTH — reduced opacity for depth, no blur ────────────────────────
   {
     src: "/icons/linkedin.png", size: 50,
     top: "42%", right: "3%",
@@ -82,11 +86,39 @@ const hideClass = (h?: "md" | "lg") => {
   return "hidden lg:block";
 };
 
-const platformChips: Array<{ platform: Platform; label: string; descriptor: string }> = [
-  { platform: "snapchat", label: "Snapchat",  descriptor: "Gen Z Campaigns" },
-  { platform: "meta",     label: "Meta",      descriptor: "Facebook + Instagram" },
-  { platform: "google",   label: "Google",    descriptor: "Search & Display" },
+// ── All 10 platforms — scrolled as a continuous marquee ───────────────────────
+const PLATFORM_CHIPS: Array<{ platform: Platform; label: string }> = [
+  { platform: "snapchat",       label: "Snapchat" },
+  { platform: "meta",           label: "Meta" },
+  { platform: "google",         label: "Google" },
+  { platform: "tiktok",         label: "TikTok" },
+  { platform: "instagram",      label: "Instagram" },
+  { platform: "facebook",       label: "Facebook" },
+  { platform: "youtube",        label: "YouTube" },
+  { platform: "linkedin",       label: "LinkedIn" },
+  { platform: "x",              label: "X" },
+  { platform: "youtube_shorts", label: "YT Shorts" },
 ];
+
+const chipStyle: CSSProperties = {
+  background: "#FFFFFF",
+  border: "1px solid rgba(0,0,0,0.07)",
+  boxShadow: "0 1px 8px rgba(0,0,0,0.06)",
+};
+
+function PlatformChip({ platform, label }: { platform: Platform; label: string }) {
+  return (
+    <div
+      className="flex items-center gap-1.5 pl-1.5 pr-3 py-1.5 rounded-full shrink-0"
+      style={chipStyle}
+    >
+      <PlatformIcon platform={platform} size={22} rounded="rounded-full" />
+      <span className="text-[11px] font-semibold whitespace-nowrap" style={{ color: "#374151" }}>
+        {label}
+      </span>
+    </div>
+  );
+}
 
 export function PremiumHeroSection() {
   return (
@@ -127,6 +159,8 @@ export function PremiumHeroSection() {
           zIndex: 1,
         };
 
+        const bgColor = icon.bg ?? (icon.contain ? "#ffffff" : "transparent");
+
         const innerStyle: CSSProperties = {
           width: icon.size,
           height: icon.size,
@@ -134,7 +168,7 @@ export function PremiumHeroSection() {
           overflow: "hidden",
           transform: `rotate(${icon.rotate}deg)`,
           boxShadow: "0 10px 30px rgba(15,23,42,0.20), 0 0 0 1px rgba(255,255,255,0.25)",
-          background: icon.contain ? "#ffffff" : undefined,
+          background: bgColor !== "transparent" ? bgColor : undefined,
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
@@ -158,7 +192,6 @@ export function PremiumHeroSection() {
                   width: "100%",
                   height: "100%",
                   objectFit: icon.contain ? "contain" : "cover",
-                  // scale to crop white/grey image borders (e.g. Snapchat, Facebook JPEGs)
                   transform: icon.imgScale ? `scale(${icon.imgScale})` : undefined,
                 }}
               />
@@ -194,22 +227,28 @@ export function PremiumHeroSection() {
           AI that writes your ads, creates your content, and publishes to every platform — automatically.
         </p>
 
-        {/* Platform chips */}
-        <div className="flex flex-wrap items-center justify-center gap-2.5 mb-10">
-          {platformChips.map(({ platform, label, descriptor }) => (
-            <div
-              key={label}
-              className="flex items-center gap-2 pl-1.5 pr-3.5 py-1.5 rounded-full"
-              style={{
-                background: "#FFFFFF",
-                border: "1px solid rgba(0,0,0,0.07)",
-                boxShadow: "0 1px 8px rgba(0,0,0,0.06)",
-              }}
-            >
-              <PlatformIcon platform={platform} size={24} rounded="rounded-full" />
-              <span className="text-[11px] font-semibold" style={{ color: "#374151" }}>{label}</span>
-            </div>
-          ))}
+        {/* ── Platform chip marquee ──────────────────────────────────────── */}
+        <div
+          className="relative mb-10 overflow-hidden"
+          style={{
+            maskImage: "linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%)",
+            WebkitMaskImage: "linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%)",
+          }}
+        >
+          {/* Duplicate chips for seamless infinite loop */}
+          <div
+            className="chip-marquee"
+            style={{
+              display: "flex",
+              flexWrap: "nowrap",
+              gap: "0.625rem",
+              width: "max-content",
+            }}
+          >
+            {[...PLATFORM_CHIPS, ...PLATFORM_CHIPS].map(({ platform, label }, i) => (
+              <PlatformChip key={`chip-${i}`} platform={platform} label={label} />
+            ))}
+          </div>
         </div>
 
         {/* CTA */}

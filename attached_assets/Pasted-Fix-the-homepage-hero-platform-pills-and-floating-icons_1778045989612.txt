@@ -1,0 +1,191 @@
+Fix the homepage hero platform pills and floating icons.
+
+Do not redesign the whole homepage.
+Only fix the platform/logo display, spacing, cropping, and consistency.
+
+CURRENT ISSUE:
+Under the hero headline “Your Business, On Autopilot.” there are only 3 white platform pills:
+- Snapchat
+- Meta
+- Google
+
+But WorldDigital.ai supports many more platforms/services, so this row should include all major supported platforms.
+
+Also the Snapchat floating icon has an ugly gray/white cropped background behind it. The icon asset is not properly cleaned/cropped.
+
+==================================================
+1. UPDATE HERO PLATFORM PILLS
+==================================================
+
+Replace the 3-pill row with a clean responsive platform pill system.
+
+Include these platforms:
+- Snapchat
+- Meta
+- Facebook
+- Instagram
+- Google
+- TikTok
+- YouTube
+- YouTube Shorts
+- LinkedIn
+- X
+
+Use real uploaded platform icons for every pill.
+
+Rules:
+- Do not use emojis.
+- Do not use random icons.
+- Use the same central platform icon map used across the site.
+- If platformIcons.ts does not exist, create it.
+- If it exists, extend it.
+
+Pill design:
+- white/glass background
+- rounded full pill
+- subtle shadow
+- icon left
+- platform name right
+- consistent height
+- no price inside hero pills
+- no overflowing text
+- premium Apple-level feel
+
+Desktop:
+- show all pills in a clean wrapping row or animated marquee
+- max 2 rows
+- centered under hero text
+
+Mobile:
+- avoid crowding hero
+- either:
+  A) horizontal scroll pill row, or
+  B) slow auto-marquee carousel
+- no horizontal page overflow
+- do not cover CTA button
+- do not overlap floating icons
+
+Preferred mobile behavior:
+Use a horizontal scroll/marquee pill rail:
+Snapchat | Meta | Instagram | Facebook | Google | TikTok | YouTube | Shorts | LinkedIn | X
+
+The user should immediately understand:
+WorldDigital.ai supports every major growth platform.
+
+==================================================
+2. FIX FLOATING SOCIAL ICONS
+==================================================
+
+Hero floating icons should include:
+- Snapchat
+- Google
+- Facebook
+- Instagram
+- LinkedIn
+- YouTube
+- TikTok
+- X
+- Meta
+
+Rules:
+- Use uploaded transparent PNG/SVG icons.
+- No white/gray screenshot backgrounds.
+- No cropped square leftovers.
+- No ugly borders unless intentionally styled.
+- Each icon should be inside a clean soft glass bubble if the raw icon is not transparent.
+- If an asset has bad background, replace with a clean asset from the existing uploaded icon set or create a CSS circular white/glass bubble so the background looks intentional.
+- Floating icons must not overlap the headline, subheadline, CTA, or browser sticky elements.
+- On mobile, reduce floating icons to 5–6 visible icons and keep the rest in the platform pill rail.
+
+Animation:
+- slow floating motion
+- subtle blur for background icons
+- no fast distracting movement
+- respect reduced motion preference
+
+==================================================
+3. CLEAN SNAPCHAT ICON SPECIFICALLY
+==================================================
+
+The Snapchat icon currently looks like it has a bad cropped gray/white background.
+
+Fix it:
+- Replace the Snapchat hero floating icon with a clean transparent Snapchat logo asset.
+- If only a square icon is available, wrap it in a circular/glass icon container and use object-fit: contain.
+- Do not show the raw crop background.
+- Ensure it looks intentional and premium.
+
+==================================================
+4. CENTRALIZE ICON USAGE
+==================================================
+
+Create/update central file:
+
+lib/platformIcons.ts
+or
+frontend/lib/platformIcons.ts
+
+Map:
+snapchat
+meta
+facebook
+instagram
+google
+tiktok
+youtube
+youtubeShorts
+linkedin
+x
+
+Each entry:
+{
+  id,
+  name,
+  icon,
+  color optional,
+  label
+}
+
+Then update:
+- homepage hero floating icons
+- homepage platform pills
+- packages cards
+- services cards
+- dashboard platform selectors
+- admin integrations cards
+- custom bundle builder
+
+Goal:
+Same platform = same icon everywhere.
+
+==================================================
+5. RESPONSIVE QA
+==================================================
+
+Test homepage on:
+- 375px
+- 390px
+- 430px
+- tablet
+- desktop
+
+Verify:
+- no horizontal overflow
+- hero text is readable
+- pill row does not wrap badly
+- CTA remains visible
+- floating icons do not cover text
+- Snapchat icon has no ugly background
+- all supported platforms appear somewhere in hero
+
+==================================================
+FINAL REPORT
+==================================================
+
+Report:
+1. Hero pills updated yes/no
+2. Platforms included
+3. Snapchat icon cleaned yes/no
+4. Central platform icon map updated yes/no
+5. Files changed
+6. Mobile test result

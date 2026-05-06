@@ -57,6 +57,43 @@ interface IntegrationEvent {
 
 type SocialLevel = "ready" | "oauth" | "approval" | "partial" | "missing";
 
+// ── Secret Resolver types ─────────────────────────────────────────────────────
+
+interface CandidateResult {
+  key: string;
+  present: boolean;
+  masked: string | null;
+  isActive: boolean;
+}
+
+interface ResolvedGroup {
+  label: string;
+  required: boolean;
+  hint?: string;
+  activeKey: string | null;
+  activeMasked: string | null;
+  candidates: CandidateResult[];
+  conflict: boolean;
+  conflictingKeys: string[];
+}
+
+interface ResolvedIntegration {
+  id: string;
+  name: string;
+  groups: ResolvedGroup[];
+  fullyResolved: boolean;
+  missingRequired: string[];
+  conflicts: string[];
+  presentCount: number;
+  requiredCount: number;
+}
+
+interface ResolverScanResult {
+  scannedAt: string;
+  summary: { total: number; fullyResolved: number; hasConflicts: number; hasMissing: number };
+  integrations: ResolvedIntegration[];
+}
+
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
 const LEVEL_STYLE: Record<SocialLevel, { label: string; bg: string; color: string }> = {
@@ -182,6 +219,9 @@ export default function AdminIntegrations() {
 
   const [events, setEvents] = useState<IntegrationEvent[]>([]);
 
+  const [resolver, setResolver] = useState<ResolverScanResult | null>(null);
+  const [resolverLoading, setResolverLoading] = useState(false);
+
   const [toast, setToast] = useState<{ msg: string; ok: boolean } | null>(null);
   const [testEmailAddr, setTestEmailAddr] = useState("");
   const [testEmailLoading, setTestEmailLoading] = useState(false);
@@ -238,13 +278,33 @@ export default function AdminIntegrations() {
     } catch { /* non-fatal */ }
   }, [token]);
 
+  const fetchResolver = useCallback(async (invalidateFirst = false) => {
+    if (!token) return;
+    setResolverLoading(true);
+    try {
+      if (invalidateFirst) {
+        await fetch("/api/v1/admin/secret-resolver/invalidate", {
+          method: "POST",
+          headers: { Authorization: `Bearer ${token}` },
+        });
+      }
+      const r = await fetch("/api/v1/admin/secret-resolver/scan", {
+        headers: { Authorization: `Bearer ${token}`, "Cache-Control": "no-store" },
+      });
+      if (r.ok) setResolver((await r.json()) as ResolverScanResult);
+    } finally {
+      setResolverLoading(false);
+    }
+  }, [token]);
+
   // Initial load
   useEffect(() => {
     if (!token) return;
     fetchHealth();
     fetchSocial();
     fetchEvents();
-  }, [token, fetchHealth, fetchSocial, fetchEvents]);
+    fetchResolver();
+  }, [token, fetchHealth, fetchSocial, fetchEvents, fetchResolver]);
 
   // Auto-refresh every 15s
   useEffect(() => {
@@ -706,6 +766,143 @@ export default function AdminIntegrations() {
           ))}
         </div>
       )}
+
+      {/* ── Secret Resolver ───────────────────────────────────────────────────── */}
+      <div>
+        <div className="flex items-center justify-between mb-4">
+          <div>
+            <h3 className="text-lg font-black" style={{ color: "#0F172A" }}>Secret Resolver</h3>
+            <p className="text-xs mt-0.5" style={{ color: "#64748B" }}>
+              Multi-alias scan — shows every env var name tried for each secret, which one is active, and any conflicts.
+              {resolver && (
+                <span className="ml-2" style={{ color: "#4285C7" }}>Scanned {timeAgo(resolver.scannedAt)}</span>
+              )}
+            </p>
+          </div>
+          <button
+            onClick={() => fetchResolver(true)}
+            disabled={resolverLoading}
+            className="px-4 py-2 rounded-xl text-sm font-bold text-white transition-all hover:opacity-90 disabled:opacity-50"
+            style={{ background: "linear-gradient(135deg, #4285C7, #C13A2A)" }}
+          >
+            {resolverLoading ? "Scanning…" : "↺ Re-scan"}
+          </button>
+        </div>
+
+        {resolverLoading && !resolver && (
+          <div className="flex justify-center py-10">
+            <div className="w-6 h-6 border-2 border-blue-500 border-t-transparent rounded-full animate-spin" />
+          </div>
+        )}
+
+        {resolver && (
+          <>
+            {/* Summary strip */}
+            <div className="grid grid-cols-4 gap-3 mb-4">
+              {[
+                { label: "Integrations",   value: resolver.summary.total,         color: "#0F172A" },
+                { label: "Fully resolved", value: resolver.summary.fullyResolved,  color: "#16A34A" },
+                { label: "With conflicts", value: resolver.summary.hasConflicts,   color: resolver.summary.hasConflicts > 0 ? "#D97706" : "#16A34A" },
+                { label: "Missing required", value: resolver.summary.hasMissing,   color: resolver.summary.hasMissing > 0 ? "#DC2626" : "#16A34A" },
+              ].map(({ label, value, color }) => (
+                <div key={label} className="rounded-2xl p-4" style={{ background: "white", border: "1px solid #E2E8F0" }}>
+                  <p className="text-2xl font-black" style={{ color }}>{value}</p>
+                  <p className="text-xs mt-0.5" style={{ color: "#64748B" }}>{label}</p>
+                </div>
+              ))}
+            </div>
+
+            {/* Integration cards */}
+            <div className="space-y-3">
+              {resolver.integrations.map((intg) => (
+                <details key={intg.id} className="rounded-2xl overflow-hidden" style={{ background: "white", border: `1px solid ${!intg.fullyResolved ? "#FCA5A5" : intg.conflicts.length > 0 ? "#FDE68A" : "#E2E8F0"}` }}>
+                  <summary className="flex items-center gap-3 px-5 py-3.5 cursor-pointer select-none list-none" style={{ borderBottom: "1px solid #F1F5F9" }}>
+                    <PlatformIcon platform={intg.id} size={20} />
+                    <span className="font-bold text-sm flex-1" style={{ color: "#0F172A" }}>{intg.name}</span>
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs" style={{ color: "#94A3B8" }}>{intg.presentCount}/{intg.groups.length} secrets set</span>
+                      {intg.conflicts.length > 0 && (
+                        <span className="px-2 py-0.5 rounded-full text-xs font-bold" style={{ background: "rgba(217,119,6,0.1)", color: "#D97706" }}>
+                          {intg.conflicts.length} conflict{intg.conflicts.length > 1 ? "s" : ""}
+                        </span>
+                      )}
+                      {intg.missingRequired.length > 0 ? (
+                        <span className="px-2 py-0.5 rounded-full text-xs font-bold" style={{ background: "rgba(239,68,68,0.1)", color: "#DC2626" }}>
+                          {intg.missingRequired.length} required missing
+                        </span>
+                      ) : (
+                        <span className="px-2 py-0.5 rounded-full text-xs font-bold" style={{ background: "rgba(22,163,74,0.1)", color: "#16A34A" }}>
+                          ✓ Resolved
+                        </span>
+                      )}
+                    </div>
+                  </summary>
+
+                  <div className="px-5 py-3 space-y-3">
+                    {/* Conflict warnings */}
+                    {intg.conflicts.map((c, i) => (
+                      <div key={i} className="px-3 py-2 rounded-xl text-xs" style={{ background: "#FEF3C7", color: "#92400E" }}>
+                        ⚠ Conflict — {c}
+                      </div>
+                    ))}
+
+                    {/* Groups */}
+                    {intg.groups.map((group) => (
+                      <div key={group.label} className="rounded-xl p-3" style={{ background: "#F8FAFC", border: "1px solid #E2E8F0" }}>
+                        <div className="flex items-center justify-between mb-2">
+                          <div className="flex items-center gap-1.5">
+                            <span className="text-xs font-bold" style={{ color: "#374151" }}>{group.label}</span>
+                            {group.required && (
+                              <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full" style={{ background: "#EFF6FF", color: "#2563EB" }}>required</span>
+                            )}
+                          </div>
+                          {group.activeKey ? (
+                            <span className="text-[10px] font-bold" style={{ color: "#16A34A" }}>
+                              Active: <span className="font-mono">{group.activeKey}</span>
+                              {group.activeMasked && <span className="ml-1 text-gray-400">({group.activeMasked})</span>}
+                            </span>
+                          ) : (
+                            <span className="text-[10px] font-bold" style={{ color: group.required ? "#DC2626" : "#94A3B8" }}>
+                              {group.required ? "✗ Not set" : "optional — not set"}
+                            </span>
+                          )}
+                        </div>
+
+                        {/* Candidate list */}
+                        <div className="flex flex-wrap gap-1.5">
+                          {group.candidates.map((c) => (
+                            <span
+                              key={c.key}
+                              className="inline-flex items-center gap-1 font-mono text-[10px] px-2 py-1 rounded-lg"
+                              style={{
+                                background: c.isActive ? "rgba(22,163,74,0.1)" : c.present ? "rgba(217,119,6,0.1)" : "rgba(0,0,0,0.04)",
+                                color: c.isActive ? "#15803D" : c.present ? "#D97706" : "#94A3B8",
+                                border: `1px solid ${c.isActive ? "rgba(22,163,74,0.2)" : c.present ? "rgba(217,119,6,0.2)" : "transparent"}`,
+                                fontWeight: c.isActive ? 700 : 400,
+                              }}
+                            >
+                              <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ background: c.isActive ? "#16A34A" : c.present ? "#D97706" : "#D1D5DB" }} />
+                              {c.key}
+                              {c.isActive && " ✓"}
+                            </span>
+                          ))}
+                        </div>
+
+                        {/* Hint */}
+                        {group.hint && !group.activeKey && (
+                          <p className="mt-2 text-[10px] leading-relaxed" style={{ color: "#64748B" }}>
+                            💡 {group.hint}
+                          </p>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </details>
+              ))}
+            </div>
+          </>
+        )}
+      </div>
 
       {/* ── Integration Event Log ─────────────────────────────────────────────── */}
       <div>

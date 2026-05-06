@@ -8,6 +8,7 @@ import jwt from "jsonwebtoken";
 import { testMetaConnection } from "../services/social/meta.js";
 import { logger } from "../lib/logger.js";
 import { getCollection } from "../lib/mongo.js";
+import { scanAllSecrets, clearResolverCache } from "../lib/secretResolver.js";
 
 const router = Router();
 
@@ -452,6 +453,36 @@ router.get("/sendgrid/debug", async (_req: Request, res: Response) => {
     canSendEmail: apiKeyValid && senderVerified,
     checkedAt,
     issues,
+  });
+});
+
+// ── GET /v1/admin/secret-resolver/scan ────────────────────────────────────────
+// Returns the full multi-alias scan across all integrations.
+// Results are cached for 10 minutes — POST to /invalidate to bust.
+
+router.get("/v1/admin/secret-resolver/scan", (req: Request, res: Response) => {
+  requireAdmin(req, res, () => {
+    noCacheHeaders(res);
+    const data = scanAllSecrets();
+    const summary = {
+      total: data.length,
+      fullyResolved: data.filter((i) => i.fullyResolved).length,
+      hasConflicts: data.filter((i) => i.conflicts.length > 0).length,
+      hasMissing: data.filter((i) => i.missingRequired.length > 0).length,
+    };
+    logger.info({ summary }, "Secret resolver scan requested");
+    res.json({ scannedAt: new Date().toISOString(), summary, integrations: data });
+  });
+});
+
+// ── POST /v1/admin/secret-resolver/invalidate ─────────────────────────────────
+// Clears the 10-minute resolver cache so the next scan reflects new secrets.
+
+router.post("/v1/admin/secret-resolver/invalidate", (req: Request, res: Response) => {
+  requireAdmin(req, res, () => {
+    clearResolverCache();
+    logger.info("Secret resolver cache cleared by admin");
+    res.json({ cleared: true, message: "Resolver cache cleared — next scan will re-read all env vars." });
   });
 });
 

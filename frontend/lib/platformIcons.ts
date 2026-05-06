@@ -5,16 +5,17 @@
  */
 
 export const platformIcons: Record<string, string> = {
-  facebook:  "/icons/facebook.png",
-  instagram: "/icons/instagram.jpeg",
-  meta:      "/icons/meta.png",
-  google:    "/icons/google.webp",
-  snapchat:  "/icons/snapchat.jpeg",
-  tiktok:    "/icons/tiktok.jpeg",
-  youtube:   "/icons/youtube.png",
-  linkedin:  "/icons/linkedin.png",
-  x:         "/icons/x.png",
-  twitter:   "/icons/x.png",
+  facebook:       "/icons/facebook.png",
+  instagram:      "/icons/instagram.jpeg",
+  meta:           "/icons/meta.png",
+  google:         "/icons/google.webp",
+  snapchat:       "/icons/snapchat.jpeg",
+  tiktok:         "/icons/tiktok.jpeg",
+  youtube:        "/icons/youtube.png",
+  youtube_shorts: "/icons/youtube-shorts.png",
+  linkedin:       "/icons/linkedin.png",
+  x:              "/icons/x.png",
+  twitter:        "/icons/x.png",
 };
 
 export type Platform = keyof typeof platformIcons;
