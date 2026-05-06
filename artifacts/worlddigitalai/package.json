@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "cd /home/runner/workspace/frontend && npm run dev",
-    "build": "cd /home/runner/workspace/frontend && npm run build",
+    "build": "rm -rf /home/runner/workspace/frontend/.next && cd /home/runner/workspace/frontend && npm run build",
     "serve": "cd /home/runner/workspace/frontend && npm start",
     "typecheck": "cd /home/runner/workspace/frontend && npm run typecheck"
   },
