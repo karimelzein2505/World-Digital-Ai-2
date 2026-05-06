@@ -51,13 +51,13 @@ const TOOL_META: Record<string, {
     ],
     resultRenderer: (r) => (
       <div className="space-y-5">
-        {r.hook && (
+        {!!r.hook && (
           <div className="rounded-xl p-4 border-l-4" style={{ background: "rgba(239,68,68,0.05)", borderLeftColor: "#EF4444" }}>
             <p className="text-xs font-bold uppercase mb-1" style={{ color: "#EF4444" }}>Hook (First 3 Seconds)</p>
             <p className="text-sm font-semibold" style={{ color: "#111827" }}>{r.hook as string}</p>
           </div>
         )}
-        {r.script && (
+        {!!r.script && (
           <div className="rounded-xl p-5 border" style={{ background: "white", borderColor: "rgba(0,0,0,0.07)" }}>
             <p className="text-xs font-bold uppercase mb-2" style={{ color: "#6B7280" }}>Full Script</p>
             <p className="text-sm leading-relaxed whitespace-pre-wrap" style={{ color: "#374151" }}>{r.script as string}</p>
@@ -99,7 +99,7 @@ const TOOL_META: Record<string, {
             </div>
           </div>
         )}
-        {r.cta && (
+        {!!r.cta && (
           <div className="rounded-xl p-4 border-l-4" style={{ background: "rgba(239,68,68,0.05)", borderLeftColor: "#EF4444" }}>
             <p className="text-xs font-bold uppercase mb-1" style={{ color: "#EF4444" }}>Call to Action</p>
             <p className="text-sm font-semibold" style={{ color: "#111827" }}>{r.cta as string}</p>
@@ -236,7 +236,7 @@ const TOOL_META: Record<string, {
             </div>
           </div>
         )}
-        {r.aiSearchOptimization && (
+        {!!r.aiSearchOptimization && (
           <div className="rounded-xl p-5 border-l-4" style={{ background: "rgba(16,185,129,0.04)", borderLeftColor: "#10B981" }}>
             <p className="text-xs font-bold uppercase mb-1" style={{ color: "#10B981" }}>AI Search Optimization (ChatGPT/Perplexity)</p>
             <p className="text-sm" style={{ color: "#374151" }}>{r.aiSearchOptimization as string}</p>
@@ -256,26 +256,26 @@ const TOOL_META: Record<string, {
     ],
     resultRenderer: (r) => (
       <div className="space-y-5">
-        {r.title && (
+        {!!r.title && (
           <div className="rounded-xl p-5 border" style={{ background: "white", borderColor: "rgba(0,0,0,0.07)" }}>
             <p className="text-xs font-bold uppercase mb-2" style={{ color: "#8B5CF6" }}>Title</p>
             <h3 className="text-xl font-black" style={{ color: "#111827" }}>{r.title as string}</h3>
-            {r.metaDescription && <p className="text-sm mt-2" style={{ color: "#6B7280" }}>{r.metaDescription as string}</p>}
+            {!!r.metaDescription && <p className="text-sm mt-2" style={{ color: "#6B7280" }}>{r.metaDescription as string}</p>}
           </div>
         )}
-        {r.content && (
+        {!!r.content && (
           <div className="rounded-xl p-5 border" style={{ background: "white", borderColor: "rgba(0,0,0,0.07)" }}>
             <p className="text-xs font-bold uppercase mb-3" style={{ color: "#6B7280" }}>Content</p>
             <div className="text-sm leading-relaxed whitespace-pre-wrap" style={{ color: "#374151" }}>{r.content as string}</div>
           </div>
         )}
-        {r.emailSubject && (
+        {!!r.emailSubject && (
           <div className="rounded-xl p-4 border" style={{ background: "white", borderColor: "rgba(0,0,0,0.07)" }}>
             <p className="text-xs font-bold uppercase mb-1" style={{ color: "#6B7280" }}>Email Subject Line</p>
             <p className="font-semibold text-sm" style={{ color: "#111827" }}>{r.emailSubject as string}</p>
           </div>
         )}
-        {r.socialCaption && (
+        {!!r.socialCaption && (
           <div className="rounded-xl p-4 border" style={{ background: "white", borderColor: "rgba(0,0,0,0.07)" }}>
             <p className="text-xs font-bold uppercase mb-1" style={{ color: "#6B7280" }}>Social Caption</p>
             <p className="text-sm" style={{ color: "#374151" }}>{r.socialCaption as string}</p>
@@ -294,7 +294,7 @@ const TOOL_META: Record<string, {
             </ul>
           </div>
         )}
-        {r.cta && (
+        {!!r.cta && (
           <div className="rounded-xl p-4 border-l-4" style={{ background: "rgba(139,92,246,0.05)", borderLeftColor: "#8B5CF6" }}>
             <p className="text-xs font-bold uppercase mb-1" style={{ color: "#8B5CF6" }}>Call to Action</p>
             <p className="font-semibold text-sm" style={{ color: "#111827" }}>{r.cta as string}</p>
