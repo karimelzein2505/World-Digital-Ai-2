@@ -23,9 +23,10 @@ WorldDigital AI is a production-grade digital marketing SaaS platform that autom
 │   │   │   ├── content-library/page.tsx # Browse/manage generated content
 │   │   │   ├── publishing/page.tsx  # Publishing queue + submit-for-review
 │   │   │   ├── analytics/page.tsx   # Performance analytics
-│   │   │   └── services/page.tsx    # Subscribed services
+│   │   │   ├── services/page.tsx    # Subscribed services
+│   │   │   └── tools/[tool]/page.tsx # AI tool pages: image-generator, reels-generator, keyword-research, ai-seo, content-marketing
 │   │   ├── admin/               # Admin portal (JWT-gated, separate from user auth)
-│   │   │   ├── layout.tsx           # Sidebar nav: overview, blogs, sales, customers, content, publishing, analytics, integrations, feature-flags, logs
+│   │   │   ├── layout.tsx           # Sidebar nav: overview, blogs, sales, customers, content, publishing, analytics, services, purchases, integrations, feature-flags, logs
 │   │   │   ├── overview/page.tsx    # Platform stats: users, revenue, content, publishing
 │   │   │   ├── blogs/page.tsx       # Blog CMS (CRUD)
 │   │   │   ├── sales/page.tsx       # Stripe subscriber summary
@@ -36,6 +37,8 @@ WorldDigital AI is a production-grade digital marketing SaaS platform that autom
 │   │   │   ├── integrations/page.tsx # Integration health check
 │   │   │   ├── feature-flags/page.tsx # Toggle platform features in real time
 │   │   │   ├── logs/page.tsx        # Tabbed log viewer: Activity / Audit / Webhook
+│   │   │   ├── services/page.tsx    # Service catalog management (12 services, credit usage stats)
+│   │   │   ├── purchases/page.tsx   # Tool credit pack purchases + usage tracking
 │   │   │   └── secret-health/page.tsx # Env var health check
 │   │   └── [public pages: about, services, subscribe, login, signup, blog, help, career, legal]
 │   └── lib/
@@ -117,6 +120,7 @@ WorldDigital AI is a production-grade digital marketing SaaS platform that autom
 | `featureFlags` | DB-backed feature toggle configuration |
 | `passwordResetTokens` | Temporary password reset tokens |
 | `career_applications` | Job application submissions |
+| `toolCredits` | AI tool credit packs per user: { userId, tool, credits, used, lastUsedAt } |
 
 ---
 
@@ -151,6 +155,9 @@ draft → pending_review → approved → scheduled → publishing → published
 | POST | `/api/v1/dashboard/publishing/:id/submit-review` | Submit for admin review |
 | POST | `/api/v1/dashboard/publishing/:id/cancel` | Cancel job |
 | GET | `/api/v1/dashboard/analytics` | Analytics overview |
+| GET | `/api/v1/dashboard/tools/credits` | All tool credit balances for user |
+| POST | `/api/v1/dashboard/tools/:tool/use` | Use 1 credit → call AI → return result |
+| POST | `/api/v1/stripe/checkout-tool-pack` | One-time Stripe checkout for tool credit pack |
 
 ### Admin (requires admin Bearer JWT)
 

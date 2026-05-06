@@ -158,17 +158,40 @@ router.post(
     try {
       switch (event.type) {
 
-        // ── Checkout completed — activate subscription + seed credits ──────────
+        // ── Checkout completed — handle subscriptions AND tool packs ───────────
         case "checkout.session.completed": {
           const session = event.data.object as {
             customer?: string;
             subscription?: string;
-            metadata?: { userId?: string; plan?: string };
+            metadata?: { userId?: string; plan?: string; type?: string; tool?: string; credits?: string };
             amount_total?: number;
           };
           const userId = session.metadata?.userId;
           const plan   = session.metadata?.plan;
           const customerId = session.customer as string | undefined;
+
+          // ── Tool pack purchase — add credits ─────────────────────────────────
+          if (session.metadata?.type === "tool-pack" && userId) {
+            const tool    = session.metadata.tool;
+            const credits = Number(session.metadata.credits || "0");
+            if (tool && credits > 0) {
+              const toolCol = getCollection<Record<string, unknown>>("toolCredits");
+              await toolCol.updateOne(
+                { userId, tool },
+                {
+                  $inc: { credits },
+                  $setOnInsert: { used: 0, createdAt: new Date() } as Record<string, unknown>,
+                },
+                { upsert: true }
+              );
+              logger.info({ userId, tool, credits }, "Tool pack credits added after purchase");
+              await logWebhookEvent("stripe", event.type, "tool-pack-credited", {
+                eventId: event.id,
+                metadata: { userId, tool, credits },
+              }).catch(() => {});
+            }
+            break;
+          }
 
           if (userId && customerId) {
             const planId = plan || "active";
@@ -357,5 +380,55 @@ router.post(
     res.json({ received: true });
   }
 );
+
+// ─── Tool Pack Checkout ────────────────────────────────────────────────────────
+
+const TOOL_PACK_CONFIG: Record<string, { name: string; credits: number; priceUsd: number }> = {
+  "image-generator":  { name: "AI Image Generator — 5 Credits",      credits: 5,  priceUsd: 19.99 },
+  "reels-generator":  { name: "AI Reels Generator — 5 Credits",       credits: 5,  priceUsd: 49.99 },
+  "keyword-research": { name: "AI Keyword Research — 10 Credits",     credits: 10, priceUsd: 19.99 },
+};
+
+router.post("/v1/stripe/checkout-tool-pack", requireAuth, async (req: AuthRequest, res: Response) => {
+  const { tool } = req.body ?? {};
+
+  const config = TOOL_PACK_CONFIG[tool as string];
+  if (!config) {
+    res.status(400).json({ message: `No pack available for tool: ${tool}` });
+    return;
+  }
+
+  const frontendUrl = process.env["FRONTEND_URL"] || process.env["CLIENT_URL"] || "http://localhost:3000";
+
+  try {
+    const stripe = (await import("../lib/stripe.js")).getStripe();
+    const session = await stripe.checkout.sessions.create({
+      mode: "payment",
+      payment_method_types: ["card"],
+      customer_email: req.user!.email,
+      line_items: [{
+        price_data: {
+          currency: "usd",
+          unit_amount: Math.round(config.priceUsd * 100),
+          product_data: { name: config.name, description: `${config.credits} generation credits. Never expire.` },
+        },
+        quantity: 1,
+      }],
+      metadata: {
+        userId: req.user!.userId,
+        type: "tool-pack",
+        tool,
+        credits: String(config.credits),
+      },
+      success_url: `${frontendUrl}/dashboard/tools/${tool}?pack=success`,
+      cancel_url: `${frontendUrl}/dashboard/tools/${tool}?pack=cancelled`,
+    });
+
+    res.json({ url: session.url });
+  } catch (err) {
+    logger.error({ err }, "Tool pack checkout failed");
+    res.status(500).json({ message: "Payment setup failed. Please try again." });
+  }
+});
 
 export default router;

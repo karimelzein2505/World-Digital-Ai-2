@@ -47,6 +47,16 @@ const NAV_GROUPS: NavGroup[] = [
       { href: "/dashboard/analytics/performance",       label: "Performance",     icon: "M13 7h8m0 0v8m0-8l-8 8-4-4-6 6", sub: true },
     ],
   },
+  {
+    title: "AI TOOLS",
+    items: [
+      { href: "/dashboard/tools/image-generator",   label: "Image Generator",    icon: "M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" },
+      { href: "/dashboard/tools/reels-generator",   label: "Reels Generator",    icon: "M7 4v16M17 4v16M3 8h4m10 0h4M3 12h18M3 16h4m10 0h4M4 20h16a1 1 0 001-1V5a1 1 0 00-1-1H4a1 1 0 00-1 1v14a1 1 0 001 1z" },
+      { href: "/dashboard/tools/keyword-research",  label: "Keyword Research",   icon: "M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" },
+      { href: "/dashboard/tools/ai-seo",            label: "Auto AI SEO",        icon: "M13 10V3L4 14h7v7l9-11h-7z" },
+      { href: "/dashboard/tools/content-marketing", label: "Content Marketing",  icon: "M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" },
+    ],
+  },
 ];
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {

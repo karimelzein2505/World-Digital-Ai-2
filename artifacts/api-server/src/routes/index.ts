@@ -22,6 +22,7 @@ import adminPublishingRouter from "./adminPublishing.js";
 import adminLogsRouter from "./adminLogs.js";
 import featureFlagsRouter from "./featureFlags.js";
 import adminIntegrationsRouter from "./adminIntegrations.js";
+import toolCreditsRouter from "./toolCredits.js";
 
 const router: IRouter = Router();
 
@@ -48,5 +49,6 @@ router.use(adminPublishingRouter);
 router.use(adminLogsRouter);
 router.use(featureFlagsRouter);
 router.use(adminIntegrationsRouter);
+router.use(toolCreditsRouter);
 
 export default router;

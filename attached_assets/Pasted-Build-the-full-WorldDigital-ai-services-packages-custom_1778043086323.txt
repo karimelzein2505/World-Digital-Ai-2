@@ -1,0 +1,604 @@
+Build the full WorldDigital.ai services, packages, custom bundle, and AI generator system using the uploaded service documents and the pricing screenshots.
+
+Do not make the site messy.
+Do not add random duplicate sections.
+Use the existing website, dashboard, Stripe, admin, and integration structure.
+Everything must feel premium, clean, Apple-level, and enterprise-grade.
+
+IMPORTANT:
+The uploaded DOCX files are the official service source content.
+Use them to create/replace service detail pages, package descriptions, admin service catalog entries, and customer dashboard service explanations.
+
+Uploaded service docs include:
+- Google Ads Management
+- Meta Ads Management
+- Snapchat Ads Management
+- TikTok Ads Management
+- YouTube Shorts Ads
+- X Ads Management
+- LinkedIn Ads Management
+- AI SEO
+- AI Keyword Research Tool
+- AI Content Marketing
+- AI Image Generator for Ads
+- AI Reels Generator
+
+==================================================
+PART 1 — SERVICE CATALOG ARCHITECTURE
+==================================================
+
+Create a central service catalog file.
+
+Example:
+lib/services/serviceCatalog.ts
+
+Every service must have:
+
+id
+slug
+name
+category
+shortDescription
+headline
+subheading
+longDescription
+features
+included
+platforms
+icon
+priceMonthly
+priceYearly if available
+stripePriceEnvKey if subscription
+isAddOn
+isGenerator
+isAdManagement
+requiresIntegration
+requiredIntegrations
+creditsIncluded if generator
+ctaLabel
+
+Service categories:
+
+1. Ad Management
+- Google Ads Management
+- Meta Ads Management
+- Snapchat Ads Management
+- TikTok Ads Management
+- YouTube Shorts Ads
+- X Ads Management
+- LinkedIn Ads Management
+
+2. AI Generators
+- AI Image Generator for Ads
+- AI Reels Generator
+- AI Content Marketing
+- AI Keyword Research Tool
+- AI SEO
+
+3. Bundles
+- Custom Bundle
+- Omnichannel / Full Marketing OS
+
+==================================================
+PART 2 — PRICING FROM SCREENSHOTS
+==================================================
+
+Use these prices:
+
+AI Video / Reels Generator:
+$49.99
+Includes:
+- 5 videos
+- 8 seconds each
+- 5 descriptions/captions
+
+AI Image Generator:
+$19.99
+Includes:
+- 5 images
+- 5 descriptions/captions
+
+AI Keyword Research:
+$19.99
+Includes:
+- 10 keywords
+
+AI Descriptions / Captions:
+$4.99
+Includes:
+- 5 descriptions
+
+AI SEO:
+$199.99/month
+
+Ad management plans:
+Keep existing $350/month platform plans where already used:
+- Meta Ads Management: $350/month
+- Google Ads Management: $350/month
+- Snapchat Ads Management: $350/month
+- TikTok Ads Management: $350/month if already supported
+- LinkedIn Ads Management: $350/month if already supported
+- X Ads Management: $350/month if already supported
+- YouTube Shorts Ads: $350/month if already supported
+
+Omnichannel / combined plan:
+Keep existing $700/month if already used.
+
+Important:
+Do not hide prices on the Packages page.
+Homepage can mention only:
+“Plans start at $350/month.”
+Do not put full pricing tables on homepage.
+
+==================================================
+PART 3 — PACKAGES PAGE STRUCTURE
+==================================================
+
+Create or refine /packages or /subscribe.
+
+The packages page should have:
+
+1. Hero
+Headline:
+“Build the AI Marketing Stack Your Business Needs.”
+
+Subheadline:
+“Choose ad management, AI content tools, SEO, or build a custom bundle. WorldDigital.ai connects creation, publishing, campaigns, and analytics in one system.”
+
+2. Tabs:
+- Ad Management
+- AI Generators
+- SEO & Content
+- Custom Bundle
+
+3. Ad Management cards:
+Each card:
+- platform icon
+- service name
+- short summary
+- price
+- included bullets
+- Choose Plan button
+- View Details button
+
+4. AI Generator cards:
+Each card:
+- icon
+- price
+- credit amount
+- what is included
+- Add to Bundle button
+- Buy Now button
+
+5. Custom Bundle Builder:
+Users can select any combination of services.
+Examples:
+- Snapchat Ads $350 + AI SEO $199.99 = $549.99/month
+- AI Image Generator $19.99 + AI Reels $49.99 = $69.98 one-time or monthly depending current pricing logic
+- Google Ads + Meta Ads + Snapchat Ads = combined total unless using existing omnichannel discount
+
+Rules:
+- Total updates live
+- Selected services show in sticky checkout summary
+- Checkout uses Stripe
+- If Stripe price IDs exist, use them
+- If no Stripe price ID exists, create dynamic checkout line items server-side
+- Never hardcode checkout on frontend only
+
+Sticky summary:
+- selected services
+- monthly total
+- one-time total if applicable
+- checkout button
+- clear selection
+
+==================================================
+PART 4 — SERVICE DETAIL PAGES
+==================================================
+
+Create detail pages for every uploaded doc.
+
+Routes:
+- /services/google-ads-management
+- /services/meta-ads-management
+- /services/snapchat-ads-management
+- /services/tiktok-ads-management
+- /services/youtube-shorts-ads
+- /services/x-ads-management
+- /services/linkedin-ads-management
+- /services/ai-seo
+- /services/ai-keyword-research
+- /services/ai-content-marketing
+- /services/ai-image-generator
+- /services/ai-reels-generator
+
+Each page layout:
+
+1. Hero
+- headline from doc
+- subheading from doc
+- CTA: Choose Package
+- CTA: Build Custom Bundle
+
+2. “Old Way vs WorldDigital.ai Way” or equivalent
+Use the uploaded doc content where available.
+
+3. “What We Automate”
+Feature cards from doc content.
+
+4. “Why It Works”
+Clear premium explanation.
+
+5. “What’s Included”
+Bullets from doc.
+
+6. Integration requirement notice
+Example:
+“Publishing and analytics depend on platform API connection status.”
+
+7. CTA section
+- Subscribe
+- Add to Custom Bundle
+
+Do not dump the entire doc as raw text.
+Convert it into clean premium sections.
+
+==================================================
+PART 5 — CUSTOMER DASHBOARD SERVICE ACCESS
+==================================================
+
+Inside customer dashboard:
+
+Add “My Services” page.
+
+Route:
+/dashboard/services
+
+Show:
+- purchased services
+- active/inactive status
+- renewal date if subscription
+- credits remaining
+- connected platforms
+- setup completeness
+- next action
+
+For each purchased service:
+- Open Tool
+- View Usage
+- View Analytics
+- Manage Billing
+
+If user purchased AI Image Generator:
+show available image credits.
+
+If user purchased AI Reels Generator:
+show video/reel credits.
+
+If user purchased AI Keyword Research:
+show keyword credits.
+
+If user purchased AI SEO:
+show SEO dashboard access.
+
+If user purchased platform ad management:
+show campaign setup and integration requirements.
+
+==================================================
+PART 6 — GENERATOR TOOLS
+==================================================
+
+Create/refine tools inside dashboard.
+
+Routes:
+- /dashboard/tools/image-generator
+- /dashboard/tools/reels-generator
+- /dashboard/tools/content-marketing
+- /dashboard/tools/keyword-research
+- /dashboard/tools/seo
+
+Each tool must:
+- check purchased access or credits
+- deduct usage only after successful generation
+- save generated output to content library
+- allow user to approve/send to publishing queue
+- show remaining credits
+- show upgrade CTA when credits are low
+
+AI Image Generator:
+Price package:
+$19.99 for 5 images + 5 descriptions
+
+Fields:
+- business / product / offer
+- platform
+- style
+- brand colors
+- logo
+- CTA
+- destination URL
+- generate button
+
+Outputs:
+- image previews
+- captions/descriptions
+- platform-ready dimensions
+
+AI Reels Generator:
+Price package:
+$49.99 for 5 videos, 8 seconds each, with 5 descriptions
+
+Fields:
+- business / offer
+- reel style
+- platform
+- hook
+- tone
+- CTA
+- destination URL
+
+Outputs:
+- reel script
+- storyboard
+- captions
+- generated video placeholder or actual video if API exists
+
+If video generation API is not implemented:
+show “Video generation engine pending” but still save storyboard/scripts.
+
+AI Keyword Research:
+Price:
+$19.99 for 10 keywords
+
+Fields:
+- website URL
+- industry
+- location
+- target customer
+- competitors optional
+
+Outputs:
+- keyword list
+- intent
+- difficulty
+- CPC estimate if available
+- content ideas
+- ad group suggestions
+
+AI Descriptions/Captions:
+Price:
+$4.99 for 5 descriptions
+
+Fields:
+- business
+- offer
+- platform
+- tone
+- CTA
+
+Outputs:
+- 5 captions/descriptions
+- hashtags
+- CTA variants
+
+AI SEO:
+Price:
+$199.99/month
+
+Dashboard:
+- SEO health
+- keyword clusters
+- technical issues
+- GEO suggestions
+- AEO/FAQ suggestions
+- weekly SEO report
+
+If live SEO APIs are missing:
+use clean pending states and allow manual report generation.
+
+==================================================
+PART 7 — STRIPE / CHECKOUT
+==================================================
+
+Add Stripe checkout support for every service.
+
+Use existing Stripe integration.
+
+For fixed Stripe prices:
+Use env vars:
+
+PRICE_GOOGLE_ADS_MONTHLY
+PRICE_META_ADS_MONTHLY
+PRICE_SNAPCHAT_ADS_MONTHLY
+PRICE_TIKTOK_ADS_MONTHLY
+PRICE_YOUTUBE_SHORTS_MONTHLY
+PRICE_X_ADS_MONTHLY
+PRICE_LINKEDIN_ADS_MONTHLY
+PRICE_AI_SEO_MONTHLY
+PRICE_AI_IMAGE_PACK
+PRICE_AI_REELS_PACK
+PRICE_AI_KEYWORD_PACK
+PRICE_AI_DESCRIPTIONS_PACK
+PRICE_OMNICHANNEL_MONTHLY
+
+If a price ID is missing:
+- show missing Stripe price in admin
+- do not crash
+- allow dynamic checkout line item only if backend supports it safely
+
+After successful payment:
+- create purchased service record
+- assign credits
+- update dashboard
+- show service in My Services
+
+==================================================
+PART 8 — ADMIN SERVICE MANAGEMENT
+==================================================
+
+Add admin page:
+
+/admin/services
+
+Admin can:
+- view all services
+- edit price display
+- edit Stripe price env key
+- enable/disable service
+- mark service as subscription or one-time credit pack
+- view purchases
+- view credit usage
+- view service revenue
+
+Add admin page:
+
+/admin/purchases
+
+Show:
+- customer
+- service purchased
+- price
+- Stripe session/subscription
+- status
+- date
+- credits assigned
+- credits used
+
+==================================================
+PART 9 — CONTENT LIBRARY + PUBLISHING
+==================================================
+
+Generated outputs must save to:
+
+/dashboard/content-library
+
+Content items:
+- image
+- reel
+- caption
+- keyword report
+- SEO report
+- ad copy
+
+Each item:
+- draft
+- approved
+- queued
+- published
+- failed
+
+User can:
+- save
+- regenerate
+- approve
+- send to publishing queue
+
+Publishing preview:
+Publishing from: WorldDigital.ai socials
+Promoting: customer business name
+CTA link: customer destination URL
+
+==================================================
+PART 10 — PLATFORM ICONS
+==================================================
+
+Use uploaded social platform icons globally.
+
+Create:
+lib/platformIcons.ts
+
+Map:
+google
+meta
+facebook
+instagram
+snapchat
+tiktok
+youtube
+linkedin
+x
+seo
+image
+reels
+content
+keywords
+
+Replace all emojis/random icons across:
+- homepage
+- packages
+- services
+- dashboard
+- admin
+- integrations
+- custom bundle builder
+- content studio
+
+==================================================
+PART 11 — UPLOADED DOCS HANDLING
+==================================================
+
+The uploaded DOCX files should be added to Replit for reference.
+
+Preferred:
+Extract their content into structured serviceCatalog.ts.
+
+Also store source files in:
+docs/service-content/
+
+Do not rely on DOCX parsing at runtime.
+Use DOCX only as source/reference.
+Website should use structured data from serviceCatalog.ts.
+
+Admin should eventually be able to edit service copy, but for now structured code is fine.
+
+==================================================
+PART 12 — FINAL TESTS
+==================================================
+
+Test:
+
+Public:
+- homepage
+- services index
+- every service detail page
+- packages page
+- custom bundle builder
+- checkout
+
+Dashboard:
+- My Services
+- AI Image Generator
+- AI Reels Generator
+- AI Keyword Research
+- AI SEO
+- Content Library
+- Publishing Queue
+
+Admin:
+- Services
+- Purchases
+- Integrations
+- Stripe price status
+
+Stripe:
+- checkout for each fixed service
+- checkout for bundle
+- successful payment assigns correct service/credits
+
+Mobile:
+- packages page
+- bundle builder
+- generator tools
+- service pages
+
+Final report:
+1. Services added
+2. Prices added
+3. Pages created
+4. Dashboard tools created
+5. Admin controls created
+6. Stripe price env vars required
+7. Which services are fully working
+8. Which services need AI/API backend completion
+9. Files changed
+10. Remaining manual steps

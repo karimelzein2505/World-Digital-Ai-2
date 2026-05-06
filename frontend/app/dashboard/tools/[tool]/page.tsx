@@ -1,0 +1,554 @@
+"use client";
+
+import { useState, useEffect, use } from "react";
+import Link from "next/link";
+import { apiFetch } from "@/lib/api";
+import { getModule } from "@/lib/modules";
+import { getServicePricing } from "@/lib/servicePricing";
+
+// ─── Tool definitions ─────────────────────────────────────────────────────────
+
+const TOOL_META: Record<string, {
+  label: string; icon: string; color: string; bg: string;
+  packLabel: string; packPrice: string; packUnit: string;
+  inputFields: { key: string; label: string; placeholder: string; type: "text" | "select"; options?: string[] }[];
+  resultRenderer: (r: Record<string, unknown>) => React.ReactNode;
+}> = {
+  "image-generator": {
+    label: "AI Image Generator", icon: "M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z",
+    color: "#F59E0B", bg: "rgba(245,158,11,0.1)", packLabel: "5 image generations", packPrice: "$19.99", packUnit: "images",
+    inputFields: [
+      { key: "prompt", label: "Describe your image", placeholder: "e.g. Professional coffee shop interior, warm lighting, cozy atmosphere", type: "text" },
+      { key: "style", label: "Style", placeholder: "", type: "select", options: ["Photorealistic", "Illustrated", "Product Shot", "Lifestyle", "Minimalist", "Bold & Graphic"] },
+      { key: "platform", label: "Platform", placeholder: "", type: "select", options: ["Instagram Feed", "Facebook", "Google Display", "TikTok", "LinkedIn"] },
+    ],
+    resultRenderer: (r) => {
+      const variations = (r.variations as Array<{title:string;prompt:string;style:string;mood:string}>) || [];
+      return (
+        <div className="space-y-4">
+          {variations.map((v, i) => (
+            <div key={i} className="rounded-xl p-5 border" style={{ background: "white", borderColor: "rgba(0,0,0,0.07)" }}>
+              <div className="flex items-center gap-2 mb-3">
+                <div className="w-7 h-7 rounded-lg flex items-center justify-center text-white text-xs font-black" style={{ background: "#F59E0B" }}>{i+1}</div>
+                <h4 className="font-bold text-sm" style={{ color: "#111827" }}>{v.title}</h4>
+                <span className="ml-auto text-xs px-2 py-0.5 rounded-full font-medium" style={{ background: "rgba(245,158,11,0.1)", color: "#D97706" }}>{v.style}</span>
+              </div>
+              <p className="text-sm leading-relaxed mb-3" style={{ color: "#4B5563" }}>{v.prompt}</p>
+              <p className="text-xs font-medium" style={{ color: "#9CA3AF" }}>Mood: {v.mood}</p>
+            </div>
+          ))}
+        </div>
+      );
+    },
+  },
+  "reels-generator": {
+    label: "AI Reels Generator", icon: "M7 4v16M17 4v16M3 8h4m10 0h4M3 12h18M3 16h4m10 0h4M4 20h16a1 1 0 001-1V5a1 1 0 00-1-1H4a1 1 0 00-1 1v14a1 1 0 001 1z",
+    color: "#EF4444", bg: "rgba(239,68,68,0.1)", packLabel: "5 reel packages", packPrice: "$49.99", packUnit: "reels",
+    inputFields: [
+      { key: "topic", label: "Video topic / goal", placeholder: "e.g. Showcase our summer sale — 40% off all items", type: "text" },
+      { key: "platform", label: "Platform", placeholder: "", type: "select", options: ["Instagram Reels", "TikTok", "YouTube Shorts", "Snapchat Stories"] },
+      { key: "tone", label: "Tone", placeholder: "", type: "select", options: ["Entertaining", "Educational", "Promotional", "Behind-the-Scenes", "Inspirational", "Urgent"] },
+    ],
+    resultRenderer: (r) => (
+      <div className="space-y-5">
+        {r.hook && (
+          <div className="rounded-xl p-4 border-l-4" style={{ background: "rgba(239,68,68,0.05)", borderLeftColor: "#EF4444" }}>
+            <p className="text-xs font-bold uppercase mb-1" style={{ color: "#EF4444" }}>Hook (First 3 Seconds)</p>
+            <p className="text-sm font-semibold" style={{ color: "#111827" }}>{r.hook as string}</p>
+          </div>
+        )}
+        {r.script && (
+          <div className="rounded-xl p-5 border" style={{ background: "white", borderColor: "rgba(0,0,0,0.07)" }}>
+            <p className="text-xs font-bold uppercase mb-2" style={{ color: "#6B7280" }}>Full Script</p>
+            <p className="text-sm leading-relaxed whitespace-pre-wrap" style={{ color: "#374151" }}>{r.script as string}</p>
+          </div>
+        )}
+        {Array.isArray(r.shotList) && (
+          <div className="rounded-xl p-5 border" style={{ background: "white", borderColor: "rgba(0,0,0,0.07)" }}>
+            <p className="text-xs font-bold uppercase mb-3" style={{ color: "#6B7280" }}>Shot List</p>
+            <ol className="space-y-2">
+              {(r.shotList as string[]).map((s, i) => (
+                <li key={i} className="flex items-start gap-3 text-sm" style={{ color: "#374151" }}>
+                  <span className="w-5 h-5 rounded-full bg-red-100 text-red-600 text-xs font-black flex items-center justify-center shrink-0 mt-0.5">{i+1}</span>
+                  {s}
+                </li>
+              ))}
+            </ol>
+          </div>
+        )}
+        {Array.isArray(r.captions) && (
+          <div className="rounded-xl p-5 border" style={{ background: "white", borderColor: "rgba(0,0,0,0.07)" }}>
+            <p className="text-xs font-bold uppercase mb-3" style={{ color: "#6B7280" }}>Captions</p>
+            <div className="space-y-3">
+              {(r.captions as string[]).map((c, i) => (
+                <div key={i} className="p-3 rounded-lg" style={{ background: "#F9FAFB" }}>
+                  <p className="text-[10px] font-bold uppercase mb-1" style={{ color: "#9CA3AF" }}>{i === 0 ? "Short" : i === 1 ? "Medium" : "Detailed"}</p>
+                  <p className="text-sm" style={{ color: "#374151" }}>{c}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+        {Array.isArray(r.hashtags) && (
+          <div className="rounded-xl p-4 border" style={{ background: "white", borderColor: "rgba(0,0,0,0.07)" }}>
+            <p className="text-xs font-bold uppercase mb-2" style={{ color: "#6B7280" }}>Hashtags</p>
+            <div className="flex flex-wrap gap-1.5">
+              {(r.hashtags as string[]).map((h, i) => (
+                <span key={i} className="text-xs px-2 py-1 rounded-full" style={{ background: "rgba(239,68,68,0.08)", color: "#DC2626" }}>#{h.replace(/^#/,"")}</span>
+              ))}
+            </div>
+          </div>
+        )}
+        {r.cta && (
+          <div className="rounded-xl p-4 border-l-4" style={{ background: "rgba(239,68,68,0.05)", borderLeftColor: "#EF4444" }}>
+            <p className="text-xs font-bold uppercase mb-1" style={{ color: "#EF4444" }}>Call to Action</p>
+            <p className="text-sm font-semibold" style={{ color: "#111827" }}>{r.cta as string}</p>
+          </div>
+        )}
+      </div>
+    ),
+  },
+  "keyword-research": {
+    label: "AI Keyword Research", icon: "M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z",
+    color: "#6366F1", bg: "rgba(99,102,241,0.1)", packLabel: "10 keyword reports", packPrice: "$19.99", packUnit: "reports",
+    inputFields: [
+      { key: "business", label: "Describe your business", placeholder: "e.g. Local plumbing company serving residential customers", type: "text" },
+      { key: "industry", label: "Industry", placeholder: "e.g. Home Services, E-commerce, Healthcare, Legal", type: "text" },
+      { key: "location", label: "Location / Market", placeholder: "e.g. Chicago, IL or United States", type: "text" },
+    ],
+    resultRenderer: (r) => (
+      <div className="space-y-5">
+        {Array.isArray(r.primaryKeywords) && (
+          <div className="rounded-xl border overflow-hidden" style={{ background: "white", borderColor: "rgba(0,0,0,0.07)" }}>
+            <div className="px-5 py-3 border-b" style={{ borderColor: "rgba(0,0,0,0.05)", background: "#F9FAFB" }}>
+              <p className="text-xs font-bold uppercase" style={{ color: "#6B7280" }}>Primary Keywords</p>
+            </div>
+            <div className="divide-y" style={{ divideColor: "rgba(0,0,0,0.04)" }}>
+              {(r.primaryKeywords as Array<{keyword:string;intent:string;competition:string;cpcRange:string;priority:string}>).map((kw, i) => (
+                <div key={i} className="px-5 py-3 flex items-center gap-4">
+                  <span className="flex-1 text-sm font-semibold" style={{ color: "#111827" }}>{kw.keyword}</span>
+                  <span className="text-xs px-2 py-0.5 rounded-full" style={{ background: kw.intent === "transactional" ? "rgba(34,197,94,0.1)" : "rgba(99,102,241,0.1)", color: kw.intent === "transactional" ? "#16A34A" : "#4F46E5" }}>{kw.intent}</span>
+                  <span className="text-xs px-2 py-0.5 rounded-full" style={{ background: kw.competition === "low" ? "rgba(34,197,94,0.1)" : kw.competition === "high" ? "rgba(239,68,68,0.1)" : "rgba(251,191,36,0.1)", color: kw.competition === "low" ? "#16A34A" : kw.competition === "high" ? "#DC2626" : "#D97706" }}>{kw.competition}</span>
+                  <span className="text-xs font-mono" style={{ color: "#6B7280" }}>{kw.cpcRange}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+        {Array.isArray(r.longTailKeywords) && (
+          <div className="rounded-xl border overflow-hidden" style={{ background: "white", borderColor: "rgba(0,0,0,0.07)" }}>
+            <div className="px-5 py-3 border-b" style={{ borderColor: "rgba(0,0,0,0.05)", background: "#F9FAFB" }}>
+              <p className="text-xs font-bold uppercase" style={{ color: "#6B7280" }}>Long-Tail Keywords</p>
+            </div>
+            <div className="divide-y">
+              {(r.longTailKeywords as Array<{keyword:string;intent:string;competition:string;cpcRange:string}>).map((kw, i) => (
+                <div key={i} className="px-5 py-3 flex items-center gap-4">
+                  <span className="flex-1 text-sm" style={{ color: "#374151" }}>{kw.keyword}</span>
+                  <span className="text-xs px-2 py-0.5 rounded-full" style={{ background: "rgba(99,102,241,0.08)", color: "#4F46E5" }}>{kw.intent}</span>
+                  <span className="text-xs font-mono" style={{ color: "#9CA3AF" }}>{kw.cpcRange}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+        {Array.isArray(r.contentAngles) && (
+          <div className="rounded-xl p-5 border" style={{ background: "white", borderColor: "rgba(0,0,0,0.07)" }}>
+            <p className="text-xs font-bold uppercase mb-3" style={{ color: "#6B7280" }}>Content Angles</p>
+            <ul className="space-y-2">
+              {(r.contentAngles as string[]).map((a, i) => (
+                <li key={i} className="flex items-start gap-2 text-sm" style={{ color: "#374151" }}>
+                  <svg className="w-4 h-4 shrink-0 mt-0.5" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="7" fill="rgba(99,102,241,0.12)"/><path d="M5 8l2 2 4-4" stroke="#6366F1" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>
+                  {a}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+        {Array.isArray(r.negativeKeywords) && (
+          <div className="rounded-xl p-4 border" style={{ background: "white", borderColor: "rgba(0,0,0,0.07)" }}>
+            <p className="text-xs font-bold uppercase mb-2" style={{ color: "#6B7280" }}>Negative Keywords (Block These in Google Ads)</p>
+            <div className="flex flex-wrap gap-1.5">
+              {(r.negativeKeywords as string[]).map((k, i) => (
+                <span key={i} className="text-xs px-2 py-1 rounded-full line-through" style={{ background: "rgba(239,68,68,0.08)", color: "#DC2626" }}>{k}</span>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+    ),
+  },
+  "ai-seo": {
+    label: "Auto AI SEO", icon: "M13 10V3L4 14h7v7l9-11h-7z",
+    color: "#10B981", bg: "rgba(16,185,129,0.1)", packLabel: "Monthly subscription", packPrice: "$199.99/mo", packUnit: "month",
+    inputFields: [
+      { key: "url", label: "Website URL or business name", placeholder: "e.g. myplumbing.com or Joe's Plumbing Chicago", type: "text" },
+      { key: "industry", label: "Industry / niche", placeholder: "e.g. Home Services, Restaurant, Retail", type: "text" },
+      { key: "location", label: "Primary location", placeholder: "e.g. Chicago, IL", type: "text" },
+    ],
+    resultRenderer: (r) => (
+      <div className="space-y-5">
+        {r.healthScore !== undefined && (
+          <div className="rounded-xl p-5 border" style={{ background: "white", borderColor: "rgba(0,0,0,0.07)" }}>
+            <div className="flex items-center gap-4">
+              <div className="w-16 h-16 rounded-full flex items-center justify-center font-black text-xl" style={{ background: Number(r.healthScore) >= 70 ? "rgba(34,197,94,0.1)" : "rgba(245,158,11,0.1)", color: Number(r.healthScore) >= 70 ? "#16A34A" : "#D97706" }}>
+                {r.healthScore as number}
+              </div>
+              <div>
+                <p className="font-bold text-sm" style={{ color: "#111827" }}>SEO Health Score</p>
+                <p className="text-sm" style={{ color: "#6B7280" }}>{r.summary as string}</p>
+              </div>
+            </div>
+          </div>
+        )}
+        {Array.isArray(r.issues) && (
+          <div className="rounded-xl border overflow-hidden" style={{ background: "white", borderColor: "rgba(0,0,0,0.07)" }}>
+            <div className="px-5 py-3 border-b" style={{ background: "#F9FAFB" }}>
+              <p className="text-xs font-bold uppercase" style={{ color: "#6B7280" }}>Issues Found</p>
+            </div>
+            <div className="divide-y">
+              {(r.issues as Array<{severity:string;title:string;description:string;fix:string}>).map((iss, i) => (
+                <div key={i} className="px-5 py-4">
+                  <div className="flex items-center gap-2 mb-1">
+                    <span className="text-xs px-2 py-0.5 rounded-full font-bold" style={{ background: iss.severity === "critical" ? "rgba(239,68,68,0.1)" : iss.severity === "high" ? "rgba(245,158,11,0.1)" : "rgba(99,102,241,0.08)", color: iss.severity === "critical" ? "#DC2626" : iss.severity === "high" ? "#D97706" : "#4F46E5" }}>{iss.severity}</span>
+                    <span className="font-semibold text-sm" style={{ color: "#111827" }}>{iss.title}</span>
+                  </div>
+                  <p className="text-xs mb-2" style={{ color: "#6B7280" }}>{iss.description}</p>
+                  <p className="text-xs font-medium" style={{ color: "#10B981" }}>✓ Fix: {iss.fix}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+        {Array.isArray(r.keywordOpportunities) && (
+          <div className="rounded-xl p-5 border" style={{ background: "white", borderColor: "rgba(0,0,0,0.07)" }}>
+            <p className="text-xs font-bold uppercase mb-3" style={{ color: "#6B7280" }}>Keyword Opportunities</p>
+            <div className="space-y-3">
+              {(r.keywordOpportunities as Array<{keyword:string;estimatedVolume:string;difficulty:string;opportunity:string}>).map((k, i) => (
+                <div key={i} className="p-3 rounded-lg" style={{ background: "#F9FAFB" }}>
+                  <div className="flex items-center gap-2 mb-1">
+                    <span className="font-semibold text-sm" style={{ color: "#111827" }}>{k.keyword}</span>
+                    <span className="text-xs" style={{ color: "#9CA3AF" }}>{k.estimatedVolume}</span>
+                    <span className="ml-auto text-xs px-2 py-0.5 rounded-full" style={{ background: k.difficulty === "easy" ? "rgba(34,197,94,0.1)" : "rgba(245,158,11,0.1)", color: k.difficulty === "easy" ? "#16A34A" : "#D97706" }}>{k.difficulty}</span>
+                  </div>
+                  <p className="text-xs" style={{ color: "#6B7280" }}>{k.opportunity}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+        {r.aiSearchOptimization && (
+          <div className="rounded-xl p-5 border-l-4" style={{ background: "rgba(16,185,129,0.04)", borderLeftColor: "#10B981" }}>
+            <p className="text-xs font-bold uppercase mb-1" style={{ color: "#10B981" }}>AI Search Optimization (ChatGPT/Perplexity)</p>
+            <p className="text-sm" style={{ color: "#374151" }}>{r.aiSearchOptimization as string}</p>
+          </div>
+        )}
+      </div>
+    ),
+  },
+  "content-marketing": {
+    label: "AI Content Marketing", icon: "M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z",
+    color: "#8B5CF6", bg: "rgba(139,92,246,0.1)", packLabel: "Monthly subscription", packPrice: "$149.99/mo", packUnit: "month",
+    inputFields: [
+      { key: "topic", label: "Content topic", placeholder: "e.g. Why local businesses need social media in 2025", type: "text" },
+      { key: "format", label: "Format", placeholder: "", type: "select", options: ["Blog Post", "Email Newsletter", "LinkedIn Article", "Social Caption Pack", "How-To Guide"] },
+      { key: "tone", label: "Tone", placeholder: "", type: "select", options: ["Professional", "Friendly & Conversational", "Educational", "Bold & Direct", "Inspirational"] },
+      { key: "audience", label: "Target audience", placeholder: "e.g. Small business owners, Marketing managers", type: "text" },
+    ],
+    resultRenderer: (r) => (
+      <div className="space-y-5">
+        {r.title && (
+          <div className="rounded-xl p-5 border" style={{ background: "white", borderColor: "rgba(0,0,0,0.07)" }}>
+            <p className="text-xs font-bold uppercase mb-2" style={{ color: "#8B5CF6" }}>Title</p>
+            <h3 className="text-xl font-black" style={{ color: "#111827" }}>{r.title as string}</h3>
+            {r.metaDescription && <p className="text-sm mt-2" style={{ color: "#6B7280" }}>{r.metaDescription as string}</p>}
+          </div>
+        )}
+        {r.content && (
+          <div className="rounded-xl p-5 border" style={{ background: "white", borderColor: "rgba(0,0,0,0.07)" }}>
+            <p className="text-xs font-bold uppercase mb-3" style={{ color: "#6B7280" }}>Content</p>
+            <div className="text-sm leading-relaxed whitespace-pre-wrap" style={{ color: "#374151" }}>{r.content as string}</div>
+          </div>
+        )}
+        {r.emailSubject && (
+          <div className="rounded-xl p-4 border" style={{ background: "white", borderColor: "rgba(0,0,0,0.07)" }}>
+            <p className="text-xs font-bold uppercase mb-1" style={{ color: "#6B7280" }}>Email Subject Line</p>
+            <p className="font-semibold text-sm" style={{ color: "#111827" }}>{r.emailSubject as string}</p>
+          </div>
+        )}
+        {r.socialCaption && (
+          <div className="rounded-xl p-4 border" style={{ background: "white", borderColor: "rgba(0,0,0,0.07)" }}>
+            <p className="text-xs font-bold uppercase mb-1" style={{ color: "#6B7280" }}>Social Caption</p>
+            <p className="text-sm" style={{ color: "#374151" }}>{r.socialCaption as string}</p>
+          </div>
+        )}
+        {Array.isArray(r.keyTakeaways) && (
+          <div className="rounded-xl p-5 border" style={{ background: "white", borderColor: "rgba(0,0,0,0.07)" }}>
+            <p className="text-xs font-bold uppercase mb-3" style={{ color: "#6B7280" }}>Key Takeaways</p>
+            <ul className="space-y-2">
+              {(r.keyTakeaways as string[]).map((t, i) => (
+                <li key={i} className="flex items-start gap-2 text-sm" style={{ color: "#374151" }}>
+                  <svg className="w-4 h-4 shrink-0 mt-0.5" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="7" fill="rgba(139,92,246,0.12)"/><path d="M5 8l2 2 4-4" stroke="#8B5CF6" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>
+                  {t}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+        {r.cta && (
+          <div className="rounded-xl p-4 border-l-4" style={{ background: "rgba(139,92,246,0.05)", borderLeftColor: "#8B5CF6" }}>
+            <p className="text-xs font-bold uppercase mb-1" style={{ color: "#8B5CF6" }}>Call to Action</p>
+            <p className="font-semibold text-sm" style={{ color: "#111827" }}>{r.cta as string}</p>
+          </div>
+        )}
+      </div>
+    ),
+  },
+};
+
+// ─── Component ────────────────────────────────────────────────────────────────
+
+export default function ToolPage({ params }: { params: Promise<{ tool: string }> }) {
+  const { tool } = use(params);
+  const meta = TOOL_META[tool];
+  const module = getModule(tool);
+  const pricing = getServicePricing(tool);
+
+  const [credits, setCredits] = useState<number | null>(null);
+  const [form, setForm] = useState<Record<string, string>>({});
+  const [loading, setLoading] = useState(false);
+  const [result, setResult] = useState<Record<string, unknown> | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [buyingPack, setBuyingPack] = useState(false);
+
+  useEffect(() => {
+    apiFetch<{ credits: Record<string, { credits: number; used: number }> }>("/v1/dashboard/tools/credits")
+      .then((res) => {
+        if (res.ok) setCredits(res.data.credits[tool]?.credits ?? 0);
+      });
+  }, [tool]);
+
+  const handleGenerate = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (credits !== null && credits <= 0) return;
+    setLoading(true);
+    setError(null);
+    setResult(null);
+
+    const res = await apiFetch<{ result: Record<string, unknown>; creditsRemaining: number }>(
+      `/v1/dashboard/tools/${tool}/use`,
+      { method: "POST", body: { input: form } }
+    );
+
+    setLoading(false);
+    if (res.ok) {
+      setResult(res.data.result);
+      setCredits(res.data.creditsRemaining);
+    } else if (res.status === 402) {
+      setError("You're out of credits. Buy a pack to continue generating.");
+    } else {
+      setError((res.data as { message?: string })?.message || "Generation failed. Please try again.");
+    }
+  };
+
+  const handleBuyPack = async () => {
+    setBuyingPack(true);
+    const res = await apiFetch<{ url: string }>("/v1/stripe/checkout-tool-pack", {
+      method: "POST",
+      body: { tool },
+    });
+    if (res.ok && res.data.url) {
+      window.location.href = res.data.url;
+    } else {
+      setBuyingPack(false);
+      setError("Could not start checkout. Please try again.");
+    }
+  };
+
+  if (!meta) {
+    return (
+      <div className="text-center py-20">
+        <p className="text-gray-500 text-sm">Tool not found.</p>
+        <Link href="/dashboard/services" className="mt-4 inline-block text-sm font-semibold" style={{ color: "#C13A2A" }}>← Back to Services</Link>
+      </div>
+    );
+  }
+
+  const isMonthly = pricing?.pricingModel === "monthly";
+
+  return (
+    <div className="max-w-3xl mx-auto">
+      {/* Header */}
+      <div className="mb-6">
+        <div className="flex items-center gap-2 text-xs mb-4" style={{ color: "#9CA3AF" }}>
+          <Link href="/dashboard/services" className="hover:underline" style={{ color: "#C13A2A" }}>My Services</Link>
+          <span>/</span>
+          <span>{meta.label}</span>
+        </div>
+        <div className="flex items-center gap-4">
+          <div className="w-12 h-12 rounded-xl flex items-center justify-center shrink-0" style={{ background: meta.bg }}>
+            <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke={meta.color} strokeWidth={1.8}>
+              <path strokeLinecap="round" strokeLinejoin="round" d={meta.icon} />
+            </svg>
+          </div>
+          <div>
+            <h1 className="font-black text-xl" style={{ color: "#111827" }}>{meta.label}</h1>
+            {module && <p className="text-sm" style={{ color: "#6B7280" }}>{module.shortDesc}</p>}
+          </div>
+        </div>
+      </div>
+
+      {/* Credits card */}
+      <div
+        className="rounded-2xl p-5 mb-6 flex items-center gap-4"
+        style={{ background: "white", border: "1px solid rgba(0,0,0,0.07)", boxShadow: "0 2px 12px rgba(0,0,0,0.04)" }}
+      >
+        <div className="flex-1">
+          <p className="text-xs font-bold uppercase mb-1" style={{ color: "#9CA3AF" }}>
+            {isMonthly ? "Subscription Status" : "Credits Remaining"}
+          </p>
+          {credits === null ? (
+            <div className="h-6 w-24 rounded-lg animate-pulse" style={{ background: "#F3F4F6" }} />
+          ) : isMonthly ? (
+            <p className="text-lg font-black" style={{ color: credits > 0 ? "#10B981" : "#9CA3AF" }}>
+              {credits > 0 ? "Active" : "Not subscribed"}
+            </p>
+          ) : (
+            <p className="text-3xl font-black" style={{ color: credits > 0 ? meta.color : "#9CA3AF" }}>
+              {credits} <span className="text-sm font-normal" style={{ color: "#9CA3AF" }}>{meta.packUnit}</span>
+            </p>
+          )}
+        </div>
+        <div className="text-right">
+          {isMonthly ? (
+            <Link
+              href="/subscribe"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold text-white"
+              style={{ background: "linear-gradient(to right, #4285C7, #C13A2A)" }}
+            >
+              {credits && credits > 0 ? "Manage Plan" : `Subscribe — ${meta.packPrice}`}
+            </Link>
+          ) : (
+            <button
+              onClick={handleBuyPack}
+              disabled={buyingPack}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold text-white disabled:opacity-60"
+              style={{ background: "linear-gradient(to right, #4285C7, #C13A2A)" }}
+            >
+              {buyingPack ? "Loading…" : `Buy Pack — ${meta.packPrice}`}
+            </button>
+          )}
+          <p className="text-[10px] mt-1" style={{ color: "#9CA3AF" }}>{meta.packLabel}</p>
+        </div>
+      </div>
+
+      {/* Generator form */}
+      {(!isMonthly || (credits !== null && credits > 0)) && (
+        <div
+          className="rounded-2xl p-6 mb-6"
+          style={{ background: "white", border: "1px solid rgba(0,0,0,0.07)", boxShadow: "0 2px 12px rgba(0,0,0,0.04)" }}
+        >
+          <h2 className="font-black text-base mb-5" style={{ color: "#111827" }}>
+            {isMonthly ? "Generate Content" : `Generate ${meta.packUnit.charAt(0).toUpperCase() + meta.packUnit.slice(1)}`}
+          </h2>
+          <form onSubmit={handleGenerate} className="space-y-4">
+            {meta.inputFields.map(({ key, label, placeholder, type, options }) => (
+              <div key={key}>
+                <label className="block text-xs font-bold mb-1.5" style={{ color: "#374151" }}>{label}</label>
+                {type === "select" ? (
+                  <select
+                    className="w-full px-4 py-3 rounded-xl text-sm outline-none"
+                    style={{ border: "1.5px solid rgba(0,0,0,0.1)", background: "#F9FAFB", color: "#111827" }}
+                    value={form[key] || ""}
+                    onChange={(e) => setForm((f) => ({ ...f, [key]: e.target.value }))}
+                  >
+                    <option value="">Select {label}</option>
+                    {options?.map((o) => <option key={o} value={o}>{o}</option>)}
+                  </select>
+                ) : (
+                  <input
+                    type="text"
+                    placeholder={placeholder}
+                    className="w-full px-4 py-3 rounded-xl text-sm outline-none"
+                    style={{ border: "1.5px solid rgba(0,0,0,0.1)", background: "#F9FAFB", color: "#111827" }}
+                    value={form[key] || ""}
+                    onChange={(e) => setForm((f) => ({ ...f, [key]: e.target.value }))}
+                    onFocus={(e) => (e.currentTarget.style.borderColor = meta.color)}
+                    onBlur={(e) => (e.currentTarget.style.borderColor = "rgba(0,0,0,0.1)")}
+                  />
+                )}
+              </div>
+            ))}
+
+            {error && (
+              <div className="px-4 py-3 rounded-xl text-sm" style={{ background: "rgba(239,68,68,0.06)", border: "1px solid rgba(239,68,68,0.15)", color: "#DC2626" }}>
+                {error}
+              </div>
+            )}
+
+            <button
+              type="submit"
+              disabled={loading || (credits !== null && credits <= 0 && !isMonthly)}
+              className="w-full py-3.5 rounded-xl font-bold text-white text-sm transition-all hover:opacity-90 disabled:opacity-50"
+              style={{ background: `linear-gradient(to right, ${meta.color}, ${meta.color}dd)` }}
+            >
+              {loading ? (
+                <span className="flex items-center justify-center gap-2">
+                  <svg className="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="white" strokeWidth="4"/>
+                    <path className="opacity-75" fill="white" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
+                  </svg>
+                  Generating…
+                </span>
+              ) : credits !== null && credits <= 0 && !isMonthly ? (
+                "No Credits — Buy a Pack"
+              ) : (
+                `Generate ${isMonthly ? "Content" : meta.packUnit.charAt(0).toUpperCase() + meta.packUnit.slice(1).slice(0,-1)}`
+              )}
+            </button>
+          </form>
+        </div>
+      )}
+
+      {/* Subscription CTA for monthly tools */}
+      {isMonthly && credits !== null && credits <= 0 && (
+        <div
+          className="rounded-2xl p-6 mb-6 text-center"
+          style={{ background: "white", border: `2px solid ${meta.color}30`, boxShadow: "0 2px 12px rgba(0,0,0,0.04)" }}
+        >
+          <div className="w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-4" style={{ background: meta.bg }}>
+            <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke={meta.color} strokeWidth={1.8}>
+              <path strokeLinecap="round" strokeLinejoin="round" d={meta.icon} />
+            </svg>
+          </div>
+          <h3 className="font-black text-lg mb-2" style={{ color: "#111827" }}>Subscribe to {meta.label}</h3>
+          <p className="text-sm mb-5" style={{ color: "#6B7280" }}>Get full access to {meta.label} for {meta.packPrice}</p>
+          <Link
+            href="/subscribe"
+            className="inline-flex items-center gap-2 px-6 py-3 rounded-xl font-bold text-white text-sm"
+            style={{ background: "linear-gradient(to right, #4285C7, #C13A2A)" }}
+          >
+            View Plans & Subscribe
+          </Link>
+        </div>
+      )}
+
+      {/* Results */}
+      {result && (
+        <div className="rounded-2xl p-6" style={{ background: "#F9FAFB", border: "1px solid rgba(0,0,0,0.06)" }}>
+          <div className="flex items-center gap-2 mb-5">
+            <div className="w-6 h-6 rounded-full flex items-center justify-center" style={{ background: meta.bg }}>
+              <svg className="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none">
+                <path d="M3.5 8l3 3 6-6" stroke={meta.color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+              </svg>
+            </div>
+            <h2 className="font-bold text-sm" style={{ color: "#111827" }}>Generated Result</h2>
+            {credits !== null && !isMonthly && (
+              <span className="ml-auto text-xs" style={{ color: "#9CA3AF" }}>{credits} credits remaining</span>
+            )}
+          </div>
+          {meta.resultRenderer(result)}
+        </div>
+      )}
+    </div>
+  );
+}
