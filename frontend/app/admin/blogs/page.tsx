@@ -117,7 +117,7 @@ export default function AdminBlogs() {
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y" style={{ divideColor: "#F8FAFC" }}>
+            <tbody className="divide-y divide-slate-100">
               {posts.map((p) => (
                 <tr key={p._id} className="hover:bg-slate-50 transition-colors">
                   <td className="px-5 py-4 max-w-xs">
