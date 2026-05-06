@@ -66,6 +66,7 @@ interface CandidateTestResult {
   present: boolean;
   valid: boolean;
   reason: string;
+  scopes?: string[];
 }
 
 interface SendGridStatus {
@@ -78,22 +79,153 @@ interface SendGridStatus {
   manualOverride: boolean;
   apiReachable: boolean;
   quotaStatus: "ok" | "exceeded" | "unknown";
+  mailSendEndpointReady: boolean;
+  mailSendError: string | null;
   testEmailReady: boolean;
   candidateResults: CandidateTestResult[];
   error: string | null;
 }
 
-async function testSendGridKey(key: string): Promise<{ valid: boolean; reason: string; reachable: boolean }> {
+// In-memory record of the most recent test-email attempt (resets on server restart)
+let lastTestRecord: {
+  status: "ok" | "failed";
+  httpStatus: number;
+  code: string;
+  message: string;
+  actionable: string;
+  toEmail: string;
+  fromEmail: string;
+  activeKeyName: string;
+  endpoint: string;
+  testedAt: string;
+} | null = null;
+
+// ── Error classification ───────────────────────────────────────────────────────
+
+interface SendGridClassified {
+  message: string;
+  code: string;
+  actionable: string;
+}
+
+function classifySendGridError(status: number, rawBody: string): SendGridClassified {
+  let errors: Array<{ message?: string; field?: string }> = [];
   try {
-    const r = await fetch("https://api.sendgrid.com/v3/user/account", {
+    const parsed = JSON.parse(rawBody) as { errors?: Array<{ message?: string; field?: string }> };
+    errors = parsed.errors ?? [];
+  } catch { /* keep empty */ }
+
+  const firstMsg = errors[0]?.message ?? "";
+  const msgLow = firstMsg.toLowerCase();
+
+  // ⚠ Check error message body FIRST — SendGrid returns HTTP 401 for credit cap errors,
+  // so body content must take priority over status code to avoid misclassifying them.
+  if (msgLow.includes("maximum credits") || msgLow.includes("credits exceeded")) {
+    return {
+      message: "This API key has a per-key credit cap set and it has been reached.",
+      code: "KEY_CREDIT_CAP",
+      actionable: "Go to SendGrid → Settings → API Keys, edit this key, and set the 'Maximum Credits' limit to Unlimited (or delete and recreate without a limit).",
+    };
+  }
+  if (msgLow.includes("from") || msgLow.includes("sender") || msgLow.includes("verified identity")) {
+    return {
+      message: `Sender not verified — ${firstMsg}`,
+      code: "SENDER_NOT_VERIFIED",
+      actionable: "Verify your sender email in SendGrid → Settings → Sender Authentication, then set SENDGRID_SENDER_VERIFIED=true.",
+    };
+  }
+  if (msgLow.includes("authorized") || msgLow.includes("permission") || msgLow.includes("scope")) {
+    return {
+      message: "API key lacks Mail Send permission.",
+      code: "INSUFFICIENT_SCOPE",
+      actionable: "Edit the API key in SendGrid and ensure the 'Mail Send' scope is enabled.",
+    };
+  }
+  // Fall through to status-code checks only when no message body was matched above
+  if (status === 401) {
+    return { message: "API key is invalid or has been revoked.", code: "INVALID_KEY", actionable: "Create a new API key in SendGrid → Settings → API Keys." };
+  }
+  if (status === 403) {
+    return { message: "API key is forbidden (HTTP 403).", code: "FORBIDDEN", actionable: "Ensure the key has 'Mail Send' permission in SendGrid → Settings → API Keys." };
+  }
+  if (status === 429) {
+    return { message: "SendGrid rate limit reached.", code: "RATE_LIMITED", actionable: "Wait a moment and try again." };
+  }
+  if (msgLow.includes("sandbox")) {
+    return {
+      message: "SendGrid sandbox mode is active — emails are simulated, not delivered.",
+      code: "SANDBOX_MODE",
+      actionable: "Disable sandbox mode in SendGrid → Settings → Mail Settings.",
+    };
+  }
+  if (status === 400 && firstMsg) {
+    return {
+      message: `Bad request: ${firstMsg}`,
+      code: "BAD_REQUEST",
+      actionable: "Check the from email address and request body format.",
+    };
+  }
+  if (firstMsg) {
+    return { message: firstMsg, code: "SENDGRID_ERROR", actionable: "Check SendGrid dashboard for account status." };
+  }
+  return {
+    message: `SendGrid rejected the request (HTTP ${status}).`,
+    code: `HTTP_${status}`,
+    actionable: "Check the SendGrid dashboard and API key permissions.",
+  };
+}
+
+// ── Key validation via /v3/scopes (works with restricted keys) ─────────────────
+
+async function testSendGridKey(key: string): Promise<{ valid: boolean; reason: string; reachable: boolean; scopes: string[] }> {
+  try {
+    const r = await fetch("https://api.sendgrid.com/v3/scopes", {
       headers: { Authorization: `Bearer ${key}` },
       signal: AbortSignal.timeout(8000),
     });
-    if (r.ok) return { valid: true, reason: "API key accepted", reachable: true };
-    if (r.status === 401 || r.status === 403) return { valid: false, reason: `Rejected (HTTP ${r.status})`, reachable: true };
-    return { valid: false, reason: `Unexpected status ${r.status}`, reachable: true };
+    if (r.ok) {
+      const data = (await r.json()) as { scopes?: string[] };
+      const scopes = data.scopes ?? [];
+      const hasMailSend = scopes.some((s) => s === "mail.send" || s.startsWith("mail."));
+      return {
+        valid: true,
+        reason: hasMailSend ? "API key valid — has mail.send scope" : "API key valid — mail.send scope not detected",
+        reachable: true,
+        scopes,
+      };
+    }
+    if (r.status === 401) return { valid: false, reason: "Invalid API key (HTTP 401)", reachable: true, scopes: [] };
+    if (r.status === 403) return { valid: false, reason: "Forbidden (HTTP 403) — key may be revoked or lack API access", reachable: true, scopes: [] };
+    return { valid: false, reason: `Unexpected status ${r.status}`, reachable: true, scopes: [] };
   } catch (e) {
-    return { valid: false, reason: e instanceof Error ? e.message : "Network error", reachable: false };
+    return { valid: false, reason: e instanceof Error ? e.message : "Network error", reachable: false, scopes: [] };
+  }
+}
+
+// ── Sandbox send-test (validates config without consuming credits) ─────────────
+
+async function sandboxSendTest(key: string, fromEmail: string): Promise<{ ok: boolean; code: string; message: string; actionable: string; httpStatus: number }> {
+  try {
+    const resp = await fetch("https://api.sendgrid.com/v3/mail/send", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        personalizations: [{ to: [{ email: "sandbox-probe@worlddigital.ai" }] }],
+        from: { email: fromEmail, name: "WorldDigital.ai" },
+        subject: "Sandbox Validation Probe",
+        content: [{ type: "text/plain", value: "This is a sandbox validation — no email is delivered." }],
+        mail_settings: { sandbox_mode: { enable: true } },
+      }),
+      signal: AbortSignal.timeout(10000),
+    });
+    if (resp.ok || resp.status === 200) {
+      return { ok: true, code: "OK", message: "Sandbox validation passed — mail/send endpoint is reachable and key/sender are accepted.", actionable: "", httpStatus: resp.status };
+    }
+    const rawBody = await resp.text();
+    const classified = classifySendGridError(resp.status, rawBody);
+    return { ok: false, code: classified.code, message: classified.message, actionable: classified.actionable, httpStatus: resp.status };
+  } catch (e) {
+    return { ok: false, code: "NETWORK_ERROR", message: e instanceof Error ? e.message : "Network error reaching SendGrid", actionable: "Check network connectivity.", httpStatus: 0 };
   }
 }
 
@@ -138,6 +270,8 @@ async function checkSendGrid(): Promise<SendGridStatus> {
       manualOverride,
       apiReachable: false,
       quotaStatus: "unknown",
+      mailSendEndpointReady: false,
+      mailSendError: null,
       testEmailReady: false,
       candidateResults,
       error: "No SendGrid API key configured (checked SENDGRID_API_KEY, SENDGRID_KEY, SENDGRID_API_TOKEN)",
@@ -159,6 +293,8 @@ async function checkSendGrid(): Promise<SendGridStatus> {
       manualOverride,
       apiReachable,
       quotaStatus: "unknown",
+      mailSendEndpointReady: false,
+      mailSendError: null,
       testEmailReady: false,
       candidateResults,
       error: `All SendGrid keys failed validation — ${reasons}`,
@@ -177,6 +313,8 @@ async function checkSendGrid(): Promise<SendGridStatus> {
       manualOverride: true,
       apiReachable: true,
       quotaStatus: "unknown",
+      mailSendEndpointReady: true,
+      mailSendError: null,
       testEmailReady: true,
       candidateResults,
       error: null,
@@ -207,8 +345,7 @@ async function checkSendGrid(): Promise<SendGridStatus> {
         senderError = `Sender '${fromEmail}' not in verified list. Verify it in SendGrid Sender Authentication, then set SENDGRID_SENDER_VERIFIED=true.`;
       }
     } else {
-      senderError =
-        "Could not fetch verified senders — key may lack 'Sender Authentication' permission";
+      senderError = "Could not fetch verified senders — key may lack 'Sender Authentication' permission";
     }
   } catch (e) {
     senderError = `Could not check verified senders: ${e instanceof Error ? e.message : "network error"}`;
@@ -224,6 +361,8 @@ async function checkSendGrid(): Promise<SendGridStatus> {
     manualOverride: false,
     apiReachable: true,
     quotaStatus: "unknown",
+    mailSendEndpointReady: senderVerified,
+    mailSendError: senderError,
     testEmailReady: senderVerified,
     candidateResults,
     error: senderError,
@@ -376,38 +515,29 @@ router.get("/v1/admin/integrations/events", async (req: Request, res: Response) 
 });
 
 // ── POST /v1/admin/integrations/send-test-email ───────────────────────────────
-// Uses the best validated SendGrid key (not just the first env var found).
+// Uses the best validated SendGrid key. Logs key name, HTTP status, error code,
+// and error message — never the key value itself.
 
 router.post("/v1/admin/integrations/send-test-email", async (req: Request, res: Response) => {
   requireAdmin(req, res, async () => {
     noCacheHeaders(res);
 
-    const { toEmail } = req.body ?? {};
+    const { toEmail } = (req.body ?? {}) as { toEmail?: string };
     if (!toEmail) {
       res.status(400).json({ success: false, message: "toEmail is required" });
       return;
     }
 
-    // Find the best working SendGrid key across all candidates
+    const ENDPOINT = "https://api.sendgrid.com/v3/mail/send";
+
+    // Find best valid key
     let activeKey: string | null = null;
     let activeKeyName: string | null = null;
     for (const keyName of SENDGRID_KEY_CANDIDATES) {
       const k = process.env[keyName];
       if (!k) continue;
       const test = await testSendGridKey(k);
-      if (test.valid) {
-        activeKey = k;
-        activeKeyName = keyName;
-        break;
-      }
-    }
-
-    if (!activeKey) {
-      res.status(400).json({
-        success: false,
-        message: "No valid SendGrid API key found. Checked SENDGRID_API_KEY, SENDGRID_KEY, SENDGRID_API_TOKEN.",
-      });
-      return;
+      if (test.valid) { activeKey = k; activeKeyName = keyName; break; }
     }
 
     const fromEmail =
@@ -415,71 +545,141 @@ router.post("/v1/admin/integrations/send-test-email", async (req: Request, res: 
       process.env["EMAIL_FROM"] ||
       "support@worlddigital.ai";
 
+    if (!activeKey || !activeKeyName) {
+      const record = {
+        status: "failed" as const,
+        httpStatus: 0,
+        code: "NO_VALID_KEY",
+        message: "No valid SendGrid API key found. Checked SENDGRID_API_KEY, SENDGRID_KEY, SENDGRID_API_TOKEN.",
+        actionable: "Add a valid SendGrid API key as a Replit Secret (SENDGRID_API_KEY).",
+        toEmail,
+        fromEmail,
+        activeKeyName: "none",
+        endpoint: ENDPOINT,
+        testedAt: new Date().toISOString(),
+      };
+      lastTestRecord = record;
+      logger.warn({ toEmail, fromEmail, endpoint: ENDPOINT, code: record.code }, "Test email failed — no valid key");
+      res.status(400).json({ success: false, message: record.message, code: record.code, actionable: record.actionable });
+      return;
+    }
+
     try {
-      const resp = await fetch("https://api.sendgrid.com/v3/mail/send", {
+      const resp = await fetch(ENDPOINT, {
         method: "POST",
-        headers: {
-          Authorization: `Bearer ${activeKey}`,
-          "Content-Type": "application/json",
-        },
+        headers: { Authorization: `Bearer ${activeKey}`, "Content-Type": "application/json" },
         body: JSON.stringify({
           personalizations: [{ to: [{ email: toEmail }] }],
           from: { email: fromEmail, name: "WorldDigital.ai" },
           subject: "WorldDigital.ai — Integration Test Email",
-          content: [
-            {
-              type: "text/html",
-              value: `<div style="font-family:sans-serif;max-width:500px;margin:0 auto">
-                <h2 style="color:#C13A2A">WorldDigital.ai — Integration Test</h2>
-                <p>This test email was sent at <strong>${new Date().toISOString()}</strong> from the admin integrations panel.</p>
-                <p>If you received this, SendGrid is working correctly.</p>
-                <p style="color:#888;font-size:11px">Key used: ${activeKeyName} · Sender: ${fromEmail}</p>
-              </div>`,
-            },
-          ],
+          content: [{
+            type: "text/html",
+            value: `<div style="font-family:sans-serif;max-width:500px;margin:0 auto">
+              <h2 style="color:#C13A2A">WorldDigital.ai — Integration Test</h2>
+              <p>This test email was sent at <strong>${new Date().toISOString()}</strong> from the admin integrations panel.</p>
+              <p>If you received this, SendGrid is working correctly.</p>
+              <p style="color:#888;font-size:11px">Sent via: ${activeKeyName} · From: ${fromEmail}</p>
+            </div>`,
+          }],
         }),
-        signal: AbortSignal.timeout(10000),
+        signal: AbortSignal.timeout(12000),
       });
 
-      if (resp.ok || resp.status === 202) {
-        logger.info({ toEmail, fromEmail, activeKeyName }, "Integration test email sent");
+      const httpStatus = resp.status;
+
+      if (resp.ok || httpStatus === 202) {
+        lastTestRecord = {
+          status: "ok",
+          httpStatus,
+          code: "OK",
+          message: `Test email sent to ${toEmail}`,
+          actionable: "",
+          toEmail,
+          fromEmail,
+          activeKeyName,
+          endpoint: ENDPOINT,
+          testedAt: new Date().toISOString(),
+        };
+        logger.info(
+          { toEmail, fromEmail, activeKeyName, httpStatus, endpoint: ENDPOINT },
+          "Integration test email sent successfully"
+        );
         try {
           await getCollection("webhookLogs").insertOne({
             source: "admin_integration_health",
             eventType: "test_email_sent",
             status: "processed",
-            summary: { toEmail, fromEmail, activeKeyName },
+            summary: { toEmail, fromEmail, activeKeyName, httpStatus },
             receivedAt: new Date(),
           } as Record<string, unknown>);
         } catch { /* non-fatal */ }
-        res.json({ success: true, message: `Test email sent to ${toEmail} via ${activeKeyName}` });
+        res.json({
+          success: true,
+          message: `Test email sent to ${toEmail} via ${activeKeyName}`,
+          activeKeyName,
+          fromEmail,
+          endpoint: ENDPOINT,
+          httpStatus,
+        });
       } else {
         const rawBody = await resp.text();
-        let friendlyReason = `SendGrid returned HTTP ${resp.status}`;
-
-        // Parse SendGrid error codes into friendly messages
-        try {
-          const parsed = JSON.parse(rawBody) as { errors?: Array<{ message: string }> };
-          const firstMsg = parsed.errors?.[0]?.message ?? "";
-          if (firstMsg.toLowerCase().includes("from") || firstMsg.toLowerCase().includes("sender")) {
-            friendlyReason = `Sender not verified — ${firstMsg}`;
-          } else if (firstMsg.toLowerCase().includes("authorized")) {
-            friendlyReason = `API key lacks mail send permission — ${firstMsg}`;
-          } else if (firstMsg) {
-            friendlyReason = firstMsg;
-          }
-        } catch { /* keep raw */ }
-
-        logger.error({ toEmail, fromEmail, status: resp.status, rawBody }, "Test email failed");
-        res.status(400).json({ success: false, message: friendlyReason });
+        const classified = classifySendGridError(httpStatus, rawBody);
+        lastTestRecord = {
+          status: "failed",
+          httpStatus,
+          code: classified.code,
+          message: classified.message,
+          actionable: classified.actionable,
+          toEmail,
+          fromEmail,
+          activeKeyName,
+          endpoint: ENDPOINT,
+          testedAt: new Date().toISOString(),
+        };
+        logger.error(
+          {
+            toEmail,
+            fromEmail,
+            activeKeyName,
+            endpoint: ENDPOINT,
+            httpStatus,
+            errorCode: classified.code,
+            errorMessage: classified.message,
+          },
+          "Integration test email failed — SendGrid rejected request"
+        );
+        res.status(400).json({
+          success: false,
+          message: classified.message,
+          code: classified.code,
+          actionable: classified.actionable,
+          activeKeyName,
+          fromEmail,
+          endpoint: ENDPOINT,
+          httpStatus,
+        });
       }
     } catch (e) {
-      res.status(500).json({ success: false, message: e instanceof Error ? e.message : "Network error" });
+      const errMsg = e instanceof Error ? e.message : "Network error";
+      lastTestRecord = {
+        status: "failed",
+        httpStatus: 0,
+        code: "NETWORK_ERROR",
+        message: errMsg,
+        actionable: "Check network connectivity to api.sendgrid.com.",
+        toEmail,
+        fromEmail,
+        activeKeyName,
+        endpoint: ENDPOINT,
+        testedAt: new Date().toISOString(),
+      };
+      logger.error({ toEmail, fromEmail, activeKeyName, endpoint: ENDPOINT, err: e }, "Test email network error");
+      res.status(500).json({ success: false, message: errMsg, code: "NETWORK_ERROR" });
     }
   });
 });
 
-// ── GET /api/sendgrid/debug — full spec-compliant status (no secrets exposed) ─
+// ── GET /api/sendgrid/debug — comprehensive live status (spec-compliant) ─────
 
 router.get("/sendgrid/debug", async (_req: Request, res: Response) => {
   noCacheHeaders(res);
@@ -504,11 +704,8 @@ router.get("/sendgrid/debug", async (_req: Request, res: Response) => {
     }
     const result = await testSendGridKey(key);
     if (result.reachable) apiReachable = true;
-    candidateResults.push({ keyName, present: true, valid: result.valid, reason: result.reason });
-    if (result.valid && !bestKey) {
-      bestKey = key;
-      bestKeyName = keyName;
-    }
+    candidateResults.push({ keyName, present: true, valid: result.valid, reason: result.reason, scopes: result.scopes });
+    if (result.valid && !bestKey) { bestKey = key; bestKeyName = keyName; }
   }
 
   const anyPresent = candidateResults.some((c) => c.present);
@@ -517,100 +714,72 @@ router.get("/sendgrid/debug", async (_req: Request, res: Response) => {
   if (!anyPresent) {
     issues.push("No SendGrid API key configured (checked SENDGRID_API_KEY, SENDGRID_KEY, SENDGRID_API_TOKEN)");
     res.json({
-      apiKeyPresent: false,
-      activeKeyName: null,
-      fromEmail,
-      senderVerified: false,
-      manualOverride,
-      apiReachable: false,
-      quotaStatus: "unknown",
-      testEmailReady: false,
-      lastTestResult: null,
-      checkedAt,
-      candidateResults,
-      issues,
+      apiKeyPresent: false, apiKeyValid: false, activeKeyName: null, fromEmail, senderVerified: false,
+      manualOverride, apiReachable: false, mailSendEndpointReady: false, mailSendError: null,
+      testEmailReady: false, lastTestStatus: null, lastTestError: null,
+      checkedAt, candidateResults, issues,
     });
     return;
   }
 
-  if (!bestKey) {
-    const reasons = candidateResults
-      .filter((c) => c.present && !c.valid)
-      .map((c) => `${c.keyName}: ${c.reason}`)
-      .join("; ");
+  if (!bestKey || !bestKeyName) {
+    const reasons = candidateResults.filter((c) => c.present && !c.valid).map((c) => `${c.keyName}: ${c.reason}`).join("; ");
     issues.push(`All present keys are invalid — ${reasons}`);
     res.json({
-      apiKeyPresent: true,
-      activeKeyName: null,
-      fromEmail,
-      senderVerified: false,
-      manualOverride,
-      apiReachable,
-      quotaStatus: "unknown",
-      testEmailReady: false,
-      lastTestResult: null,
-      checkedAt,
-      candidateResults,
-      issues,
+      apiKeyPresent: true, apiKeyValid: false, activeKeyName: null, fromEmail, senderVerified: false,
+      manualOverride, apiReachable, mailSendEndpointReady: false, mailSendError: null,
+      testEmailReady: false, lastTestStatus: null, lastTestError: null,
+      checkedAt, candidateResults, issues,
     });
     return;
   }
 
-  // Manual override: trust sender without API check
-  if (manualOverride) {
-    res.json({
-      apiKeyPresent: true,
-      activeKeyName: bestKeyName,
-      fromEmail,
-      senderVerified: true,
-      manualOverride: true,
-      apiReachable: true,
-      quotaStatus: "unknown",
-      testEmailReady: true,
-      lastTestResult: null,
-      checkedAt,
-      candidateResults,
-      issues: [],
-    });
-    return;
+  // Run sandbox send test — validates key+sender for mail/send without consuming credits
+  const sandboxResult = await sandboxSendTest(bestKey, fromEmail);
+  if (!sandboxResult.ok) {
+    issues.push(`Mail Send API issue (${sandboxResult.code}): ${sandboxResult.message}. ${sandboxResult.actionable}`);
   }
 
-  // Check sender verification
-  let senderVerified = false;
+  // Check sender verification (skip if manual override)
+  let senderVerified = manualOverride;
 
-  try {
-    const sendersResp = await fetch("https://api.sendgrid.com/v3/verified_senders", {
-      headers: { Authorization: `Bearer ${bestKey}` },
-      signal: AbortSignal.timeout(8000),
-    });
-    if (sendersResp.ok) {
-      const data = (await sendersResp.json()) as {
-        results?: Array<{ from_email: string; verified: boolean }>;
-      };
-      const verified = (data.results ?? []).filter((s) => s.verified).map((s) => s.from_email);
-      senderVerified = verified.some((e) => e.toLowerCase() === fromEmail.toLowerCase());
-      if (!senderVerified) {
-        issues.push(
-          `Sender '${fromEmail}' not in verified senders list. Go to SendGrid Sender Authentication to verify it, then set SENDGRID_SENDER_VERIFIED=true.`
-        );
+  if (!manualOverride) {
+    try {
+      const sendersResp = await fetch("https://api.sendgrid.com/v3/verified_senders", {
+        headers: { Authorization: `Bearer ${bestKey}` },
+        signal: AbortSignal.timeout(8000),
+      });
+      if (sendersResp.ok) {
+        const data = (await sendersResp.json()) as { results?: Array<{ from_email: string; verified: boolean }> };
+        const verified = (data.results ?? []).filter((s) => s.verified).map((s) => s.from_email);
+        senderVerified = verified.some((e) => e.toLowerCase() === fromEmail.toLowerCase());
+        if (!senderVerified) {
+          issues.push(`Sender '${fromEmail}' not in verified senders list. Verify it in SendGrid → Settings → Sender Authentication, then set SENDGRID_SENDER_VERIFIED=true.`);
+        }
+      } else {
+        issues.push("Could not fetch verified senders — key may lack 'Sender Authentication' scope");
       }
-    } else {
-      issues.push("Could not retrieve verified senders — key may lack 'Sender Authentication' scope");
+    } catch {
+      issues.push("Could not check verified senders — network error");
     }
-  } catch {
-    issues.push("Could not check verified senders — network error");
   }
 
   res.json({
     apiKeyPresent: true,
+    apiKeyValid: true,
     activeKeyName: bestKeyName,
     fromEmail,
     senderVerified,
-    manualOverride: false,
-    apiReachable: true,
-    quotaStatus: "unknown",
-    testEmailReady: senderVerified,
-    lastTestResult: null,
+    manualOverride,
+    apiReachable,
+    mailSendEndpointReady: sandboxResult.ok,
+    mailSendError: sandboxResult.ok ? null : `${sandboxResult.message} — ${sandboxResult.actionable}`,
+    testEmailReady: sandboxResult.ok && senderVerified,
+    lastTestStatus: lastTestRecord?.status ?? null,
+    lastTestError: lastTestRecord?.status === "failed"
+      ? `[${lastTestRecord.code}] ${lastTestRecord.message} (${lastTestRecord.testedAt})`
+      : null,
+    lastTest: lastTestRecord,
     checkedAt,
     candidateResults,
     issues,

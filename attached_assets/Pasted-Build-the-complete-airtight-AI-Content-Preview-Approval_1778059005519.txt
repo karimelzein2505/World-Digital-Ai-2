@@ -1,0 +1,516 @@
+Build the complete airtight AI Content → Preview → Approval → Social Publishing workflow.
+
+Do NOT fake publishing.
+Do NOT post to the customer’s social accounts.
+Posts must publish from WorldDigital.ai’s connected social accounts.
+The customer’s business website/destination URL must be used as the CTA/link.
+
+==================================================
+GOAL
+==================================================
+
+After generating campaign content, the user must be able to:
+
+1. Generate image, video/reel, captions, hashtags, CTA, and platform-specific copy.
+2. Preview exactly how the post will look.
+3. Choose platforms to publish to.
+4. See whether each selected platform is ready or blocked.
+5. Approve the final post.
+6. Post now or schedule.
+7. Publish from WorldDigital.ai social accounts.
+8. Link the post/CTA to the customer’s website.
+9. Save everything to the content library.
+10. Track status and analytics.
+
+==================================================
+PART 1 — CAMPAIGN GENERATION FLOW
+==================================================
+
+In /dashboard/content-studio:
+
+The campaign form should include:
+
+Business:
+- business name
+- customer website URL
+- destination URL / CTA URL
+- business category
+- location
+- offer/promotion
+- target audience
+- tone
+
+Content:
+- campaign title
+- goal
+- content type:
+  - image post
+  - reel/video
+  - caption only
+  - full campaign
+- platforms:
+  - Facebook
+  - Instagram
+  - X
+  - LinkedIn
+  - TikTok
+  - YouTube Shorts
+  - Snapchat
+- publish mode:
+  - Post organically
+  - Run as paid ad
+
+Generation output:
+- main caption
+- short caption
+- platform-specific captions
+- hashtags
+- CTA text
+- CTA URL
+- image
+- reel script
+- generated video if available
+- image/video prompt used
+
+Important:
+If destination URL is missing, block publishing and show:
+“Add customer destination URL before publishing.”
+
+==================================================
+PART 2 — REAL MEDIA OUTPUTS
+==================================================
+
+Image:
+- generate real image using OpenAI image API
+- show image preview
+- download button
+- save to library button
+
+Video/Reel:
+- after reel script is generated, show:
+  “Proceed to Video Generation”
+- if video API is available, generate real 9:16 video
+- show progress
+- show playable preview
+- download MP4
+- save to library
+- if video API unavailable, save storyboard/script only and show clear unsupported message
+
+Do not deduct video credit unless actual video is successfully generated.
+
+==================================================
+PART 3 — POST PREVIEW BUILDER
+==================================================
+
+After generation, create a “Final Post Preview” panel.
+
+Show:
+
+Publishing from:
+WorldDigital.ai socials
+
+Promoting:
+Customer Business Name
+
+CTA link:
+Customer Destination URL
+
+Selected platforms:
+platform chips with readiness status
+
+Assets:
+- image preview if image
+- video player if video
+- caption
+- hashtags
+- CTA
+
+Post copy editor:
+Allow user to edit:
+- caption
+- hashtags
+- CTA text
+- destination URL
+- platform-specific captions
+
+Buttons:
+- Save Draft
+- Regenerate
+- Approve
+- Send to Publishing Queue
+- Post Now
+- Schedule Post
+- Run as Paid Ad
+
+==================================================
+PART 4 — PLATFORM-SPECIFIC POST DATA
+==================================================
+
+Before publishing, build platform-specific payloads.
+
+Facebook:
+- caption
+- image/video
+- destination URL
+- hashtags optional
+
+Instagram:
+- caption
+- hashtags
+- image/video
+- destination URL should be included in caption unless API supports link/CTA for that format
+
+X:
+- short caption
+- hashtags
+- media
+- destination URL
+
+LinkedIn:
+- professional caption
+- media
+- destination URL
+
+TikTok:
+- video only
+- caption
+- hashtags
+- destination URL if supported by API/account
+
+YouTube Shorts:
+- video only
+- title
+- description
+- hashtags
+- destination URL in description
+
+Snapchat:
+- video/image asset
+- caption/headline
+- destination URL
+- for ads, use CTA link field when Marketing API supports it
+
+==================================================
+PART 5 — PUBLISHING READINESS CHECK
+==================================================
+
+Before Post Now or Schedule:
+
+Call:
+GET /api/integrations/health
+GET /api/social/debug
+
+For each selected platform check:
+- credentials present
+- token valid
+- permission valid
+- media type supported
+- account belongs to WorldDigital.ai
+- destination URL exists
+- platform API can publish
+
+Show status:
+
+Ready:
+green
+
+Blocked:
+red/amber with exact reason:
+- Missing secret
+- Token expired
+- Needs OAuth
+- Needs app approval
+- Missing permission
+- Platform does not support this media type
+- Video required
+- Image required
+- Destination URL missing
+- Rate limited
+
+Only allow posting to ready platforms.
+
+If one platform fails, do not block all others.
+Publish ready platforms and show partial result.
+
+==================================================
+PART 6 — BACKEND PUBLISHING ROUTES
+==================================================
+
+Create/fix:
+
+POST /api/social/publish
+
+Input:
+{
+  contentId,
+  platforms,
+  mediaType,
+  mediaUrl,
+  videoUrl,
+  imageUrl,
+  caption,
+  hashtags,
+  platformCaptions,
+  destinationUrl,
+  customerBusinessName,
+  publishMode,
+  scheduledAt
+}
+
+Behavior:
+- require logged-in user
+- validate user owns content
+- validate destination URL
+- validate content is approved or publishable
+- check integrations live
+- publish only to ready platforms
+- return per-platform result
+- save publishing job
+- save provider post IDs/URLs
+- never expose raw tokens
+
+Response:
+{
+  success,
+  partial,
+  results: {
+    facebook: { success, postUrl, providerId, error },
+    instagram: { success, postUrl, providerId, error },
+    x: { success, postUrl, providerId, error },
+    linkedin: { success, postUrl, providerId, error },
+    youtube: { success, postUrl, providerId, error },
+    tiktok: { success, postUrl, providerId, error },
+    snapchat: { success, postUrl, providerId, error }
+  }
+}
+
+Create/fix:
+
+POST /api/social/schedule
+
+Same payload, but creates scheduled publishing job.
+
+==================================================
+PART 7 — PUBLISHING QUEUE
+==================================================
+
+In /dashboard/publishing-queue:
+
+Show every content item:
+- campaign title
+- customer business
+- destination URL
+- asset preview
+- selected platforms
+- platform readiness
+- status:
+  draft
+  approved
+  queued
+  scheduled
+  publishing
+  published
+  partial
+  failed
+- post URLs
+- errors
+
+Actions:
+- publish now
+- retry failed
+- edit
+- cancel
+- duplicate
+
+==================================================
+PART 8 — CONTENT LIBRARY
+==================================================
+
+Every generated asset must save to Content Library.
+
+Content item fields:
+- userId
+- businessProfileId
+- businessName
+- destinationUrl
+- title
+- campaignGoal
+- mediaType
+- imageUrl
+- videoUrl
+- caption
+- hashtags
+- platformCaptions
+- generatedByModel
+- status
+- createdAt
+- updatedAt
+
+Allow:
+- download image
+- download video
+- copy caption
+- edit caption
+- send to queue
+- post now
+
+==================================================
+PART 9 — HASHTAGS + CAPTION CONTROL
+==================================================
+
+Hashtags:
+- generate default hashtags
+- allow user to add/remove hashtags
+- keep hashtags platform-specific if needed
+- prevent duplicate hashtags
+- show hashtag count
+
+Captions:
+- main caption
+- short caption
+- platform-specific captions
+- editable before posting
+- copy buttons
+
+CTA:
+- generated CTA text
+- editable
+- always tied to destination URL
+
+==================================================
+PART 10 — CUSTOMER WEBSITE LINKING
+==================================================
+
+This is critical:
+
+Every post must promote the customer, not WorldDigital.ai.
+
+Use:
+- customer business name
+- customer destination URL
+- customer website
+- customer offer
+- customer location
+
+Publishing preview must clearly show:
+Publishing from: WorldDigital.ai socials
+Promoting: [Customer Business Name]
+CTA link: [Customer Destination URL]
+
+If destination URL missing:
+- do not allow publishing
+- show button: Complete Business Profile
+
+==================================================
+PART 11 — ORGANIC VS PAID AD
+==================================================
+
+Post Organically:
+- publish to WorldDigital.ai social pages/accounts
+- no ad budget
+- posts to followers
+
+Run as Paid Ad:
+- create ad draft/job only if ad APIs are ready
+- if ad APIs not ready, show:
+“Ad automation not ready for this platform. You can still publish organically or open Ads Manager.”
+
+Do not fake ad launching.
+
+==================================================
+PART 12 — ADMIN CONTROL
+==================================================
+
+In /admin/content-review and /admin/publishing:
+
+Admin can:
+- see pending posts
+- approve/reject
+- edit caption
+- edit hashtags
+- change destination URL
+- select platforms
+- publish now
+- retry failed
+- view errors
+- mark manual complete
+
+In /admin/integrations:
+Each platform card must show whether it can publish:
+- organic image
+- organic video
+- reels/shorts
+- paid ads
+- analytics
+
+==================================================
+PART 13 — SAFETY + RATE LIMITS
+==================================================
+
+Add protections:
+- prevent duplicate posting if user clicks twice
+- idempotency key per publishing job
+- retry logic for temporary failures
+- backoff on rate limit
+- clear errors for permissions/OAuth
+- logs for every platform attempt
+
+Never expose secrets.
+Never send customer data to wrong account.
+Never post without approval.
+
+==================================================
+PART 14 — FINAL QA
+==================================================
+
+Test:
+
+Generation:
+- image generated
+- reel script generated
+- video generated if available
+- captions generated
+- hashtags generated
+
+Preview:
+- business name correct
+- destination URL correct
+- platforms selected
+- captions editable
+- hashtags editable
+
+Publishing:
+- readiness check works
+- blocked platforms show reason
+- ready platforms publish
+- partial success works
+- post URLs saved
+- failed platforms retry
+
+Content library:
+- asset saved
+- download works
+- post from library works
+
+Publishing queue:
+- scheduled job appears
+- publish now works
+- retry works
+
+Admin:
+- admin can review
+- admin can approve
+- admin can publish
+- integrations show platform capabilities
+
+Final report:
+1. Image posting flow complete yes/no
+2. Video/reel posting flow complete yes/no
+3. Destination URL enforced yes/no
+4. Captions/hashtags editable yes/no
+5. Platform readiness check complete yes/no
+6. Organic posting working platforms
+7. Paid ad automation ready platforms
+8. Blocked platforms and reasons
+9. Files changed
+10. Manual setup still needed

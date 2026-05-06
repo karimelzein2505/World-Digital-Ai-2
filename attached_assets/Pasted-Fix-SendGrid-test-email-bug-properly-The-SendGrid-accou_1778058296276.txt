@@ -1,0 +1,105 @@
+Fix SendGrid test email bug properly.
+
+The SendGrid account has available capacity:
+- 50,000 emails left
+- 15,000 marketing emails left
+- 0 sent this month
+
+But the website test email says maximum credits/tokens exceeded.
+
+This means the website is wrong.
+
+Do not assume SendGrid quota is exhausted.
+Debug and fix the actual cause.
+
+Tasks:
+
+1. Audit all SendGrid secrets
+Use Secret Resolver to test:
+- SENDGRID_API_KEY
+- SENDGRID_KEY
+- SENDGRID_API_TOKEN
+
+Pick the key that actually belongs to the active SendGrid account.
+
+2. Fix SendGrid test email endpoint
+
+Check:
+POST /api/sendgrid/test-email
+
+It must:
+- use the active valid SendGrid API key
+- use the verified sender email support@worlddigital.ai
+- send through SendGrid Mail Send API:
+  POST https://api.sendgrid.com/v3/mail/send
+- not use marketing email endpoints
+- not use internal AI credit/token limits
+- not confuse OpenAI tokens with SendGrid quota
+- not block because of local website credits
+
+3. Improve error handling
+
+If SendGrid returns an error, show the exact safe cause:
+- API key invalid
+- sender not verified
+- forbidden
+- rate limited
+- bad request
+- sandbox mode
+- wrong from email
+- provider rejected request
+
+Do NOT show “maximum credits exceeded” unless SendGrid’s actual response says that.
+
+4. Add raw-safe debug logging
+
+Log internally:
+- active secret name
+- SendGrid HTTP status
+- SendGrid error code
+- SendGrid error message
+- request endpoint used
+- from email
+- to email
+
+Never log API key.
+
+5. Add SendGrid debug endpoint
+
+GET /api/sendgrid/debug
+
+Return:
+- apiKeyPresent
+- activeSecretName
+- apiKeyValid
+- senderEmail
+- senderVerified
+- mailSendEndpointReady
+- testEmailReady
+- lastTestStatus
+- lastTestError
+- checkedAt
+- issues
+
+6. Update admin integrations UI
+
+SendGrid card should show separate statuses:
+- API key valid
+- sender verified
+- Mail Send API ready
+- test email sent
+- last test error
+
+Only mark SendGrid as “Ready” if a real test email sends successfully.
+
+7. Final test
+
+Send test email to admin email.
+
+Report:
+- which SendGrid secret was used
+- whether sender is verified
+- exact endpoint used
+- exact provider status code
+- whether test email sent
+- if failed, exact real reason

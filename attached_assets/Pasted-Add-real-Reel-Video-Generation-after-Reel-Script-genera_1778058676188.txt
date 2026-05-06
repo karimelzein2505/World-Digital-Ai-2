@@ -1,0 +1,298 @@
+Add real Reel Video Generation after Reel Script generation.
+
+Current state:
+The Content Studio generates Reel Script and Shot List, but it stops there.
+I want the user to be able to continue and actually generate a reel/video from that script.
+
+Goal:
+After a reel script is generated, show a clear button:
+“Proceed to Video Generation”
+
+When clicked:
+- generate a real vertical reel/video if video API is available
+- show progress
+- show final video preview
+- allow download
+- allow save to library
+- allow send to publishing queue
+- allow posting to ready platforms
+
+Do not fake video completion.
+If video generation is unavailable, show the exact reason.
+
+==================================================
+1. REEL SCRIPT → VIDEO FLOW
+==================================================
+
+In /dashboard/content-studio:
+
+In the “Reel Script” tab, after the script and shot list, add:
+
+Button:
+“Proceed to Video Generation”
+
+Also show:
+- estimated duration
+- platform format: 9:16
+- target platforms: Instagram Reels, TikTok, YouTube Shorts, Snapchat
+- script scenes
+- CTA link
+
+When clicked:
+- call backend endpoint to start video generation
+- do not regenerate the script unless user asks
+- use the existing approved reel script as source
+
+==================================================
+2. BACKEND VIDEO GENERATION ENDPOINTS
+==================================================
+
+Create:
+
+POST /api/ai/reel-video/start
+
+Input:
+{
+  contentId,
+  script,
+  shotList,
+  businessProfile,
+  platform,
+  durationSeconds,
+  aspectRatio,
+  style,
+  ctaUrl
+}
+
+Return:
+{
+  jobId,
+  status: "queued"
+}
+
+Create:
+
+GET /api/ai/reel-video/status/:jobId
+
+Return:
+{
+  jobId,
+  status: "queued" | "generating" | "rendering" | "completed" | "failed" | "unsupported",
+  progress,
+  videoUrl,
+  thumbnailUrl,
+  error
+}
+
+Create:
+
+POST /api/ai/reel-video/regenerate
+
+==================================================
+3. USE OPENAI VIDEO IF AVAILABLE
+==================================================
+
+Use OpenAI video/Sora API if the configured OpenAI key supports it.
+
+Use Secret Resolver for:
+- OPENAI_API_KEY
+- CHAT_BOT
+- AI_API_KEY
+
+All calls backend-side only.
+
+Default settings:
+- vertical 9:16
+- 8 seconds default for AI Reels package
+- MP4 output if available
+- platform-safe visual prompt
+- use business name, destination URL, brand tone, CTA, and shot list
+
+If OpenAI video API is available:
+- create video generation job
+- poll until complete
+- save final video URL/file
+- show playable preview
+
+If not available:
+Return:
+status: "unsupported"
+error: "Video generation is not enabled for this OpenAI account yet."
+
+Do not show fake video.
+Do not deduct video credit.
+
+==================================================
+4. VIDEO GENERATION FALLBACK
+==================================================
+
+If OpenAI video is unavailable, still offer:
+- storyboard export
+- shot list export
+- caption pack
+- image prompt for each scene
+
+Show:
+“Video rendering is not enabled yet. Your script, storyboard, and shot list are saved.”
+
+Optional fallback:
+If project has another video provider configured later, support:
+- RUNWAY_API_KEY
+- PIKA_API_KEY
+- STABILITY_VIDEO_API_KEY
+
+But do not require these now.
+
+==================================================
+5. FRONTEND VIDEO UI
+==================================================
+
+Add a Video Generation panel.
+
+States:
+
+Before start:
+- “Ready to generate video from this reel script”
+- Proceed to Video Generation button
+
+Queued:
+- spinner
+- “Video generation queued”
+
+Generating:
+- progress bar
+- “Generating vertical reel…”
+
+Rendering:
+- progress bar
+- “Rendering MP4…”
+
+Completed:
+- video player preview
+- thumbnail
+- Download MP4
+- Save to Library
+- Send to Publishing Queue
+- Post Now
+- Run as Paid Ad
+
+Failed:
+- show exact safe error
+- Retry button
+- Keep script saved
+
+Unsupported:
+- show:
+“Video generation is not enabled on this OpenAI account yet.”
+- Save storyboard/script
+- Export script
+- Setup Guide for admin
+
+==================================================
+6. SAVE VIDEO TO CONTENT LIBRARY
+==================================================
+
+When video completes:
+save content item:
+{
+  type: "reel_video",
+  title,
+  businessId,
+  userId,
+  script,
+  shotList,
+  videoUrl,
+  thumbnailUrl,
+  platform,
+  durationSeconds,
+  aspectRatio,
+  status: "draft",
+  createdAt
+}
+
+If only script/storyboard exists:
+save as:
+type: "reel_script"
+status: "script_only"
+
+==================================================
+7. CREDITS
+==================================================
+
+Do not deduct reel/video credit when script is generated.
+Deduct video credit only after actual video is successfully completed.
+
+AI Reels pack:
+$49.99 = 5 videos, 8 seconds each + 5 descriptions
+
+If video generation unsupported:
+- do not deduct video credit
+- optionally deduct caption/script credit only if that system already exists
+
+==================================================
+8. PUBLISHING
+==================================================
+
+After video completion:
+Before posting, check integrations.
+
+Platforms that can use reel video:
+- Instagram Reels if Instagram publishing ready
+- TikTok if Content Posting API approved
+- YouTube Shorts if YouTube OAuth upload ready
+- Snapchat if supported/ready
+- Facebook Reels if Meta supports current endpoint
+- X if video upload supported
+- LinkedIn if video post supported
+
+Show per-platform status:
+- Ready
+- Needs OAuth
+- Needs approval
+- Unsupported media
+- Missing secret
+- Token expired
+
+Only post to ready platforms.
+
+==================================================
+9. ADMIN AI MEDIA CARD
+==================================================
+
+In /admin/integrations or /admin/system:
+Add AI Video status:
+- OpenAI key present
+- text generation ready
+- image generation ready
+- video generation ready
+- last video test status
+- video model available yes/no
+- error if unsupported
+
+Add button:
+“Test Video Generation Availability”
+
+==================================================
+10. FINAL TEST
+==================================================
+
+Test:
+1. Generate reel script.
+2. Click Proceed to Video Generation.
+3. If supported, video job starts.
+4. Progress updates.
+5. Completed video appears.
+6. Download works.
+7. Save to library works.
+8. Send to publishing queue works.
+9. If unsupported, UI clearly says video generation is not enabled and does not deduct credits.
+
+Final report:
+- Reel script flow updated yes/no
+- Proceed button added yes/no
+- Video endpoint created yes/no
+- OpenAI video available yes/no
+- Video preview working yes/no
+- Download working yes/no
+- Credits handled correctly yes/no
+- Remaining setup needed

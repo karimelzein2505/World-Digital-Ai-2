@@ -27,6 +27,8 @@ interface SendGridLive {
   fromEmail: string; manualOverride: boolean;
   apiReachable: boolean;
   quotaStatus: string;
+  mailSendEndpointReady: boolean;
+  mailSendError: string | null;
   testEmailReady: boolean;
   candidateResults: SendGridCandidateResult[];
   error: string | null;
@@ -396,20 +398,26 @@ export default function AdminIntegrations() {
     showToast("Running fresh checks on all integrations…", true);
   }
 
+  const [testEmailResult, setTestEmailResult] = useState<{ success: boolean; message: string; code?: string; actionable?: string; activeKeyName?: string; httpStatus?: number } | null>(null);
+
   async function handleSendTestEmail() {
     if (!testEmailAddr) { showToast("Enter an email address first", false); return; }
     setTestEmailLoading(true);
+    setTestEmailResult(null);
     try {
       const r = await fetch("/api/v1/admin/integrations/send-test-email", {
         method: "POST",
         headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
         body: JSON.stringify({ toEmail: testEmailAddr }),
       });
-      const d = (await r.json()) as { success: boolean; message: string };
-      showToast(d.message, d.success);
-      if (d.success) fetchEvents();
+      const d = (await r.json()) as { success: boolean; message: string; code?: string; actionable?: string; activeKeyName?: string; httpStatus?: number };
+      setTestEmailResult(d);
+      showToast(d.success ? d.message : `Failed: ${d.message}`, d.success);
+      if (d.success) { fetchEvents(); fetchHealth(); }
     } catch (e) {
-      showToast(e instanceof Error ? e.message : "Failed to send test email", false);
+      const msg = e instanceof Error ? e.message : "Failed to send test email";
+      setTestEmailResult({ success: false, message: msg });
+      showToast(msg, false);
     } finally {
       setTestEmailLoading(false);
     }
@@ -534,6 +542,12 @@ export default function AdminIntegrations() {
               </span>
             </div>
             <div className="flex justify-between">
+              <span style={{ color: "#94A3B8" }}>Mail Send API</span>
+              <span style={{ color: health.sendgrid.live.mailSendEndpointReady ? "#16A34A" : "#DC2626" }}>
+                {health.sendgrid.live.mailSendEndpointReady ? "✓ Endpoint ready" : "✗ Endpoint blocked"}
+              </span>
+            </div>
+            <div className="flex justify-between">
               <span style={{ color: "#94A3B8" }}>Test email ready</span>
               <span style={{ color: health.sendgrid.live.testEmailReady ? "#16A34A" : "#DC2626" }}>
                 {health.sendgrid.live.testEmailReady ? "✓ Ready" : "✗ Not ready"}
@@ -555,7 +569,16 @@ export default function AdminIntegrations() {
                 </details>
               </div>
             )}
-            {health.sendgrid.live.error && (
+            {/* Mail Send endpoint blocked — show specific fix */}
+            {!health.sendgrid.live.mailSendEndpointReady && health.sendgrid.live.mailSendError && (
+              <div className="col-span-2">
+                <div className="px-3 py-2 rounded-xl text-xs space-y-1" style={{ background: "#FEF2F2", border: "1px solid #FECACA", color: "#991B1B" }}>
+                  <p className="font-bold">✗ Mail Send API blocked</p>
+                  <p>{health.sendgrid.live.mailSendError}</p>
+                </div>
+              </div>
+            )}
+            {health.sendgrid.live.error && health.sendgrid.live.mailSendEndpointReady && (
               <div className="col-span-2">
                 <div className="px-3 py-2 rounded-xl text-xs" style={{ background: "#FEF3C7", color: "#92400E" }}>
                   ⚠ {health.sendgrid.live.error}
@@ -604,6 +627,31 @@ export default function AdminIntegrations() {
             {testEmailLoading ? "Sending…" : "Send Test Email"}
           </button>
         </div>
+        {/* Test result detail panel */}
+        {testEmailResult && (
+          <div className="mt-2 px-3 py-2.5 rounded-xl text-xs space-y-1.5"
+            style={{
+              background: testEmailResult.success ? "rgba(22,163,74,0.06)" : "rgba(239,68,68,0.06)",
+              border: `1px solid ${testEmailResult.success ? "rgba(22,163,74,0.25)" : "rgba(239,68,68,0.25)"}`,
+            }}>
+            <p className="font-bold" style={{ color: testEmailResult.success ? "#15803D" : "#DC2626" }}>
+              {testEmailResult.success ? "✓ Email sent successfully" : `✗ Send failed${testEmailResult.code ? ` [${testEmailResult.code}]` : ""}`}
+            </p>
+            <p style={{ color: testEmailResult.success ? "#166534" : "#7F1D1D" }}>{testEmailResult.message}</p>
+            {!testEmailResult.success && testEmailResult.actionable && (
+              <div className="mt-1 px-2.5 py-1.5 rounded-lg" style={{ background: "rgba(0,0,0,0.04)" }}>
+                <p className="font-semibold mb-0.5" style={{ color: "#374151" }}>How to fix:</p>
+                <p style={{ color: "#374151" }}>{testEmailResult.actionable}</p>
+              </div>
+            )}
+            {testEmailResult.activeKeyName && (
+              <p style={{ color: "#9CA3AF" }}>
+                Key used: <span className="font-mono">{testEmailResult.activeKeyName}</span>
+                {testEmailResult.httpStatus ? ` · HTTP ${testEmailResult.httpStatus}` : ""}
+              </p>
+            )}
+          </div>
+        )}
 
         {/* External action links */}
         <div className="flex flex-wrap gap-1.5 mt-3 pt-3" style={{ borderTop: "1px solid #F1F5F9" }}>

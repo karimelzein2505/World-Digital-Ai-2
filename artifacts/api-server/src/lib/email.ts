@@ -1,11 +1,37 @@
 import sgMail from "@sendgrid/mail";
 import { logger } from "./logger.js";
 
-function init(): void {
-  const key = process.env["SENDGRID_API_KEY"];
-  if (key) sgMail.setApiKey(key);
+// ── Multi-key candidate resolution ────────────────────────────────────────────
+// Tries SENDGRID_API_KEY, then SENDGRID_KEY, then SENDGRID_API_TOKEN.
+// Never hardcodes a single key name so the system works regardless of which
+// secret the user has set.
+
+const SENDGRID_CANDIDATES = ["SENDGRID_API_KEY", "SENDGRID_KEY", "SENDGRID_API_TOKEN"] as const;
+
+function getActiveKey(): string | null {
+  for (const name of SENDGRID_CANDIDATES) {
+    const v = process.env[name];
+    if (v) return v;
+  }
+  return null;
 }
-init();
+
+function getActiveKeyName(): string | null {
+  for (const name of SENDGRID_CANDIDATES) {
+    if (process.env[name]) return name;
+  }
+  return null;
+}
+
+function getSender(): { email: string; name: string } {
+  return {
+    email:
+      process.env["SENDGRID_FROM_EMAIL"] ||
+      process.env["EMAIL_FROM"] ||
+      "noreply@worlddigital.ai",
+    name: process.env["EMAIL_SENDER_NAME"] || "WorldDigital.ai",
+  };
+}
 
 export interface EmailOptions {
   to: string;
@@ -14,19 +40,18 @@ export interface EmailOptions {
   subject?: string;
 }
 
-function getSender(): { email: string; name: string } {
-  return {
-    email: process.env["EMAIL_FROM"] || "noreply@worlddigital.ai",
-    name: process.env["EMAIL_SENDER_NAME"] || "WorldDigital.ai",
-  };
-}
-
 export async function sendTemplateEmail(opts: EmailOptions): Promise<boolean> {
-  const apiKey = process.env["SENDGRID_API_KEY"];
-  if (!apiKey) {
-    logger.warn("SendGrid not configured — skipping email send");
+  const key = getActiveKey();
+  if (!key) {
+    logger.warn(
+      { candidates: SENDGRID_CANDIDATES.join(", ") },
+      "SendGrid not configured — skipping email send"
+    );
     return false;
   }
+
+  // Configure SDK with the resolved key each time (cheap call, avoids stale state)
+  sgMail.setApiKey(key);
 
   try {
     const from = getSender();
@@ -36,24 +61,30 @@ export async function sendTemplateEmail(opts: EmailOptions): Promise<boolean> {
       templateId: opts.templateId,
       dynamicTemplateData: opts.dynamicTemplateData ?? {},
     });
-    logger.info({ to: opts.to, templateId: opts.templateId }, "Email sent");
+    logger.info(
+      { to: opts.to, templateId: opts.templateId, keyName: getActiveKeyName() },
+      "Email sent"
+    );
     return true;
   } catch (err: unknown) {
-    logger.error({ to: opts.to, templateId: opts.templateId }, "SendGrid send failed");
+    logger.error(
+      { to: opts.to, templateId: opts.templateId, keyName: getActiveKeyName(), err },
+      "SendGrid send failed"
+    );
     return false;
   }
 }
 
 export const templates = {
-  signup: () => process.env["SENDGRID_TEMPLATE_SIGNUP_ID"] || "",
-  forgotPassword: () => process.env["SENDGRID_TEMPLATE_FORGOT_PASS_ID"] || "",
-  subscriptionCreated: () => process.env["SENDGRID_TEMPLATE_CREATE_ID"] || "",
-  subscriptionPaused: () => process.env["SENDGRID_TEMPLATE_PAUSE_ID"] || "",
-  subscriptionResumed: () => process.env["SENDGRID_TEMPLATE_RESUME_ID"] || "",
-  subscriptionWillEnd: () => process.env["SENDGRID_TEMPLATE_WILLEND_ID"] || "",
-  stripeInvoice: () => process.env["SENDGRID_TEMPLATE_STRIPE_INVOICE_ID"] || "",
-  careerReceived: () => process.env["SENDGRID_TEMPLATE_CAREER_APPLICATION_ID"] || "",
-  careerConfirmation: () => process.env["SENDGRID_TEMPLATE_CAREER_CONFIRMATION_ID"] || "",
+  signup:               () => process.env["SENDGRID_TEMPLATE_SIGNUP_ID"] || "",
+  forgotPassword:       () => process.env["SENDGRID_TEMPLATE_FORGOT_PASS_ID"] || "",
+  subscriptionCreated:  () => process.env["SENDGRID_TEMPLATE_CREATE_ID"] || "",
+  subscriptionPaused:   () => process.env["SENDGRID_TEMPLATE_PAUSE_ID"] || "",
+  subscriptionResumed:  () => process.env["SENDGRID_TEMPLATE_RESUME_ID"] || "",
+  subscriptionWillEnd:  () => process.env["SENDGRID_TEMPLATE_WILLEND_ID"] || "",
+  stripeInvoice:        () => process.env["SENDGRID_TEMPLATE_STRIPE_INVOICE_ID"] || "",
+  careerReceived:       () => process.env["SENDGRID_TEMPLATE_CAREER_APPLICATION_ID"] || "",
+  careerConfirmation:   () => process.env["SENDGRID_TEMPLATE_CAREER_CONFIRMATION_ID"] || "",
 };
 
 export async function sendWelcomeEmail(email: string, name: string): Promise<void> {
@@ -63,13 +94,15 @@ export async function sendWelcomeEmail(email: string, name: string): Promise<voi
 }
 
 export async function sendForgotPasswordEmail(email: string, resetUrl: string): Promise<void> {
-  const apiKey = process.env["SENDGRID_API_KEY"];
-  if (!apiKey) {
+  const key = getActiveKey();
+  if (!key) {
     logger.warn("SendGrid not configured — skipping forgot-password email");
     return;
   }
 
+  sgMail.setApiKey(key);
   const from = getSender();
+
   const htmlBody = `
 <!DOCTYPE html>
 <html>
@@ -112,9 +145,9 @@ export async function sendForgotPasswordEmail(email: string, resetUrl: string): 
       html: htmlBody,
       text: textBody,
     });
-    logger.info({ to: email }, "Forgot-password email sent (direct HTML)");
+    logger.info({ to: email, keyName: getActiveKeyName() }, "Forgot-password email sent");
   } catch (err: unknown) {
-    logger.error({ err, to: email }, "SendGrid forgot-password send failed");
+    logger.error({ err, to: email, keyName: getActiveKeyName() }, "SendGrid forgot-password send failed");
   }
 }
 
@@ -152,18 +185,10 @@ export async function sendCareerApplicationEmails(
 
   await Promise.allSettled([
     tidReceived
-      ? sendTemplateEmail({
-          to: adminEmail,
-          templateId: tidReceived,
-          dynamicTemplateData: { applicantName, applicantEmail },
-        })
+      ? sendTemplateEmail({ to: adminEmail, templateId: tidReceived, dynamicTemplateData: { applicantName, applicantEmail } })
       : Promise.resolve(),
     tidConfirm
-      ? sendTemplateEmail({
-          to: applicantEmail,
-          templateId: tidConfirm,
-          dynamicTemplateData: { name: applicantName },
-        })
+      ? sendTemplateEmail({ to: applicantEmail, templateId: tidConfirm, dynamicTemplateData: { name: applicantName } })
       : Promise.resolve(),
   ]);
 }
