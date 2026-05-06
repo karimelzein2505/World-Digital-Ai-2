@@ -1,0 +1,492 @@
+FULL BUG FIX + REAL GENERATION + REAL SAVE + DEAD-END AUDIT
+
+Go through the entire WorldDigital.ai app and fix every real user-blocking bug.
+
+Do NOT redesign the whole website.
+Do NOT add random new sections.
+Do NOT fake success states.
+Do NOT use mock generation if a real API key exists.
+Keep existing UI premium and clean.
+
+Main goals:
+1. Fix AI image/video/content generation so it actually works.
+2. Fix business profile/account saving.
+3. Fix content preview/download/posting flow.
+4. Fix social posting readiness checks before publishing.
+5. Audit the whole website for dead ends and broken flows.
+6. Report every bug fixed and every remaining blocker.
+
+==================================================
+PART 1 — AI GENERATION MUST REALLY WORK
+==================================================
+
+Audit all generation tools:
+- AI Image Generator
+- AI Reels Generator
+- AI Content Marketing
+- AI Captions / Descriptions
+- AI Keyword Research
+- AI SEO
+- Content Studio generation
+
+Use the existing AI secret already configured in Replit.
+
+Important:
+- All AI calls must happen from backend only.
+- Never expose AI keys in frontend.
+- If the project uses CHAT_BOT as the OpenAI-compatible key, use CHAT_BOT.
+- If OPENAI_API_KEY exists and CHAT_BOT does not, use OPENAI_API_KEY.
+- Prefer CHAT_BOT because that is the existing chatbot/AI key already used in the system.
+
+Create a central backend AI service:
+server/services/aiService.ts or backend/services/aiService.ts
+
+It must support:
+- generateImage()
+- generateCaption()
+- generateDescriptions()
+- generateKeywordIdeas()
+- generateSeoReport()
+- generateReelScript()
+- generateVideoPlan()
+
+For image generation:
+- call the real image generation API
+- return real image URL or base64 image
+- save generated image metadata in database
+- show image preview in frontend
+- add Download button
+- add Save to Library button
+- add Send to Publishing Queue button
+- add Post Now button if integrations are ready
+
+If image generation fails:
+- show clear error
+- do not deduct credits
+- do not claim success
+
+For reels/videos:
+If actual video generation API is available:
+- generate real video
+- preview video
+- allow download
+- allow save/post
+
+If real video API is NOT available:
+- do not fake video generation
+- generate:
+  - reel script
+  - storyboard
+  - scene prompts
+  - captions
+  - music suggestion
+  - CTA
+- show “Video rendering engine pending” clearly
+- save this as a draft reel package
+- do not mark video as completed unless actual video file exists
+
+==================================================
+PART 2 — FIX BUSINESS PROFILE / ACCOUNT SAVE BUG
+==================================================
+
+Critical bug:
+When user fills business/account profile and clicks Save:
+- it jumps back to top
+- fields remain but data does not actually save
+- no success state
+- generation tools do not receive saved business info
+
+Fix completely.
+
+Audit pages:
+- /dashboard/account
+- /dashboard/business-profile
+- /dashboard/settings
+- any onboarding/business profile form
+- any “complete profile” form
+
+Expected behavior:
+1. User fills fields.
+2. User clicks Save.
+3. Button shows loading.
+4. Backend saves to database.
+5. Frontend shows toast:
+   “Business profile saved.”
+6. Saved data persists after refresh.
+7. User is NOT forced back to top unless validation error exists.
+8. If validation error exists, scroll only to the exact invalid field and show message.
+9. Generation tools can immediately use saved business profile data.
+
+Business profile fields to save:
+- business name
+- website URL
+- destination URL
+- industry
+- business description
+- location
+- target audience
+- brand tone
+- logo
+- brand colors
+- social links
+- booking/order/contact URL
+
+Backend:
+Create/fix:
+GET /api/dashboard/business-profile
+PUT /api/dashboard/business-profile
+POST /api/dashboard/business-profile
+
+Rules:
+- require logged-in user
+- save only to that user/customer
+- return saved object
+- validate URLs
+- do not silently fail
+- log errors safely
+
+Frontend:
+- use controlled inputs
+- keep form values after save
+- show success toast
+- disable save button while saving
+- show backend errors clearly
+
+==================================================
+PART 3 — CONNECT GENERATION TO BUSINESS PROFILE
+==================================================
+
+Generation tools must use saved business info automatically.
+
+When generating:
+- business name
+- website URL
+- destination URL
+- industry
+- brand tone
+- location
+- target audience
+- logo/brand colors
+
+If profile is incomplete:
+show exactly what is missing:
+“Add destination URL before publishing.”
+“Add business name before generating branded assets.”
+
+Do not block all generation unnecessarily.
+Only block what truly requires missing info.
+
+==================================================
+PART 4 — CONTENT OUTPUT ACTIONS
+==================================================
+
+Every generated output must have actions:
+
+For image:
+- Preview
+- Download PNG/JPG
+- Save to Content Library
+- Regenerate
+- Send to Publishing Queue
+- Post Now
+
+For captions:
+- Copy
+- Save
+- Regenerate
+- Attach to image/reel
+- Send to Publishing Queue
+
+For reels/video:
+- Preview if video exists
+- Download MP4 if video exists
+- Save storyboard/script
+- Send to Publishing Queue
+- Post Now if platform supports video
+
+For keyword/SEO reports:
+- Save report
+- Export PDF
+- Export CSV
+- Generate content from keyword
+- Add to campaign
+
+==================================================
+PART 5 — SOCIAL POSTING READINESS BEFORE POSTING
+==================================================
+
+Before posting to any platform, check live integration status.
+
+Use:
+GET /api/social/debug
+GET /api/integrations/health
+
+Publishing flow:
+1. User selects platforms.
+2. System checks each platform.
+3. Show status per platform:
+   - Ready
+   - Needs OAuth
+   - Missing secret
+   - Expired token
+   - Needs approval
+   - Unsupported media type
+4. Only allow posting to ready platforms.
+5. For blocked platforms, show exact reason and “Fix Integration” button.
+
+Examples:
+- Facebook ready → allow post
+- Instagram missing permission → block Instagram only
+- X ready → allow post
+- YouTube OAuth missing → block upload
+- TikTok posting approval missing → block TikTok posting
+- Snapchat Marketing API not ready → block Snapchat ads/posting
+
+Do not fail whole publishing job because one platform fails.
+
+Response should be per platform:
+{
+  facebook: { success, postUrl, error },
+  instagram: { success, postUrl, error },
+  x: { success, postUrl, error }
+}
+
+==================================================
+PART 6 — DOWNLOAD + STORAGE
+==================================================
+
+Generated assets must be stored properly.
+
+If S3 is configured:
+- upload generated image/video/report to S3
+- store file URL in database
+
+If S3 not configured:
+- store locally or database-safe fallback
+- show “S3 not configured” in admin integrations
+- still allow preview if possible
+
+Download buttons must work:
+- image download
+- video download
+- PDF report download
+- CSV export
+
+No broken download links.
+
+==================================================
+PART 7 — CREDIT / USAGE LOGIC
+==================================================
+
+Do not deduct credits before success.
+
+Deduct credits only after:
+- image generated successfully
+- captions generated successfully
+- report generated successfully
+- video rendered successfully
+
+If generation fails:
+- no credit deduction
+
+Show remaining credits live:
+- images remaining
+- reels/videos remaining
+- captions remaining
+- keywords remaining
+- SEO reports remaining
+
+If no credits:
+- block generation
+- show upgrade/buy more CTA
+
+==================================================
+PART 8 — DEAD-END AUDIT ACROSS ENTIRE WEBSITE
+==================================================
+
+Audit every route and every primary button.
+
+Check:
+Public:
+- homepage
+- services
+- every service detail page
+- packages
+- subscribe
+- pricing if exists
+- login
+- signup
+- contact
+- blog if visible
+- footer links
+- mobile nav
+
+Customer:
+- dashboard overview
+- my account
+- business profile
+- my services
+- billing
+- usage credits
+- content studio
+- image generator
+- reels generator
+- keyword research
+- SEO
+- content library
+- publishing queue
+- analytics
+- assistant
+
+Admin:
+- admin dashboard
+- users
+- customers
+- services
+- purchases
+- revenue
+- campaigns
+- content review
+- publishing queue
+- analytics
+- reports
+- integrations
+- logs
+- feature flags
+- admin assistant
+
+Find:
+- buttons that do nothing
+- forms that do not save
+- fake success messages
+- links to missing pages
+- routes that 404
+- pages with mock-only data but no label
+- checkout buttons that fail
+- generation buttons that do nothing
+- posting buttons that do not check integrations
+- mobile overflow
+- broken icons
+- stale integration status
+- console errors
+- backend errors
+
+Fix what is safe to fix.
+For anything that requires manual API keys or provider approval, report it clearly.
+
+==================================================
+PART 9 — ERROR HANDLING
+==================================================
+
+Replace raw errors and browser alerts with toast notifications.
+
+Add clean states:
+- loading
+- empty
+- success
+- failed
+- partial success
+- needs setup
+
+Examples:
+“Image generated successfully.”
+“Business profile saved.”
+“Instagram blocked: missing instagram_content_publish permission.”
+“YouTube upload blocked: OAuth refresh token missing.”
+
+==================================================
+PART 10 — ADMIN BUG REPORT PAGE
+==================================================
+
+Create or improve:
+/admin/system-audit
+
+Show:
+- broken routes
+- failed API checks
+- missing secrets
+- dead buttons found
+- last audit time
+- integration issues
+- generation issues
+- storage issues
+- Stripe issues
+
+Add button:
+Run System Audit
+
+Audit should not expose secrets.
+
+==================================================
+PART 11 — TESTING REQUIRED
+==================================================
+
+After fixes, test manually and with scripts where possible:
+
+Business profile:
+- save profile
+- refresh page
+- confirm data persists
+- generation tool reads profile
+
+Image generation:
+- generate image
+- preview appears
+- download works
+- save to library works
+- send to publishing queue works
+
+Caption generation:
+- generate captions
+- save
+- copy
+- attach to content
+
+Reels:
+- generate script/storyboard
+- if video API exists, generate video
+- if not, show pending video engine state
+
+Publishing:
+- select platforms
+- ready platforms post or dry-run correctly
+- blocked platforms show reason
+- queue saves job
+
+Admin:
+- integrations refresh
+- no stale statuses
+- system audit page works
+
+Mobile:
+- no horizontal overflow
+- buttons reachable
+- sticky bars do not cover actions
+- assistant does not block checkout/post buttons
+
+==================================================
+PART 12 — FINAL REPORT
+==================================================
+
+When done, report:
+
+1. Bugs found
+2. Bugs fixed
+3. Business profile save fixed yes/no
+4. Image generation working yes/no
+5. Download working yes/no
+6. Save to library working yes/no
+7. Publishing queue working yes/no
+8. Which platforms can post now
+9. Which platforms are blocked and why
+10. Remaining manual API/secrets needed
+11. Routes tested
+12. Files changed
+13. Any dead ends still remaining
+
+Important:
+Do not say something works unless it was tested.
+Do not expose API keys or secrets.
+Do not fake integrations.
+Do not create duplicate systems.
+Fix the current system properly.

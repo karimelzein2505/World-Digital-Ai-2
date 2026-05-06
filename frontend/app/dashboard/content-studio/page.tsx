@@ -125,6 +125,7 @@ export default function ContentStudioPage() {
   });
   const [adLaunching, setAdLaunching] = useState(false);
   const [adResult, setAdResult] = useState<AdLaunchResult | null>(null);
+  const [copied, setCopied] = useState<string | null>(null);
 
   useEffect(() => {
     fetch("/api/social/debug")
@@ -206,6 +207,16 @@ export default function ContentStudioPage() {
       setTimeout(() => setSavedMsg(""), 4000);
     }
     setApproving(false);
+  };
+
+  const copyToClipboard = async (text: string, key: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(key);
+      setTimeout(() => setCopied(null), 2000);
+    } catch {
+      // clipboard not available
+    }
   };
 
   const handleLaunchAd = async () => {
@@ -642,15 +653,30 @@ export default function ContentStudioPage() {
                 {activeTab === "caption" && (
                   <>
                     <div>
-                      <p className="text-[10px] font-bold uppercase tracking-wider mb-1.5" style={{ color: "#9CA3AF" }}>Main Caption</p>
+                      <div className="flex items-center justify-between mb-1.5">
+                        <p className="text-[10px] font-bold uppercase tracking-wider" style={{ color: "#9CA3AF" }}>Main Caption</p>
+                        <button onClick={() => copyToClipboard(result.caption, "caption")} className="text-[10px] px-2 py-0.5 rounded-lg font-semibold transition-all" style={{ background: copied === "caption" ? "rgba(22,163,74,0.1)" : "rgba(0,0,0,0.05)", color: copied === "caption" ? "#16A34A" : "#6B7280" }}>
+                          {copied === "caption" ? "✓ Copied" : "Copy"}
+                        </button>
+                      </div>
                       <p className="text-sm leading-relaxed p-3 rounded-xl" style={{ background: "#F8FBFE", color: "#374151" }}>{result.caption}</p>
                     </div>
                     <div>
-                      <p className="text-[10px] font-bold uppercase tracking-wider mb-1.5" style={{ color: "#9CA3AF" }}>Short Caption</p>
+                      <div className="flex items-center justify-between mb-1.5">
+                        <p className="text-[10px] font-bold uppercase tracking-wider" style={{ color: "#9CA3AF" }}>Short Caption</p>
+                        <button onClick={() => copyToClipboard(result.shortCaption, "shortCaption")} className="text-[10px] px-2 py-0.5 rounded-lg font-semibold transition-all" style={{ background: copied === "shortCaption" ? "rgba(22,163,74,0.1)" : "rgba(0,0,0,0.05)", color: copied === "shortCaption" ? "#16A34A" : "#6B7280" }}>
+                          {copied === "shortCaption" ? "✓ Copied" : "Copy"}
+                        </button>
+                      </div>
                       <p className="text-sm p-3 rounded-xl" style={{ background: "#F8FBFE", color: "#374151" }}>{result.shortCaption}</p>
                     </div>
                     <div>
-                      <p className="text-[10px] font-bold uppercase tracking-wider mb-1.5" style={{ color: "#9CA3AF" }}>Hashtags</p>
+                      <div className="flex items-center justify-between mb-1.5">
+                        <p className="text-[10px] font-bold uppercase tracking-wider" style={{ color: "#9CA3AF" }}>Hashtags</p>
+                        <button onClick={() => copyToClipboard(result.hashtags.join(" "), "hashtags")} className="text-[10px] px-2 py-0.5 rounded-lg font-semibold transition-all" style={{ background: copied === "hashtags" ? "rgba(22,163,74,0.1)" : "rgba(0,0,0,0.05)", color: copied === "hashtags" ? "#16A34A" : "#6B7280" }}>
+                          {copied === "hashtags" ? "✓ Copied" : "Copy all"}
+                        </button>
+                      </div>
                       <div className="flex flex-wrap gap-1.5">
                         {result.hashtags.map((h, i) => (
                           <span key={i} className="px-2 py-0.5 rounded-full text-xs" style={{ background: "rgba(66,133,199,0.1)", color: "#1D4ED8" }}>{h}</span>
@@ -674,7 +700,12 @@ export default function ContentStudioPage() {
                   <div className="space-y-3">
                     {Object.entries(result.platformVersions).map(([platform, text]) => (
                       <div key={platform}>
-                        <p className="text-[10px] font-bold uppercase tracking-wider mb-1.5" style={{ color: "#9CA3AF" }}>{platform.replace("_", " ")}</p>
+                        <div className="flex items-center justify-between mb-1.5">
+                          <p className="text-[10px] font-bold uppercase tracking-wider" style={{ color: "#9CA3AF" }}>{platform.replace("_", " ")}</p>
+                          <button onClick={() => copyToClipboard(text, `platform_${platform}`)} className="text-[10px] px-2 py-0.5 rounded-lg font-semibold transition-all" style={{ background: copied === `platform_${platform}` ? "rgba(22,163,74,0.1)" : "rgba(0,0,0,0.05)", color: copied === `platform_${platform}` ? "#16A34A" : "#6B7280" }}>
+                            {copied === `platform_${platform}` ? "✓ Copied" : "Copy"}
+                          </button>
+                        </div>
                         <p className="text-xs leading-relaxed p-3 rounded-xl whitespace-pre-wrap" style={{ background: "#F8FBFE", color: "#374151" }}>{text}</p>
                       </div>
                     ))}
@@ -684,7 +715,12 @@ export default function ContentStudioPage() {
                 {activeTab === "reel" && (
                   <>
                     <div>
-                      <p className="text-[10px] font-bold uppercase tracking-wider mb-1.5" style={{ color: "#9CA3AF" }}>Reel Script</p>
+                      <div className="flex items-center justify-between mb-1.5">
+                        <p className="text-[10px] font-bold uppercase tracking-wider" style={{ color: "#9CA3AF" }}>Reel Script</p>
+                        <button onClick={() => copyToClipboard(result.reelScript, "reelScript")} className="text-[10px] px-2 py-0.5 rounded-lg font-semibold transition-all" style={{ background: copied === "reelScript" ? "rgba(22,163,74,0.1)" : "rgba(0,0,0,0.05)", color: copied === "reelScript" ? "#16A34A" : "#6B7280" }}>
+                          {copied === "reelScript" ? "✓ Copied" : "Copy Script"}
+                        </button>
+                      </div>
                       <p className="text-xs leading-relaxed p-3 rounded-xl whitespace-pre-wrap" style={{ background: "#F8FBFE", color: "#374151" }}>{result.reelScript}</p>
                     </div>
                     <div>
@@ -703,7 +739,12 @@ export default function ContentStudioPage() {
 
                 {activeTab === "image" && (
                   <div>
-                    <p className="text-[10px] font-bold uppercase tracking-wider mb-1.5" style={{ color: "#9CA3AF" }}>AI Image Prompt</p>
+                    <div className="flex items-center justify-between mb-1.5">
+                      <p className="text-[10px] font-bold uppercase tracking-wider" style={{ color: "#9CA3AF" }}>AI Image Prompt</p>
+                      <button onClick={() => copyToClipboard(result.imagePrompt, "imagePrompt")} className="text-[10px] px-2 py-0.5 rounded-lg font-semibold transition-all" style={{ background: copied === "imagePrompt" ? "rgba(22,163,74,0.1)" : "rgba(0,0,0,0.05)", color: copied === "imagePrompt" ? "#16A34A" : "#6B7280" }}>
+                        {copied === "imagePrompt" ? "✓ Copied" : "Copy Prompt"}
+                      </button>
+                    </div>
                     <p className="text-xs leading-relaxed p-3 rounded-xl" style={{ background: "#F8FBFE", color: "#374151" }}>{result.imagePrompt}</p>
                     <p className="text-[10px] mt-3" style={{ color: "#9CA3AF" }}>Copy this prompt into DALL-E, Midjourney, or any AI image tool to generate your visual.</p>
                   </div>

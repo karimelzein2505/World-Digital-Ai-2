@@ -75,7 +75,7 @@ export default function BusinessProfilePage() {
     setSaving(true);
     setError(null);
     const res = await apiFetch("/v1/dashboard/business", { method: "PUT", body: form });
-    if (res.ok) { setSaved(true); }
+    if (res.ok) { setSaved(true); setTimeout(() => setSaved(false), 4000); }
     else { setError(res.error || "Failed to save"); }
     setSaving(false);
   };

@@ -99,7 +99,12 @@ Create high-quality marketing content. Respond ONLY with valid JSON (no markdown
     const aiResponse = await callAI([
       { role: "system", content: "You are a professional marketing AI. Respond only with valid JSON, no markdown code fences." },
       { role: "user", content: prompt },
-    ], 2000);
+    ], { maxTokens: 2000 });
+
+    if (!aiResponse) {
+      res.status(500).json({ message: "AI generation failed. Please try again." });
+      return;
+    }
 
     let result: unknown;
     try {
