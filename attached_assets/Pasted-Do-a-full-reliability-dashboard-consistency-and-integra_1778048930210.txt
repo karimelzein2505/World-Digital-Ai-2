@@ -1,0 +1,475 @@
+Do a full reliability, dashboard consistency, and integration-hardening pass.
+
+Do NOT redesign the whole site randomly.
+Do NOT add new features unless needed to fix the current system.
+Goal: make the website airtight, accurate, and production-grade.
+
+==================================================
+PART 1 — HOMEPAGE DASHBOARD PREVIEW MUST MATCH REAL USER DASHBOARD
+==================================================
+
+Problem:
+The homepage shows dashboard/analytics screenshots or mock dashboards, but they may not match what the logged-in customer actually sees in their analytics/dashboard.
+
+Fix:
+The homepage dashboard preview must visually match the real customer analytics/dashboard experience.
+
+Choose the best approach:
+
+Option A preferred:
+Reuse the real customer analytics dashboard component in “preview mode” on the homepage.
+
+Option B:
+Update the homepage screenshots/mockups so they look exactly like the real user analytics dashboards.
+
+The homepage preview should show the same dashboard style the user sees after login:
+- Google analytics dashboard
+- Meta analytics dashboard
+- Snapchat analytics dashboard
+- Combined / Omnichannel dashboard
+
+If the real dashboard uses cards, charts, platform tabs, and performance metrics, the homepage preview must use the same design language.
+
+Do not show random fake dashboards that look different from the actual product.
+
+Homepage dashboard carousel:
+- Google dashboard
+- Meta dashboard
+- Snapchat dashboard
+- Omnichannel dashboard
+
+Each slide should show:
+- platform label
+- impressions
+- clicks
+- CTR
+- conversions
+- engagement
+- campaign status
+- clean chart preview
+
+Make sure:
+- no blurry screenshots
+- no mismatched UI
+- no outdated dashboard images
+- no stretched images
+- no old dashboard assets
+
+If using screenshots:
+- replace old screenshots with updated dashboard screenshots matching the real dashboard
+- store them in /public/assets/dashboard/
+- use clean filenames:
+  google-dashboard-preview.png
+  meta-dashboard-preview.png
+  snapchat-dashboard-preview.png
+  omnichannel-dashboard-preview.png
+
+Final expectation:
+When user sees dashboard preview on homepage, then logs in, the dashboard should feel like the same product.
+
+==================================================
+PART 2 — REAL CUSTOMER ANALYTICS DASHBOARD ALIGNMENT
+==================================================
+
+Update customer analytics dashboard to match the premium preview.
+
+Route:
+- /dashboard/analytics
+
+Must include:
+- platform tabs: Google, Meta, Snapchat, All Platforms
+- KPI cards:
+  impressions
+  clicks
+  CTR
+  conversions
+  engagement rate
+  spend if available
+  ROI/ROAS if available
+- performance chart
+- platform breakdown
+- top posts/campaigns
+- status indicators
+
+If APIs are missing:
+show clean pending state:
+“Analytics integration pending for this platform.”
+
+Do not show fake live data as real.
+If demo/mock data is used, label it clearly:
+“Demo preview data.”
+
+==================================================
+PART 3 — INTEGRATION DASHBOARD MUST BE TRULY LIVE AND TRUSTWORTHY
+==================================================
+
+Problem:
+Admin integrations page is showing misleading statuses.
+
+Example:
+SendGrid says fully connected/valid, but test email fails with a quota/credits/tokens error.
+The issue may be the website code, wrong endpoint, wrong API response handling, bad token resolver, stale caching, or incorrect interpretation.
+
+Fix the integration system so it is airtight.
+
+Each integration status must distinguish:
+
+1. Credentials present
+2. Credentials valid
+3. Permissions valid
+4. Account quota/billing usable
+5. Actual action test passed
+6. Last tested time
+7. Exact failure reason
+
+Do NOT show “fully connected” unless the real action works.
+
+Example SendGrid:
+- API key present: yes
+- API key valid: yes
+- sender verified: yes/no
+- quota available: yes/no/unknown
+- test email sent: yes/no
+- final status:
+  Ready only if send test succeeds or API confirms sending availability
+
+If SendGrid test email fails:
+show exact safe reason:
+- sender not verified
+- API key invalid
+- quota exceeded
+- account billing issue
+- from email rejected
+- sandbox mode
+- SendGrid API error
+
+Do not falsely say “maximum credits exceeded” unless that is exactly what SendGrid returned.
+Log raw provider error internally, but show safe user-friendly explanation.
+
+==================================================
+PART 4 — SENDGRID HARDENING
+==================================================
+
+Audit all SendGrid code.
+
+Fix:
+- wrong API endpoint usage
+- wrong request body
+- wrong sender email
+- wrong verified sender detection
+- stale cached status
+- manual override incorrectly marking full readiness
+- test email route not reading latest env
+- API errors being misinterpreted
+
+Required endpoints:
+GET /api/sendgrid/debug
+POST /api/sendgrid/test-email
+
+Debug must return:
+{
+  apiKeyPresent,
+  fromEmail,
+  senderVerified,
+  manualOverride,
+  apiReachable,
+  quotaStatus,
+  testEmailReady,
+  lastTestResult,
+  checkedAt,
+  issues
+}
+
+POST /api/sendgrid/test-email:
+- requires admin
+- sends one real test email
+- returns provider response safely
+- does not expose API key
+- logs exact provider error server-side
+
+If SendGrid account says 15,000 emails are available but website says quota exceeded:
+- identify whether the app is using wrong API key
+- wrong SendGrid account
+- wrong sender
+- stale cached response
+- old secret alias selected
+- old invalid key chosen by resolver
+- test route hitting wrong provider/config
+
+Use Secret Resolver to test all possible SendGrid keys:
+- SENDGRID_API_KEY
+- SENDGRID_KEY
+- SENDGRID_API_TOKEN
+
+Pick the one that can actually send.
+
+==================================================
+PART 5 — INTEGRATION HEALTH ENGINE UPGRADE
+==================================================
+
+Create/upgrade central integration health engine.
+
+File example:
+server/services/integrationHealth.ts
+
+Every integration should return normalized object:
+
+{
+  id,
+  name,
+  status: "ready" | "partial" | "missing" | "expired" | "permission_error" | "quota_error" | "broken",
+  credentialsPresent,
+  credentialsValid,
+  permissionsValid,
+  actionReady,
+  quotaOk,
+  lastChecked,
+  activeSecretName,
+  maskedSecret,
+  issues,
+  nextSteps,
+  actions
+}
+
+Do this for:
+- SendGrid
+- Stripe
+- Meta/Facebook
+- Instagram
+- Snapchat
+- TikTok
+- YouTube
+- LinkedIn
+- X
+- Google Ads
+- Google OAuth
+- MongoDB
+- S3
+- CHAT_BOT / AI
+- Vertex AI SEO if used
+
+Important:
+A platform is only “Ready” if the actual real action it is supposed to do works.
+
+Examples:
+- X ready only if credentials verify and posting is allowed
+- YouTube ready only if upload OAuth exists, not just API key
+- SendGrid ready only if sender verified and test sending works
+- Instagram ready only if Graph API account access works and publishing permission exists
+- Snapchat ads ready only if access token, refresh token, ad account, and Marketing API test work
+
+==================================================
+PART 6 — FIX SECRET RESOLVER TO AVOID WRONG KEYS
+==================================================
+
+The Secret Resolver must not choose a random key just because it exists.
+
+For every provider:
+- test all candidate aliases
+- score each candidate
+- select only the one that passes real validation
+- if one key validates but action fails, mark partial
+- if another alias works better, switch to it
+- show active secret name in admin, not raw value
+
+For SendGrid specifically:
+If there are multiple SendGrid keys:
+- test account access
+- test sender verification
+- test email sending if admin clicks test
+- choose the key that can actually send
+
+For Meta:
+Avoid rate-limit spam:
+- do not auto-test too frequently
+- cache results for short TTL
+- add manual “Run Test” button
+- back off when Meta returns rate limit
+
+==================================================
+PART 7 — LIVE STATUS, NO STALE UI
+==================================================
+
+Admin integrations page must always show fresh state.
+
+Fix:
+- no hardcoded status
+- no stale localStorage
+- no old mock data
+- no build-time secret assumptions
+- no cached API response unless clearly timestamped
+
+Add:
+- checkedAt timestamp
+- last test result
+- refresh button per card
+- Run Full Scan button
+- loading state per card
+- event log below integrations
+
+Set no-store headers on:
+- /api/integrations/health
+- /api/sendgrid/debug
+- /api/social/debug
+- /api/stripe/debug
+- /api/meta/debug
+- /api/snapchat/debug
+
+==================================================
+PART 8 — INTEGRATION ACTION BUTTONS
+==================================================
+
+Each integration card must have useful actions:
+
+- Test Here
+- Manage Externally
+- Setup Guide
+- Refresh Token if supported
+- Reconnect/OAuth if supported
+- View Logs
+
+External manage links:
+SendGrid:
+https://app.sendgrid.com/settings/sender_auth
+Stripe:
+https://dashboard.stripe.com
+Meta Business:
+https://business.facebook.com/settings
+Meta Developers:
+https://developers.facebook.com/apps
+Snapchat Ads:
+https://ads.snapchat.com
+Snapchat Developers:
+https://developers.snap.com
+Google Cloud:
+https://console.cloud.google.com/apis/credentials
+YouTube Studio:
+https://studio.youtube.com
+LinkedIn Developers:
+https://www.linkedin.com/developers/apps
+X Developer Portal:
+https://developer.x.com/en/portal/dashboard
+TikTok Developers:
+https://developers.tiktok.com
+TikTok Ads:
+https://ads.tiktok.com
+
+If issue must be fixed externally, button should take admin directly there.
+
+If issue can be fixed internally, show internal action.
+
+==================================================
+PART 9 — PLATFORM ICONS / DASHBOARD ICON CONSISTENCY
+==================================================
+
+Make sure platform icons are consistent everywhere:
+- homepage hero pills
+- homepage floating icons
+- packages
+- services
+- customer dashboard
+- content studio
+- analytics
+- admin integrations
+- admin reports
+
+Use central icon map:
+lib/platformIcons.ts
+
+Platforms:
+- Google
+- Meta
+- Facebook
+- Instagram
+- Snapchat
+- TikTok
+- YouTube
+- YouTube Shorts
+- LinkedIn
+- X
+
+No emojis.
+No stretched icons.
+No badly cropped assets.
+Snapchat icon must not show gray/white crop background.
+
+==================================================
+PART 10 — FULL WEBSITE BUG AUDIT
+==================================================
+
+Run a complete audit for:
+- broken routes
+- dead buttons
+- forms that do not save
+- fake success messages
+- dashboard mismatch
+- integration status mismatch
+- broken image generation
+- broken downloads
+- broken posting queue
+- failed test emails
+- stale admin data
+- mobile layout issues
+- console errors
+- backend errors
+
+Fix what is safe.
+Report what needs external API/provider action.
+
+==================================================
+PART 11 — FINAL QA TESTS
+==================================================
+
+Test:
+
+Homepage:
+- dashboard preview matches real dashboard style
+- carousel works
+- platform icons correct
+- no bad cropped icons
+
+Customer dashboard:
+- analytics dashboard matches homepage preview
+- platform tabs work
+- empty states are clear
+- demo data labeled if demo
+
+SendGrid:
+- debug endpoint works
+- sender verified detection works
+- test email route works or gives exact provider reason
+- no false “ready” status if test email fails
+
+Integrations:
+- all cards show accurate status
+- active secret names shown
+- actions route externally correctly
+- no stale statuses
+- no raw secrets exposed
+
+System:
+- no broken routes
+- no dead CTAs
+- no form save loops
+- no console errors
+
+==================================================
+FINAL REPORT
+==================================================
+
+Report:
+
+1. Dashboard preview alignment fixed yes/no
+2. Real dashboard updated yes/no
+3. SendGrid root cause found
+4. SendGrid test email result
+5. Integration health engine upgraded yes/no
+6. Secret resolver improved yes/no
+7. Platform icons fixed yes/no
+8. Bugs found
+9. Bugs fixed
+10. Bugs remaining
+11. Manual external actions required
+12. Files changed
+13. Routes tested
+14. Any integrations still not fully ready and exact reason

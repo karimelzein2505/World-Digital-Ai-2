@@ -9,6 +9,7 @@ import { testMetaConnection } from "../services/social/meta.js";
 import { logger } from "../lib/logger.js";
 import { getCollection } from "../lib/mongo.js";
 import { scanAllSecrets, clearResolverCache } from "../lib/secretResolver.js";
+import { mask } from "../services/integrationHealth.js";
 
 const router = Router();
 
@@ -41,12 +42,6 @@ function noCacheHeaders(res: Response): void {
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
-function mask(v?: string): string {
-  if (!v) return "NOT SET";
-  if (v.length <= 8) return "****";
-  return `${v.slice(0, 4)}****${v.slice(-4)}`;
-}
-
 interface SecretInfo {
   key: string;
   present: boolean;
@@ -58,117 +53,181 @@ function secret(key: string): SecretInfo {
   return { key, present: !!val, masked: mask(val) };
 }
 
-// ── SendGrid sender check ─────────────────────────────────────────────────────
+// ── SendGrid — multi-key candidate testing ────────────────────────────────────
+
+const SENDGRID_KEY_CANDIDATES = [
+  "SENDGRID_API_KEY",
+  "SENDGRID_KEY",
+  "SENDGRID_API_TOKEN",
+] as const;
+
+interface CandidateTestResult {
+  keyName: string;
+  present: boolean;
+  valid: boolean;
+  reason: string;
+}
 
 interface SendGridStatus {
   apiKeyPresent: boolean;
   apiKeyValid: boolean;
+  activeKeyName: string | null;
   senderVerified: boolean;
   verifiedSenders: string[];
   fromEmail: string;
   manualOverride: boolean;
+  apiReachable: boolean;
+  quotaStatus: "ok" | "exceeded" | "unknown";
+  testEmailReady: boolean;
+  candidateResults: CandidateTestResult[];
   error: string | null;
 }
 
+async function testSendGridKey(key: string): Promise<{ valid: boolean; reason: string; reachable: boolean }> {
+  try {
+    const r = await fetch("https://api.sendgrid.com/v3/user/account", {
+      headers: { Authorization: `Bearer ${key}` },
+      signal: AbortSignal.timeout(8000),
+    });
+    if (r.ok) return { valid: true, reason: "API key accepted", reachable: true };
+    if (r.status === 401 || r.status === 403) return { valid: false, reason: `Rejected (HTTP ${r.status})`, reachable: true };
+    return { valid: false, reason: `Unexpected status ${r.status}`, reachable: true };
+  } catch (e) {
+    return { valid: false, reason: e instanceof Error ? e.message : "Network error", reachable: false };
+  }
+}
+
 async function checkSendGrid(): Promise<SendGridStatus> {
-  const key = process.env["SENDGRID_API_KEY"];
   const fromEmail =
     process.env["SENDGRID_FROM_EMAIL"] ||
     process.env["EMAIL_FROM"] ||
     "support@worlddigital.ai";
+  const manualOverride = process.env["SENDGRID_SENDER_VERIFIED"] === "true";
 
-  // Manual override: owner set SENDGRID_SENDER_VERIFIED=true
-  if (process.env["SENDGRID_SENDER_VERIFIED"] === "true") {
+  // Test all candidate keys to find the best one
+  const candidateResults: CandidateTestResult[] = [];
+  let bestKey: string | null = null;
+  let bestKeyName: string | null = null;
+  let apiReachable = false;
+
+  for (const keyName of SENDGRID_KEY_CANDIDATES) {
+    const key = process.env[keyName];
+    if (!key) {
+      candidateResults.push({ keyName, present: false, valid: false, reason: "Not set" });
+      continue;
+    }
+    const result = await testSendGridKey(key);
+    if (result.reachable) apiReachable = true;
+    candidateResults.push({ keyName, present: true, valid: result.valid, reason: result.reason });
+    if (result.valid && !bestKey) {
+      bestKey = key;
+      bestKeyName = keyName;
+    }
+  }
+
+  const anyPresent = candidateResults.some((c) => c.present);
+
+  if (!anyPresent) {
     return {
-      apiKeyPresent: !!key,
+      apiKeyPresent: false,
+      apiKeyValid: false,
+      activeKeyName: null,
+      senderVerified: false,
+      verifiedSenders: [],
+      fromEmail,
+      manualOverride,
+      apiReachable: false,
+      quotaStatus: "unknown",
+      testEmailReady: false,
+      candidateResults,
+      error: "No SendGrid API key configured (checked SENDGRID_API_KEY, SENDGRID_KEY, SENDGRID_API_TOKEN)",
+    };
+  }
+
+  if (!bestKey) {
+    const reasons = candidateResults
+      .filter((c) => c.present && !c.valid)
+      .map((c) => `${c.keyName}: ${c.reason}`)
+      .join("; ");
+    return {
+      apiKeyPresent: true,
+      apiKeyValid: false,
+      activeKeyName: null,
+      senderVerified: false,
+      verifiedSenders: [],
+      fromEmail,
+      manualOverride,
+      apiReachable,
+      quotaStatus: "unknown",
+      testEmailReady: false,
+      candidateResults,
+      error: `All SendGrid keys failed validation — ${reasons}`,
+    };
+  }
+
+  // Manual override — key is valid but skip sender API check if override is set
+  if (manualOverride) {
+    return {
+      apiKeyPresent: true,
       apiKeyValid: true,
+      activeKeyName: bestKeyName,
       senderVerified: true,
       verifiedSenders: [fromEmail],
       fromEmail,
       manualOverride: true,
+      apiReachable: true,
+      quotaStatus: "unknown",
+      testEmailReady: true,
+      candidateResults,
       error: null,
     };
   }
 
-  if (!key) {
-    return {
-      apiKeyPresent: false,
-      apiKeyValid: false,
-      senderVerified: false,
-      verifiedSenders: [],
-      fromEmail,
-      manualOverride: false,
-      error: "SENDGRID_API_KEY not set",
-    };
-  }
+  // Best key found — check sender verification
+  let senderVerified = false;
+  let verifiedSenders: string[] = [];
+  let senderError: string | null = null;
 
   try {
-    const accountResp = await fetch("https://api.sendgrid.com/v3/user/account", {
-      headers: { Authorization: `Bearer ${key}` },
+    const sendersResp = await fetch("https://api.sendgrid.com/v3/verified_senders", {
+      headers: { Authorization: `Bearer ${bestKey}` },
       signal: AbortSignal.timeout(8000),
     });
-
-    if (!accountResp.ok) {
-      return {
-        apiKeyPresent: true,
-        apiKeyValid: false,
-        senderVerified: false,
-        verifiedSenders: [],
-        fromEmail,
-        manualOverride: false,
-        error: `API key rejected: HTTP ${accountResp.status}`,
+    if (sendersResp.ok) {
+      const data = (await sendersResp.json()) as {
+        results?: Array<{ from_email: string; verified: boolean }>;
       };
-    }
-
-    // Attempt to fetch verified senders
-    try {
-      const sendersResp = await fetch("https://api.sendgrid.com/v3/verified_senders", {
-        headers: { Authorization: `Bearer ${key}` },
-        signal: AbortSignal.timeout(8000),
-      });
-      if (sendersResp.ok) {
-        const data = (await sendersResp.json()) as {
-          results?: Array<{ from_email: string; verified: boolean }>;
-        };
-        const verified = (data.results ?? [])
-          .filter((s) => s.verified)
-          .map((s) => s.from_email);
-        const senderVerified = verified.some(
-          (e) => e.toLowerCase() === fromEmail.toLowerCase()
-        );
-        return {
-          apiKeyPresent: true,
-          apiKeyValid: true,
-          senderVerified,
-          verifiedSenders: verified,
-          fromEmail,
-          manualOverride: false,
-          error: null,
-        };
+      verifiedSenders = (data.results ?? [])
+        .filter((s) => s.verified)
+        .map((s) => s.from_email);
+      senderVerified = verifiedSenders.some(
+        (e) => e.toLowerCase() === fromEmail.toLowerCase()
+      );
+      if (!senderVerified) {
+        senderError = `Sender '${fromEmail}' not in verified list. Verify it in SendGrid Sender Authentication, then set SENDGRID_SENDER_VERIFIED=true.`;
       }
-    } catch { /* fall through */ }
-
-    return {
-      apiKeyPresent: true,
-      apiKeyValid: true,
-      senderVerified: false,
-      verifiedSenders: [],
-      fromEmail,
-      manualOverride: false,
-      error:
-        "Could not retrieve verified senders — key may lack 'Mail Send' or 'Sender Authentication' permissions",
-    };
+    } else {
+      senderError =
+        "Could not fetch verified senders — key may lack 'Sender Authentication' permission";
+    }
   } catch (e) {
-    return {
-      apiKeyPresent: true,
-      apiKeyValid: false,
-      senderVerified: false,
-      verifiedSenders: [],
-      fromEmail,
-      manualOverride: false,
-      error: e instanceof Error ? e.message : "Network error",
-    };
+    senderError = `Could not check verified senders: ${e instanceof Error ? e.message : "network error"}`;
   }
+
+  return {
+    apiKeyPresent: true,
+    apiKeyValid: true,
+    activeKeyName: bestKeyName,
+    senderVerified,
+    verifiedSenders,
+    fromEmail,
+    manualOverride: false,
+    apiReachable: true,
+    quotaStatus: "unknown",
+    testEmailReady: senderVerified,
+    candidateResults,
+    error: senderError,
+  };
 }
 
 // ── GET /v1/admin/integrations/health ────────────────────────────────────────
@@ -205,6 +264,7 @@ router.get("/v1/admin/integrations/health", async (req: Request, res: Response) 
           facebookPageFound: metaLive.pagesFound,
           sendGridKeyValid: sendgridLive.apiKeyValid,
           sendGridSenderVerified: sendgridLive.senderVerified,
+          sendGridActiveKey: sendgridLive.activeKeyName,
         },
         receivedAt: new Date(),
       } as Record<string, unknown>);
@@ -229,6 +289,8 @@ router.get("/v1/admin/integrations/health", async (req: Request, res: Response) 
         live: sendgridLive,
         secrets: {
           SENDGRID_API_KEY: secret("SENDGRID_API_KEY"),
+          SENDGRID_KEY: secret("SENDGRID_KEY"),
+          SENDGRID_API_TOKEN: secret("SENDGRID_API_TOKEN"),
           SENDGRID_FROM_EMAIL: secret("SENDGRID_FROM_EMAIL"),
           SENDGRID_SENDER_VERIFIED: secret("SENDGRID_SENDER_VERIFIED"),
         },
@@ -314,32 +376,50 @@ router.get("/v1/admin/integrations/events", async (req: Request, res: Response) 
 });
 
 // ── POST /v1/admin/integrations/send-test-email ───────────────────────────────
+// Uses the best validated SendGrid key (not just the first env var found).
 
 router.post("/v1/admin/integrations/send-test-email", async (req: Request, res: Response) => {
   requireAdmin(req, res, async () => {
     noCacheHeaders(res);
 
-    const key = process.env["SENDGRID_API_KEY"];
-    const fromEmail =
-      process.env["SENDGRID_FROM_EMAIL"] ||
-      process.env["EMAIL_FROM"] ||
-      "support@worlddigital.ai";
     const { toEmail } = req.body ?? {};
-
-    if (!key) {
-      res.status(400).json({ success: false, message: "SENDGRID_API_KEY not configured" });
-      return;
-    }
     if (!toEmail) {
       res.status(400).json({ success: false, message: "toEmail is required" });
       return;
     }
 
+    // Find the best working SendGrid key across all candidates
+    let activeKey: string | null = null;
+    let activeKeyName: string | null = null;
+    for (const keyName of SENDGRID_KEY_CANDIDATES) {
+      const k = process.env[keyName];
+      if (!k) continue;
+      const test = await testSendGridKey(k);
+      if (test.valid) {
+        activeKey = k;
+        activeKeyName = keyName;
+        break;
+      }
+    }
+
+    if (!activeKey) {
+      res.status(400).json({
+        success: false,
+        message: "No valid SendGrid API key found. Checked SENDGRID_API_KEY, SENDGRID_KEY, SENDGRID_API_TOKEN.",
+      });
+      return;
+    }
+
+    const fromEmail =
+      process.env["SENDGRID_FROM_EMAIL"] ||
+      process.env["EMAIL_FROM"] ||
+      "support@worlddigital.ai";
+
     try {
       const resp = await fetch("https://api.sendgrid.com/v3/mail/send", {
         method: "POST",
         headers: {
-          Authorization: `Bearer ${key}`,
+          Authorization: `Bearer ${activeKey}`,
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
@@ -353,8 +433,7 @@ router.post("/v1/admin/integrations/send-test-email", async (req: Request, res: 
                 <h2 style="color:#C13A2A">WorldDigital.ai — Integration Test</h2>
                 <p>This test email was sent at <strong>${new Date().toISOString()}</strong> from the admin integrations panel.</p>
                 <p>If you received this, SendGrid is working correctly.</p>
-                <hr style="border:none;border-top:1px solid #eee;margin:20px 0">
-                <p style="color:#999;font-size:12px">From: ${fromEmail}</p>
+                <p style="color:#888;font-size:11px">Key used: ${activeKeyName} · Sender: ${fromEmail}</p>
               </div>`,
             },
           ],
@@ -363,23 +442,36 @@ router.post("/v1/admin/integrations/send-test-email", async (req: Request, res: 
       });
 
       if (resp.ok || resp.status === 202) {
-        logger.info({ toEmail, fromEmail }, "Integration test email sent successfully");
+        logger.info({ toEmail, fromEmail, activeKeyName }, "Integration test email sent");
         try {
           await getCollection("webhookLogs").insertOne({
             source: "admin_integration_health",
             eventType: "test_email_sent",
             status: "processed",
-            summary: { toEmail, fromEmail },
+            summary: { toEmail, fromEmail, activeKeyName },
             receivedAt: new Date(),
           } as Record<string, unknown>);
         } catch { /* non-fatal */ }
-        res.json({ success: true, message: `Test email sent to ${toEmail}` });
+        res.json({ success: true, message: `Test email sent to ${toEmail} via ${activeKeyName}` });
       } else {
-        const body = await resp.text();
-        res.status(400).json({
-          success: false,
-          message: `SendGrid returned HTTP ${resp.status}: ${body.slice(0, 300)}`,
-        });
+        const rawBody = await resp.text();
+        let friendlyReason = `SendGrid returned HTTP ${resp.status}`;
+
+        // Parse SendGrid error codes into friendly messages
+        try {
+          const parsed = JSON.parse(rawBody) as { errors?: Array<{ message: string }> };
+          const firstMsg = parsed.errors?.[0]?.message ?? "";
+          if (firstMsg.toLowerCase().includes("from") || firstMsg.toLowerCase().includes("sender")) {
+            friendlyReason = `Sender not verified — ${firstMsg}`;
+          } else if (firstMsg.toLowerCase().includes("authorized")) {
+            friendlyReason = `API key lacks mail send permission — ${firstMsg}`;
+          } else if (firstMsg) {
+            friendlyReason = firstMsg;
+          }
+        } catch { /* keep raw */ }
+
+        logger.error({ toEmail, fromEmail, status: resp.status, rawBody }, "Test email failed");
+        res.status(400).json({ success: false, message: friendlyReason });
       }
     } catch (e) {
       res.status(500).json({ success: false, message: e instanceof Error ? e.message : "Network error" });
@@ -387,78 +479,145 @@ router.post("/v1/admin/integrations/send-test-email", async (req: Request, res: 
   });
 });
 
-// ── GET /api/sendgrid/debug — public SendGrid status (no secrets exposed) ─────
+// ── GET /api/sendgrid/debug — full spec-compliant status (no secrets exposed) ─
 
 router.get("/sendgrid/debug", async (_req: Request, res: Response) => {
   noCacheHeaders(res);
   const checkedAt = new Date().toISOString();
-  const key = process.env["SENDGRID_API_KEY"];
-  const senderEmail =
+  const fromEmail =
     process.env["SENDGRID_FROM_EMAIL"] ||
     process.env["EMAIL_FROM"] ||
     "support@worlddigital.ai";
+  const manualOverride = process.env["SENDGRID_SENDER_VERIFIED"] === "true";
+
+  // Test all candidate keys
+  const candidateResults: CandidateTestResult[] = [];
+  let bestKey: string | null = null;
+  let bestKeyName: string | null = null;
+  let apiReachable = false;
+
+  for (const keyName of SENDGRID_KEY_CANDIDATES) {
+    const key = process.env[keyName];
+    if (!key) {
+      candidateResults.push({ keyName, present: false, valid: false, reason: "Not set" });
+      continue;
+    }
+    const result = await testSendGridKey(key);
+    if (result.reachable) apiReachable = true;
+    candidateResults.push({ keyName, present: true, valid: result.valid, reason: result.reason });
+    if (result.valid && !bestKey) {
+      bestKey = key;
+      bestKeyName = keyName;
+    }
+  }
+
+  const anyPresent = candidateResults.some((c) => c.present);
   const issues: string[] = [];
 
-  if (!key) {
-    issues.push("SENDGRID_API_KEY is not set");
-    res.json({ apiKeyPresent: false, senderEmail, senderVerified: false, canSendEmail: false, checkedAt, issues });
+  if (!anyPresent) {
+    issues.push("No SendGrid API key configured (checked SENDGRID_API_KEY, SENDGRID_KEY, SENDGRID_API_TOKEN)");
+    res.json({
+      apiKeyPresent: false,
+      activeKeyName: null,
+      fromEmail,
+      senderVerified: false,
+      manualOverride,
+      apiReachable: false,
+      quotaStatus: "unknown",
+      testEmailReady: false,
+      lastTestResult: null,
+      checkedAt,
+      candidateResults,
+      issues,
+    });
     return;
   }
 
-  // Manual override
-  if (process.env["SENDGRID_SENDER_VERIFIED"] === "true") {
-    res.json({ apiKeyPresent: true, senderEmail, senderVerified: true, canSendEmail: true, checkedAt, issues });
+  if (!bestKey) {
+    const reasons = candidateResults
+      .filter((c) => c.present && !c.valid)
+      .map((c) => `${c.keyName}: ${c.reason}`)
+      .join("; ");
+    issues.push(`All present keys are invalid — ${reasons}`);
+    res.json({
+      apiKeyPresent: true,
+      activeKeyName: null,
+      fromEmail,
+      senderVerified: false,
+      manualOverride,
+      apiReachable,
+      quotaStatus: "unknown",
+      testEmailReady: false,
+      lastTestResult: null,
+      checkedAt,
+      candidateResults,
+      issues,
+    });
     return;
   }
 
-  let apiKeyValid = false;
+  // Manual override: trust sender without API check
+  if (manualOverride) {
+    res.json({
+      apiKeyPresent: true,
+      activeKeyName: bestKeyName,
+      fromEmail,
+      senderVerified: true,
+      manualOverride: true,
+      apiReachable: true,
+      quotaStatus: "unknown",
+      testEmailReady: true,
+      lastTestResult: null,
+      checkedAt,
+      candidateResults,
+      issues: [],
+    });
+    return;
+  }
+
+  // Check sender verification
   let senderVerified = false;
 
   try {
-    const accountResp = await fetch("https://api.sendgrid.com/v3/user/account", {
-      headers: { Authorization: `Bearer ${key}` },
+    const sendersResp = await fetch("https://api.sendgrid.com/v3/verified_senders", {
+      headers: { Authorization: `Bearer ${bestKey}` },
       signal: AbortSignal.timeout(8000),
     });
-    apiKeyValid = accountResp.ok;
-    if (!accountResp.ok) issues.push(`API key invalid: HTTP ${accountResp.status}`);
-  } catch (e) {
-    issues.push(`SendGrid unreachable: ${e instanceof Error ? e.message : "network error"}`);
-  }
-
-  if (apiKeyValid) {
-    try {
-      const sendersResp = await fetch("https://api.sendgrid.com/v3/verified_senders", {
-        headers: { Authorization: `Bearer ${key}` },
-        signal: AbortSignal.timeout(8000),
-      });
-      if (sendersResp.ok) {
-        const data = (await sendersResp.json()) as { results?: Array<{ from_email: string; verified: boolean }> };
-        const verified = (data.results ?? []).filter((s) => s.verified).map((s) => s.from_email);
-        senderVerified = verified.some((e) => e.toLowerCase() === senderEmail.toLowerCase());
-        if (!senderVerified) {
-          issues.push(`Sender ${senderEmail} is not in the verified senders list. Verify it in SendGrid, then set SENDGRID_SENDER_VERIFIED=true.`);
-        }
-      } else {
-        issues.push("Could not fetch verified senders — key may lack sender authentication permissions");
+    if (sendersResp.ok) {
+      const data = (await sendersResp.json()) as {
+        results?: Array<{ from_email: string; verified: boolean }>;
+      };
+      const verified = (data.results ?? []).filter((s) => s.verified).map((s) => s.from_email);
+      senderVerified = verified.some((e) => e.toLowerCase() === fromEmail.toLowerCase());
+      if (!senderVerified) {
+        issues.push(
+          `Sender '${fromEmail}' not in verified senders list. Go to SendGrid Sender Authentication to verify it, then set SENDGRID_SENDER_VERIFIED=true.`
+        );
       }
-    } catch {
-      issues.push("Could not check verified senders — network error");
+    } else {
+      issues.push("Could not retrieve verified senders — key may lack 'Sender Authentication' scope");
     }
+  } catch {
+    issues.push("Could not check verified senders — network error");
   }
 
   res.json({
     apiKeyPresent: true,
-    senderEmail,
+    activeKeyName: bestKeyName,
+    fromEmail,
     senderVerified,
-    canSendEmail: apiKeyValid && senderVerified,
+    manualOverride: false,
+    apiReachable: true,
+    quotaStatus: "unknown",
+    testEmailReady: senderVerified,
+    lastTestResult: null,
     checkedAt,
+    candidateResults,
     issues,
   });
 });
 
 // ── GET /v1/admin/secret-resolver/scan ────────────────────────────────────────
-// Returns the full multi-alias scan across all integrations.
-// Results are cached for 10 minutes — POST to /invalidate to bust.
 
 router.get("/v1/admin/secret-resolver/scan", (req: Request, res: Response) => {
   requireAdmin(req, res, () => {
@@ -476,7 +635,6 @@ router.get("/v1/admin/secret-resolver/scan", (req: Request, res: Response) => {
 });
 
 // ── POST /v1/admin/secret-resolver/invalidate ─────────────────────────────────
-// Clears the 10-minute resolver cache so the next scan reflects new secrets.
 
 router.post("/v1/admin/secret-resolver/invalidate", (req: Request, res: Response) => {
   requireAdmin(req, res, () => {

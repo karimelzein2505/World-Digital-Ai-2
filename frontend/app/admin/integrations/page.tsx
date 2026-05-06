@@ -16,10 +16,20 @@ interface MetaLive {
   issues: string[];
 }
 
+interface SendGridCandidateResult {
+  keyName: string; present: boolean; valid: boolean; reason: string;
+}
+
 interface SendGridLive {
   apiKeyPresent: boolean; apiKeyValid: boolean;
+  activeKeyName: string | null;
   senderVerified: boolean; verifiedSenders: string[];
-  fromEmail: string; manualOverride: boolean; error: string | null;
+  fromEmail: string; manualOverride: boolean;
+  apiReachable: boolean;
+  quotaStatus: string;
+  testEmailReady: boolean;
+  candidateResults: SendGridCandidateResult[];
+  error: string | null;
 }
 
 interface HealthData {
@@ -156,6 +166,8 @@ function SecretRow({ s }: { s: SecretInfo }) {
   );
 }
 
+interface ManageLink { label: string; url: string }
+
 interface PlatformCardProps {
   platform: string;
   name: string;
@@ -163,9 +175,23 @@ interface PlatformCardProps {
   details: Array<{ label: string; value: string | boolean | null }>;
   issues: string[];
   extra?: React.ReactNode;
+  manageLinks?: ManageLink[];
 }
 
-function PlatformCard({ platform, name, level, details, issues, extra }: PlatformCardProps) {
+const PLATFORM_MANAGE_LINKS: Record<string, ManageLink[]> = {
+  meta:     [{ label: "Meta Business Manager", url: "https://business.facebook.com/settings" }, { label: "Meta Developers", url: "https://developers.facebook.com/apps" }],
+  tiktok:   [{ label: "TikTok Developers", url: "https://developers.tiktok.com" }, { label: "TikTok Ads", url: "https://ads.tiktok.com" }],
+  youtube:  [{ label: "YouTube Studio", url: "https://studio.youtube.com" }, { label: "Google Cloud", url: "https://console.cloud.google.com/apis/credentials" }],
+  linkedin: [{ label: "LinkedIn Developers", url: "https://www.linkedin.com/developers/apps" }],
+  x:        [{ label: "X Developer Portal", url: "https://developer.x.com/en/portal/dashboard" }],
+  snapchat: [{ label: "Snapchat Ads Manager", url: "https://ads.snapchat.com" }, { label: "Snap Developers", url: "https://developers.snap.com" }],
+  google:   [{ label: "Google Cloud Console", url: "https://console.cloud.google.com/apis/credentials" }, { label: "Google Ads", url: "https://ads.google.com" }],
+  stripe:   [{ label: "Stripe Dashboard", url: "https://dashboard.stripe.com" }],
+  sendgrid: [{ label: "Sender Authentication", url: "https://app.sendgrid.com/settings/sender_auth" }, { label: "API Keys", url: "https://app.sendgrid.com/settings/api_keys" }],
+};
+
+function PlatformCard({ platform, name, level, details, issues, extra, manageLinks }: PlatformCardProps) {
+  const links = manageLinks ?? PLATFORM_MANAGE_LINKS[platform] ?? [];
   return (
     <div className="rounded-2xl p-5" style={{ background: "white", border: "1px solid #E2E8F0" }}>
       <div className="flex items-center justify-between mb-3">
@@ -191,6 +217,22 @@ function PlatformCard({ platform, name, level, details, issues, extra }: Platfor
           ⚠ {iss}
         </div>
       ))}
+      {links.length > 0 && (
+        <div className="flex flex-wrap gap-1.5 mt-3 pt-3" style={{ borderTop: "1px solid #F1F5F9" }}>
+          {links.map((link) => (
+            <a
+              key={link.url}
+              href={link.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-[10px] font-semibold px-2.5 py-1.5 rounded-lg transition-colors hover:opacity-80"
+              style={{ background: "#F1F5F9", color: "#4285C7", textDecoration: "none" }}
+            >
+              {link.label} ↗
+            </a>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
@@ -355,6 +397,7 @@ export default function AdminIntegrations() {
   const presentCount = allSecrets.filter((s) => s.present).length;
   const missingCount = allSecrets.filter((s) => !s.present).length;
 
+  const sendgridReady    = health?.sendgrid?.live?.testEmailReady ?? false;
   const sendgridVerified = health?.sendgrid?.live?.senderVerified ?? false;
   const metaTokenValid   = health?.meta?.live?.tokenValid ?? false;
   const igFound          = health?.meta?.live?.instagramBusinessFound ?? false;
@@ -413,16 +456,16 @@ export default function AdminIntegrations() {
             <p className="font-bold" style={{ color: "#0F172A" }}>SendGrid Email</p>
             <p className="text-xs" style={{ color: "#64748B" }}>Transactional email delivery</p>
           </div>
-          <div className="ml-auto">
+          <div className="ml-auto flex items-center gap-2">
             {healthLoading ? (
               <span className="px-3 py-1 rounded-full text-xs font-bold" style={{ background: "#F1F5F9", color: "#94A3B8" }}>Checking…</span>
-            ) : sendgridVerified ? (
+            ) : sendgridReady ? (
               <span className="px-3 py-1 rounded-full text-xs font-bold" style={{ background: "rgba(22,163,74,0.1)", color: "#16A34A" }}>
-                ✓ Sender verified — ready to send
+                ✓ Ready to send{health?.sendgrid?.live?.manualOverride ? " (override)" : ""}
               </span>
             ) : (
               <span className="px-3 py-1 rounded-full text-xs font-bold" style={{ background: "rgba(239,68,68,0.1)", color: "#DC2626" }}>
-                ✗ Sender not verified
+                ✗ Not ready to send
               </span>
             )}
           </div>
@@ -444,6 +487,12 @@ export default function AdminIntegrations() {
               </span>
             </div>
             <div className="flex justify-between">
+              <span style={{ color: "#94A3B8" }}>Active key name</span>
+              <span className="font-mono font-bold" style={{ color: health.sendgrid.live.activeKeyName ? "#16A34A" : "#DC2626" }}>
+                {health.sendgrid.live.activeKeyName ?? "none found"}
+              </span>
+            </div>
+            <div className="flex justify-between">
               <span style={{ color: "#94A3B8" }}>Sender email</span>
               <span className="font-mono" style={{ color: "#374151" }}>{health.sendgrid.live.fromEmail}</span>
             </div>
@@ -455,6 +504,28 @@ export default function AdminIntegrations() {
                   : "✗ Not verified"}
               </span>
             </div>
+            <div className="flex justify-between">
+              <span style={{ color: "#94A3B8" }}>Test email ready</span>
+              <span style={{ color: health.sendgrid.live.testEmailReady ? "#16A34A" : "#DC2626" }}>
+                {health.sendgrid.live.testEmailReady ? "✓ Ready" : "✗ Not ready"}
+              </span>
+            </div>
+            {/* Candidate key test results */}
+            {health.sendgrid.live.candidateResults && health.sendgrid.live.candidateResults.length > 0 && (
+              <div className="col-span-2">
+                <details className="mt-1">
+                  <summary className="text-[10px] cursor-pointer font-semibold" style={{ color: "#94A3B8" }}>Key candidate test results</summary>
+                  <div className="mt-1.5 space-y-1">
+                    {health.sendgrid.live.candidateResults.map((c) => (
+                      <div key={c.keyName} className="flex items-center justify-between text-[10px] px-2 py-1 rounded-lg" style={{ background: c.valid ? "rgba(22,163,74,0.06)" : c.present ? "rgba(239,68,68,0.06)" : "rgba(0,0,0,0.03)" }}>
+                        <span className="font-mono font-bold" style={{ color: c.valid ? "#16A34A" : c.present ? "#DC2626" : "#94A3B8" }}>{c.keyName}</span>
+                        <span style={{ color: c.valid ? "#16A34A" : c.present ? "#DC2626" : "#94A3B8" }}>{c.present ? (c.valid ? "✓ valid" : `✗ ${c.reason}`) : "not set"}</span>
+                      </div>
+                    ))}
+                  </div>
+                </details>
+              </div>
+            )}
             {health.sendgrid.live.error && (
               <div className="col-span-2">
                 <div className="px-3 py-2 rounded-xl text-xs" style={{ background: "#FEF3C7", color: "#92400E" }}>
@@ -503,6 +574,17 @@ export default function AdminIntegrations() {
           >
             {testEmailLoading ? "Sending…" : "Send Test Email"}
           </button>
+        </div>
+
+        {/* External action links */}
+        <div className="flex flex-wrap gap-1.5 mt-3 pt-3" style={{ borderTop: "1px solid #F1F5F9" }}>
+          {(PLATFORM_MANAGE_LINKS["sendgrid"] ?? []).map((link) => (
+            <a key={link.url} href={link.url} target="_blank" rel="noopener noreferrer"
+              className="text-[10px] font-semibold px-2.5 py-1.5 rounded-lg hover:opacity-80"
+              style={{ background: "#F1F5F9", color: "#4285C7", textDecoration: "none" }}>
+              {link.label} ↗
+            </a>
+          ))}
         </div>
       </div>
 
@@ -580,6 +662,17 @@ export default function AdminIntegrations() {
             </div>
           </details>
         )}
+
+        {/* External action links */}
+        <div className="flex flex-wrap gap-1.5 mt-3 pt-3" style={{ borderTop: "1px solid #F1F5F9" }}>
+          {(PLATFORM_MANAGE_LINKS["meta"] ?? []).map((link) => (
+            <a key={link.url} href={link.url} target="_blank" rel="noopener noreferrer"
+              className="text-[10px] font-semibold px-2.5 py-1.5 rounded-lg hover:opacity-80"
+              style={{ background: "#F1F5F9", color: "#4285C7", textDecoration: "none" }}>
+              {link.label} ↗
+            </a>
+          ))}
+        </div>
       </div>
 
       {/* ── Social Platforms ──────────────────────────────────────────────────── */}
@@ -740,30 +833,44 @@ export default function AdminIntegrations() {
           <p className="text-xs -mt-2" style={{ color: "#64748B" }}>{health.envNote}</p>
 
           {[
-            { label: "Stripe",    icon: "💳",          data: health.stripe.secrets,   note: health.stripe.mode === "live" ? "live mode ✓" : "test mode" },
-            { label: "Snapchat Ads", platform: "snapchat", data: health.snapchat.secrets },
-            { label: "Google Ads",   platform: "google",   data: health.google.secrets },
-            { label: "LinkedIn",     platform: "linkedin",  data: health.linkedin.secrets },
-            { label: "YouTube",      platform: "youtube",   data: health.youtube.secrets },
-            { label: "X (Twitter)",  platform: "x",         data: health.x.secrets },
-            { label: "TikTok",       platform: "tiktok",    data: health.tiktok.secrets },
-            { label: "AI (OpenAI)",  icon: "🤖",            data: health.ai.secrets },
-            { label: "AWS / S3",     icon: "☁️",            data: health.aws.secrets },
-          ].map(({ label, icon, platform, data, note }) => (
-            <div key={label} className="rounded-2xl p-5" style={{ background: "white", border: "1px solid #E2E8F0" }}>
-              <div className="flex items-center gap-2 mb-3">
-                {platform ? <PlatformIcon platform={platform} size={20} /> : <span>{icon}</span>}
-                <span className="font-bold text-sm" style={{ color: "#0F172A" }}>{label}</span>
-                {note && (
-                  <span className="ml-auto text-xs font-semibold px-2 py-0.5 rounded-full"
-                    style={{ background: note.includes("live") ? "rgba(22,163,74,0.1)" : "rgba(234,179,8,0.1)", color: note.includes("live") ? "#16A34A" : "#CA8A04" }}>
-                    {note}
-                  </span>
+            { label: "Stripe",    icon: "💳",          platformId: "stripe",    data: health.stripe.secrets,   note: health.stripe.mode === "live" ? "live mode ✓" : "test mode" },
+            { label: "Snapchat Ads", platform: "snapchat", platformId: "snapchat", data: health.snapchat.secrets },
+            { label: "Google Ads",   platform: "google",   platformId: "google",   data: health.google.secrets },
+            { label: "LinkedIn",     platform: "linkedin",  platformId: "linkedin", data: health.linkedin.secrets },
+            { label: "YouTube",      platform: "youtube",   platformId: "youtube",  data: health.youtube.secrets },
+            { label: "X (Twitter)",  platform: "x",         platformId: "x",        data: health.x.secrets },
+            { label: "TikTok",       platform: "tiktok",    platformId: "tiktok",   data: health.tiktok.secrets },
+            { label: "AI (OpenAI)",  icon: "🤖",            platformId: "ai",       data: health.ai.secrets },
+            { label: "AWS / S3",     icon: "☁️",            platformId: "aws",      data: health.aws.secrets },
+          ].map(({ label, icon, platform, platformId, data, note }) => {
+            const links = PLATFORM_MANAGE_LINKS[platformId] ?? [];
+            return (
+              <div key={label} className="rounded-2xl p-5" style={{ background: "white", border: "1px solid #E2E8F0" }}>
+                <div className="flex items-center gap-2 mb-3">
+                  {platform ? <PlatformIcon platform={platform} size={20} /> : <span>{icon}</span>}
+                  <span className="font-bold text-sm" style={{ color: "#0F172A" }}>{label}</span>
+                  {note && (
+                    <span className="ml-auto text-xs font-semibold px-2 py-0.5 rounded-full"
+                      style={{ background: note.includes("live") ? "rgba(22,163,74,0.1)" : "rgba(234,179,8,0.1)", color: note.includes("live") ? "#16A34A" : "#CA8A04" }}>
+                      {note}
+                    </span>
+                  )}
+                </div>
+                {Object.values(data).map((s) => <SecretRow key={s.key} s={s} />)}
+                {links.length > 0 && (
+                  <div className="flex flex-wrap gap-1.5 mt-3 pt-2.5" style={{ borderTop: "1px solid #F1F5F9" }}>
+                    {links.map((link) => (
+                      <a key={link.url} href={link.url} target="_blank" rel="noopener noreferrer"
+                        className="text-[10px] font-semibold px-2.5 py-1.5 rounded-lg hover:opacity-80"
+                        style={{ background: "#F1F5F9", color: "#4285C7", textDecoration: "none" }}>
+                        {link.label} ↗
+                      </a>
+                    ))}
+                  </div>
                 )}
               </div>
-              {Object.values(data).map((s) => <SecretRow key={s.key} s={s} />)}
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
 
@@ -927,7 +1034,7 @@ export default function AdminIntegrations() {
                       ))}
 
                       {/* Action buttons */}
-                      <div className="flex items-center gap-2 pt-1">
+                      <div className="flex flex-wrap items-center gap-1.5 pt-1">
                         {Object.keys(socialMap).includes(intg.id) && (
                           <button
                             onClick={() => { void fetchSocial(); }}
@@ -937,6 +1044,13 @@ export default function AdminIntegrations() {
                             ↺ Test This Integration
                           </button>
                         )}
+                        {(PLATFORM_MANAGE_LINKS[intg.id] ?? []).map((link) => (
+                          <a key={link.url} href={link.url} target="_blank" rel="noopener noreferrer"
+                            className="text-[10px] font-semibold px-2.5 py-1.5 rounded-lg hover:opacity-80"
+                            style={{ background: "#F1F5F9", color: "#4285C7", textDecoration: "none" }}>
+                            {link.label} ↗
+                          </a>
+                        ))}
                         {intg.missingRequired.length > 0 && (
                           <span className="text-[10px]" style={{ color: "#94A3B8" }}>
                             Missing: {intg.missingRequired.join(", ")}
