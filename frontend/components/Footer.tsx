@@ -23,7 +23,7 @@ const socialIcons = [
     label: "Snapchat",
     icon: (
       <img
-        src="/icons/snapchat.jpeg"
+        src="/icons/snapchat-gray.png"
         alt="Snapchat"
         width={20}
         height={20}
