@@ -19,12 +19,7 @@ run = "pnpm --filter @workspace/worlddigitalai run dev"
 
 [services.production]
 build = [ "pnpm", "--filter", "@workspace/worlddigitalai", "run", "build" ]
-publicDir = "artifacts/worlddigitalai/dist/public"
-serve = "static"
-
-[[services.production.rewrites]]
-from = "/*"
-to = "/index.html"
+run = "pnpm --filter @workspace/worlddigitalai run serve"
 
 [services.env]
 PORT = "5000"
