@@ -1,0 +1,95 @@
+URGENT PRODUCTION FIXES — apply immediately and redeploy.
+
+1. FIX SNAPCHAT LOGO EVERYWHERE
+The Snapchat logo currently shows a gray/white square background around the icon.
+
+Requirements:
+- Remove ALL background artifacts from Snapchat icon
+- Use ONLY the clean transparent Snapchat SVG/PNG asset previously uploaded
+- No white square
+- No gray border
+- No cropped canvas artifacts
+- Logo must match styling quality of Instagram, Facebook, TikTok icons
+- Ensure icon container uses:
+  object-fit: contain;
+  background: transparent;
+  border: none;
+
+Search entire codebase for:
+- snapchat icon
+- snapchat logo
+- snapchat asset
+- placeholder image
+- fallback image
+
+Replace ALL incorrect versions.
+
+Apply fix in:
+- footer
+- pricing cards
+- services section
+- platform cards
+- admin preview
+- mobile view
+- any fallback loaders/placeholders
+
+2. FIX AI CHAT HTTP 500 ERROR
+The AI Growth Operator chat is throwing:
+“HTTP 500”
+
+This must be fully production-stable.
+
+Do a complete backend + frontend debugging pass.
+
+Requirements:
+- Find exact failing endpoint
+- Add detailed server logging
+- Prevent frontend crashes
+- Add retry handling
+- Add timeout handling
+- Add fallback response if AI provider fails
+- Never expose raw 500 errors to users
+- Keep UI responsive during loading
+
+If AI provider/API fails:
+Show:
+“AI Operator is reconnecting. Please try again in a moment.”
+
+instead of raw HTTP errors.
+
+3. CHAT PERFORMANCE
+Optimize chat for mobile:
+- instant input response
+- no lag
+- no UI freezing
+- smooth scrolling
+- streaming responses if supported
+- proper loading states
+- lightweight rendering
+- memoized components
+- prevent rerender storms
+
+4. PRODUCTION HARDENING
+Run full scan for:
+- broken images
+- missing assets
+- failed imports
+- console errors
+- hydration mismatches
+- API crashes
+- mobile responsiveness issues
+- slow rendering
+- oversized bundles
+
+5. FINAL VALIDATION
+Before redeploy:
+- test footer Snapchat icon
+- test platform cards Snapchat icon
+- test AI chat on mobile
+- test AI chat on desktop
+- verify no HTTP 500
+- verify all assets load correctly
+- verify production build clean
+- verify zero critical console errors
+
+Then redeploy production with fresh optimized build and clear caches.

@@ -19,7 +19,7 @@ type ServiceItem = {
 const SERVICES: ServiceItem[] = [
   { id: "google-ads",       name: "Google Ads",             price: 350, category: "Ad Management", iconType: "img", iconSrc: "/icons/google.webp",         desc: "Search & Display campaigns with smart AI bidding" },
   { id: "meta-ads",         name: "Meta Ads",               price: 350, category: "Ad Management", iconType: "img", iconSrc: "/icons/meta.png", contain: true, desc: "Facebook & Instagram with AI creative & targeting" },
-  { id: "snapchat-ads",     name: "Snapchat Ads",           price: 350, category: "Ad Management", iconType: "img", iconSrc: "/icons/snapchat.jpeg",         desc: "Gen Z-focused Stories and Snap Ad campaigns" },
+  { id: "snapchat-ads",     name: "Snapchat Ads",           price: 350, category: "Ad Management", iconType: "img", iconSrc: "/icons/snapchat.svg",  contain: true, desc: "Gen Z-focused Stories and Snap Ad campaigns" },
   { id: "tiktok-ads",       name: "TikTok Ads",             price: 350, category: "Ad Management", iconType: "img", iconSrc: "/icons/tiktok.jpeg",           desc: "Short-form video ads optimized by AI" },
   { id: "linkedin-ads",     name: "LinkedIn Ads",           price: 350, category: "Ad Management", iconType: "img", iconSrc: "/icons/linkedin.png",          desc: "B2B lead generation and professional targeting" },
   { id: "x-ads",            name: "X Ads",                  price: 350, category: "Ad Management", iconType: "img", iconSrc: "/icons/x.png",                 desc: "Real-time trend targeting on X (Twitter)" },

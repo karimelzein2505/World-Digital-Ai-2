@@ -26,6 +26,12 @@ function isAllowedOrigin(origin: string): boolean {
     origin.endsWith(".repl.co")
   ) return true;
 
+  // Production custom domains.
+  if (
+    origin === "https://worlddigital.ai" ||
+    origin === "https://www.worlddigital.ai"
+  ) return true;
+
   // Wildcard in the env var means any origin.
   if (configuredOrigins.includes("*")) return true;
 

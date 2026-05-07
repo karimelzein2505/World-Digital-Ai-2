@@ -31,11 +31,10 @@ const ICONS: FIcon[] = [
 
   // ── FOREGROUND — sharp, always visible ───────────────────────────────────
   {
-    src: "/icons/snapchat.jpeg", size: 60,
+    src: "/icons/snapchat.svg", size: 60,
     top: "7%",  left: "3%",
     rotate: -10, opacity: 0.92, blur: 0, animClass: "float-1",
-    imgScale: 1.35,
-    bg: "#FFFC00",
+    contain: true,
   },
   {
     src: "/icons/google.webp", size: 58,

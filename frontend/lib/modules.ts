@@ -91,7 +91,7 @@ export const MODULES: Module[] = [
     category: "Ad Management",
     shortDesc: "Reach Gen Z and Millennials where they're most engaged — at 20–40% lower CPMs than Meta.",
     iconType: "img",
-    iconSrc: "/icons/snapchat.jpeg",
+    iconSrc: "/icons/snapchat.svg",
     bullets: ["Snap Ads, Story Ads & Geofilters", "Vertical 9:16 AI-generated creatives", "20–40% lower CPMs than Meta"],
     headline: "Reach the Audience Other Platforms Miss",
     subheading: "Gen Z and Millennials spend over 30 minutes daily on Snapchat. Our AI creates authentic, full-screen ads they actually want to watch.",

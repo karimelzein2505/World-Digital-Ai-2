@@ -9,7 +9,7 @@ export const platformIcons: Record<string, string> = {
   instagram:      "/icons/instagram.jpeg",
   meta:           "/icons/meta.png",
   google:         "/icons/google.webp",
-  snapchat:       "/icons/snapchat.jpeg",
+  snapchat:       "/icons/snapchat.svg",
   tiktok:         "/icons/tiktok.jpeg",
   youtube:        "/icons/youtube.png",
   youtube_shorts: "/icons/youtube-shorts.png",

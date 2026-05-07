@@ -122,7 +122,7 @@ interface AdLaunchResult {
 const AD_PLATFORMS = [
   { value: "meta",     label: "Meta (Facebook + Instagram)", icon: "/icons/meta.png" },
   { value: "tiktok",  label: "TikTok",                      icon: "/icons/tiktok.jpeg" },
-  { value: "snapchat",label: "Snapchat",                    icon: "/icons/snapchat.jpeg" },
+  { value: "snapchat",label: "Snapchat",                    icon: "/icons/snapchat.svg" },
 ];
 
 const AD_STATUS_STYLE: Record<string, { label: string; color: string; bg: string }> = {

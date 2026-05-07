@@ -14,7 +14,7 @@ interface ToolCreditSummary {
 const ICON_MAP: Record<string, string> = {
   "google-ads": "/icons/google.webp",
   "meta-ads": "/icons/meta.png",
-  "snapchat-ads": "/icons/snapchat.jpeg",
+  "snapchat-ads": "/icons/snapchat.svg",
   "tiktok-ads": "/icons/tiktok.jpeg",
   "linkedin-ads": "/icons/linkedin.png",
   "x-ads": "/icons/x.png",
@@ -31,7 +31,7 @@ const SVG_ICONS: Record<string, { d: string; color: string; bg: string }> = {
 
 function ServiceIcon({ svc }: { svc: ServicePricing }) {
   if (ICON_MAP[svc.slug]) {
-    const contain = svc.slug === "meta-ads" || svc.slug === "google-ads";
+    const contain = svc.slug === "meta-ads" || svc.slug === "google-ads" || svc.slug === "snapchat-ads";
     return (
       <div className="w-9 h-9 rounded-lg overflow-hidden flex items-center justify-center shrink-0" style={{ background: contain ? "white" : undefined, border: contain ? "1px solid rgba(0,0,0,0.06)" : undefined }}>
         <Image src={ICON_MAP[svc.slug]} alt={svc.name} width={36} height={36} className={contain ? "w-[72%] h-[72%] object-contain" : "w-full h-full object-cover"} />
