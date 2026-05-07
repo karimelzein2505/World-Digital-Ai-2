@@ -10,6 +10,7 @@ import {
 import { generateContent } from "../lib/contentGeneration.js";
 import { publishToPlatform } from "../lib/socialPublishers.js";
 import { syncAllAnalyticsForUser, type PostAnalyticsDoc } from "../lib/analyticsSync.js";
+import { aiGenerationLimiter } from "../middlewares/rateLimit.js";
 
 const router: IRouter = Router();
 
@@ -233,7 +234,7 @@ router.get("/v1/dashboard/usage", requireAuth, async (req: AuthRequest, res: Res
 
 // ── CONTENT GENERATION ────────────────────────────────────────────────────────
 
-router.post("/v1/dashboard/content/generate", requireAuth, async (req: AuthRequest, res: Response) => {
+router.post("/v1/dashboard/content/generate", requireAuth, aiGenerationLimiter, async (req: AuthRequest, res: Response) => {
   try {
     const userId = req.user!.userId;
     const { contentType, platforms, campaignGoal, offer, tone, audience, extraInstructions, businessProfileId } = req.body ?? {};

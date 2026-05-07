@@ -1,5 +1,6 @@
 import type { Request, Response, NextFunction } from "express";
 import { verifyToken, extractTokenFromHeader } from "../lib/jwt.js";
+import { getCollection } from "../lib/mongo.js";
 
 export interface AuthRequest extends Request {
   user?: { userId: string; email: string; role: "user" | "admin" };
@@ -34,9 +35,9 @@ export function requireAdmin(req: AuthRequest, res: Response, next: NextFunction
 export function requireActiveSubscription(req: AuthRequest, res: Response, next: NextFunction): void {
   requireAuth(req, res, async () => {
     try {
-      const { getCollection } = await import("../lib/mongo.js");
       const users = getCollection<{ _id: unknown; subscriptionStatus?: string }>("users");
-      const user = await users.findOne({ _id: req.user!.userId });
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const user = await users.findOne({ _id: req.user!.userId } as any);
 
       if (!user || user.subscriptionStatus !== "active") {
         res.status(403).json({

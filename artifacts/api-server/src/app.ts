@@ -4,6 +4,7 @@ import pinoHttp from "pino-http";
 import router from "./routes/index.js";
 import { logger } from "./lib/logger.js";
 import { generalLimiter } from "./middlewares/rateLimit.js";
+import { requestTimeout } from "./middlewares/timeout.js";
 
 const app: Express = express();
 
@@ -67,6 +68,7 @@ app.use(
 );
 
 app.use(generalLimiter);
+app.use(requestTimeout(30_000));
 
 app.use("/api/v1/stripe/webhook", express.raw({ type: "application/json" }));
 

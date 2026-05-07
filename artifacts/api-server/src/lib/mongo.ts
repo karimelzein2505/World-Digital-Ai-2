@@ -43,9 +43,12 @@ export async function closeMongo(): Promise<void> {
 
 export async function pingMongo(): Promise<boolean> {
   try {
+    if (_db) {
+      await _db.admin().ping();
+      return true;
+    }
     const uri = process.env["MONGODB_URI"];
     if (!uri) return false;
-
     const testClient = new MongoClient(uri, { serverSelectionTimeoutMS: 4000 });
     await testClient.connect();
     await testClient.db().admin().ping();
@@ -53,5 +56,38 @@ export async function pingMongo(): Promise<boolean> {
     return true;
   } catch {
     return false;
+  }
+}
+
+export async function createIndexes(): Promise<void> {
+  if (!_db) return;
+  try {
+    const db = _db;
+
+    await Promise.all([
+      db.collection("users").createIndex({ email: 1 }, { unique: true, background: true }),
+
+      db.collection("generatedContent").createIndex({ userId: 1 }, { background: true }),
+      db.collection("generatedContent").createIndex({ userId: 1, status: 1 }, { background: true }),
+      db.collection("generatedContent").createIndex({ userId: 1, createdAt: -1 }, { background: true }),
+
+      db.collection("publishingJobs").createIndex({ userId: 1 }, { background: true }),
+      db.collection("publishingJobs").createIndex({ userId: 1, status: 1 }, { background: true }),
+      db.collection("publishingJobs").createIndex({ userId: 1, scheduledFor: 1 }, { background: true }),
+
+      db.collection("postAnalytics").createIndex({ userId: 1 }, { background: true }),
+      db.collection("postAnalytics").createIndex({ userId: 1, platform: 1 }, { background: true }),
+      db.collection("postAnalytics").createIndex({ userId: 1, publishedAt: -1 }, { background: true }),
+
+      db.collection("usageCredits").createIndex({ userId: 1 }, { unique: true, background: true }),
+
+      db.collection("businessProfiles").createIndex({ userId: 1 }, { unique: true, background: true }),
+
+      db.collection("adGenerations").createIndex({ userId: 1, createdAt: -1 }, { background: true }),
+    ]);
+
+    logger.info("MongoDB indexes ensured");
+  } catch (err) {
+    logger.warn({ err }, "MongoDB index creation warning (non-fatal)");
   }
 }

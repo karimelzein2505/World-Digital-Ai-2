@@ -1,6 +1,6 @@
 import app from "./app.js";
 import { logger } from "./lib/logger.js";
-import { connectMongo } from "./lib/mongo.js";
+import { connectMongo, createIndexes } from "./lib/mongo.js";
 import { validateConfig } from "./lib/config.js";
 
 const rawPort = process.env["PORT"];
@@ -27,6 +27,9 @@ logger.info({ configuredCount: configured.length }, "Environment validation comp
 
 connectMongo()
   .then(() => {
+    createIndexes().catch((err: unknown) => {
+      logger.warn({ err }, "Index creation failed (non-fatal)");
+    });
     app.listen(port, (err) => {
       if (err) {
         logger.error({ err }, "Error listening on port");

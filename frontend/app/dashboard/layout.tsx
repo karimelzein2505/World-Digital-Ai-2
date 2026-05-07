@@ -2,8 +2,9 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
+import { ErrorBoundary } from "@/components/ErrorBoundary";
 
 type NavItem = { href: string; label: string; icon: string; sub?: boolean };
 type NavGroup = { title: string; items: NavItem[] };
@@ -62,11 +63,12 @@ const NAV_GROUPS: NavGroup[] = [
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   const { user, loading, logout } = useAuth();
   const pathname = usePathname();
+  const router = useRouter();
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   useEffect(() => {
-    if (!loading && !user) window.location.href = "/login?next=" + pathname;
-  }, [user, loading, pathname]);
+    if (!loading && !user) router.replace("/login?next=" + encodeURIComponent(pathname));
+  }, [user, loading, pathname, router]);
 
   if (loading || !user) {
     return (
@@ -204,7 +206,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         </div>
 
         <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-full overflow-x-hidden">
-          {children}
+          <ErrorBoundary>
+            {children}
+          </ErrorBoundary>
         </main>
       </div>
     </div>

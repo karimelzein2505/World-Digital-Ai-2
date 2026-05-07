@@ -5,6 +5,8 @@
 // value in Replit Secrets which breaks browser requests.
 const API_BASE = "/api";
 
+const DEFAULT_TIMEOUT_MS = 20_000;
+
 function getToken(): string | null {
   if (typeof window === "undefined") return null;
   return localStorage.getItem("wdai_token");
@@ -23,6 +25,8 @@ interface RequestOptions {
   body?: unknown;
   headers?: Record<string, string>;
   rawBody?: boolean;
+  timeoutMs?: number;
+  signal?: AbortSignal;
 }
 
 export async function apiFetch<T = unknown>(
@@ -44,12 +48,23 @@ export async function apiFetch<T = unknown>(
 
   const url = `${API_BASE}${path}`;
 
+  const controller = new AbortController();
+  const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+
+  const signal = options.signal
+    ? anySignal([options.signal, controller.signal])
+    : controller.signal;
+
   try {
     const resp = await fetch(url, {
       method: options.method || "GET",
       headers,
       body: options.body && !options.rawBody ? JSON.stringify(options.body) : (options.body as BodyInit | null),
+      signal,
     });
+
+    clearTimeout(timer);
 
     let data: T;
     const ct = resp.headers.get("content-type");
@@ -71,13 +86,31 @@ export async function apiFetch<T = unknown>(
 
     return { data, ok: true, status: resp.status };
   } catch (err) {
+    clearTimeout(timer);
+    const isTimeout =
+      err instanceof Error &&
+      (err.name === "AbortError" || err.message.includes("aborted"));
     return {
       data: null as unknown as T,
       ok: false,
       status: 0,
-      error: "Unable to connect to the server. Please check your connection.",
+      error: isTimeout
+        ? "Request timed out. Please try again."
+        : "Unable to connect to the server. Please check your connection.",
     };
   }
+}
+
+function anySignal(signals: AbortSignal[]): AbortSignal {
+  const controller = new AbortController();
+  for (const signal of signals) {
+    if (signal.aborted) {
+      controller.abort();
+      return controller.signal;
+    }
+    signal.addEventListener("abort", () => controller.abort(), { once: true });
+  }
+  return controller.signal;
 }
 
 export const api = {

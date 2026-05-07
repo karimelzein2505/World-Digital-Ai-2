@@ -1,0 +1,293 @@
+Perform a FINAL production-grade architecture, performance, and stability audit for the entire WorldDigital.ai platform before public launch.
+
+This is NOT a redesign task.
+This is a production hardening + performance optimization + backend architecture enforcement task.
+
+==================================================
+CORE REQUIREMENT
+==================================================
+
+The backend architecture must be optimized for maximum performance and scalability.
+
+Where performance-critical systems exist, use C++ services/modules/workers for:
+- AI processing pipelines
+- queue workers
+- media processing
+- video rendering/orchestration
+- image processing
+- analytics aggregation
+- caching engines
+- high-frequency backend operations
+- concurrency-heavy systems
+
+The frontend must feel:
+- instant
+- premium
+- smooth
+- ultra-fast
+- zero-lag
+- production-grade
+
+There must be:
+- no UI stutter
+- no lag spikes
+- no hydration problems
+- no freezes
+- no blocking requests
+- no memory leaks
+- no unnecessary rerenders
+- no dead ends
+- no unstable async flows
+
+==================================================
+1. BACKEND PERFORMANCE AUDIT
+==================================================
+
+Audit backend architecture.
+
+Identify:
+- slow endpoints
+- blocking requests
+- bad async handling
+- memory leaks
+- inefficient loops
+- duplicated API calls
+- excessive DB queries
+- sequential tasks that should be parallel
+- large payload bottlenecks
+- synchronous image/video processing
+- unstable queue handling
+- retry loops
+- inefficient polling
+- unnecessary websocket traffic
+
+Move performance-critical systems into optimized backend workers/services.
+
+Where applicable:
+- use C++ microservices/modules/workers
+- use compiled native performance modules
+- use efficient concurrency
+- optimize CPU usage
+- reduce memory overhead
+- reduce API latency
+
+Backend must be production-grade and scalable.
+
+==================================================
+2. FRONTEND PERFORMANCE HARDENING
+==================================================
+
+Optimize the frontend for ultra-smooth performance.
+
+Fix:
+- unnecessary rerenders
+- hydration mismatches
+- blocking rendering
+- oversized bundles
+- slow initial load
+- layout shifts
+- unnecessary state updates
+- duplicated fetches
+- expensive animations
+- bad mobile rendering
+- poor image optimization
+- memory-heavy components
+
+Requirements:
+- lazy load heavy modules
+- dynamic imports where needed
+- image optimization
+- bundle splitting
+- route prefetching
+- proper caching
+- debounce expensive actions
+- memoize heavy components
+- optimize React rendering
+- minimize DOM complexity
+
+Frontend should feel:
+- instant on click
+- smooth on scroll
+- smooth transitions
+- premium quality
+- native-app fast
+
+==================================================
+3. NO LAG / NO HICCUPS POLICY
+==================================================
+
+Eliminate:
+- loading freezes
+- white flashes
+- delayed buttons
+- stuck loaders
+- broken states
+- UI jumps
+- slow modals
+- laggy dashboards
+- animation stutter
+- delayed navigation
+- long blocking operations
+
+If backend tasks take time:
+- use async queue workers
+- use progress indicators
+- use optimistic UI
+- never freeze frontend
+
+==================================================
+4. AI + MEDIA GENERATION PERFORMANCE
+==================================================
+
+Image/video/reel generation must be optimized.
+
+Requirements:
+- async generation
+- queue-safe
+- cancellable jobs
+- progress tracking
+- retry handling
+- timeout handling
+- no frontend freezing
+- no memory spikes
+
+Use:
+- worker queues
+- streaming progress updates
+- efficient file handling
+- optimized uploads
+- background processing
+
+==================================================
+5. DATABASE + CACHE OPTIMIZATION
+==================================================
+
+Audit database queries.
+
+Optimize:
+- indexes
+- repeated queries
+- joins
+- caching
+- pagination
+- analytics aggregation
+- dashboard queries
+
+Add:
+- Redis caching if missing
+- response caching
+- session optimization
+- query batching
+- optimized API responses
+
+==================================================
+6. NETWORK + API HARDENING
+==================================================
+
+Ensure:
+- API retries are safe
+- proper timeout handling
+- graceful fallback UI
+- rate limiting
+- proper error handling
+- no silent failures
+- stable OpenAI integrations
+- stable social platform integrations
+- stable SendGrid integration
+- stable Stripe integration
+
+If external API fails:
+- frontend must stay stable
+- proper error shown
+- retry safely
+- no crash
+
+==================================================
+7. BUILD + DEPLOYMENT HARDENING
+==================================================
+
+Optimize production deployment.
+
+Ensure:
+- production build passes cleanly
+- no console errors
+- no hydration warnings
+- no TypeScript errors
+- no unused huge dependencies
+- no stale cache issues
+- proper asset optimization
+- compressed assets
+- optimized images
+- correct environment handling
+- proper secret handling
+
+==================================================
+8. MOBILE PERFORMANCE
+==================================================
+
+Audit mobile specifically.
+
+Requirements:
+- smooth scrolling
+- no overlapping elements
+- no laggy animations
+- responsive layout
+- optimized touch targets
+- optimized mobile bundles
+- smooth drawer/menu behavior
+- no footer glitches
+- stable dashboard on mobile
+
+==================================================
+9. SECURITY + STABILITY
+==================================================
+
+Check:
+- API secret exposure
+- unsafe client-side secrets
+- auth vulnerabilities
+- upload vulnerabilities
+- rate-limit bypass
+- bad CORS handling
+- unsafe redirects
+- invalid token handling
+- admin route security
+
+==================================================
+10. FINAL PRODUCTION READINESS
+==================================================
+
+Before publish:
+
+Run full production readiness scan.
+
+Confirm:
+- frontend optimized
+- backend optimized
+- performance bottlenecks removed
+- no dead-end flows
+- no major memory leaks
+- no broken loaders
+- all async flows stable
+- dashboards stable
+- AI generation stable
+- social posting stable
+- Stripe stable
+- SendGrid stable
+- mobile stable
+- desktop stable
+
+==================================================
+FINAL REPORT
+==================================================
+
+Return:
+1. Performance bottlenecks fixed
+2. Backend optimizations completed
+3. C++ performance modules/services added or planned
+4. Frontend optimizations completed
+5. Remaining weak points if any
+6. Production readiness score
+7. Estimated scalability improvements
+8. Files/modules changed
+9. Any manual deployment steps remaining
