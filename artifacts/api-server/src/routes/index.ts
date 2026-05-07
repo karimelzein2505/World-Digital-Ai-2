@@ -25,6 +25,7 @@ import adminIntegrationsRouter from "./adminIntegrations.js";
 import toolCreditsRouter from "./toolCredits.js";
 import contentMediaRouter from "./contentMedia.js";
 import reelVideoRouter from "./reelVideo.js";
+import seoKeywordsRouter from "./seoKeywords.js";
 
 const router: IRouter = Router();
 
@@ -54,5 +55,6 @@ router.use(adminIntegrationsRouter);
 router.use(toolCreditsRouter);
 router.use(contentMediaRouter);
 router.use(reelVideoRouter);
+router.use(seoKeywordsRouter);
 
 export default router;

@@ -17,6 +17,17 @@ const support = [
   { href: "/cookies-policy", label: "Cookies" },
 ];
 
+const seoPages = [
+  { href: "/google-ads-agency", label: "Google Ads Agency" },
+  { href: "/meta-ads-agency", label: "Meta Ads Agency" },
+  { href: "/snapchat-marketing", label: "Snapchat Marketing" },
+  { href: "/tiktok-ads-agency", label: "TikTok Ads Agency" },
+  { href: "/instagram-marketing", label: "Instagram Marketing" },
+  { href: "/ai-marketing-automation", label: "AI Marketing Automation" },
+  { href: "/ai-seo-agency", label: "AI SEO Agency" },
+  { href: "/linkedin-ads-agency", label: "LinkedIn Ads Agency" },
+];
+
 const socialIcons = [
   {
     href: "https://snapchat.com/add/worlddigitalai",
@@ -91,7 +102,7 @@ export function Footer() {
   return (
     <footer style={{ background: "white", borderTop: "1px solid #E5EAF2" }}>
       <div className="max-w-6xl mx-auto px-6 pt-14 pb-10">
-        <div className="grid md:grid-cols-4 gap-10 mb-12">
+        <div className="grid md:grid-cols-5 gap-10 mb-12">
 
           {/* Brand */}
           <div className="md:col-span-1">
@@ -144,6 +155,20 @@ export function Footer() {
             <h3 className="text-sm font-bold mb-4" style={{ color: "#111827" }}>Support</h3>
             <ul className="space-y-3">
               {support.map(({ href, label }) => (
+                <li key={href}>
+                  <Link href={href} className="text-sm transition-colors hover:text-gray-900" style={{ color: "#6B7280" }}>
+                    {label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Services / SEO pages */}
+          <div>
+            <h3 className="text-sm font-bold mb-4" style={{ color: "#111827" }}>Services</h3>
+            <ul className="space-y-3">
+              {seoPages.map(({ href, label }) => (
                 <li key={href}>
                   <Link href={href} className="text-sm transition-colors hover:text-gray-900" style={{ color: "#6B7280" }}>
                     {label}

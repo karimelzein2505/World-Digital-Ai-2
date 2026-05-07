@@ -1,0 +1,99 @@
+Build a full keyword visibility system for WorldDigital.ai so we appear when people search for marketing services on every platform we support.
+
+Goal:
+When people search terms like:
+- Snapchat marketing
+- Snapchat ads agency
+- Snapchat ads management
+- TikTok marketing
+- TikTok ads agency
+- Meta ads agency
+- Instagram marketing
+- Facebook ads management
+- Google ads agency
+- YouTube Shorts marketing
+- LinkedIn ads agency
+- X ads marketing
+- AI marketing automation
+- AI SEO agency
+
+WorldDigital.ai should have dedicated optimized pages targeting those searches.
+
+Create SEO landing pages for each service:
+
+/snapchat-marketing
+/snapchat-ads-agency
+/tiktok-marketing
+/tiktok-ads-agency
+/meta-ads-agency
+/instagram-marketing
+/facebook-ads-management
+/google-ads-agency
+/youtube-shorts-marketing
+/linkedin-ads-agency
+/x-ads-agency
+/ai-marketing-automation
+/ai-seo-agency
+
+Each page must include:
+- SEO title
+- meta description
+- H1 with keyword
+- strong intro
+- what we do
+- benefits
+- pricing CTA
+- FAQs
+- internal links to packages
+- contact CTA
+- schema markup
+- no duplicate copy
+- premium design matching the site
+
+Use support email for all leads:
+support@worlddigital.ai
+
+Add platform keyword sections:
+“Snapchat Marketing for Local Businesses”
+“Snapchat Ads Management”
+“AI Snapchat Campaign Creation”
+“Snapchat Analytics & Reporting”
+
+Do this same structure for every platform.
+
+Add sitemap.xml update.
+Add robots.txt update.
+Add structured data.
+Add OpenGraph tags.
+Add canonical URLs.
+Add internal links from homepage, services, footer, blog, and packages.
+
+Create blog content strategy pages:
+- Best Snapchat Marketing Strategies for Small Businesses
+- TikTok Ads vs Instagram Ads
+- How AI Marketing Automation Works
+- Why Businesses Need Omnichannel Ads
+- Google Ads Management for Local Businesses
+- YouTube Shorts Marketing Guide
+
+Admin should be able to manage SEO pages/blogs.
+
+Also add keyword tracking fields in admin:
+- target keyword
+- page URL
+- ranking status placeholder
+- traffic placeholder
+- conversion placeholder
+
+Important:
+Do not keyword-stuff.
+Make pages premium, useful, and natural.
+WorldDigital.ai should rank for every service/platform we provide.
+
+Final report:
+- SEO pages created
+- keywords targeted
+- sitemap updated
+- internal links added
+- blog topics added
+- remaining SEO/manual steps
