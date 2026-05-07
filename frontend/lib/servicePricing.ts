@@ -25,8 +25,9 @@ export const SERVICE_PRICING: ServicePricing[] = [
   { slug: "image-generator",  name: "AI Image Generator",      pricingModel: "one-time-pack", packPrice: 19.99,  packCredits: 5,  packUnit: "images",          stripeEnvKey: "PRICE_IMAGE_PACK",    category: "AI Generator",   color: "#F59E0B" },
   { slug: "reels-generator",  name: "AI Reels Generator",      pricingModel: "one-time-pack", packPrice: 49.99,  packCredits: 5,  packUnit: "reels",           stripeEnvKey: "PRICE_REELS_PACK",    category: "AI Generator",   color: "#EF4444", highlight: true },
   { slug: "ai-seo",           name: "Auto AI SEO",             pricingModel: "monthly",       monthlyPrice: 199.99, stripeEnvKey: "PRICE_AUTO_SEO_MONTHLY", category: "SEO & Content", color: "#10B981", highlight: true },
-  { slug: "keyword-research", name: "AI Keyword Research",     pricingModel: "one-time-pack", packPrice: 19.99,  packCredits: 10, packUnit: "keyword reports", stripeEnvKey: "PRICE_KEYWORD_PACK",  category: "SEO & Content",  color: "#6366F1" },
-  { slug: "content-marketing",name: "AI Content Marketing",    pricingModel: "monthly",       monthlyPrice: 149.99, category: "SEO & Content",            color: "#8B5CF6" },
+  { slug: "keyword-research", name: "AI Keyword Research",     pricingModel: "one-time-pack", packPrice: 19.99,  packCredits: 10, packUnit: "keyword reports", stripeEnvKey: "PRICE_KEYWORD_PACK",      category: "SEO & Content",  color: "#6366F1" },
+  { slug: "ai-captions",     name: "AI Captions",             pricingModel: "one-time-pack", packPrice: 4.99,   packCredits: 5,  packUnit: "descriptions",   stripeEnvKey: "PRICE_CAPTIONS_PACK",     category: "AI Generator",   color: "#EC4899" },
+  { slug: "content-marketing",name: "AI Content Marketing",   pricingModel: "monthly",       monthlyPrice: 149.99, category: "SEO & Content",            color: "#8B5CF6" },
 ];
 
 export function getServicePricing(slug: string): ServicePricing | undefined {

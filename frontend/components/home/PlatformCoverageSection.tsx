@@ -35,18 +35,6 @@ const platforms = [
     bg: "#FFFBEB",
     border: "#FEF08A",
   },
-  {
-    platform: "meta" as const,
-    name: "Omnichannel Bundle",
-    tagline: "One dashboard for all platforms",
-    desc: "Google + Meta + Snapchat campaigns unified under a single analytics dashboard.",
-    bullets: ["Google + Meta + Snapchat included", "Unified cross-platform dashboard", "Consolidated reporting & insights"],
-    price: "$700",
-    color: "#C93434",
-    bg: "#FEF2F2",
-    border: "#FECACA",
-    isBundle: true,
-  },
 ];
 
 export function PlatformCoverageSection() {
@@ -64,14 +52,14 @@ export function PlatformCoverageSection() {
         </div>
 
         <div className="grid md:grid-cols-2 gap-5">
-          {platforms.map(({ platform, name, tagline, desc, bullets, price, color, bg, border, isBundle }) => (
+          {platforms.map(({ platform, name, tagline, desc, bullets, price, color, bg, border }) => (
             <div
               key={name}
               className="rounded-3xl p-7 flex flex-col transition-all hover:-translate-y-0.5"
               style={{
                 background: "white",
-                border: `1.5px solid ${isBundle ? border : "#E5EAF2"}`,
-                boxShadow: isBundle ? `0 8px 32px rgba(201,52,52,0.08)` : "0 2px 16px rgba(15,23,42,0.05)",
+                border: "1.5px solid #E5EAF2",
+                boxShadow: "0 2px 16px rgba(15,23,42,0.05)",
               }}
             >
               <div className="flex items-center justify-between mb-5">
@@ -87,14 +75,6 @@ export function PlatformCoverageSection() {
                     <p className="text-sm" style={{ color: "#6B7280" }}>{tagline}</p>
                   </div>
                 </div>
-                {isBundle && (
-                  <span
-                    className="text-[10px] font-black px-3 py-1 rounded-full"
-                    style={{ background: "#FEF2F2", color: "#C93434", border: "1px solid #FECACA" }}
-                  >
-                    BEST VALUE
-                  </span>
-                )}
               </div>
 
               <p className="text-sm mb-5 leading-relaxed" style={{ color: "#4B5563" }}>{desc}</p>
@@ -120,13 +100,12 @@ export function PlatformCoverageSection() {
                   href="/subscribe"
                   className="px-5 py-2.5 rounded-full text-sm font-bold transition-all hover:opacity-90"
                   style={{
-                    background: isBundle ? "#C93434" : "linear-gradient(135deg,#EEF6FF,#F0F9FF)",
-                    color: isBundle ? "white" : color,
-                    border: isBundle ? "none" : `1px solid ${border}`,
-                    boxShadow: isBundle ? "0 4px 16px rgba(201,52,52,0.25)" : "none",
+                    background: "linear-gradient(135deg,#EEF6FF,#F0F9FF)",
+                    color,
+                    border: `1px solid ${border}`,
                   }}
                 >
-                  {isBundle ? "Get Bundle" : "Choose Plan"}
+                  Choose Plan
                 </Link>
               </div>
             </div>

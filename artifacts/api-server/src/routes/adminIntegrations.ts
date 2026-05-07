@@ -439,6 +439,7 @@ router.get("/v1/admin/integrations/health", async (req: Request, res: Response) 
         secrets: {
           STRIPE_SECRET_KEY: secret("STRIPE_SECRET_KEY"),
           STRIPE_WEBHOOK_SECRET: secret("STRIPE_WEBHOOK_SECRET"),
+          PRICE_META_MONTHLY: secret("PRICE_META_MONTHLY"),
         },
       },
       snapchat: {

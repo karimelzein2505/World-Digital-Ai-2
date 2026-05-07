@@ -1,0 +1,168 @@
+Fix all platform icons across the entire website using ONLY the uploaded real platform icon assets.
+
+Do not use emojis.
+Do not use placeholder icons.
+Do not use Lucide/social generic icons for platform logos.
+Do not use made-up icons.
+Use only the platform icons already uploaded in the project/assets.
+
+Main issue:
+The footer Snapchat logo is wrong. It appears as a gray chat bubble instead of the real Snapchat ghost logo.
+
+==================================================
+1. CREATE / FIX CENTRAL PLATFORM ICON SYSTEM
+==================================================
+
+Create or update:
+
+frontend/lib/platformIcons.ts
+or the correct existing icon map file.
+
+Map these platforms:
+
+- snapchat
+- meta
+- facebook
+- instagram
+- google
+- tiktok
+- youtube
+- youtubeShorts
+- linkedin
+- x
+
+Each platform must point to the real uploaded icon asset.
+
+Example structure:
+
+{
+  snapchat: {
+    name: "Snapchat",
+    icon: "/assets/icons/snapchat.png"
+  }
+}
+
+Use actual existing file paths from the project.
+
+==================================================
+2. FIX FOOTER ICONS
+==================================================
+
+In the footer:
+
+Replace the current Snapchat gray chat bubble icon with the real Snapchat logo.
+
+Footer icons must show:
+- Snapchat real logo
+- X real logo
+- LinkedIn real logo
+- Instagram real logo
+- Facebook real logo
+- YouTube real logo
+- TikTok if footer includes it
+
+Make sure:
+- all icons are same size
+- centered inside circles
+- not stretched
+- not gray unless intentionally hover-muted
+- Snapchat is yellow/white ghost logo, not chat bubble
+
+==================================================
+3. FULL WEBSITE ICON SCAN
+==================================================
+
+Scan the entire codebase for platform icons.
+
+Check:
+- homepage hero floating icons
+- homepage platform pills
+- footer
+- packages page
+- services page
+- pricing/custom builder
+- dashboard content studio
+- publishing queue
+- analytics
+- admin integrations
+- admin reports
+- service cards
+- checkout cards
+
+Replace any wrong icons.
+
+Search for:
+- MessageCircle
+- ChatBubble
+- generic Snapchat icons
+- emoji platform icons
+- hardcoded SVG placeholders
+- gray social icons
+- lucide icons used as platform logos
+
+Use central platformIcons map everywhere.
+
+==================================================
+4. SNAPCHAT SPECIFIC FIX
+==================================================
+
+Find every Snapchat usage.
+
+Make sure Snapchat always uses the uploaded Snapchat asset.
+
+It should not appear as:
+- gray speech bubble
+- blank circle
+- generic ghost placeholder
+- badly cropped image
+- emoji
+
+If uploaded Snapchat asset has background/crop issue:
+- use object-fit: contain
+- wrap in clean circular white/glass container
+- do not crop the ghost
+- make it look premium
+
+==================================================
+5. CLEAN STYLING
+==================================================
+
+Icon sizes:
+- footer: 20–24px
+- cards: 32–48px
+- hero floating: 48–72px
+- pills: 20–24px
+
+CSS:
+- object-fit: contain
+- no distortion
+- no random grayscale filter unless hover style
+- no missing alt text
+
+==================================================
+6. FINAL QA
+==================================================
+
+Test:
+- homepage desktop
+- homepage mobile
+- footer mobile
+- footer desktop
+- packages
+- dashboard
+- admin integrations
+
+Confirm:
+1. Snapchat footer icon fixed
+2. no fake/made-up platform icons remain
+3. all platform icons come from uploaded assets
+4. same platform = same icon everywhere
+5. no broken image icons
+6. no distorted icons
+
+Final report:
+- files changed
+- icon map path
+- uploaded assets used
+- old fake icons removed
+- screenshots/QA result

@@ -1,0 +1,257 @@
+Fix and complete the full WorldDigital.ai pricing/service catalog.
+
+Current problem:
+The website still shows old wrong prices:
+- Auto SEO $99/mo
+- AI Content Generation $149/mo
+- AI Image Generator $79/mo
+- Reels Generator $149/mo
+
+These are wrong.
+
+Use the updated prices from the owner/messages and the uploaded DOCX service files as the official source.
+
+==================================================
+CORRECT PRICES
+==================================================
+
+AI Reels / Video Generator:
+$49.99
+Includes:
+- 5 videos
+- 8 seconds each
+- 5 descriptions/captions
+
+AI Image Generator:
+$19.99
+Includes:
+- 5 images
+- 5 descriptions/captions
+
+AI Keyword Research:
+$19.99
+Includes:
+- 10 keywords
+
+AI Descriptions / Captions:
+$4.99
+Includes:
+- 5 descriptions
+
+AI SEO:
+$199.99/month
+
+Ad Management Services:
+Keep platform ad management at $350/month unless an existing live Stripe price says otherwise:
+- Google Ads Management: $350/month
+- Meta Ads Management: $350/month
+- Snapchat Ads Management: $350/month
+- TikTok Ads Management: $350/month
+- YouTube Shorts Ads: $350/month
+- LinkedIn Ads Management: $350/month
+- X Ads Management: $350/month
+
+Omnichannel / Multi-platform bundle:
+$700/month if already used in the system.
+
+==================================================
+REQUIRED SERVICES TO INCLUDE
+==================================================
+
+Make sure these services exist everywhere:
+- Google Ads Management
+- Meta Ads Management
+- Snapchat Ads Management
+- TikTok Ads Management
+- YouTube Shorts Ads
+- X Ads Management
+- LinkedIn Ads Management
+- AI SEO
+- AI Keyword Research
+- AI Content Marketing
+- AI Image Generator
+- AI Reels Generator
+- AI Captions / Descriptions
+
+If any of these are missing from packages, services, dashboard, admin, or custom bundle builder, add them.
+
+==================================================
+UPDATE ALL LOCATIONS
+==================================================
+
+Update prices and services in:
+
+1. Homepage service cards
+2. Packages page
+3. Subscribe page
+4. Custom bundle builder
+5. Dashboard My Services
+6. Dashboard Usage & Credits
+7. Admin Services
+8. Admin Purchases
+9. Stripe checkout mapping
+10. Any hardcoded pricing file
+11. Any serviceCatalog.ts / pricingCatalog.ts file
+12. Mobile pricing cards
+
+Do not leave old prices anywhere.
+
+Search the whole codebase for:
+$99
+$149
+$79
+149
+99
+79
+Auto SEO
+Reels Generator
+AI Image Generator
+AI Content Generation
+
+Replace with the correct values.
+
+==================================================
+PACKAGE DISPLAY RULES
+==================================================
+
+AI generator packs are not normal monthly platform ad subscriptions unless already configured that way.
+
+Display them clearly:
+
+AI Reels Generator
+$49.99
+5 videos, 8 seconds each + 5 descriptions
+
+AI Image Generator
+$19.99
+5 images + 5 descriptions
+
+AI Keyword Research
+$19.99
+10 keywords
+
+AI Captions / Descriptions
+$4.99
+5 descriptions
+
+AI SEO
+$199.99/month
+
+Ad Management
+$350/month per platform
+
+==================================================
+CUSTOM BUNDLE BUILDER
+==================================================
+
+The custom bundle builder must include all services.
+
+When user selects services:
+- calculate total live
+- separate monthly services from one-time/credit packs
+- show selected items
+- show credits included
+- checkout with Stripe
+
+Example:
+AI SEO $199.99/mo + Snapchat Ads $350/mo = $549.99/mo
+
+Example:
+AI Image Generator $19.99 + AI Reels Generator $49.99 = $69.98 one-time/credit pack total
+
+Do not incorrectly show everything as /month.
+
+==================================================
+STRIPE ENV VARIABLES
+==================================================
+
+Use or create these price mappings:
+
+PRICE_GOOGLE_ADS_MONTHLY
+PRICE_META_ADS_MONTHLY
+PRICE_SNAPCHAT_ADS_MONTHLY
+PRICE_TIKTOK_ADS_MONTHLY
+PRICE_YOUTUBE_SHORTS_MONTHLY
+PRICE_LINKEDIN_ADS_MONTHLY
+PRICE_X_ADS_MONTHLY
+PRICE_AI_SEO_MONTHLY
+PRICE_AI_IMAGE_PACK
+PRICE_AI_REELS_PACK
+PRICE_AI_KEYWORD_PACK
+PRICE_AI_DESCRIPTIONS_PACK
+PRICE_OMNICHANNEL_MONTHLY
+
+If price ID missing:
+- show in admin as missing
+- do not crash
+- show exact missing env var
+
+==================================================
+ADMIN SERVICES
+==================================================
+
+In /admin/services, show all services with:
+- name
+- category
+- correct price
+- billing type: monthly or credit pack
+- Stripe price env key
+- active/inactive
+- included credits
+- connected tool/page
+
+Admin should be able to see if any service is missing a Stripe price ID.
+
+==================================================
+SERVICE PAGES
+==================================================
+
+Use uploaded DOCX content to create/refine service pages for:
+- AI SEO
+- AI Reels Generator
+- AI Image Generator
+- AI Keyword Research
+- AI Content Marketing
+- Google Ads
+- Meta Ads
+- Snapchat Ads
+- TikTok Ads
+- YouTube Shorts
+- LinkedIn Ads
+- X Ads
+
+Do not dump raw documents.
+Convert them into clean premium sections:
+- headline
+- subheadline
+- what it does
+- what is included
+- why it works
+- CTA
+- price
+
+==================================================
+FINAL QA
+==================================================
+
+After updates:
+1. Search entire codebase again for old prices.
+2. Confirm no wrong $99/$149/$79 generator prices remain.
+3. Confirm AI SEO is $199.99/month.
+4. Confirm AI Reels is $49.99.
+5. Confirm AI Image is $19.99.
+6. Confirm Keyword Research is $19.99.
+7. Confirm Captions/Descriptions is $4.99.
+8. Confirm all uploaded service document services exist.
+9. Confirm custom bundle totals calculate correctly.
+10. Confirm mobile layout works.
+11. Republish fresh production build.
+
+Final report:
+- old prices found
+- old prices replaced
+- services added
+- services still missing if any
+- files changed
+- Stripe env vars needed
+- pages tested

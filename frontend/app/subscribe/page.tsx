@@ -12,6 +12,7 @@ type ServiceItem = {
   id: string;
   name: string;
   price: number;
+  billing?: "monthly" | "pack";
   category: "Ad Management" | "AI Tools";
   desc: string;
 } & (
@@ -25,7 +26,6 @@ const yearlyPlanMap: Record<string, string> = {
   "snapchat-monthly": "snapchat-yearly",
   "meta-monthly":     "meta-yearly",
   "google-monthly":   "google-yearly",
-  "all-monthly":      "all-yearly",
   "auto-seo-monthly": "auto-seo-yearly",
 };
 
@@ -35,7 +35,7 @@ const plans = [
     platform: "snapchat" as const,
     name: "Snapchat",
     displayMonthly: 350,
-    displayYearly: 4200,
+    displayYearly: 3780,
     features: [
       "AI-Generated Ad Creatives",
       "Story & Snap Ad Formats",
@@ -50,7 +50,7 @@ const plans = [
     platform: "meta" as const,
     name: "Meta",
     displayMonthly: 350,
-    displayYearly: 4200,
+    displayYearly: 3780,
     features: [
       "Facebook & Instagram Campaigns",
       "AI Ad Copy & Creative",
@@ -66,7 +66,7 @@ const plans = [
     platform: "google" as const,
     name: "Google",
     displayMonthly: 350,
-    displayYearly: 4200,
+    displayYearly: 3780,
     features: [
       "Search & Display Campaigns",
       "AI Keyword Strategy",
@@ -75,23 +75,6 @@ const plans = [
       "Ad Copy Generation",
       "Performance Analytics",
       "24/7 Campaign Monitoring",
-    ],
-  },
-  {
-    id: "all-monthly",
-    platform: null,
-    name: "Google + Meta + Snapchat",
-    displayMonthly: 700,
-    displayYearly: 8400,
-    badge: "Most Popular",
-    features: [
-      "All Single-Channel Features",
-      "Omnichannel Attribution",
-      "Cross-Platform Optimization",
-      "Priority Account Manager",
-      "Unified Analytics Dashboard",
-      "Advanced Audience Insights",
-      "Dedicated 24/7 Support",
     ],
   },
 ];
@@ -105,10 +88,11 @@ const SERVICES: ServiceItem[] = [
   { id: "tiktok-ads",      name: "TikTok Ads",            price: 350, category: "Ad Management", iconType: "img",   iconSrc: "/icons/tiktok.jpeg",   desc: "Short-form video ads optimized by AI" },
   { id: "linkedin-ads",    name: "LinkedIn Ads",          price: 350, category: "Ad Management", iconType: "img",   iconSrc: "/icons/linkedin.png",  desc: "B2B lead generation and professional targeting" },
   { id: "x-ads",           name: "X Ads",                 price: 350, category: "Ad Management", iconType: "img",   iconSrc: "/icons/x.png",         desc: "Real-time trend targeting on X (Twitter)" },
-  { id: "auto-seo",        name: "Auto SEO",              price: 99,  category: "AI Tools",      iconType: "svg", iconSvgD: "M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z",                                                                                                                                   iconBg: "rgba(16,185,129,0.12)",  iconStroke: "#10B981", desc: "AI-powered SEO for Google, ChatGPT & AI Search" },
-  { id: "ai-content",      name: "AI Content Generation", price: 149, category: "AI Tools",      iconType: "svg", iconSvgD: "M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z",                                                       iconBg: "rgba(99,102,241,0.12)",  iconStroke: "#6366F1", desc: "Captions, copy and content created on auto-pilot" },
-  { id: "image-generator", name: "AI Image Generator",    price: 79,  category: "AI Tools",      iconType: "svg", iconSvgD: "M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z",               iconBg: "rgba(245,158,11,0.12)",  iconStroke: "#F59E0B", desc: "On-brand visual assets generated automatically" },
-  { id: "reels-generator", name: "Reels Generator",       price: 149, category: "AI Tools",      iconType: "svg", iconSvgD: "M7 4v16M17 4v16M3 8h4m10 0h4M3 12h18M3 16h4m10 0h4M4 20h16a1 1 0 001-1V5a1 1 0 00-1-1H4a1 1 0 00-1 1v14a1 1 0 001 1z",                                                   iconBg: "rgba(239,68,68,0.12)",   iconStroke: "#EF4444", desc: "Short-form video content for all platforms" },
+  { id: "auto-seo",        name: "Auto SEO",              price: 199.99, category: "AI Tools",   iconType: "svg", iconSvgD: "M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z",                                                                                                                                   iconBg: "rgba(16,185,129,0.12)",  iconStroke: "#10B981", desc: "AI-powered SEO for Google, ChatGPT & AI Search" },
+  { id: "ai-content",      name: "AI Content Generation", price: 149.99, category: "AI Tools",   iconType: "svg", iconSvgD: "M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z",                                                       iconBg: "rgba(99,102,241,0.12)",  iconStroke: "#6366F1", desc: "Captions, copy and content created on auto-pilot" },
+  { id: "image-generator", name: "AI Image Generator",    price: 19.99,  billing: "pack", category: "AI Tools",   iconType: "svg", iconSvgD: "M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z",               iconBg: "rgba(245,158,11,0.12)",  iconStroke: "#F59E0B", desc: "On-brand visual assets — 5 images per pack" },
+  { id: "reels-generator", name: "Reels Generator",       price: 49.99,  billing: "pack", category: "AI Tools",   iconType: "svg", iconSvgD: "M7 4v16M17 4v16M3 8h4m10 0h4M3 12h18M3 16h4m10 0h4M4 20h16a1 1 0 001-1V5a1 1 0 00-1-1H4a1 1 0 00-1 1v14a1 1 0 001 1z",                                                   iconBg: "rgba(239,68,68,0.12)",   iconStroke: "#EF4444", desc: "Short-form video content — 5 reels per pack" },
+  { id: "ai-captions",     name: "AI Captions",           price: 4.99,   billing: "pack", category: "AI Tools",   iconType: "svg", iconSvgD: "M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z",                                                               iconBg: "rgba(236,72,153,0.12)",  iconStroke: "#EC4899", desc: "AI social captions — 5 descriptions per pack" },
 ];
 
 const AD_SERVICES = SERVICES.filter((s) => s.category === "Ad Management");
@@ -185,7 +169,7 @@ function ServiceCard({
       <p className="text-[11px] leading-relaxed mb-3" style={{ color: "#6B7280" }}>{svc.desc}</p>
       <p className="flex items-baseline gap-0.5">
         <span className="text-sm font-black" style={{ color: selected ? "#C13A2A" : "#111827" }}>${svc.price}</span>
-        <span className="text-[11px] font-normal" style={{ color: "#9CA3AF" }}>/mo</span>
+        <span className="text-[11px] font-normal" style={{ color: "#9CA3AF" }}>{svc.billing === "pack" ? "/pack" : "/mo"}</span>
       </p>
     </button>
   );
@@ -197,7 +181,7 @@ function CartItem({ svc, onRemove }: { svc: ServiceItem; onRemove: () => void })
       <ServiceIcon svc={svc} size={30} />
       <div className="flex-1 min-w-0">
         <p className="text-xs font-bold truncate" style={{ color: "#111827" }}>{svc.name}</p>
-        <p className="text-[11px]" style={{ color: "#9CA3AF" }}>${svc.price}/mo</p>
+        <p className="text-[11px]" style={{ color: "#9CA3AF" }}>${svc.price}{svc.billing === "pack" ? "/pack" : "/mo"}</p>
       </div>
       <button
         onClick={onRemove}
@@ -298,9 +282,9 @@ export default function SubscribePage() {
         body: JSON.stringify(enterpriseForm),
       });
       if (res.ok) { setEnterpriseSent(true); }
-      else { setEnterpriseError("Failed to send. Please email us at hello@worlddigital.ai"); }
+      else { setEnterpriseError("Failed to send. Please email us at support@worlddigital.ai"); }
     } catch {
-      setEnterpriseError("Network error. Please email us at hello@worlddigital.ai");
+      setEnterpriseError("Network error. Please email us at support@worlddigital.ai");
     } finally {
       setEnterpriseLoading(false);
     }
@@ -336,7 +320,7 @@ export default function SubscribePage() {
             >
               Yearly{" "}
               <span className="ml-1.5 text-[10px] font-bold px-1.5 py-0.5 rounded-full" style={{ background: isYearly ? "rgba(255,255,255,0.25)" : "rgba(0,0,0,0.08)", color: isYearly ? "white" : "#6B7280" }}>
-                Save 20%
+                Save 10%
               </span>
             </button>
           </div>
@@ -350,25 +334,19 @@ export default function SubscribePage() {
       {/* ── FIXED PLAN CARDS ──────────────────────────────────────────────────── */}
       <section className="pb-6 px-6">
         <div className="max-w-6xl mx-auto">
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {plans.map(({ id, platform, name, displayMonthly, displayYearly, features, badge }) => {
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            {plans.map(({ id, platform, name, displayMonthly, displayYearly, features }) => {
               const isLoading = loadingPlan === id;
-              const isOmni = id === "all-monthly";
               return (
                 <div
                   key={id}
                   className="rounded-2xl p-6 flex flex-col relative"
                   style={{
                     background: "white",
-                    border: isOmni ? "2px solid #C13A2A" : "1px solid rgba(0,0,0,0.08)",
-                    boxShadow: isOmni ? "0 4px 24px rgba(193,58,42,0.12)" : "0 2px 16px rgba(0,0,0,0.06)",
+                    border: "1px solid rgba(0,0,0,0.08)",
+                    boxShadow: "0 2px 16px rgba(0,0,0,0.06)",
                   }}
                 >
-                  {badge && (
-                    <span className="absolute top-4 right-4 text-[9px] font-bold px-2 py-0.5 rounded-full text-white" style={{ background: "#C13A2A" }}>
-                      {badge}
-                    </span>
-                  )}
                   <div className="mb-4">
                     {platform ? (
                       <PlatformIcon platform={platform} size={44} rounded="rounded-xl" />
@@ -387,14 +365,14 @@ export default function SubscribePage() {
                     ${isYearly ? displayYearly.toLocaleString() : displayMonthly}
                     <span className="text-xs font-normal ml-1" style={{ color: "#9CA3AF" }}>/{isYearly ? "year" : "month"}</span>
                   </p>
-                  {isYearly && <p className="text-[10px] font-semibold mb-3" style={{ color: "#059669" }}>Save 20% vs monthly</p>}
+                  {isYearly && <p className="text-[10px] font-semibold mb-3" style={{ color: "#059669" }}>Save 10% vs monthly</p>}
                   <div className="h-px mb-4" style={{ background: "#F0F0F0" }} />
                   <ul className="space-y-2 mb-6 flex-1">
                     {features.map(f => (
                       <li key={f} className="flex items-start gap-2 text-xs" style={{ color: "#6B7280" }}>
                         <svg className="w-3.5 h-3.5 shrink-0 mt-0.5" viewBox="0 0 14 14" fill="none">
-                          <circle cx="7" cy="7" r="6" fill={isOmni ? "rgba(193,58,42,0.1)" : "rgba(66,133,199,0.1)"} />
-                          <path d="M4 7l2 2 4-4" stroke={isOmni ? "#C13A2A" : "#4285C7"} strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
+                          <circle cx="7" cy="7" r="6" fill="rgba(66,133,199,0.1)" />
+                          <path d="M4 7l2 2 4-4" stroke="#4285C7" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
                         </svg>
                         {f}
                       </li>
@@ -488,7 +466,7 @@ export default function SubscribePage() {
                   <div className="text-right">
                     <p className="text-[11px] font-semibold" style={{ color: "#9CA3AF" }}>Starting from</p>
                     <p className="font-black text-2xl" style={{ color: "#111827" }}>
-                      $79<span className="text-sm font-normal" style={{ color: "#9CA3AF" }}>/mo</span>
+                      $4.99<span className="text-sm font-normal" style={{ color: "#9CA3AF" }}>/pack</span>
                     </p>
                     <p className="text-[10px]" style={{ color: "#9CA3AF" }}>Pay only for what you use</p>
                   </div>
@@ -564,7 +542,7 @@ export default function SubscribePage() {
                   <div className="flex items-center gap-3 mb-4">
                     <p className="text-[11px] font-bold tracking-widest uppercase" style={{ color: "#9CA3AF" }}>AI Tools</p>
                     <div className="flex-1 h-px" style={{ background: "rgba(0,0,0,0.08)" }} />
-                    <p className="text-[11px] font-semibold" style={{ color: "#9CA3AF" }}>From $79/mo</p>
+                    <p className="text-[11px] font-semibold" style={{ color: "#9CA3AF" }}>From $4.99/pack</p>
                   </div>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                     {AI_SERVICES.map((svc) => (
@@ -653,7 +631,7 @@ export default function SubscribePage() {
                   Dominate organic search across Google, ChatGPT, Perplexity, and AI-powered search engines. AI-generated SEO content, keyword optimization, and visibility tracking — all automated.
                 </p>
                 <div className="mb-6">
-                  <span className="text-3xl font-black" style={{ color: "#111827" }}>${isYearly ? "990" : "99"}</span>
+                  <span className="text-3xl font-black" style={{ color: "#111827" }}>${isYearly ? "2,160" : "199.99"}</span>
                   <span className="text-sm ml-1" style={{ color: "#9CA3AF" }}>/{isYearly ? "year" : "month"}</span>
                 </div>
                 <button

@@ -71,7 +71,7 @@ export function HomePlansSection() {
 
         <div className="space-y-5">
           {plans.map(({ platform, name, subtitle, price }) => {
-            const displayPrice = isYearly ? Math.round((price * 12 * 0.83) / 12) : price;
+            const displayPrice = isYearly ? Math.round(price * 0.9) : price;
             return (
               <div
                 key={name}
@@ -108,43 +108,6 @@ export function HomePlansSection() {
             );
           })}
 
-          <div
-            className="rounded-2xl p-7"
-            style={{ background: "white", border: "1px solid rgba(0,0,0,0.07)", boxShadow: "0 2px 16px rgba(0,0,0,0.06)" }}
-          >
-            <div className="flex items-center gap-3 mb-3">
-              <div className="flex items-center">
-                {(["google", "meta", "snapchat"] as const).map((p, i) => (
-                  <div key={p} style={{ marginLeft: i > 0 ? -10 : 0, zIndex: 3 - i, position: "relative" }}>
-                    <PlatformIcon platform={p} size={36} rounded="rounded-xl" style={{ border: "2px solid white", boxShadow: "0 2px 8px rgba(0,0,0,0.1)" }} />
-                  </div>
-                ))}
-              </div>
-              <div>
-                <h3 className="font-black text-gray-900 text-lg">Google + Meta + Snapchat</h3>
-                <p className="text-gray-400 text-sm">Google + Facebook + Instagram + Snapchat</p>
-              </div>
-            </div>
-            <p className="text-4xl font-black text-gray-900 mb-4">
-              ${isYearly ? Math.round((700 * 12 * 0.83) / 12) : 700} <span className="text-base font-normal text-gray-400">/month</span>
-            </p>
-            <p className="text-sm font-bold text-gray-700 mb-3">What&apos;s Included:</p>
-            <ul className="space-y-2 mb-6">
-              {included.map(f => (
-                <li key={f} className="flex items-center gap-2 text-sm text-gray-600">
-                  <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ background: "#4285C7" }} />
-                  {f}
-                </li>
-              ))}
-            </ul>
-            <Link
-              href="/subscribe"
-              className="block w-full py-3.5 rounded-xl text-sm font-bold text-white text-center transition-all hover:opacity-90"
-              style={{ background: "linear-gradient(to right, #4285C7, #C13A2A)" }}
-            >
-              Choose Plan
-            </Link>
-          </div>
         </div>
       </div>
     </section>

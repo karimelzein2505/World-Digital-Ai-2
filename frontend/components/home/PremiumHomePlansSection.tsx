@@ -10,7 +10,7 @@ const plans = [
     name: "Single Channel",
     tagline: "Meta OR Google OR Snapchat",
     monthlyPrice: "$350",
-    yearlyPrice: "$4,200",
+    yearlyPrice: "$3,780",
     platforms: ["google", "meta", "snapchat"] as const,
     bullets: [
       "AI-powered content creation",
@@ -23,30 +23,11 @@ const plans = [
     href: "/subscribe",
   },
   {
-    id: "omni",
-    name: "Omnichannel",
-    tagline: "Google + Meta + Snapchat",
-    monthlyPrice: "$700",
-    yearlyPrice: "$8,400",
-    badge: "Best Value",
-    platforms: ["google", "meta", "snapchat"] as const,
-    bullets: [
-      "Multi-platform campaign generation",
-      "Unified analytics dashboard",
-      "Optimized budget allocation",
-      "AI-generated visuals and copy",
-      "Dedicated support",
-    ],
-    cta: "Choose Omnichannel",
-    href: "/subscribe",
-    featured: true,
-  },
-  {
     id: "seo",
     name: "Auto SEO",
     tagline: "AI-driven search visibility add-on",
-    monthlyPrice: "$99",
-    yearlyPrice: "$990",
+    monthlyPrice: "$199.99",
+    yearlyPrice: "$2,160",
     yearlySuffix: "/year add-on",
     suffix: "/mo add-on",
     bullets: [
@@ -122,13 +103,13 @@ export function PremiumHomePlansSection() {
               className="ml-2 text-[10px] font-black px-2 py-0.5 rounded-full"
               style={{ background: "#DCFCE7", color: "#059669" }}
             >
-              Save 20%
+              Save 10%
             </span>
           </button>
         </div>
 
-        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
-          {plans.map(({ id, name, tagline, monthlyPrice, yearlyPrice, suffix, yearlySuffix, badge, platforms, bullets, cta, href, featured, accent, accentBg, accentBorder, isEnterprise }) => {
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5 mb-8">
+          {plans.map(({ id, name, tagline, monthlyPrice, yearlyPrice, suffix, yearlySuffix, platforms, bullets, cta, href, accent, accentBg, accentBorder, isEnterprise }) => {
             const displayPrice = yearly ? yearlyPrice : monthlyPrice;
             const displaySuffix = yearly ? (yearlySuffix || "/year") : (suffix || "/month");
             return (
@@ -137,32 +118,12 @@ export function PremiumHomePlansSection() {
                 className="rounded-3xl p-6 flex flex-col relative transition-all hover:-translate-y-0.5"
                 style={{
                   background: "white",
-                  border: featured
-                    ? "2px solid transparent"
-                    : accentBorder
+                  border: accentBorder
                     ? `1.5px solid ${accentBorder}`
-                    : isEnterprise
-                    ? "1.5px solid #E5EAF2"
                     : "1.5px solid #E5EAF2",
-                  boxShadow: featured
-                    ? "0 0 0 2px #1D7FE8, 0 12px 40px rgba(29,127,232,0.12)"
-                    : "0 2px 16px rgba(15,23,42,0.05)",
-                  backgroundImage: featured ? "none" : "none",
-                  backgroundClip: featured ? "padding-box" : "border-box",
-                  outline: featured ? "2px solid #1D7FE8" : "none",
-                  outlineOffset: "-2px",
+                  boxShadow: "0 2px 16px rgba(15,23,42,0.05)",
                 }}
               >
-                {badge && (
-                  <div className="absolute -top-4 left-1/2 -translate-x-1/2">
-                    <span
-                      className="px-4 py-1.5 rounded-full text-[11px] font-black text-white whitespace-nowrap"
-                      style={{ background: "linear-gradient(90deg, #1D7FE8, #C93434)" }}
-                    >
-                      {badge}
-                    </span>
-                  </div>
-                )}
 
                 {platforms ? (
                   <div className="flex gap-1.5 mb-5">
@@ -210,7 +171,7 @@ export function PremiumHomePlansSection() {
                   {bullets.map((b) => (
                     <li key={b} className="flex items-start gap-2.5 text-sm" style={{ color: "#374151" }}>
                       <svg className="w-4 h-4 shrink-0 mt-0.5" viewBox="0 0 16 16" fill="none">
-                        <circle cx="8" cy="8" r="7" fill={featured ? "rgba(29,127,232,0.1)" : accentBg || "rgba(29,127,232,0.08)"} />
+                        <circle cx="8" cy="8" r="7" fill={accentBg || "rgba(29,127,232,0.08)"} />
                         <path d="M5 8l2 2 4-4" stroke={accent || "#1D7FE8"} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
                       </svg>
                       {b}
@@ -222,13 +183,11 @@ export function PremiumHomePlansSection() {
                   href={href}
                   className="block text-center w-full py-3 rounded-full text-sm font-bold transition-all hover:opacity-90 active:scale-[0.98]"
                   style={
-                    featured
-                      ? { background: "linear-gradient(90deg,#1D7FE8,#C93434)", color: "white", boxShadow: "0 6px 20px rgba(29,127,232,0.25)" }
-                      : isEnterprise
+                    isEnterprise
                       ? { background: "#F7FAFC", color: "#374151", border: "1.5px solid #E5EAF2" }
                       : accent
                       ? { background: accentBg, color: accent, border: `1.5px solid ${accentBorder}` }
-                      : { background: "#F7FAFC", color: "#1D7FE8", border: "1.5px solid #BFDBFE" }
+                      : { background: "linear-gradient(90deg,#1D7FE8,#C93434)", color: "white", boxShadow: "0 6px 20px rgba(29,127,232,0.25)" }
                   }
                 >
                   {cta}

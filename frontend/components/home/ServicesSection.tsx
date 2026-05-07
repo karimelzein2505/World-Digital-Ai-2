@@ -128,40 +128,6 @@ export function ServicesSection() {
           ))}
         </div>
 
-        {/* Bundle card */}
-        <div className="rounded-3xl overflow-hidden relative" style={{ background: "linear-gradient(135deg, #0D1F3C, #1a2a4a)", border: "1px solid rgba(66,133,199,0.25)" }}>
-          <div className="absolute top-0 inset-x-0 h-px" style={{ background: "linear-gradient(to right, transparent, #4285C7, #C13A2A, transparent)" }} />
-          <div className="p-8 flex flex-col md:flex-row items-center justify-between gap-8">
-            <div className="flex items-center gap-6">
-              <div className="flex items-center">
-                {(["meta", "facebook", "instagram", "snapchat", "google"] as const).map((p, i) => (
-                  <div key={p} style={{ marginLeft: i > 0 ? "-10px" : 0, zIndex: 5 - i, position: "relative" }}>
-                    <PlatformIcon
-                      platform={p}
-                      size={48}
-                      rounded="rounded-2xl"
-                      style={{ boxShadow: "0 4px 20px rgba(0,0,0,0.4)", border: "2px solid rgba(255,255,255,0.06)" }}
-                    />
-                  </div>
-                ))}
-              </div>
-              <div>
-                <div className="inline-block px-2 py-0.5 rounded text-[10px] font-black mb-1.5" style={{ background: "linear-gradient(to right, #4285C7, #C13A2A)", color: "white" }}>BEST VALUE</div>
-                <h3 className="text-2xl font-black text-white">Omnichannel Bundle</h3>
-                <p className="text-gray-400 text-sm">All platforms. One powerful dashboard.</p>
-              </div>
-            </div>
-            <div className="flex items-center gap-6 shrink-0">
-              <div>
-                <p className="text-5xl font-black text-white">$700<span className="text-xl font-normal text-gray-500">/mo</span></p>
-                <p className="text-xs text-gray-500">vs $1,050 individually</p>
-              </div>
-              <Link href="/subscribe" className="py-4 px-8 rounded-full font-bold text-white text-base whitespace-nowrap hover:scale-[1.02] transition-transform shadow-2xl" style={{ background: "linear-gradient(135deg, #4285C7, #C13A2A)", boxShadow: "0 8px 30px rgba(66,133,199,0.35)" }}>
-                Subscribe Now
-              </Link>
-            </div>
-          </div>
-        </div>
       </div>
     </section>
   );

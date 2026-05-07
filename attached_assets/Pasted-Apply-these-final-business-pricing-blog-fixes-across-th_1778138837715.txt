@@ -1,0 +1,185 @@
+Apply these final business/pricing/blog fixes across the whole WorldDigital.ai site.
+
+Do not redesign the whole website.
+Only fix the exact business rules below and make sure they apply everywhere.
+
+==================================================
+1. ALL CONTACT / SALES / EMAIL LEADS GO TO SUPPORT
+==================================================
+
+Every contact, sales, lead, enterprise, support, demo, and form submission must route to:
+
+support@worlddigital.ai
+
+Update:
+- Contact Sales buttons
+- Contact forms
+- Enterprise forms
+- Book a call forms
+- Demo request forms
+- Footer email links
+- Pricing/package support links
+- Admin notifications if related
+- Any mailto links
+
+Use:
+mailto:support@worlddigital.ai
+
+Backend forms should send notification emails to:
+support@worlddigital.ai
+
+Do not send leads to old emails or personal emails.
+
+==================================================
+2. YEARLY DISCOUNT IS 10%, NOT 20%
+==================================================
+
+Replace every yearly discount mention/calculation from 20% to 10%.
+
+Search entire codebase for:
+- 20% off
+- 20 %
+- yearly discount
+- annual discount
+- save 20
+- 0.8 multiplier
+- 80% price
+- yearly savings
+
+Update to:
+- 10% off yearly
+- multiplier = 0.9
+- yearly price = monthly price * 12 * 0.9
+
+Make sure UI and Stripe checkout logic match.
+
+Do not only change text.
+Change actual calculation too.
+
+==================================================
+3. REMOVE BUNDLE PACKAGE COMPLETELY
+==================================================
+
+Remove the bundle package completely.
+
+Remove:
+- Google + Meta + Snapchat bundle
+- $700/month bundle card
+- “Most Popular” bundle card
+- Omnichannel bundle if it refers to that package
+- bundle checkout option
+- bundle price env references from UI
+- bundle from homepage/packages/pricing/admin services if visible to customers
+
+Keep custom package builder if it lets users manually pick services one by one.
+But remove the pre-made bundle package/card.
+
+If any backend Stripe env var remains, do not crash, but hide it from the public UI.
+
+==================================================
+4. BLOG ADMIN IMAGE UPLOADS
+==================================================
+
+Fix blog admin so admin can add images.
+
+In admin blog editor, add:
+
+A. Cover image upload
+- upload image
+- preview image
+- remove/replace image
+- save coverImageUrl on blog post
+- show cover image on blog listing cards
+- show cover image on blog detail page
+
+B. Inline blog images
+Admin should be able to insert images inside the blog content between paragraphs.
+
+Options:
+- upload image
+- insert image URL
+- alt text
+- caption optional
+- image alignment optional
+
+Images must render properly in public blog article.
+
+C. Empty cover fallback
+If blog has no cover image:
+- do not show ugly gray empty placeholder
+- show clean gradient placeholder OR hide image area
+- but admin should clearly see “No cover image uploaded”
+
+==================================================
+5. BLOG PAGE CLEANUP
+==================================================
+
+Current blog cards show empty gray placeholder images.
+
+Fix:
+- if post has coverImageUrl, show it
+- if no cover image, show premium clean fallback
+- improve spacing
+- make cards look finished
+- no broken image icons
+- no empty image blocks that look unfinished
+
+Blog listing route:
+/blog
+
+Blog detail route:
+/blog/[slug] or current blog route.
+
+==================================================
+6. ADMIN BLOG ROUTES / STORAGE
+==================================================
+
+Update admin blog system.
+
+Blog post model should support:
+- title
+- slug
+- excerpt
+- content
+- coverImageUrl
+- inline images
+- author
+- status: draft/published
+- createdAt
+- updatedAt
+- publishedAt
+- SEO title
+- SEO description
+
+If S3/upload storage is configured, use it.
+If not, use existing local/upload storage safely.
+
+Do not break existing blog posts.
+
+==================================================
+7. FINAL CODEBASE AUDIT
+==================================================
+
+Search entire codebase and confirm:
+
+- no old sales/contact emails remain
+- no 20% yearly discount remains
+- no $700 bundle card remains
+- no Google + Meta + Snapchat prebuilt bundle remains
+- no blog card has broken/empty image placeholder
+- blog admin can upload cover images
+- blog admin can insert inline images
+- support@worlddigital.ai is used for all lead emails
+
+==================================================
+FINAL REPORT
+==================================================
+
+Report:
+1. Contact/sales email routing fixed yes/no
+2. Yearly discount changed to 10% yes/no
+3. Bundle package removed yes/no
+4. Blog cover images added yes/no
+5. Blog inline images added yes/no
+6. Files changed
+7. Any remaining manual setup needed

@@ -75,15 +75,18 @@ function BlogImagePlaceholder() {
   return (
     <div
       className="w-full rounded-xl overflow-hidden"
-      style={{ background: "#e5e7eb", aspectRatio: "16/9", position: "relative" }}
+      style={{
+        background: "linear-gradient(135deg, #EEF6FF 0%, #FDE8E2 50%, #DAEEFF 100%)",
+        aspectRatio: "16/9",
+        position: "relative",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+      }}
       aria-hidden="true"
     >
-      {/* Landscape placeholder */}
-      <svg viewBox="0 0 320 180" className="w-full h-full" aria-hidden="true">
-        <rect width="320" height="180" fill="#d1d5db" />
-        <path d="M0 120 Q80 80 160 110 Q240 140 320 100 L320 180 L0 180Z" fill="#e5e7eb" />
-        <path d="M0 140 Q80 100 160 130 Q240 160 320 120 L320 180 L0 180Z" fill="#f3f4f6" />
-        <circle cx="80" cy="65" r="20" fill="#f9fafb" />
+      <svg className="w-10 h-10 opacity-30" fill="none" viewBox="0 0 24 24" stroke="#4285C7" strokeWidth={1.2}>
+        <path strokeLinecap="round" strokeLinejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
       </svg>
     </div>
   );
