@@ -1,0 +1,417 @@
+Make WorldDigital.ai peak-performance, production-ready, launch-ready, and airtight.
+
+This is the final optimization pass.
+Do NOT redesign randomly.
+Do NOT add unnecessary features.
+Do NOT break existing working systems.
+Refine, optimize, stabilize, and make everything feel premium, fast, reliable, and ready to publish.
+
+==================================================
+MAIN GOAL
+==================================================
+
+WorldDigital.ai must feel:
+- instant
+- smooth
+- premium
+- modern
+- reliable
+- production-grade
+- mobile-perfect
+- enterprise-ready
+
+No lag.
+No dead buttons.
+No broken forms.
+No stale old version.
+No fake success states.
+No wrong prices.
+No wrong icons.
+No broken API states.
+No slow dashboards.
+No bad mobile layout.
+
+==================================================
+1. PERFORMANCE OPTIMIZATION
+==================================================
+
+Optimize frontend:
+- remove unnecessary rerenders
+- lazy-load heavy components
+- optimize images/assets
+- reduce bundle size
+- fix hydration warnings
+- remove console errors
+- improve route loading
+- optimize animations
+- prevent layout shifts
+- make all buttons feel instant
+
+Optimize backend:
+- remove blocking logic
+- use async/background jobs for long tasks
+- add timeouts/retries for APIs
+- optimize database queries
+- add pagination where needed
+- prevent duplicate API calls
+- cache safe repeated data
+- never freeze the UI during generation, posting, or analytics
+
+==================================================
+2. FULL BUG SCAN
+==================================================
+
+Scan the entire website for:
+- broken routes
+- broken buttons
+- forms that do not save
+- wrong redirects
+- stale deployment files
+- missing images
+- wrong icons
+- old prices
+- broken checkout
+- broken login/signup
+- CORS errors
+- mobile overflow
+- console errors
+- backend errors
+
+Fix everything safe to fix.
+
+==================================================
+3. DEPLOYMENT / CACHE FIX
+==================================================
+
+Make sure production uses the newest code.
+
+- clear old build cache
+- remove stale .next/dist/build artifacts
+- rebuild fresh
+- verify preview and production match
+- verify domain loads latest version
+- verify old homepage is gone
+- verify mobile production matches mobile preview
+
+==================================================
+4. PRICING FINALIZATION
+==================================================
+
+Use only these prices:
+
+AI Reels / Video Generator:
+$49.99
+Includes 5 videos, 8 seconds each, plus 5 descriptions
+
+AI Image Generator:
+$19.99
+Includes 5 images plus 5 descriptions
+
+AI Keyword Research:
+$19.99
+Includes 10 keywords
+
+AI Descriptions / Captions:
+$4.99
+Includes 5 descriptions
+
+AI SEO:
+$199.99/month
+
+Ad Management:
+$350/month per platform
+
+Yearly discount:
+10% off only
+
+Remove:
+- $700 bundle package
+- Google + Meta + Snapchat bundle card
+- old $99, $149, $79 generator prices
+- 20% yearly discount
+
+Search the whole codebase and remove old pricing everywhere.
+
+==================================================
+5. ICON FINALIZATION
+==================================================
+
+Use only uploaded real platform icons.
+
+Fix everywhere:
+- homepage
+- footer
+- packages
+- services
+- dashboard
+- content studio
+- analytics
+- admin integrations
+
+Platforms:
+- Snapchat
+- Meta
+- Facebook
+- Instagram
+- Google
+- TikTok
+- YouTube
+- YouTube Shorts
+- LinkedIn
+- X
+
+Important:
+Fix footer Snapchat icon specifically.
+It must show the full real Snapchat logo, not a cut-off head or generic bubble.
+
+==================================================
+6. CONTENT STUDIO FINALIZATION
+==================================================
+
+Make content generation real and complete.
+
+Image generation:
+- use real OpenAI image generation
+- show actual image preview
+- allow download
+- save to content library
+- send to publishing queue
+- post to selected ready platforms
+
+Video/reels:
+- generate reel script first
+- then show “Proceed to Video Generation”
+- if real video API is available, generate real MP4
+- if not available, clearly say video rendering is not enabled
+- do not fake video completion
+- save script/storyboard
+- allow export
+
+Captions/hashtags:
+- generate main caption
+- short caption
+- platform captions
+- hashtags
+- CTA
+- allow editing before publish
+
+==================================================
+7. SOCIAL POSTING FLOW
+==================================================
+
+Publishing must be airtight.
+
+Posts publish from WorldDigital.ai accounts.
+Posts promote the customer business.
+CTA links go to customer destination URL.
+
+Before posting:
+- check integration health
+- check selected platforms
+- allow only ready platforms
+- block unavailable platforms with exact reason
+
+Show:
+Publishing from: WorldDigital.ai socials
+Promoting: customer business name
+CTA link: customer website
+
+Support:
+- Facebook
+- Instagram
+- X
+- LinkedIn
+- TikTok
+- YouTube Shorts
+- Snapchat
+
+Do not fail all platforms if one fails.
+Return per-platform result.
+
+==================================================
+8. ACCOUNT / BUSINESS PROFILE SAVE FIX
+==================================================
+
+Fix all account/business profile save bugs.
+
+When user saves:
+- data saves to database
+- success toast appears
+- data persists after refresh
+- no jump back to top unless validation error
+- generation tools use saved profile immediately
+
+Save:
+- business name
+- website URL
+- destination URL
+- industry
+- description
+- location
+- target audience
+- tone
+- logo
+- brand colors
+- social links
+- booking/contact URL
+
+==================================================
+9. INTEGRATIONS FINALIZATION
+==================================================
+
+Make admin integrations truthful.
+
+Do not mark anything “ready” unless actual action works.
+
+Each integration must show:
+- secret present
+- secret valid
+- permissions valid
+- action ready
+- quota/status if available
+- last checked
+- active secret name
+- masked value
+- exact issue
+- setup/manage button
+
+Fix:
+- SendGrid false “limit reached”
+- stale statuses
+- duplicate secret confusion
+- wrong selected token
+- old cached states
+
+Use smart Secret Resolver:
+- test aliases
+- choose working secret
+- ignore expired/malformed ones
+- fallback when active token fails
+- never expose full secrets
+
+==================================================
+10. EMAIL / CONTACT ROUTING
+==================================================
+
+All contact/sales/demo/lead emails go to:
+
+support@worlddigital.ai
+
+Update:
+- contact sales buttons
+- forms
+- demo requests
+- enterprise forms
+- footer emails
+- admin lead notifications
+
+==================================================
+11. BLOG FINALIZATION
+==================================================
+
+Blog should not look unfinished.
+
+- support cover image upload in admin
+- support inline images
+- show clean fallback if no image
+- no broken gray placeholders
+- blog cards must look polished
+
+==================================================
+12. DASHBOARD FINALIZATION
+==================================================
+
+Customer dashboard:
+- clean sidebar
+- account pages work
+- services show correctly
+- usage/credits correct
+- content library works
+- publishing queue works
+- analytics shows real/pending states properly
+
+Admin dashboard:
+- integrations accurate
+- users visible
+- purchases visible
+- services visible
+- revenue visible
+- logs visible
+- system health visible
+
+No fake data unless clearly labeled demo.
+
+==================================================
+13. SECURITY FINALIZATION
+==================================================
+
+Ensure:
+- no API keys exposed frontend
+- no raw secrets in logs
+- admin routes protected
+- user sees only own data
+- CORS fixed for production domain
+- safe file uploads
+- rate limits for auth/forms
+- proper error boundaries
+
+==================================================
+14. MOBILE FINALIZATION
+==================================================
+
+Test and fix:
+- 375px
+- 390px
+- 430px
+- tablet
+- desktop
+
+No overflow.
+No clipped buttons.
+No sticky bar blocking checkout.
+No broken footer.
+No laggy scrolling.
+No broken hamburger menu.
+
+==================================================
+15. FINAL QA
+==================================================
+
+Test:
+- homepage
+- packages
+- services
+- blog
+- login
+- signup
+- checkout
+- dashboard
+- account save
+- content generation
+- image download
+- publishing queue
+- admin integrations
+- admin services
+- mobile layout
+- production domain
+
+==================================================
+FINAL REPORT
+==================================================
+
+Return:
+1. Bugs found
+2. Bugs fixed
+3. Performance improvements
+4. Pricing fixed yes/no
+5. Icons fixed yes/no
+6. Snapchat footer fixed yes/no
+7. Business profile save fixed yes/no
+8. Image generation working yes/no
+9. Video generation status
+10. Publishing flow status
+11. Integrations status
+12. Production deployment status
+13. Remaining manual API/provider actions
+14. Files changed
+15. Launch readiness score

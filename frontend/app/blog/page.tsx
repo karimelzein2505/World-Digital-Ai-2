@@ -17,7 +17,6 @@ const posts = [
       "Digital marketing is evolving at a rapid pace, and digital marketing in 2026 will look vastly different from today. Businesses...",
     date: "April 20, 2026",
     author: "Ahmad Awwad",
-    hasImage: true,
   },
   {
     slug: "best-google-ads-automation-tool",
@@ -27,7 +26,6 @@ const posts = [
       "Navigating the world of Google Ads can be daunting. With countless variables to manage, efficiency is key. Enter Google Ads...",
     date: "April 20, 2026",
     author: "Ahmad Awwad",
-    hasImage: true,
   },
   {
     slug: "best-rated-seo-companies",
@@ -37,7 +35,6 @@ const posts = [
       "In today's digital age, having a strong online presence is crucial for business success. Search engine optimization (SEO) plays a...",
     date: "February 1, 2026",
     author: "Ahmad Awwad",
-    hasImage: true,
   },
   {
     slug: "ai-advertising-automation-platform",
@@ -47,7 +44,6 @@ const posts = [
       "Summary WorldDigital.ai delivers an AI-powered, multi-channel advertising platform that automates campaign setup, creative generation, audience targeting, and ongoing optimization across...",
     date: "February 1, 2026",
     author: "Ahmad Awwad",
-    hasImage: true,
   },
   {
     slug: "how-ai-is-changing-digital-advertising",
@@ -57,7 +53,6 @@ const posts = [
       "The same AI technology that billion-dollar companies use to run their ad campaigns is now available to businesses of any size. Here's what that means for your growth.",
     date: "April 18, 2025",
     author: "Ahmad Awwad",
-    hasImage: false,
   },
   {
     slug: "google-ads-vs-meta-ads-2025",
@@ -67,7 +62,6 @@ const posts = [
       "With evolving algorithms and shifting consumer behavior, the calculus between search and social has changed. We break down the latest data to help you allocate smarter.",
     date: "April 10, 2025",
     author: "Ahmad Awwad",
-    hasImage: false,
   },
 ];
 
@@ -115,14 +109,14 @@ export default function BlogPage() {
       {/* Post list */}
       <section className="py-10 px-6" style={{ background: "#E8F4FD" }}>
         <div className="max-w-lg mx-auto space-y-5">
-          {posts.map(({ slug, title, excerpt, date, author, hasImage }) => (
+          {posts.map(({ slug, title, excerpt, date, author }) => (
             <Link
               key={slug}
               href={`/blog/${slug}`}
               className="block rounded-2xl overflow-hidden group transition-all hover:shadow-md"
               style={{ background: "white", border: "1px solid rgba(0,0,0,0.06)" }}
             >
-              {hasImage && <BlogImagePlaceholder />}
+              <BlogImagePlaceholder />
               <div className="p-5">
                 <h2 className="font-black text-gray-900 text-base leading-snug mb-2 group-hover:text-primary transition-colors">
                   {title}

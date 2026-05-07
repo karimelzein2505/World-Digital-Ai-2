@@ -66,7 +66,7 @@ const PLATFORMS: PlatformPreview[] = [
   },
   {
     id: "combined",
-    label: "Omnichannel Overview",
+    label: "All Platforms Overview",
     accent: "#4285C7",
     kpis: [
       { label: "Total Reach",   value: "2.0M", delta: "+22%", up: true },

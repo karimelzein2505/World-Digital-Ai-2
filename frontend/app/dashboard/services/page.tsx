@@ -44,8 +44,8 @@ const PLAN_MAP: Record<string, PlanDefinition> = {
   "google-yearly":    { name: "Google Ads", tagline: "Google Search & Display — annual plan",       platforms: ["Google Search", "Google Display"], aiTools: ["AI Caption Generation", "Content Studio", "Publishing Queue", "Ad Creative Pack"], monthlyPrice: "~$292/mo", color: "#4285F4", gradient: "linear-gradient(135deg,#4285F4,#34A853)" },
   "meta-google-monthly": { name: "Meta + Google", tagline: "Facebook, Instagram & Google advertising", platforms: ["Facebook", "Instagram", "Google Search", "Google Display"], aiTools: ["AI Caption Generation", "Content Studio", "Publishing Queue", "Ad Creative Pack", "Platform Previews"], monthlyPrice: "$500/mo", color: "#4285F4", gradient: "linear-gradient(135deg,#1877F2,#4285F4)" },
   "meta-google-yearly":  { name: "Meta + Google", tagline: "Facebook, Instagram & Google — annual plan", platforms: ["Facebook", "Instagram", "Google Search", "Google Display"], aiTools: ["AI Caption Generation", "Content Studio", "Publishing Queue", "Ad Creative Pack", "Platform Previews"], monthlyPrice: "~$417/mo", color: "#4285F4", gradient: "linear-gradient(135deg,#1877F2,#4285F4)" },
-  "all-monthly": { name: "Omnichannel", tagline: "All platforms — maximum reach", platforms: ["Facebook", "Instagram", "Google Search", "Google Display", "Snapchat", "TikTok", "LinkedIn", "X/Twitter", "YouTube Shorts"], aiTools: ["AI Caption Generation", "Reel Scripts", "Full Campaign Pack", "Content Studio", "Publishing Queue", "Ad Creative Pack", "Platform Previews", "Analytics"], monthlyPrice: "$700/mo", color: "#C13A2A", gradient: "linear-gradient(135deg,#4285C7,#C13A2A)" },
-  "all-yearly":  { name: "Omnichannel", tagline: "All platforms — annual plan",   platforms: ["Facebook", "Instagram", "Google Search", "Google Display", "Snapchat", "TikTok", "LinkedIn", "X/Twitter", "YouTube Shorts"], aiTools: ["AI Caption Generation", "Reel Scripts", "Full Campaign Pack", "Content Studio", "Publishing Queue", "Ad Creative Pack", "Platform Previews", "Analytics"], monthlyPrice: "~$583/mo", color: "#C13A2A", gradient: "linear-gradient(135deg,#4285C7,#C13A2A)" },
+  "all-monthly": { name: "Multi-Platform", tagline: "All platforms — maximum reach", platforms: ["Facebook", "Instagram", "Google Search", "Google Display", "Snapchat", "TikTok", "LinkedIn", "X/Twitter", "YouTube Shorts"], aiTools: ["AI Caption Generation", "Reel Scripts", "Full Campaign Pack", "Content Studio", "Publishing Queue", "Ad Creative Pack", "Platform Previews", "Analytics"], monthlyPrice: "$350+/mo", color: "#C13A2A", gradient: "linear-gradient(135deg,#4285C7,#C13A2A)" },
+  "all-yearly":  { name: "Multi-Platform", tagline: "All platforms — annual plan",   platforms: ["Facebook", "Instagram", "Google Search", "Google Display", "Snapchat", "TikTok", "LinkedIn", "X/Twitter", "YouTube Shorts"], aiTools: ["AI Caption Generation", "Reel Scripts", "Full Campaign Pack", "Content Studio", "Publishing Queue", "Ad Creative Pack", "Platform Previews", "Analytics"], monthlyPrice: "$350+/mo", color: "#C13A2A", gradient: "linear-gradient(135deg,#4285C7,#C13A2A)" },
   "custom": { name: "Custom Package", tagline: "Your selected services", platforms: ["Selected platforms"], aiTools: ["AI Caption Generation", "Content Studio", "Publishing Queue"], monthlyPrice: "Custom", color: "#7C3AED", gradient: "linear-gradient(135deg,#7C3AED,#4285C7)" },
 };
 
@@ -215,7 +215,7 @@ export default function ServicesPage() {
                 { name: "Snapchat Ads", price: "$350/mo", platforms: "Snapchat", color: "#FFFC00" },
                 { name: "Meta Ads", price: "$350/mo", platforms: "Facebook + Instagram", color: "#1877F2" },
                 { name: "Google Ads", price: "$350/mo", platforms: "Google Search + Display", color: "#4285F4" },
-                { name: "Omnichannel", price: "$700/mo", platforms: "All Platforms", color: "#C13A2A" },
+                { name: "LinkedIn Ads", price: "$350/mo", platforms: "LinkedIn", color: "#0A66C2" },
               ].map(({ name, price, platforms, color }) => (
                 <div key={name} className="p-3.5 rounded-xl" style={{ background: "#F9FAFB", border: "1px solid rgba(0,0,0,0.08)" }}>
                   <div className="flex items-center gap-2 mb-0.5">
@@ -255,7 +255,7 @@ export default function ServicesPage() {
             </div>
           </div>
           <div className="text-right">
-            <p className="text-sm font-bold" style={{ color: "#111827" }}>$99/mo</p>
+            <p className="text-sm font-bold" style={{ color: "#111827" }}>$199.99/mo</p>
             <Link href="/subscribe" className="text-xs font-semibold" style={{ color: "#4285C7" }}>Add →</Link>
           </div>
         </div>

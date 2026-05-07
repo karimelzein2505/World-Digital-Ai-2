@@ -381,10 +381,19 @@ router.get("/v1/admin/integrations", async (req: Request, res: Response) => {
       { name: "Google OAuth", key: "GOOGLE_CLIENT_ID", value: mask(process.env["GOOGLE_CLIENT_ID"]), status: !!process.env["GOOGLE_CLIENT_ID"] ? "connected" : "missing", warning: "Add Replit domain to Google Console authorized redirect URIs" },
       { name: "AWS S3", key: "S3_BUCKET_NAME", value: process.env["S3_BUCKET_NAME"] || "NOT SET", status: !!process.env["S3_BUCKET_NAME"] ? "connected" : "missing" },
       { name: "Recaptcha", key: "RECAPTCHA_SECRET_KEY", value: mask(process.env["RECAPTCHA_SECRET_KEY"]), status: !!process.env["RECAPTCHA_SECRET_KEY"] ? "connected" : "missing" },
-      { name: "Price: Meta Monthly", key: "PRICE_META_MONTHLY", value: mask(process.env["PRICE_META_MONTHLY"]), status: "misconfigured", warning: "Test-mode price ID used with live Stripe key — update to live price ID" },
-      { name: "Price: Meta Yearly", key: "PRICE_META_YEARLY", value: mask(process.env["PRICE_META_YEARLY"]), status: "connected" },
-      { name: "Price: Google Monthly", key: "PRICE_GOOGLE_MONTHLY", value: mask(process.env["PRICE_GOOGLE_MONTHLY"]), status: "connected" },
-      { name: "Price: Snapchat Monthly", key: "PRICE_SNAPCHAT_MONTHLY", value: mask(process.env["PRICE_SNAPCHAT_MONTHLY"]), status: "connected" },
+      { name: "Price: Meta Monthly",         key: "PRICE_META_MONTHLY",               value: mask(process.env["PRICE_META_MONTHLY"]),               status: process.env["PRICE_META_MONTHLY"] ? "connected" : "missing" },
+      { name: "Price: Meta Yearly",          key: "PRICE_META_YEARLY",                value: mask(process.env["PRICE_META_YEARLY"]),                status: process.env["PRICE_META_YEARLY"] ? "connected" : "missing" },
+      { name: "Price: Google Monthly",       key: "PRICE_GOOGLE_MONTHLY",             value: mask(process.env["PRICE_GOOGLE_MONTHLY"]),             status: process.env["PRICE_GOOGLE_MONTHLY"] ? "connected" : "missing" },
+      { name: "Price: Google Yearly",        key: "PRICE_GOOGLE_YEARLY",              value: mask(process.env["PRICE_GOOGLE_YEARLY"]),              status: process.env["PRICE_GOOGLE_YEARLY"] ? "connected" : "missing" },
+      { name: "Price: Snapchat Monthly",     key: "PRICE_SNAPCHAT_MONTHLY",           value: mask(process.env["PRICE_SNAPCHAT_MONTHLY"]),           status: process.env["PRICE_SNAPCHAT_MONTHLY"] ? "connected" : "missing" },
+      { name: "Price: Snapchat Yearly",      key: "PRICE_SNAPCHAT_YEARLY",            value: mask(process.env["PRICE_SNAPCHAT_YEARLY"]),            status: process.env["PRICE_SNAPCHAT_YEARLY"] ? "connected" : "missing" },
+      { name: "Price: Meta+Google Monthly",  key: "PRICE_META_GOOGLE_MONTHLY",        value: mask(process.env["PRICE_META_GOOGLE_MONTHLY"]),        status: process.env["PRICE_META_GOOGLE_MONTHLY"] ? "connected" : "missing" },
+      { name: "Price: Meta+Google Yearly",   key: "PRICE_META_GOOGLE_YEARLY",         value: mask(process.env["PRICE_META_GOOGLE_YEARLY"]),         status: process.env["PRICE_META_GOOGLE_YEARLY"] ? "connected" : "missing" },
+      { name: "Price: Auto SEO Monthly",     key: "PRICE_AUTO_SEO_MONTHLY",           value: mask(process.env["PRICE_AUTO_SEO_MONTHLY"]),           status: process.env["PRICE_AUTO_SEO_MONTHLY"] ? "connected" : "missing" },
+      { name: "Price: AI Image Pack",        key: "PRICE_IMAGE_PACK",                 value: mask(process.env["PRICE_IMAGE_PACK"]),                 status: process.env["PRICE_IMAGE_PACK"] ? "connected" : "missing" },
+      { name: "Price: AI Reels Pack",        key: "PRICE_REELS_PACK",                 value: mask(process.env["PRICE_REELS_PACK"]),                 status: process.env["PRICE_REELS_PACK"] ? "connected" : "missing" },
+      { name: "Price: AI Captions Pack",     key: "PRICE_CAPTIONS_PACK",              value: mask(process.env["PRICE_CAPTIONS_PACK"]),              status: process.env["PRICE_CAPTIONS_PACK"] ? "connected" : "missing" },
+      { name: "Price: Keyword Research Pack",key: "PRICE_KEYWORD_PACK",               value: mask(process.env["PRICE_KEYWORD_PACK"]),               status: process.env["PRICE_KEYWORD_PACK"] ? "connected" : "missing" },
     ];
 
     res.json(checks);

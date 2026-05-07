@@ -44,10 +44,10 @@ export default function BillingPage() {
   const statusInfo = STATUS_INFO[status || "none"] || STATUS_INFO["none"];
 
   const PLANS = [
-    { name: "Snapchat Ads", platforms: ["Snapchat"], price: "$99", popular: false },
-    { name: "Meta Ads", platforms: ["Facebook", "Instagram"], price: "$149", popular: false },
-    { name: "Google Ads", platforms: ["Google Search", "Google Display"], price: "$179", popular: true },
-    { name: "Omnichannel", platforms: ["All Platforms"], price: "$349", popular: false },
+    { name: "Snapchat Ads", platforms: ["Snapchat"], price: "$350", popular: false },
+    { name: "Meta Ads", platforms: ["Facebook", "Instagram"], price: "$350", popular: false },
+    { name: "Google Ads", platforms: ["Google Search", "Google Display"], price: "$350", popular: true },
+    { name: "TikTok Ads", platforms: ["TikTok"], price: "$350", popular: false },
   ];
 
   return (
