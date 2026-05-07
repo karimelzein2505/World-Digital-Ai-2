@@ -38,16 +38,55 @@ const hiringSteps = [
   { num: "04", title: "Final Decision", desc: "We review everything holistically and make a decision within 5 business days." },
 ];
 
-export default function CareerPage() {
-  const [form, setForm] = useState({
-    firstName: "", lastName: "", email: "", phone: "",
-    position: "", portfolio: "", message: "",
-  });
-  const [submitted, setSubmitted] = useState(false);
+interface FormState {
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone: string;
+  position: string;
+  experience: string;
+  linkedInUrl: string;
+  portfolioUrl: string;
+  message: string;
+}
 
-  const handleSubmit = (e: React.FormEvent) => {
+export default function CareerPage() {
+  const [form, setForm] = useState<FormState>({
+    firstName: "", lastName: "", email: "", phone: "",
+    position: "", experience: "", linkedInUrl: "", portfolioUrl: "", message: "",
+  });
+  const [submitting, setSubmitting] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const set = (field: keyof FormState) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) =>
+    setForm(prev => ({ ...prev, [field]: e.target.value }));
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSubmitted(true);
+    setError(null);
+    setSubmitting(true);
+
+    try {
+      const res = await fetch("/api/v1/career/apply", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(form),
+      });
+
+      const data = await res.json().catch(() => ({ message: "Unexpected server response" }));
+
+      if (!res.ok) {
+        setError(data.message || "Failed to submit application. Please try again.");
+        setSubmitting(false);
+        return;
+      }
+
+      setSubmitted(true);
+    } catch {
+      setError("Network error — please check your connection and try again.");
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -103,7 +142,6 @@ export default function CareerPage() {
             </p>
           </div>
 
-          {/* Perks grid */}
           <div className="grid sm:grid-cols-3 gap-5 mb-5">
             {perks.slice(0, 3).map(({ title, description, icon }) => (
               <div key={title} className="feature-card text-left">
@@ -185,39 +223,53 @@ export default function CareerPage() {
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="card space-y-4">
+              {error && (
+                <div
+                  className="px-4 py-3 rounded-xl text-sm"
+                  style={{ background: "rgba(239,68,68,0.08)", border: "1px solid rgba(239,68,68,0.25)", color: "#B91C1C" }}
+                >
+                  {error}
+                </div>
+              )}
+
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold mb-1.5" style={{ color: "#374151" }}>First Name</label>
+                  <label className="block text-xs font-semibold mb-1.5" style={{ color: "#374151" }}>First Name *</label>
                   <input
                     className="input-light"
                     placeholder="Jane"
                     value={form.firstName}
-                    onChange={e => setForm({ ...form, firstName: e.target.value })}
+                    onChange={set("firstName")}
                     required
+                    disabled={submitting}
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold mb-1.5" style={{ color: "#374151" }}>Last Name</label>
+                  <label className="block text-xs font-semibold mb-1.5" style={{ color: "#374151" }}>Last Name *</label>
                   <input
                     className="input-light"
                     placeholder="Smith"
                     value={form.lastName}
-                    onChange={e => setForm({ ...form, lastName: e.target.value })}
+                    onChange={set("lastName")}
                     required
+                    disabled={submitting}
                   />
                 </div>
               </div>
+
               <div>
-                <label className="block text-xs font-semibold mb-1.5" style={{ color: "#374151" }}>Email</label>
+                <label className="block text-xs font-semibold mb-1.5" style={{ color: "#374151" }}>Email *</label>
                 <input
                   type="email"
                   className="input-light"
                   placeholder="jane@company.com"
                   value={form.email}
-                  onChange={e => setForm({ ...form, email: e.target.value })}
+                  onChange={set("email")}
                   required
+                  disabled={submitting}
                 />
               </div>
+
               <div>
                 <label className="block text-xs font-semibold mb-1.5" style={{ color: "#374151" }}>Phone</label>
                 <input
@@ -225,44 +277,82 @@ export default function CareerPage() {
                   className="input-light"
                   placeholder="+1 (555) 000-0000"
                   value={form.phone}
-                  onChange={e => setForm({ ...form, phone: e.target.value })}
+                  onChange={set("phone")}
+                  disabled={submitting}
                 />
               </div>
+
               <div>
-                <label className="block text-xs font-semibold mb-1.5" style={{ color: "#374151" }}>Position Applying For</label>
+                <label className="block text-xs font-semibold mb-1.5" style={{ color: "#374151" }}>Position Applying For *</label>
                 <input
                   className="input-light"
                   placeholder="e.g. AI Marketing Specialist"
                   value={form.position}
-                  onChange={e => setForm({ ...form, position: e.target.value })}
+                  onChange={set("position")}
                   required
+                  disabled={submitting}
                 />
               </div>
+
               <div>
-                <label className="block text-xs font-semibold mb-1.5" style={{ color: "#374151" }}>Portfolio / LinkedIn (optional)</label>
+                <label className="block text-xs font-semibold mb-1.5" style={{ color: "#374151" }}>Years of Experience *</label>
+                <select
+                  className="input-light"
+                  value={form.experience}
+                  onChange={set("experience")}
+                  required
+                  disabled={submitting}
+                >
+                  <option value="">Select experience level</option>
+                  <option value="Less than 1 year">Less than 1 year</option>
+                  <option value="1–2 years">1–2 years</option>
+                  <option value="3–5 years">3–5 years</option>
+                  <option value="6–10 years">6–10 years</option>
+                  <option value="10+ years">10+ years</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold mb-1.5" style={{ color: "#374151" }}>LinkedIn URL</label>
+                <input
+                  className="input-light"
+                  placeholder="https://linkedin.com/in/..."
+                  value={form.linkedInUrl}
+                  onChange={set("linkedInUrl")}
+                  disabled={submitting}
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold mb-1.5" style={{ color: "#374151" }}>Portfolio URL</label>
                 <input
                   className="input-light"
                   placeholder="https://"
-                  value={form.portfolio}
-                  onChange={e => setForm({ ...form, portfolio: e.target.value })}
+                  value={form.portfolioUrl}
+                  onChange={set("portfolioUrl")}
+                  disabled={submitting}
                 />
               </div>
+
               <div>
-                <label className="block text-xs font-semibold mb-1.5" style={{ color: "#374151" }}>Why do you want to join?</label>
+                <label className="block text-xs font-semibold mb-1.5" style={{ color: "#374151" }}>Why do you want to join? *</label>
                 <textarea
                   className="input-light resize-none"
                   rows={4}
-                  placeholder="Tell us about yourself..."
+                  placeholder="Tell us about yourself and why you'd be a great fit..."
                   value={form.message}
-                  onChange={e => setForm({ ...form, message: e.target.value })}
+                  onChange={set("message")}
                   required
+                  disabled={submitting}
                 />
               </div>
+
               <button
                 type="submit"
-                className="btn-gradient w-full py-4 text-sm"
+                disabled={submitting}
+                className="btn-gradient w-full py-4 text-sm disabled:opacity-60"
               >
-                Submit Application
+                {submitting ? "Submitting…" : "Submit Application"}
               </button>
             </form>
           )}

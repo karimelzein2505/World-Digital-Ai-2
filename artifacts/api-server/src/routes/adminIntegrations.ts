@@ -680,6 +680,39 @@ router.post("/v1/admin/integrations/send-test-email", async (req: Request, res: 
   });
 });
 
+// ── POST /v1/admin/integrations/send-career-test-email ───────────────────────
+// Sends a sample career application email to support@worlddigital.ai to verify
+// the career notification pipeline is working end-to-end.
+
+router.post("/v1/admin/integrations/send-career-test-email", async (req: Request, res: Response) => {
+  requireAdmin(req, res, async () => {
+    noCacheHeaders(res);
+
+    const { sendCareerNotificationEmail } = await import("../lib/email.js");
+
+    const result = await sendCareerNotificationEmail({
+      firstName: "Test",
+      lastName: "Applicant",
+      email: "test-applicant@worlddigital.ai",
+      phone: "+1 (555) 000-0000",
+      position: "AI Marketing Specialist",
+      experience: "3–5 years",
+      message: "This is a test email sent from the WorldDigital.ai admin panel to verify the career application notification pipeline is working correctly.",
+      linkedInUrl: "https://linkedin.com/in/test-applicant",
+      portfolioUrl: "https://portfolio.example.com",
+      submittedAt: new Date(),
+    });
+
+    if (result.sent) {
+      logger.info({ endpoint: "send-career-test-email" }, "Career test email sent to support@worlddigital.ai");
+      res.json({ success: true, message: "Career test email sent to support@worlddigital.ai" });
+    } else {
+      logger.warn({ endpoint: "send-career-test-email", reason: result.error }, "Career test email failed");
+      res.status(400).json({ success: false, message: result.error || "Failed to send test email" });
+    }
+  });
+});
+
 // ── GET /api/sendgrid/debug — comprehensive live status (spec-compliant) ─────
 
 router.get("/sendgrid/debug", async (_req: Request, res: Response) => {
