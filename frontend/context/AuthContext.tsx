@@ -7,7 +7,7 @@ interface AuthContextValue {
   user: UserProfile | null;
   loading: boolean;
   login: (email: string, password: string) => Promise<{ ok: boolean; error?: string }>;
-  signup: (name: string, email: string, password: string) => Promise<{ ok: boolean; error?: string }>;
+  signup: (name: string, email: string, password: string) => Promise<{ ok: boolean; error?: string; code?: string; hasGoogle?: boolean; hasPassword?: boolean }>;
   logout: () => void;
   refresh: () => Promise<void>;
 }
@@ -48,7 +48,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setUser(res.data.user);
       return { ok: true };
     }
-    return { ok: false, error: res.error };
+    const body = res.data as Record<string, unknown> | null;
+    return {
+      ok: false,
+      error: res.error,
+      code: body?.["code"] as string | undefined,
+      hasGoogle: body?.["hasGoogle"] as boolean | undefined,
+      hasPassword: body?.["hasPassword"] as boolean | undefined,
+    };
   };
 
   const logout = () => {

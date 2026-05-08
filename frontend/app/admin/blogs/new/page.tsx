@@ -33,22 +33,32 @@ export default function NewBlogPost() {
     });
   };
 
-  const handleImageFile = (file: File) => {
+  const handleImageFile = async (file: File) => {
     if (!file.type.startsWith("image/")) {
       setError("Please select an image file");
       return;
     }
     setUploadingImage(true);
-    const reader = new FileReader();
-    reader.onloadend = () => {
-      set("coverImageUrl", reader.result as string);
+    setError("");
+    try {
+      const formData = new FormData();
+      formData.append("image", file);
+      const r = await fetch("/api/v1/admin/uploads/blog-image", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` },
+        body: formData,
+      });
+      const d = await r.json();
+      if (r.ok) {
+        set("coverImageUrl", d.imageUrl as string);
+      } else {
+        setError((d.message as string) || "Failed to upload image");
+      }
+    } catch {
+      setError("Failed to upload image. Please try again.");
+    } finally {
       setUploadingImage(false);
-    };
-    reader.onerror = () => {
-      setError("Failed to read image file");
-      setUploadingImage(false);
-    };
-    reader.readAsDataURL(file);
+    }
   };
 
   const save = async (status: "draft" | "published") => {
@@ -68,7 +78,7 @@ export default function NewBlogPost() {
       router.push("/admin/blogs");
     } else {
       const d = await r.json();
-      setError(d.message || "Failed to save");
+      setError((d.message as string) || "Failed to save");
     }
   };
 
@@ -160,10 +170,10 @@ export default function NewBlogPost() {
                 type="file"
                 accept="image/*"
                 className="hidden"
-                onChange={(e) => { const f = e.target.files?.[0]; if (f) handleImageFile(f); }}
+                onChange={(e) => { const f = e.target.files?.[0]; if (f) void handleImageFile(f); }}
               />
               <input
-                value={form.coverImageUrl.startsWith("data:") ? "" : form.coverImageUrl}
+                value={form.coverImageUrl.startsWith("/api/") ? "" : form.coverImageUrl}
                 onChange={(e) => set("coverImageUrl", e.target.value)}
                 placeholder="Or paste image URL…"
                 className="w-full px-3 py-2 rounded-xl text-sm outline-none transition-all"
@@ -180,7 +190,7 @@ export default function NewBlogPost() {
 
           <div className="rounded-2xl p-5 space-y-3" style={{ background: "white", border: "1px solid #E2E8F0" }}>
             <button
-              onClick={() => save("published")}
+              onClick={() => void save("published")}
               disabled={saving}
               className="w-full py-3 rounded-xl text-sm font-bold text-white transition-all hover:opacity-90 disabled:opacity-50"
               style={{ background: "linear-gradient(to right,#4285C7,#C13A2A)" }}
@@ -188,7 +198,7 @@ export default function NewBlogPost() {
               {saving ? "Saving…" : "Publish Now"}
             </button>
             <button
-              onClick={() => save("draft")}
+              onClick={() => void save("draft")}
               disabled={saving}
               className="w-full py-2.5 rounded-xl text-sm font-semibold transition-all hover:bg-slate-50"
               style={{ border: "1px solid #E2E8F0", color: "#64748B" }}

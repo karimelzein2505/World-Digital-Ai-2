@@ -73,22 +73,32 @@ export default function EditBlogPost({ params }: { params: Promise<{ id: string 
 
   const set = (k: string, v: string) => setForm((f) => ({ ...f, [k]: v }));
 
-  const handleImageFile = (file: File) => {
+  const handleImageFile = async (file: File) => {
     if (!file.type.startsWith("image/")) {
       setError("Please select an image file");
       return;
     }
     setUploadingImage(true);
-    const reader = new FileReader();
-    reader.onloadend = () => {
-      set("coverImageUrl", reader.result as string);
+    setError("");
+    try {
+      const formData = new FormData();
+      formData.append("image", file);
+      const r = await fetch("/api/v1/admin/uploads/blog-image", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` },
+        body: formData,
+      });
+      const d = await r.json();
+      if (r.ok) {
+        set("coverImageUrl", d.imageUrl as string);
+      } else {
+        setError((d.message as string) || "Failed to upload image");
+      }
+    } catch {
+      setError("Failed to upload image. Please try again.");
+    } finally {
       setUploadingImage(false);
-    };
-    reader.onerror = () => {
-      setError("Failed to read image file");
-      setUploadingImage(false);
-    };
-    reader.readAsDataURL(file);
+    }
   };
 
   const save = async (status: "draft" | "published") => {
@@ -108,7 +118,7 @@ export default function EditBlogPost({ params }: { params: Promise<{ id: string 
       setTimeout(() => setSuccess(""), 3000);
     } else {
       const d = await r.json();
-      setError(d.message || "Failed to save");
+      setError((d.message as string) || "Failed to save");
     }
   };
 
@@ -193,10 +203,10 @@ export default function EditBlogPost({ params }: { params: Promise<{ id: string 
                 type="file"
                 accept="image/*"
                 className="hidden"
-                onChange={(e) => { const f = e.target.files?.[0]; if (f) handleImageFile(f); }}
+                onChange={(e) => { const f = e.target.files?.[0]; if (f) void handleImageFile(f); }}
               />
               <input
-                value={form.coverImageUrl.startsWith("data:") ? "" : form.coverImageUrl}
+                value={form.coverImageUrl.startsWith("/api/") ? "" : form.coverImageUrl}
                 onChange={(e) => set("coverImageUrl", e.target.value)}
                 placeholder="Or paste image URL…"
                 className="w-full px-3 py-2 rounded-xl text-sm outline-none transition-all"
@@ -216,10 +226,10 @@ export default function EditBlogPost({ params }: { params: Promise<{ id: string 
                 {form.status}
               </span>
             </div>
-            <button onClick={() => save("published")} disabled={saving} className="w-full py-3 rounded-xl text-sm font-bold text-white hover:opacity-90 disabled:opacity-50" style={{ background: "linear-gradient(to right,#4285C7,#C13A2A)" }}>
+            <button onClick={() => void save("published")} disabled={saving} className="w-full py-3 rounded-xl text-sm font-bold text-white hover:opacity-90 disabled:opacity-50" style={{ background: "linear-gradient(to right,#4285C7,#C13A2A)" }}>
               {saving ? "Saving…" : "Save & Publish"}
             </button>
-            <button onClick={() => save("draft")} disabled={saving} className="w-full py-2.5 rounded-xl text-sm font-semibold hover:bg-slate-50 disabled:opacity-50" style={{ border: "1px solid #E2E8F0", color: "#64748B" }}>
+            <button onClick={() => void save("draft")} disabled={saving} className="w-full py-2.5 rounded-xl text-sm font-semibold hover:bg-slate-50 disabled:opacity-50" style={{ border: "1px solid #E2E8F0", color: "#64748B" }}>
               Save as Draft
             </button>
           </div>

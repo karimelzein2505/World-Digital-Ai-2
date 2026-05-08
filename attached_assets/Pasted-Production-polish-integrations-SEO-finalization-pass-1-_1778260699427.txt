@@ -1,0 +1,142 @@
+Production polish + integrations + SEO finalization pass.
+
+1. PACKAGES SECTION
+Currently only showing 3 packages + custom package.
+
+Fix:
+- Show ALL packages/services individually.
+- No hidden cards.
+- No collapsing important offerings.
+- Make package layout responsive and scroll-safe on mobile.
+- Keep clean spacing and alignment.
+
+2. MOBILE RESPONSIVE ICON BUG
+Issue:
+Homepage floating/site icons hide behind dashboard/chat widget on mobile.
+
+Fix:
+- Rework z-index layering.
+- Prevent icons from overlapping dashboard/chat.
+- Ensure proper responsive stacking.
+- Test on iPhone viewport sizes.
+
+3. SENDGRID RECOMMENDATION + FALLBACK
+If SendGrid continues causing problems:
+Implement fallback-compatible mail architecture.
+
+Requirements:
+- Keep SendGrid support
+- Add Resend or Postmark adapter option
+- Abstract email provider layer
+- Add health check endpoint:
+  /api/admin/email-health
+- Add “send test email” button in admin
+- Add detailed safe logs
+
+4. GOOGLE ADS + PLATFORM KEYS
+Issue:
+Google Ads/API integrations are not visibly connected.
+
+Fix:
+- Add integrations dashboard section.
+- Show connected status for:
+  Google Analytics
+  Instagram
+  Snapchat
+  LinkedIn
+  YouTube
+- NEVER expose real secrets/tokens.
+- Show masked/secure status only.
+Example:
+  Connected
+  Last sync
+  Account connected
+  Token valid
+
+5. SEO / AI SEARCH OPTIMIZATION
+Improve ranking for:
+- Snapchat marketing
+- Instagram marketing
+- TikTok marketing
+- Google Ads agency
+- AI marketing automation
+- AI content generation
+- AI reels generation
+- AI SEO
+- digital marketing automation
+- WorldDigital.ai
+
+Tasks:
+- Improve metadata
+- Add structured schema markup
+- Improve headings hierarchy
+- Add semantic landing content
+- Add internal linking
+- Generate platform-specific SEO pages
+- Improve sitemap.xml
+- Improve robots.txt
+- Add llms.txt
+- Add OpenGraph + Twitter metadata
+- Improve performance metrics for SEO
+
+6. LLMS.TXT
+Create:
+public/llms.txt
+
+Include:
+- company name
+- services
+- supported platforms
+- AI automation capabilities
+- contact email
+- website URL
+- important pages
+
+Make accessible publicly:
+https://worlddigital.ai/llms.txt
+
+7. GRAMMAR + COPY POLISH
+Run full grammar and copywriting audit:
+- spelling
+- punctuation
+- capitalization
+- CTA clarity
+- consistency
+- spacing
+- typography
+- sentence flow
+
+8. SNAPCHAT LOGO FINAL FIX
+Still seeing white/gray artifact around Snapchat logo.
+
+Fix permanently:
+- Use transparent PNG/SVG only
+- Remove image background
+- Ensure no alpha-border artifact
+- Match visual quality of other icons
+
+9. PERFORMANCE FINALIZATION
+Optimize:
+- bundle size
+- image loading
+- lazy loading
+- caching
+- hydration
+- API performance
+- mobile rendering
+- animation smoothness
+
+10. FINAL QA
+Verify:
+- all packages visible
+- no overlapping icons
+- SEO pages indexed correctly
+- llms.txt accessible
+- integrations visible
+- Snapchat logo fixed
+- mobile responsive clean
+- no console errors
+- Lighthouse optimized
+- production build stable
+
+Then redeploy production cleanly.

@@ -82,7 +82,19 @@ router.post("/v1/auth/signup", async (req: Request, res: Response) => {
     const users = getCollection<UserDoc>("users");
     const existing = await users.findOne({ email: email.toLowerCase() });
     if (existing) {
-      res.status(409).json({ message: "An account with this email already exists" });
+      const rec = existing as Record<string, unknown>;
+      const hasGoogle = !!rec["googleId"];
+      const hasPassword = !!(rec["passwordHash"] && String(rec["passwordHash"]).length > 0);
+      logger.warn(
+        { email: email.toLowerCase(), hasGoogle, hasPassword },
+        "Signup attempt with existing email"
+      );
+      res.status(409).json({
+        code: "EMAIL_EXISTS",
+        message: "An account already exists for this email. Please log in or reset your password.",
+        hasGoogle,
+        hasPassword,
+      });
       return;
     }
 
@@ -103,7 +115,7 @@ router.post("/v1/auth/signup", async (req: Request, res: Response) => {
 
     sendWelcomeEmail(email.toLowerCase(), name).catch(() => {});
 
-    logger.info({ userId }, "User signed up");
+    logger.info({ userId, email: email.toLowerCase() }, "New user signed up");
     res.status(201).json({
       token,
       user: { id: userId, email: email.toLowerCase(), name, role: "user", subscriptionStatus: "none" },
