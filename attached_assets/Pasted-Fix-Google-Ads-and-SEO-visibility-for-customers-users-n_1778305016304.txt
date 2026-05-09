@@ -1,0 +1,191 @@
+Fix Google Ads and SEO visibility for customers/users, not only admin.
+
+Problem:
+Google Ads and SEO are not showing properly for users in the customer dashboard, My Services, Usage/Credits, or service status areas.
+
+Goal:
+If a user buys or selects Google Ads or SEO, they must clearly see the service in their dashboard and understand what work is being done.
+
+==================================================
+1. CUSTOMER MY SERVICES
+==================================================
+
+In /dashboard/my-services, show:
+
+Google Ads Management
+- status: active / pending setup / paused
+- price
+- customer website
+- campaign status
+- reporting status
+- next step
+
+AI SEO
+- status: active / pending setup / in progress
+- price
+- keyword research status
+- SEO audit status
+- content generation status
+- ranking tracking status
+- next step
+
+Do not hide them because APIs are missing.
+If APIs are missing, show:
+“Setup pending — our team is connecting this service.”
+
+==================================================
+2. CUSTOMER OVERVIEW
+==================================================
+
+On /dashboard overview, include Google Ads and SEO in:
+- active services
+- quick actions
+- progress/status cards
+- recommendations
+
+Examples:
+- “Google Ads setup pending”
+- “SEO audit in progress”
+- “Keyword report ready”
+- “Connect website destination URL”
+
+==================================================
+3. SEO DASHBOARD FOR USER
+==================================================
+
+Create or fix:
+
+/dashboard/seo
+
+Show:
+- SEO service status
+- website being optimized
+- target keywords
+- SEO audit checklist
+- generated SEO content
+- recommendations
+- visibility/ranking placeholders
+- latest report
+- export report
+
+If no API connected yet, still show real workflow/status:
+- “Keyword research pending”
+- “Technical audit pending”
+- “Content plan pending”
+- “Ranking tracking requires Search Console connection”
+
+==================================================
+4. GOOGLE ADS DASHBOARD FOR USER
+==================================================
+
+Create or fix:
+
+/dashboard/google-ads
+
+Show:
+- Google Ads service status
+- website being promoted
+- campaign setup status
+- ad account status
+- reporting status
+- campaign objective
+- clicks/impressions/conversions if connected
+- pending setup message if API missing
+
+If Google Ads API is not connected yet:
+Show:
+“Google Ads reporting is pending. Campaign setup can still be handled by the WorldDigital.ai team.”
+
+==================================================
+5. SIDEBAR / NAVIGATION
+==================================================
+
+Add customer sidebar items if service is active or selected:
+
+GROWTH
+- SEO Dashboard
+- Google Ads
+
+Or:
+MARKETING
+- Google Ads
+- SEO
+
+Only show if:
+- user purchased service
+- admin assigned service
+- demo mode enabled
+
+==================================================
+6. ADMIN SERVICE ASSIGNMENT
+==================================================
+
+Admin must be able to assign Google Ads and SEO to a user manually.
+
+In /admin/users/[id] or customer detail:
+- add service
+- remove service
+- set status
+- add notes
+- mark setup pending / active / paused
+
+Assigned services must immediately appear in customer dashboard.
+
+==================================================
+7. DATABASE / SERVICE MODEL
+==================================================
+
+Ensure Google Ads and SEO exist in service catalog:
+
+google_ads_management
+ai_seo
+
+Fields:
+- name
+- slug
+- category
+- price
+- billing type
+- userVisible: true
+- adminVisible: true
+- dashboardRoute
+- setupStatus
+- integrationDependency
+
+==================================================
+8. EMPTY STATES
+==================================================
+
+Do not show blank pages.
+
+If user has SEO:
+Show SEO dashboard.
+
+If user does not have SEO:
+Show:
+“SEO is not active on your account”
+with CTA:
+“Add AI SEO”
+
+Same for Google Ads.
+
+==================================================
+9. FINAL QA
+==================================================
+
+Test:
+1. User buys/selects SEO → appears in dashboard.
+2. User buys/selects Google Ads → appears in dashboard.
+3. Admin assigns SEO → appears for user.
+4. Admin assigns Google Ads → appears for user.
+5. Missing API does not hide service.
+6. User sees clear status and next steps.
+7. Mobile dashboard works.
+
+Final report:
+- SEO visible to users yes/no
+- Google Ads visible to users yes/no
+- routes added
+- sidebar updated
+- admin assignment updated
+- files changed

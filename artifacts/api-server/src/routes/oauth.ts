@@ -17,18 +17,21 @@ const router = Router();
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
-/** Build the callback URL dynamically from the incoming request so it works on
- *  any domain (Replit preview, custom domain, localhost).  Google requires
- *  this URL to be pre-registered — the exact value is logged on every redirect
- *  so the user can copy-paste it into Google Console. */
+/** Build the callback URL.
+ *
+ *  Priority:
+ *  1. GOOGLE_REDIRECT_URI env var — when set, always use it (production, staging, local dev).
+ *     This must exactly match a URI pre-registered in Google Cloud Console → Credentials.
+ *  2. Derived from the incoming Host header — fallback for Replit preview / CI environments.
+ *
+ *  The resolved URI is logged on every request so it can be copy-pasted into Google Console.
+ */
 function buildCallbackUrl(req: Request): string {
-  // Prefer the env var if it is set and NOT a localhost placeholder.
   const env = process.env["GOOGLE_REDIRECT_URI"] ?? "";
-  if (env && !env.includes("localhost") && !env.includes("127.0.0.1")) {
+  if (env) {
     return env;
   }
-
-  // Derive from the incoming Host header (works through Replit's proxy).
+  // Derive from the incoming Host header (works through Replit's reverse proxy).
   const proto = req.headers["x-forwarded-proto"] ?? "https";
   const host = req.headers["x-forwarded-host"] ?? req.headers["host"] ?? "localhost";
   return `${proto}://${host}/api/v1/auth/google/callback`;

@@ -1,0 +1,259 @@
+Add Google Ads and SEO to the Admin Integrations system.
+
+Problem:
+Google Ads and SEO are not showing in /admin/integrations, even though they are services we sell and need to track/control.
+
+Goal:
+Admin Integrations must show Google Ads and SEO as real integration cards with status, required secrets, setup steps, and test actions.
+
+==================================================
+1. ADD GOOGLE ADS INTEGRATION CARD
+==================================================
+
+Add a card:
+
+Google Ads
+
+Show status:
+- Connected
+- Missing secrets
+- Needs OAuth
+- Needs developer token
+- Ready for reporting
+- Ready for campaign management
+
+Required / detected secrets:
+
+GOOGLE_ADS_CLIENT_ID
+GOOGLE_ADS_CLIENT_SECRET
+GOOGLE_ADS_REFRESH_TOKEN
+GOOGLE_ADS_DEVELOPER_TOKEN
+GOOGLE_ADS_CUSTOMER_ID
+GOOGLE_ADS_LOGIN_CUSTOMER_ID
+
+Also detect aliases:
+GOOGLE_CLIENT_ID
+GOOGLE_CLIENT_SECRET
+GOOGLE_REFRESH_TOKEN
+GOOGLE_ADS_ACCOUNT_ID
+GOOGLE_ADS_MANAGER_ID
+
+Card should show:
+- Client ID configured yes/no
+- Client Secret configured yes/no
+- Refresh Token configured yes/no
+- Developer Token configured yes/no
+- Customer ID configured yes/no
+- API reachable yes/no
+- Reporting ready yes/no
+- Campaign management ready yes/no
+
+Do not expose secret values.
+Only show masked values.
+
+Buttons:
+- Test Google Ads
+- Connect OAuth
+- Open Google Ads
+- Open Google Cloud Console
+- Setup Guide
+
+External links:
+Google Ads: https://ads.google.com
+Google Cloud Credentials: https://console.cloud.google.com/apis/credentials
+Google Ads API Center: https://ads.google.com/aw/apicenter
+
+==================================================
+2. ADD SEO INTEGRATION CARD
+==================================================
+
+Add a card:
+
+SEO / AI Search
+
+This is not just one API. It should show the health of SEO tools/features.
+
+Required / detected secrets:
+
+VERTEX_AI_API_KEY
+GOOGLE_SEARCH_CONSOLE_CLIENT_ID
+GOOGLE_SEARCH_CONSOLE_CLIENT_SECRET
+GOOGLE_SEARCH_CONSOLE_REFRESH_TOKEN
+GOOGLE_ANALYTICS_MEASUREMENT_ID
+NEXT_PUBLIC_GA_MEASUREMENT_ID
+GOOGLE_PAGESPEED_API_KEY
+SERP_API_KEY
+SEO_API_KEY
+
+Also detect:
+OPENAI_API_KEY
+CHAT_BOT
+
+Card should show:
+- AI SEO generation ready yes/no
+- Keyword research ready yes/no
+- Google Analytics connected yes/no
+- Search Console connected yes/no
+- PageSpeed API ready yes/no
+- SERP/ranking API ready yes/no
+- llms.txt live yes/no
+- sitemap live yes/no
+- robots.txt live yes/no
+
+Buttons:
+- Test SEO Tools
+- Open SEO Dashboard
+- Open Search Console
+- Open Google Analytics
+- Open PageSpeed
+- View llms.txt
+- View sitemap.xml
+
+External links:
+Google Search Console: https://search.google.com/search-console
+Google Analytics: https://analytics.google.com
+PageSpeed Insights: https://pagespeed.web.dev
+
+==================================================
+3. CREATE BACKEND HEALTH ENDPOINTS
+==================================================
+
+Create/update:
+
+GET /api/admin/integrations/google-ads/debug
+
+Return:
+{
+  configured,
+  clientIdPresent,
+  clientSecretPresent,
+  refreshTokenPresent,
+  developerTokenPresent,
+  customerIdPresent,
+  apiReachable,
+  reportingReady,
+  campaignManagementReady,
+  issues,
+  nextSteps,
+  checkedAt
+}
+
+Create/update:
+
+GET /api/admin/integrations/seo/debug
+
+Return:
+{
+  configured,
+  aiSeoReady,
+  keywordResearchReady,
+  googleAnalyticsConnected,
+  searchConsoleConnected,
+  pageSpeedReady,
+  serpApiReady,
+  sitemapLive,
+  robotsLive,
+  llmsLive,
+  issues,
+  nextSteps,
+  checkedAt
+}
+
+==================================================
+4. ADD TO CENTRAL INTEGRATION HEALTH ENGINE
+==================================================
+
+Update central integration health so /admin/integrations includes:
+
+- Google Ads
+- SEO / AI Search
+
+They should appear with:
+- Stripe
+- MongoDB
+- SendGrid
+- OpenAI/CHAT_BOT
+- Meta
+- Instagram
+- Snapchat
+- TikTok
+- YouTube
+- LinkedIn
+- X
+- Google Analytics
+- Google Ads
+- SEO / AI Search
+
+==================================================
+5. ADMIN UI REQUIREMENTS
+==================================================
+
+In /admin/integrations:
+
+Google Ads card:
+- clear status badge
+- missing secrets list
+- setup buttons
+- masked configured values
+- last checked time
+
+SEO card:
+- clear status badge
+- feature readiness checklist
+- setup buttons
+- public file checks for:
+  /sitemap.xml
+  /robots.txt
+  /llms.txt
+
+If API is missing, do not crash.
+Show:
+“Not configured yet”
+or
+“Partial setup”
+
+==================================================
+6. SERVICE CONNECTION
+==================================================
+
+Connect Google Ads and SEO statuses to:
+- Admin Services page
+- Packages page admin config
+- Customer dashboard service status
+- SEO dashboard page if it exists
+
+For users who bought SEO:
+Show:
+- SEO audit status
+- keyword research status
+- content generated
+- ranking tracking pending/connected
+- latest recommendations
+
+For users who bought Google Ads:
+Show:
+- Google Ads account connection status
+- reporting ready/pending
+- campaign management ready/pending
+
+==================================================
+7. FINAL QA
+==================================================
+
+Test:
+1. /admin/integrations shows Google Ads card.
+2. /admin/integrations shows SEO / AI Search card.
+3. Google Ads card lists missing secrets.
+4. SEO card checks sitemap, robots, llms.
+5. No raw secrets exposed.
+6. Buttons route to correct external setup pages.
+7. Admin integration summary counts include Google Ads and SEO.
+8. Mobile admin view still works.
+
+Final report:
+- Google Ads integration card added yes/no
+- SEO integration card added yes/no
+- backend debug endpoints added yes/no
+- missing secrets detected
+- files changed
+- remaining manual setup

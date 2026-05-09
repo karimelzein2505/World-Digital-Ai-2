@@ -19,6 +19,11 @@ Automates social media content creation, publishing, and ad management for SMBs.
 - `SNAPCHAT_CLIENT_ID`, `SNAPCHAT_CLIENT_SECRET`: Snapchat OAuth
 - `SOCIAL_DRY_RUN`, `ADS_DRY_RUN`: Feature flag overrides
 - `PRICE_META_MONTHLY`: Stripe Price ID (update to live mode)
+- `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`: Google OAuth sign-in + Google Ads
+- `GOOGLE_REDIRECT_URI`: Must be set to `https://worlddigital.ai/api/v1/auth/google/callback` and registered in Google Cloud Console → Credentials → Authorized redirect URIs
+- `GOOGLE_DEVELOPER_TOKEN`, `MCC_REFRESH_TOKEN`, `MCC_CUSTOMER_ID`, `CLIENT_CUSTOMER_ID`: Google Ads API
+- `GOOGLE_SITE_VERIFICATION` (or `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION`): Google Search Console ownership verification
+- `GOOGLE_SEARCH_CONSOLE_KEY`: Optional — enables Search Console API for keyword data
 
 ## Stack
 

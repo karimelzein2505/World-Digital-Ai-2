@@ -34,6 +34,26 @@ interface SendGridLive {
   error: string | null;
 }
 
+interface GoogleOAuthHealth {
+  clientIdPresent: boolean;
+  clientSecretPresent: boolean;
+  redirectUriConfigured: boolean;
+  redirectUri: string | null;
+  callbackPath: string;
+  canonicalCallbackUrl: string;
+  oauthReady: boolean;
+  issues: string[];
+  secrets: Record<string, SecretInfo>;
+}
+
+interface GoogleSearchHealth {
+  siteVerificationPresent: boolean;
+  siteVerificationMasked: string | null;
+  searchConsoleConfigured: boolean;
+  issues: string[];
+  secrets: Record<string, SecretInfo>;
+}
+
 interface HealthData {
   checkedAt: string;
   envNote: string;
@@ -42,6 +62,8 @@ interface HealthData {
   stripe: { mode: string; secrets: Record<string, SecretInfo> };
   snapchat: { secrets: Record<string, SecretInfo> };
   google: { secrets: Record<string, SecretInfo> };
+  googleOAuth: GoogleOAuthHealth;
+  googleSearch: GoogleSearchHealth;
   linkedin: { secrets: Record<string, SecretInfo> };
   youtube: { secrets: Record<string, SecretInfo> };
   x: { secrets: Record<string, SecretInfo> };
@@ -1117,6 +1139,216 @@ export default function AdminIntegrations() {
           </div>
         )}
       </div>
+
+      {/* ── Google Services ───────────────────────────────────────────────────── */}
+      {health && (
+        <div className="space-y-3">
+          <h3 className="text-lg font-black" style={{ color: "#0F172A" }}>Google Services</h3>
+
+          {/* Google OAuth Sign-In card */}
+          <div className="rounded-2xl p-5" style={{ background: "white", border: `1px solid ${health.googleOAuth.oauthReady ? "#E2E8F0" : "#FCA5A5"}` }}>
+            <div className="flex items-center gap-3 mb-4">
+              <PlatformIcon platform="google" size={22} />
+              <div>
+                <p className="font-bold text-sm" style={{ color: "#0F172A" }}>Google OAuth — Sign-In</p>
+                <p className="text-xs" style={{ color: "#64748B" }}>Enables "Continue with Google" on the login page</p>
+              </div>
+              <div className="ml-auto">
+                {health.googleOAuth.oauthReady ? (
+                  <span className="px-2.5 py-1 rounded-full text-xs font-bold" style={{ background: "rgba(22,163,74,0.1)", color: "#16A34A" }}>
+                    ✓ OAuth ready
+                  </span>
+                ) : (
+                  <span className="px-2.5 py-1 rounded-full text-xs font-bold" style={{ background: "rgba(239,68,68,0.1)", color: "#DC2626" }}>
+                    ✗ Not configured
+                  </span>
+                )}
+              </div>
+            </div>
+
+            {/* Credential status grid */}
+            <div className="grid grid-cols-2 gap-x-6 gap-y-1.5 mb-4 text-xs">
+              <div className="flex justify-between">
+                <span style={{ color: "#94A3B8" }}>Client ID</span>
+                <span style={{ color: health.googleOAuth.clientIdPresent ? "#16A34A" : "#DC2626" }}>
+                  {health.googleOAuth.clientIdPresent ? "✓ Set" : "✗ Missing"}
+                </span>
+              </div>
+              <div className="flex justify-between">
+                <span style={{ color: "#94A3B8" }}>Client Secret</span>
+                <span style={{ color: health.googleOAuth.clientSecretPresent ? "#16A34A" : "#DC2626" }}>
+                  {health.googleOAuth.clientSecretPresent ? "✓ Set" : "✗ Missing"}
+                </span>
+              </div>
+              <div className="flex justify-between col-span-2">
+                <span style={{ color: "#94A3B8" }}>Redirect URI env var</span>
+                <span style={{ color: health.googleOAuth.redirectUriConfigured ? "#16A34A" : "#D97706" }}>
+                  {health.googleOAuth.redirectUriConfigured
+                    ? `✓ ${health.googleOAuth.redirectUri}`
+                    : "⚠ Not set — callback URL will be derived from request host"}
+                </span>
+              </div>
+            </div>
+
+            {/* Canonical callback URL — must be registered in Google Console */}
+            <div className="rounded-xl p-3 mb-3" style={{ background: "#F0F9FF", border: "1px solid #BAE6FD" }}>
+              <p className="text-[10px] font-bold mb-1.5" style={{ color: "#0369A1" }}>
+                ① Register this exact URL in Google Cloud Console → Credentials → Authorized redirect URIs:
+              </p>
+              <div className="flex items-center gap-2">
+                <code className="flex-1 text-[11px] font-mono px-2 py-1.5 rounded-lg" style={{ background: "rgba(3,105,161,0.08)", color: "#0369A1" }}>
+                  {health.googleOAuth.canonicalCallbackUrl}
+                </code>
+                <button
+                  onClick={() => {
+                    void navigator.clipboard.writeText(health.googleOAuth.canonicalCallbackUrl);
+                    showToast("Callback URL copied!", true);
+                  }}
+                  className="shrink-0 px-2.5 py-1.5 rounded-lg text-[10px] font-bold transition-colors hover:opacity-80"
+                  style={{ background: "#0369A1", color: "white" }}
+                >
+                  Copy
+                </button>
+              </div>
+              <p className="text-[10px] mt-1.5" style={{ color: "#0369A1" }}>
+                ② Set <code className="font-mono bg-blue-50 px-1 rounded">GOOGLE_REDIRECT_URI</code> to this same URL in Replit Secrets.
+              </p>
+            </div>
+
+            {/* Issues */}
+            {health.googleOAuth.issues.map((iss, i) => (
+              <div key={i} className="mt-1.5 px-3 py-1.5 rounded-xl text-xs" style={{ background: "#FEF3C7", color: "#92400E" }}>
+                ⚠ {iss}
+              </div>
+            ))}
+
+            {/* Secrets */}
+            <details className="mt-3">
+              <summary className="text-xs font-semibold cursor-pointer" style={{ color: "#64748B" }}>OAuth secrets</summary>
+              <div className="mt-2">
+                {Object.values(health.googleOAuth.secrets).map((s) => <SecretRow key={s.key} s={s} />)}
+              </div>
+            </details>
+
+            {/* Manage links */}
+            <div className="flex flex-wrap gap-1.5 mt-3 pt-3" style={{ borderTop: "1px solid #F1F5F9" }}>
+              {[
+                { label: "Google Cloud Console — Credentials", url: "https://console.cloud.google.com/apis/credentials" },
+                { label: "OAuth consent screen", url: "https://console.cloud.google.com/apis/credentials/consent" },
+              ].map((link) => (
+                <a key={link.url} href={link.url} target="_blank" rel="noopener noreferrer"
+                  className="text-[10px] font-semibold px-2.5 py-1.5 rounded-lg hover:opacity-80"
+                  style={{ background: "#F1F5F9", color: "#4285C7", textDecoration: "none" }}>
+                  {link.label} ↗
+                </a>
+              ))}
+            </div>
+          </div>
+
+          {/* Google Ads card */}
+          <div className="rounded-2xl p-5" style={{ background: "white", border: "1px solid #E2E8F0" }}>
+            <div className="flex items-center gap-3 mb-4">
+              <PlatformIcon platform="google" size={22} />
+              <div>
+                <p className="font-bold text-sm" style={{ color: "#0F172A" }}>Google Ads</p>
+                <p className="text-xs" style={{ color: "#64748B" }}>Managed ad campaigns via Google Ads API</p>
+              </div>
+              <div className="ml-auto">
+                {(() => {
+                  const secrets = health.google.secrets;
+                  const required = ["GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET", "GOOGLE_DEVELOPER_TOKEN", "MCC_REFRESH_TOKEN"];
+                  const allSet = required.every((k) => secrets[k]?.present);
+                  const someSet = required.some((k) => secrets[k]?.present);
+                  return allSet ? (
+                    <span className="px-2.5 py-1 rounded-full text-xs font-bold" style={{ background: "rgba(22,163,74,0.1)", color: "#16A34A" }}>✓ Configured</span>
+                  ) : someSet ? (
+                    <span className="px-2.5 py-1 rounded-full text-xs font-bold" style={{ background: "rgba(37,99,235,0.1)", color: "#2563EB" }}>Partial</span>
+                  ) : (
+                    <span className="px-2.5 py-1 rounded-full text-xs font-bold" style={{ background: "rgba(0,0,0,0.05)", color: "#6B7280" }}>Not configured</span>
+                  );
+                })()}
+              </div>
+            </div>
+            <div className="space-y-0.5 mb-3">
+              {Object.values(health.google.secrets).map((s) => <SecretRow key={s.key} s={s} />)}
+            </div>
+            <div className="flex flex-wrap gap-1.5 mt-3 pt-3" style={{ borderTop: "1px solid #F1F5F9" }}>
+              {[
+                { label: "Google Cloud Console", url: "https://console.cloud.google.com/apis/credentials" },
+                { label: "Google Ads Manager", url: "https://ads.google.com" },
+                { label: "Google Ads API Center", url: "https://ads.google.com/nav/selectaccount?authuser=0&continue=https://developers.google.com/google-ads/api/docs/get-started/dev-token" },
+              ].map((link) => (
+                <a key={link.url} href={link.url} target="_blank" rel="noopener noreferrer"
+                  className="text-[10px] font-semibold px-2.5 py-1.5 rounded-lg hover:opacity-80"
+                  style={{ background: "#F1F5F9", color: "#4285C7", textDecoration: "none" }}>
+                  {link.label} ↗
+                </a>
+              ))}
+            </div>
+          </div>
+
+          {/* Google SEO / Search Console card */}
+          <div className="rounded-2xl p-5" style={{ background: "white", border: "1px solid #E2E8F0" }}>
+            <div className="flex items-center gap-3 mb-4">
+              <PlatformIcon platform="google" size={22} />
+              <div>
+                <p className="font-bold text-sm" style={{ color: "#0F172A" }}>Google Search Console — SEO</p>
+                <p className="text-xs" style={{ color: "#64748B" }}>Site ownership verification + keyword performance API</p>
+              </div>
+              <div className="ml-auto">
+                {health.googleSearch.siteVerificationPresent ? (
+                  <span className="px-2.5 py-1 rounded-full text-xs font-bold" style={{ background: "rgba(22,163,74,0.1)", color: "#16A34A" }}>✓ Verified</span>
+                ) : (
+                  <span className="px-2.5 py-1 rounded-full text-xs font-bold" style={{ background: "rgba(0,0,0,0.05)", color: "#6B7280" }}>Not verified</span>
+                )}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-x-6 gap-y-1.5 mb-4 text-xs">
+              <div className="flex justify-between">
+                <span style={{ color: "#94A3B8" }}>Site verification token</span>
+                <span style={{ color: health.googleSearch.siteVerificationPresent ? "#16A34A" : "#D97706" }}>
+                  {health.googleSearch.siteVerificationPresent
+                    ? `✓ ${health.googleSearch.siteVerificationMasked}`
+                    : "⚠ Not set"}
+                </span>
+              </div>
+              <div className="flex justify-between">
+                <span style={{ color: "#94A3B8" }}>Search Console API key</span>
+                <span style={{ color: health.googleSearch.searchConsoleConfigured ? "#16A34A" : "#94A3B8" }}>
+                  {health.googleSearch.searchConsoleConfigured ? "✓ Set" : "— Optional"}
+                </span>
+              </div>
+            </div>
+
+            {health.googleSearch.issues.map((iss, i) => (
+              <div key={i} className="mt-1.5 px-3 py-1.5 rounded-xl text-xs" style={{ background: "#FEF3C7", color: "#92400E" }}>
+                ⚠ {iss}
+              </div>
+            ))}
+
+            <details className="mt-3">
+              <summary className="text-xs font-semibold cursor-pointer" style={{ color: "#64748B" }}>Search Console secrets</summary>
+              <div className="mt-2">
+                {Object.values(health.googleSearch.secrets).map((s) => <SecretRow key={s.key} s={s} />)}
+              </div>
+            </details>
+
+            <div className="flex flex-wrap gap-1.5 mt-3 pt-3" style={{ borderTop: "1px solid #F1F5F9" }}>
+              {[
+                { label: "Google Search Console", url: "https://search.google.com/search-console" },
+                { label: "Sitemap", url: "https://worlddigital.ai/sitemap.xml" },
+              ].map((link) => (
+                <a key={link.url} href={link.url} target="_blank" rel="noopener noreferrer"
+                  className="text-[10px] font-semibold px-2.5 py-1.5 rounded-lg hover:opacity-80"
+                  style={{ background: "#F1F5F9", color: "#4285C7", textDecoration: "none" }}>
+                  {link.label} ↗
+                </a>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* ── Other Service Secrets ─────────────────────────────────────────────── */}
       {health && (

@@ -171,6 +171,26 @@ export const SECRET_ALIASES: IntegrationAliases[] = [
     ],
   },
 
+  // ── Google Search Console / SEO ────────────────────────────────────────────
+  {
+    id: "googleSearch",
+    name: "Google Search Console",
+    groups: [
+      {
+        label: "Site Verification Token",
+        candidates: ["GOOGLE_SITE_VERIFICATION", "NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION"],
+        required: false,
+        hint: "Google Search Console → Settings → Ownership verification → HTML tag → content attribute value",
+      },
+      {
+        label: "Search Console API Key",
+        candidates: ["GOOGLE_SEARCH_CONSOLE_KEY"],
+        required: false,
+        hint: "Google Cloud Console → APIs & Services → Credentials → API Key (Search Console API enabled)",
+      },
+    ],
+  },
+
   // ── LinkedIn ───────────────────────────────────────────────────────────────
   {
     id: "linkedin",

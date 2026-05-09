@@ -453,12 +453,63 @@ router.get("/v1/admin/integrations/health", async (req: Request, res: Response) 
       },
       google: {
         secrets: {
-          GOOGLE_CLIENT_ID: secret("GOOGLE_CLIENT_ID"),
-          GOOGLE_DEVELOPER_TOKEN: secret("GOOGLE_DEVELOPER_TOKEN"),
-          MCC_CUSTOMER_ID: secret("MCC_CUSTOMER_ID"),
-          MCC_REFRESH_TOKEN: secret("MCC_REFRESH_TOKEN"),
+          GOOGLE_CLIENT_ID:        secret("GOOGLE_CLIENT_ID"),
+          GOOGLE_CLIENT_SECRET:    secret("GOOGLE_CLIENT_SECRET"),
+          GOOGLE_DEVELOPER_TOKEN:  secret("GOOGLE_DEVELOPER_TOKEN"),
+          MCC_CUSTOMER_ID:         secret("MCC_CUSTOMER_ID"),
+          CLIENT_CUSTOMER_ID:      secret("CLIENT_CUSTOMER_ID"),
+          MCC_REFRESH_TOKEN:       secret("MCC_REFRESH_TOKEN"),
+          GOOGLE_REDIRECT_URI:     secret("GOOGLE_REDIRECT_URI"),
         },
       },
+      googleOAuth: (() => {
+        const clientId     = process.env["GOOGLE_CLIENT_ID"];
+        const clientSecret = process.env["GOOGLE_CLIENT_SECRET"];
+        const redirectUri  = process.env["GOOGLE_REDIRECT_URI"];
+        const oauthReady   = !!clientId && !!clientSecret;
+        const issues: string[] = [];
+        if (!clientId)     issues.push("GOOGLE_CLIENT_ID not set — add from Google Cloud Console → Credentials");
+        if (!clientSecret) issues.push("GOOGLE_CLIENT_SECRET not set — add from Google Cloud Console → Credentials");
+        if (!redirectUri) {
+          issues.push(
+            "GOOGLE_REDIRECT_URI not set — set to https://worlddigital.ai/api/v1/auth/google/callback " +
+            "and register that exact URL in Google Cloud Console → Credentials → Authorized redirect URIs"
+          );
+        }
+        return {
+          clientIdPresent:      !!clientId,
+          clientSecretPresent:  !!clientSecret,
+          redirectUriConfigured: !!redirectUri,
+          redirectUri:          redirectUri ?? null,
+          callbackPath:         "/api/v1/auth/google/callback",
+          canonicalCallbackUrl: "https://worlddigital.ai/api/v1/auth/google/callback",
+          oauthReady,
+          issues,
+          secrets: {
+            GOOGLE_CLIENT_ID:     secret("GOOGLE_CLIENT_ID"),
+            GOOGLE_CLIENT_SECRET: secret("GOOGLE_CLIENT_SECRET"),
+            GOOGLE_REDIRECT_URI:  secret("GOOGLE_REDIRECT_URI"),
+          },
+        };
+      })(),
+      googleSearch: (() => {
+        const siteVerification = process.env["GOOGLE_SITE_VERIFICATION"] ?? process.env["NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION"];
+        const searchConsoleKey = process.env["GOOGLE_SEARCH_CONSOLE_KEY"];
+        const issues: string[] = [];
+        if (!siteVerification) issues.push("GOOGLE_SITE_VERIFICATION not set — add from Google Search Console → Settings → Ownership verification → HTML tag");
+        if (!searchConsoleKey)  issues.push("GOOGLE_SEARCH_CONSOLE_KEY not set — optional, enables Search Console API for keyword data");
+        return {
+          siteVerificationPresent: !!siteVerification,
+          siteVerificationMasked:  siteVerification ? `${siteVerification.slice(0, 8)}…` : null,
+          searchConsoleConfigured: !!searchConsoleKey,
+          issues,
+          secrets: {
+            GOOGLE_SITE_VERIFICATION:            secret("GOOGLE_SITE_VERIFICATION"),
+            NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION: secret("NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION"),
+            GOOGLE_SEARCH_CONSOLE_KEY:           secret("GOOGLE_SEARCH_CONSOLE_KEY"),
+          },
+        };
+      })(),
       linkedin: {
         secrets: {
           LINKEDIN_ACCESS_TOKEN: secret("LINKEDIN_ACCESS_TOKEN"),
