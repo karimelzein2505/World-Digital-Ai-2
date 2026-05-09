@@ -16,21 +16,13 @@ interface MetaLive {
   issues: string[];
 }
 
-interface SendGridCandidateResult {
-  keyName: string; present: boolean; valid: boolean; reason: string;
-}
-
-interface SendGridLive {
-  apiKeyPresent: boolean; apiKeyValid: boolean;
-  activeKeyName: string | null;
-  senderVerified: boolean; verifiedSenders: string[];
-  fromEmail: string; manualOverride: boolean;
-  apiReachable: boolean;
-  quotaStatus: string;
-  mailSendEndpointReady: boolean;
-  mailSendError: string | null;
+interface ResendLive {
+  apiKeyPresent: boolean;
+  apiKeyValid: boolean;
+  fromEmail: string;
   testEmailReady: boolean;
-  candidateResults: SendGridCandidateResult[];
+  apiReachable: boolean;
+  domainsFound: string[];
   error: string | null;
 }
 
@@ -58,7 +50,7 @@ interface HealthData {
   checkedAt: string;
   envNote: string;
   meta: { live: MetaLive; secrets: Record<string, SecretInfo> };
-  sendgrid: { live: SendGridLive; secrets: Record<string, SecretInfo> };
+  resend: { live: ResendLive; secrets: Record<string, SecretInfo> };
   stripe: { mode: string; secrets: Record<string, SecretInfo> };
   snapchat: { secrets: Record<string, SecretInfo> };
   google: { secrets: Record<string, SecretInfo> };
@@ -232,7 +224,7 @@ const PLATFORM_MANAGE_LINKS: Record<string, ManageLink[]> = {
   snapchat: [{ label: "Snapchat Ads Manager", url: "https://ads.snapchat.com" }, { label: "Snap Developers", url: "https://developers.snap.com" }],
   google:   [{ label: "Google Cloud Console", url: "https://console.cloud.google.com/apis/credentials" }, { label: "Google Ads", url: "https://ads.google.com" }],
   stripe:   [{ label: "Stripe Dashboard", url: "https://dashboard.stripe.com" }],
-  sendgrid: [{ label: "Sender Authentication", url: "https://app.sendgrid.com/settings/sender_auth" }, { label: "API Keys", url: "https://app.sendgrid.com/settings/api_keys" }],
+  resend: [{ label: "Resend Dashboard", url: "https://resend.com" }, { label: "API Keys", url: "https://resend.com/api-keys" }, { label: "Domains", url: "https://resend.com/domains" }],
 };
 
 function PlatformCard({ platform, name, level, details, issues, extra, manageLinks }: PlatformCardProps) {
@@ -481,8 +473,7 @@ export default function AdminIntegrations() {
   const presentCount = allSecrets.filter((s) => s.present).length;
   const missingCount = allSecrets.filter((s) => !s.present).length;
 
-  const sendgridReady    = health?.sendgrid?.live?.testEmailReady ?? false;
-  const sendgridVerified = health?.sendgrid?.live?.senderVerified ?? false;
+  const resendReady    = health?.resend?.live?.testEmailReady ?? false;
   const metaTokenValid   = health?.meta?.live?.tokenValid ?? false;
   const igFound          = health?.meta?.live?.instagramBusinessFound ?? false;
   const igSecretPresent  = health?.meta?.secrets?.["INSTAGRAM_BUSINESS_ACCOUNT_ID"]?.present ?? false;
@@ -528,7 +519,7 @@ export default function AdminIntegrations() {
         ))}
       </div>
 
-      {/* ── SendGrid ──────────────────────────────────────────────────────────── */}
+      {/* ── Resend Email ──────────────────────────────────────────────────────── */}
       <div className="rounded-2xl p-5" style={{ background: "white", border: "1px solid #E2E8F0" }}>
         <div className="flex items-center gap-3 mb-4">
           <div className="w-8 h-8 rounded-xl flex items-center justify-center" style={{ background: "#EBF4FF" }}>
@@ -537,19 +528,19 @@ export default function AdminIntegrations() {
             </svg>
           </div>
           <div>
-            <p className="font-bold" style={{ color: "#0F172A" }}>SendGrid Email</p>
-            <p className="text-xs" style={{ color: "#64748B" }}>Transactional email delivery</p>
+            <p className="font-bold" style={{ color: "#0F172A" }}>Resend Email</p>
+            <p className="text-xs" style={{ color: "#64748B" }}>Transactional email delivery via Resend</p>
           </div>
           <div className="ml-auto flex items-center gap-2">
             {healthLoading ? (
               <span className="px-3 py-1 rounded-full text-xs font-bold" style={{ background: "#F1F5F9", color: "#94A3B8" }}>Checking…</span>
-            ) : sendgridReady ? (
+            ) : resendReady ? (
               <span className="px-3 py-1 rounded-full text-xs font-bold" style={{ background: "rgba(22,163,74,0.1)", color: "#16A34A" }}>
-                ✓ Ready to send{health?.sendgrid?.live?.manualOverride ? " (override)" : ""}
+                ✓ Ready to send
               </span>
             ) : (
               <span className="px-3 py-1 rounded-full text-xs font-bold" style={{ background: "rgba(239,68,68,0.1)", color: "#DC2626" }}>
-                ✗ Not ready to send
+                ✗ Not ready
               </span>
             )}
           </div>
@@ -560,85 +551,47 @@ export default function AdminIntegrations() {
           <div className="grid grid-cols-2 gap-x-6 gap-y-1.5 mb-4 text-xs">
             <div className="flex justify-between">
               <span style={{ color: "#94A3B8" }}>API key present</span>
-              <span style={{ color: health.sendgrid.live.apiKeyPresent ? "#16A34A" : "#DC2626" }}>
-                {health.sendgrid.live.apiKeyPresent ? "✓ Yes" : "✗ No"}
+              <span style={{ color: health.resend.live.apiKeyPresent ? "#16A34A" : "#DC2626" }}>
+                {health.resend.live.apiKeyPresent ? "✓ Yes" : "✗ No — add RESEND_API_KEY"}
               </span>
             </div>
             <div className="flex justify-between">
               <span style={{ color: "#94A3B8" }}>API key valid</span>
-              <span style={{ color: health.sendgrid.live.apiKeyValid ? "#16A34A" : "#DC2626" }}>
-                {health.sendgrid.live.apiKeyValid ? "✓ Yes" : "✗ No"}
+              <span style={{ color: health.resend.live.apiKeyValid ? "#16A34A" : "#DC2626" }}>
+                {health.resend.live.apiKeyValid ? "✓ Yes" : "✗ No"}
               </span>
             </div>
             <div className="flex justify-between">
-              <span style={{ color: "#94A3B8" }}>Active key name</span>
-              <span className="font-mono font-bold" style={{ color: health.sendgrid.live.activeKeyName ? "#16A34A" : "#DC2626" }}>
-                {health.sendgrid.live.activeKeyName ?? "none found"}
+              <span style={{ color: "#94A3B8" }}>API reachable</span>
+              <span style={{ color: health.resend.live.apiReachable ? "#16A34A" : "#DC2626" }}>
+                {health.resend.live.apiReachable ? "✓ Yes" : "✗ No — network error"}
               </span>
             </div>
             <div className="flex justify-between">
-              <span style={{ color: "#94A3B8" }}>Sender email</span>
-              <span className="font-mono" style={{ color: "#374151" }}>{health.sendgrid.live.fromEmail}</span>
-            </div>
-            <div className="flex justify-between">
-              <span style={{ color: "#94A3B8" }}>Sender verified</span>
-              <span style={{ color: health.sendgrid.live.senderVerified ? "#16A34A" : "#DC2626" }}>
-                {health.sendgrid.live.senderVerified
-                  ? `✓ Verified${health.sendgrid.live.manualOverride ? " (override)" : ""}`
-                  : "✗ Not verified"}
-              </span>
-            </div>
-            <div className="flex justify-between">
-              <span style={{ color: "#94A3B8" }}>Mail Send API</span>
-              <span style={{ color: health.sendgrid.live.mailSendEndpointReady ? "#16A34A" : "#DC2626" }}>
-                {health.sendgrid.live.mailSendEndpointReady ? "✓ Endpoint ready" : "✗ Endpoint blocked"}
-              </span>
+              <span style={{ color: "#94A3B8" }}>From email</span>
+              <span className="font-mono" style={{ color: "#374151" }}>{health.resend.live.fromEmail}</span>
             </div>
             <div className="flex justify-between">
               <span style={{ color: "#94A3B8" }}>Test email ready</span>
-              <span style={{ color: health.sendgrid.live.testEmailReady ? "#16A34A" : "#DC2626" }}>
-                {health.sendgrid.live.testEmailReady ? "✓ Ready" : "✗ Not ready"}
+              <span style={{ color: health.resend.live.testEmailReady ? "#16A34A" : "#DC2626" }}>
+                {health.resend.live.testEmailReady ? "✓ Ready" : "✗ Not ready"}
               </span>
             </div>
-            {/* Candidate key test results */}
-            {health.sendgrid.live.candidateResults && health.sendgrid.live.candidateResults.length > 0 && (
-              <div className="col-span-2">
-                <details className="mt-1">
-                  <summary className="text-[10px] cursor-pointer font-semibold" style={{ color: "#94A3B8" }}>Key candidate test results</summary>
-                  <div className="mt-1.5 space-y-1">
-                    {health.sendgrid.live.candidateResults.map((c) => (
-                      <div key={c.keyName} className="flex items-center justify-between text-[10px] px-2 py-1 rounded-lg" style={{ background: c.valid ? "rgba(22,163,74,0.06)" : c.present ? "rgba(239,68,68,0.06)" : "rgba(0,0,0,0.03)" }}>
-                        <span className="font-mono font-bold" style={{ color: c.valid ? "#16A34A" : c.present ? "#DC2626" : "#94A3B8" }}>{c.keyName}</span>
-                        <span style={{ color: c.valid ? "#16A34A" : c.present ? "#DC2626" : "#94A3B8" }}>{c.present ? (c.valid ? "✓ valid" : `✗ ${c.reason}`) : "not set"}</span>
-                      </div>
-                    ))}
-                  </div>
-                </details>
+            {health.resend.live.domainsFound.length > 0 && (
+              <div className="flex justify-between">
+                <span style={{ color: "#94A3B8" }}>Verified domains</span>
+                <span className="font-mono text-[10px]" style={{ color: "#374151" }}>
+                  {health.resend.live.domainsFound.join(", ")}
+                </span>
               </div>
             )}
-            {/* Mail Send endpoint blocked — show specific fix */}
-            {!health.sendgrid.live.mailSendEndpointReady && health.sendgrid.live.mailSendError && (
+            {health.resend.live.error && (
               <div className="col-span-2">
                 <div className="px-3 py-2 rounded-xl text-xs space-y-1" style={{ background: "#FEF2F2", border: "1px solid #FECACA", color: "#991B1B" }}>
-                  <p className="font-bold">✗ Mail Send API blocked</p>
-                  <p>{health.sendgrid.live.mailSendError}</p>
-                </div>
-              </div>
-            )}
-            {health.sendgrid.live.error && health.sendgrid.live.mailSendEndpointReady && (
-              <div className="col-span-2">
-                <div className="px-3 py-2 rounded-xl text-xs" style={{ background: "#FEF3C7", color: "#92400E" }}>
-                  ⚠ {health.sendgrid.live.error}
-                </div>
-              </div>
-            )}
-            {!sendgridVerified && !healthLoading && health.sendgrid.live.apiKeyValid && (
-              <div className="col-span-2">
-                <div className="px-3 py-2 rounded-xl text-xs space-y-1" style={{ background: "#FFF7ED", border: "1px solid #FED7AA", color: "#92400E" }}>
-                  <p className="font-bold">Sender verification needed</p>
-                  <p>1. Open the inbox for <strong>{health.sendgrid.live.fromEmail}</strong></p>
-                  <p>2. Find the SendGrid email &quot;Please Verify Your Sender Identity&quot;</p>
-                  <p>3. Click &quot;Verify Single Sender&quot; — then set <code className="bg-orange-100 px-1 rounded">SENDGRID_SENDER_VERIFIED=true</code> as a Replit Secret.</p>
+                  <p className="font-bold">✗ {health.resend.live.error}</p>
+                  {!health.resend.live.apiKeyPresent && (
+                    <p>Add <code className="bg-red-100 px-1 rounded">RESEND_API_KEY</code> as a Replit Secret. Get a free key at <strong>resend.com/api-keys</strong>.</p>
+                  )}
                 </div>
               </div>
             )}
@@ -648,9 +601,9 @@ export default function AdminIntegrations() {
         {/* Secrets */}
         {health && (
           <details className="mb-4">
-            <summary className="text-xs font-semibold cursor-pointer" style={{ color: "#64748B" }}>SendGrid secrets</summary>
+            <summary className="text-xs font-semibold cursor-pointer" style={{ color: "#64748B" }}>Resend secrets</summary>
             <div className="mt-2">
-              {Object.values(health.sendgrid.secrets).map((s) => <SecretRow key={s.key} s={s} />)}
+              {Object.values(health.resend.secrets).map((s) => <SecretRow key={s.key} s={s} />)}
             </div>
           </details>
         )}
@@ -674,7 +627,6 @@ export default function AdminIntegrations() {
             {testEmailLoading ? "Sending…" : "Send Test Email"}
           </button>
         </div>
-        {/* Test result detail panel */}
         {testEmailResult && (
           <div className="mt-2 px-3 py-2.5 rounded-xl text-xs space-y-1.5"
             style={{
@@ -691,18 +643,15 @@ export default function AdminIntegrations() {
                 <p style={{ color: "#374151" }}>{testEmailResult.actionable}</p>
               </div>
             )}
-            {testEmailResult.activeKeyName && (
-              <p style={{ color: "#9CA3AF" }}>
-                Key used: <span className="font-mono">{testEmailResult.activeKeyName}</span>
-                {testEmailResult.httpStatus ? ` · HTTP ${testEmailResult.httpStatus}` : ""}
-              </p>
+            {testEmailResult.httpStatus && (
+              <p style={{ color: "#9CA3AF" }}>HTTP {testEmailResult.httpStatus} · Via Resend</p>
             )}
           </div>
         )}
 
         {/* External action links */}
         <div className="flex flex-wrap gap-1.5 mt-3 pt-3" style={{ borderTop: "1px solid #F1F5F9" }}>
-          {(PLATFORM_MANAGE_LINKS["sendgrid"] ?? []).map((link) => (
+          {(PLATFORM_MANAGE_LINKS["resend"] ?? []).map((link) => (
             <a key={link.url} href={link.url} target="_blank" rel="noopener noreferrer"
               className="text-[10px] font-semibold px-2.5 py-1.5 rounded-lg hover:opacity-80"
               style={{ background: "#F1F5F9", color: "#4285C7", textDecoration: "none" }}>

@@ -87,6 +87,10 @@ function clientId(): string {
   return process.env["SNAPCHAT_CLIENT_ID"] ?? process.env["SNAP_CLIENT_ID"] ?? "";
 }
 
+function clientSecret(): string {
+  return process.env["SNAP_CLIENT_SECRET"] ?? process.env["SNAPCHAT_CLIENT_SECRET"] ?? "";
+}
+
 // ── GET /api/social/snapchat/status ───────────────────────────────────────────
 
 router.get("/social/snapchat/status", async (_req: Request, res: Response) => {
@@ -136,11 +140,11 @@ router.get("/social/snapchat/connect", (req: Request, res: Response) => {
     return res.status(400).send("SNAPCHAT_CLIENT_ID is not set. Add it to Replit Secrets first.");
   }
 
-  const secret = process.env["SNAP_CLIENT_SECRET"];
+  const secret = clientSecret();
   if (!secret) {
     return res
       .status(400)
-      .send("SNAP_CLIENT_SECRET is not set. Add it from the Snapchat Developer Portal before connecting.");
+      .send("SNAP_CLIENT_SECRET (or SNAPCHAT_CLIENT_SECRET) is not set. Add it from the Snapchat Developer Portal before connecting.");
   }
 
   const callbackUrl = getCallbackUrl(req);
@@ -177,7 +181,7 @@ router.get("/social/snapchat/callback", async (req: Request, res: Response) => {
   }
 
   const cid    = clientId();
-  const secret = process.env["SNAP_CLIENT_SECRET"];
+  const secret = clientSecret();
   const callbackUrl = getCallbackUrl(req);
 
   if (!cid || !secret) {

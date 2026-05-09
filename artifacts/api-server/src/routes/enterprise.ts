@@ -1,5 +1,6 @@
 import { Router } from "express";
 import type { Request, Response } from "express";
+import { logger } from "../lib/logger.js";
 
 const router = Router();
 
@@ -27,15 +28,18 @@ router.post("/v1/enterprise/contact", async (req: Request, res: Response) => {
       submittedAt: new Date().toISOString(),
     };
 
-    console.log("[Enterprise Lead]", JSON.stringify(leadData, null, 2));
+    logger.info({ email, company, budget }, "Enterprise lead received");
 
-    if (process.env.SENDGRID_API_KEY && process.env.FROM_EMAIL) {
+    const { Resend } = await import("resend");
+    const key = process.env["RESEND_API_KEY"];
+    if (key) {
       try {
-        const sgMail = await import("@sendgrid/mail");
-        sgMail.default.setApiKey(process.env.SENDGRID_API_KEY);
-        await sgMail.default.send({
-          to: process.env.ENTERPRISE_CONTACT_EMAIL || process.env.FROM_EMAIL,
-          from: process.env.FROM_EMAIL,
+        const resend = new Resend(key);
+        const toEmail = process.env["ENTERPRISE_CONTACT_EMAIL"] || "support@worlddigital.ai";
+        await resend.emails.send({
+          from: "WorldDigital.ai <support@worlddigital.ai>",
+          to: [toEmail],
+          replyTo: `${name} <${email}>`,
           subject: `[Enterprise Lead] ${company || name} — ${budget || "Budget TBD"}`,
           text: [
             `Company: ${company}`,
@@ -48,27 +52,32 @@ router.post("/v1/enterprise/contact", async (req: Request, res: Response) => {
             `Submitted: ${leadData.submittedAt}`,
           ].join("\n"),
           html: `
-            <h2>New Enterprise Lead</h2>
-            <table style="border-collapse:collapse;width:100%">
-              <tr><td style="padding:8px;font-weight:bold">Company</td><td style="padding:8px">${company || "—"}</td></tr>
-              <tr><td style="padding:8px;font-weight:bold">Name</td><td style="padding:8px">${name}</td></tr>
-              <tr><td style="padding:8px;font-weight:bold">Email</td><td style="padding:8px">${email}</td></tr>
-              <tr><td style="padding:8px;font-weight:bold">Phone</td><td style="padding:8px">${phone || "—"}</td></tr>
-              <tr><td style="padding:8px;font-weight:bold">Monthly Budget</td><td style="padding:8px">${budget || "—"}</td></tr>
-              <tr><td style="padding:8px;font-weight:bold">Platforms</td><td style="padding:8px">${platforms || "—"}</td></tr>
-              <tr><td style="padding:8px;font-weight:bold">Message</td><td style="padding:8px">${message || "—"}</td></tr>
-            </table>
+            <div style="font-family:sans-serif;max-width:600px;margin:0 auto;padding:24px">
+              <h2 style="color:#111827">New Enterprise Lead</h2>
+              <table style="border-collapse:collapse;width:100%;font-size:14px">
+                <tr><td style="padding:8px 0;color:#6B7280;width:160px">Company</td><td style="padding:8px 0;color:#111827;font-weight:600">${company || "—"}</td></tr>
+                <tr><td style="padding:8px 0;color:#6B7280">Name</td><td style="padding:8px 0;color:#111827">${name}</td></tr>
+                <tr><td style="padding:8px 0;color:#6B7280">Email</td><td style="padding:8px 0"><a href="mailto:${email}" style="color:#4285C7">${email}</a></td></tr>
+                <tr><td style="padding:8px 0;color:#6B7280">Phone</td><td style="padding:8px 0;color:#111827">${phone || "—"}</td></tr>
+                <tr><td style="padding:8px 0;color:#6B7280">Monthly Budget</td><td style="padding:8px 0;color:#111827;font-weight:600">${budget || "—"}</td></tr>
+                <tr><td style="padding:8px 0;color:#6B7280">Platforms</td><td style="padding:8px 0;color:#111827">${platforms || "—"}</td></tr>
+                <tr><td style="padding:8px 0;color:#6B7280;vertical-align:top">Message</td><td style="padding:8px 0;color:#111827">${message || "—"}</td></tr>
+              </table>
+              <p style="margin-top:16px;font-size:12px;color:#9CA3AF">Submitted: ${leadData.submittedAt}</p>
+            </div>
           `,
         });
-        console.log("[Enterprise Lead] Email notification sent.");
+        logger.info({ to: toEmail, email, company }, "Enterprise lead email sent via Resend");
       } catch (emailErr) {
-        console.error("[Enterprise Lead] Failed to send email notification:", emailErr);
+        logger.error({ err: emailErr }, "Enterprise lead email send failed");
       }
+    } else {
+      logger.warn("RESEND_API_KEY not set — enterprise lead email skipped");
     }
 
     return res.status(200).json({ ok: true, message: "Lead received. We will be in touch within 24 hours." });
   } catch (err) {
-    console.error("[Enterprise Lead] Error:", err);
+    logger.error({ err }, "Enterprise contact error");
     return res.status(500).json({ error: "Internal server error. Please try again." });
   }
 });

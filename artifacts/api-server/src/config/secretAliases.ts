@@ -360,37 +360,16 @@ export const SECRET_ALIASES: IntegrationAliases[] = [
     ],
   },
 
-  // ── SendGrid ───────────────────────────────────────────────────────────────
+  // ── Resend (Email) ─────────────────────────────────────────────────────────
   {
-    id: "sendgrid",
-    name: "SendGrid (Email)",
+    id: "resend",
+    name: "Resend (Email)",
     groups: [
       {
         label: "API Key",
-        candidates: ["SENDGRID_API_KEY", "SENDGRID_KEY"],
+        candidates: ["RESEND_API_KEY"],
         required: true,
-        hint: "SendGrid → Settings → API Keys → Create API Key (Full Access or restricted to Mail Send)",
-      },
-      {
-        label: "From Email",
-        candidates: [
-          "SENDGRID_FROM_EMAIL",
-          "SENDGRID_SENDER_EMAIL",
-          "EMAIL_FROM",
-          "FROM_EMAIL",
-        ],
-        required: true,
-        hint: "Must be a verified sender in SendGrid → Settings → Sender Authentication",
-      },
-      {
-        label: "Sender Verified Override",
-        candidates: [
-          "SENDGRID_SENDER_VERIFIED",
-          "SENDGRID_VERIFIED",
-          "SENDGRID_FROM_VERIFIED",
-        ],
-        required: false,
-        hint: "Set to 'true' to skip live verification check if sender is manually confirmed",
+        hint: "Resend dashboard → API Keys → Create API Key — use 'Full access' or restrict to Sending access",
       },
     ],
   },

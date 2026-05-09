@@ -39,9 +39,10 @@ export interface IntegrationHealth {
 
 /** External management links per integration — shown as action buttons in the admin UI */
 export const MANAGE_LINKS: Record<string, IntegrationAction[]> = {
-  sendgrid: [
-    { label: "Sender Authentication", type: "external", url: "https://app.sendgrid.com/settings/sender_auth" },
-    { label: "API Keys", type: "external", url: "https://app.sendgrid.com/settings/api_keys" },
+  resend: [
+    { label: "Resend Dashboard", type: "external", url: "https://resend.com" },
+    { label: "API Keys", type: "external", url: "https://resend.com/api-keys" },
+    { label: "Domains", type: "external", url: "https://resend.com/domains" },
   ],
   stripe: [
     { label: "Stripe Dashboard", type: "external", url: "https://dashboard.stripe.com" },
