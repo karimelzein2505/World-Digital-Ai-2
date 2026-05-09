@@ -39,6 +39,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${BASE}/blog/why-businesses-need-omnichannel-ads`,       changeFrequency: "yearly", priority: 0.75, lastModified: now },
     { url: `${BASE}/blog/youtube-shorts-marketing-guide`,            changeFrequency: "yearly", priority: 0.75, lastModified: now },
 
+    // ── AI / LLM discoverability ────────────────────────────────────────────
+    { url: `${BASE}/llms.txt`,                  changeFrequency: "monthly", priority: 0.5, lastModified: now },
+
     // ── Legal ───────────────────────────────────────────────────────────────
     { url: `${BASE}/privacy-policy`,            changeFrequency: "yearly", priority: 0.3, lastModified: now },
     { url: `${BASE}/terms-and-conditions`,      changeFrequency: "yearly", priority: 0.3, lastModified: now },

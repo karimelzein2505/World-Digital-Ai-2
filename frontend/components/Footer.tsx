@@ -18,14 +18,19 @@ const support = [
 ];
 
 const seoPages = [
-  { href: "/google-ads-agency", label: "Google Ads Agency" },
-  { href: "/meta-ads-agency", label: "Meta Ads Agency" },
-  { href: "/snapchat-marketing", label: "Snapchat Marketing" },
-  { href: "/tiktok-ads-agency", label: "TikTok Ads Agency" },
-  { href: "/instagram-marketing", label: "Instagram Marketing" },
-  { href: "/ai-marketing-automation", label: "AI Marketing Automation" },
-  { href: "/ai-seo-agency", label: "AI SEO Agency" },
-  { href: "/linkedin-ads-agency", label: "LinkedIn Ads Agency" },
+  { href: "/google-ads-agency",        label: "Google Ads Agency" },
+  { href: "/meta-ads-agency",          label: "Meta Ads Agency" },
+  { href: "/snapchat-ads-agency",      label: "Snapchat Ads Agency" },
+  { href: "/snapchat-marketing",       label: "Snapchat Marketing" },
+  { href: "/tiktok-ads-agency",        label: "TikTok Ads Agency" },
+  { href: "/tiktok-marketing",         label: "TikTok Marketing" },
+  { href: "/instagram-marketing",      label: "Instagram Marketing" },
+  { href: "/facebook-ads-management",  label: "Facebook Ads" },
+  { href: "/linkedin-ads-agency",      label: "LinkedIn Ads Agency" },
+  { href: "/x-ads-agency",             label: "X Ads Agency" },
+  { href: "/youtube-shorts-marketing", label: "YouTube Shorts" },
+  { href: "/ai-marketing-automation",  label: "AI Marketing Automation" },
+  { href: "/ai-seo-agency",            label: "AI SEO Agency" },
 ];
 
 const socialIcons = [

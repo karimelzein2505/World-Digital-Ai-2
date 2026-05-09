@@ -10,6 +10,60 @@ export const metadata: Metadata = {
 
 const posts = [
   {
+    slug: "how-ai-marketing-automation-works",
+    category: "AI & Marketing",
+    title: "How AI Marketing Automation Works — And Why SMBs Need It Now",
+    excerpt:
+      "AI marketing automation is no longer reserved for enterprise brands. Here's exactly how the technology works, what it does for your ads and content, and why small businesses are the biggest winners.",
+    date: "May 7, 2026",
+    author: "WorldDigital.ai Team",
+  },
+  {
+    slug: "google-ads-management-local-businesses",
+    category: "Ad Strategy",
+    title: "Google Ads Management for Local Businesses — The Complete Guide",
+    excerpt:
+      "Local businesses can compete with big brands on Google Search without a massive budget. This guide covers campaign structure, keyword strategy, and how AI changes the game.",
+    date: "May 7, 2026",
+    author: "WorldDigital.ai Team",
+  },
+  {
+    slug: "snapchat-marketing-strategies",
+    category: "Snapchat",
+    title: "Best Snapchat Marketing Strategies for Small Businesses",
+    excerpt:
+      "Snapchat reaches 800M+ users monthly, with the highest concentration of 18–34 year olds of any major platform. Here's how small businesses can turn that reach into real customers.",
+    date: "May 7, 2026",
+    author: "WorldDigital.ai Team",
+  },
+  {
+    slug: "tiktok-vs-instagram-ads",
+    category: "Ad Strategy",
+    title: "TikTok Ads vs Instagram Ads — Which Is Right for Your Business?",
+    excerpt:
+      "Both platforms offer powerful reach for SMBs, but they serve different audiences and creative formats. Here's a data-driven breakdown to help you choose — or run both effectively.",
+    date: "May 7, 2026",
+    author: "WorldDigital.ai Team",
+  },
+  {
+    slug: "why-businesses-need-omnichannel-ads",
+    category: "Strategy",
+    title: "Why Every Growing Business Needs an Omnichannel Ad Strategy",
+    excerpt:
+      "Running ads on just one platform is leaving money on the table. Discover why omnichannel advertising consistently outperforms single-channel campaigns — and how to manage it without the overhead.",
+    date: "May 7, 2026",
+    author: "WorldDigital.ai Team",
+  },
+  {
+    slug: "youtube-shorts-marketing-guide",
+    category: "YouTube",
+    title: "The Complete YouTube Shorts Marketing Guide for Small Businesses",
+    excerpt:
+      "YouTube Shorts gets 70 billion daily views. This guide shows small businesses how to create short-form video ads that drive real traffic and conversions through Google's video platform.",
+    date: "May 7, 2026",
+    author: "WorldDigital.ai Team",
+  },
+  {
     slug: "essential-strategies-for-effective-digital-marketing-in-2026",
     category: "AI & Marketing",
     title: "Essential Strategies For Effective Digital Marketing In 2026",
@@ -30,7 +84,7 @@ const posts = [
   {
     slug: "best-rated-seo-companies",
     category: "SEO",
-    title: "Best Rated Seo Companies",
+    title: "Best Rated SEO Companies",
     excerpt:
       "In today's digital age, having a strong online presence is crucial for business success. Search engine optimization (SEO) plays a...",
     date: "February 1, 2026",
@@ -39,9 +93,9 @@ const posts = [
   {
     slug: "ai-advertising-automation-platform",
     category: "AI & Marketing",
-    title: "AI Advertising And Automation Platform For Small Businesses | Boost Growth With WorldDigital.ai",
+    title: "AI Advertising & Automation Platform For Small Businesses",
     excerpt:
-      "Summary WorldDigital.ai delivers an AI-powered, multi-channel advertising platform that automates campaign setup, creative generation, audience targeting, and ongoing optimization across...",
+      "WorldDigital.ai delivers an AI-powered, multi-channel advertising platform that automates campaign setup, creative generation, audience targeting, and ongoing optimization.",
     date: "February 1, 2026",
     author: "Ahmad Awwad",
   },
