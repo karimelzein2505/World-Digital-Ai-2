@@ -1,0 +1,244 @@
+Migrate all website email sending from SendGrid to Resend.
+
+Goal:
+Every automated email, form notification, account email, career email, contact email, password reset email, and admin notification must use Resend instead of SendGrid.
+
+Do not remove old SendGrid code blindly. Deprecate it safely as fallback only if needed.
+
+==================================================
+RESEND SECRET
+==================================================
+
+Use Replit Secret:
+
+RESEND_API_KEY
+
+Sender email:
+support@worlddigital.ai
+
+All inbound notifications should go to:
+support@worlddigital.ai
+
+==================================================
+1. CREATE CENTRAL EMAIL SERVICE
+==================================================
+
+Create or update a single backend email service:
+
+server/services/emailService.ts
+
+It must use Resend as the primary provider.
+
+Functions:
+- sendEmail()
+- sendContactEmail()
+- sendCareerApplicationEmail()
+- sendPasswordResetEmail()
+- sendWelcomeEmail()
+- sendAdminNotification()
+- sendTestEmail()
+
+Do not call Resend directly from random routes.
+All email sending must go through this central email service.
+
+==================================================
+2. REPLACE SENDGRID USAGE
+==================================================
+
+Search entire codebase for:
+- SendGrid
+- sendgrid
+- SENDGRID_API_KEY
+- sgMail
+- @sendgrid/mail
+- SENDGRID_FROM_EMAIL
+- SENDGRID_SENDER_VERIFIED
+
+Replace all active email sending with Resend.
+
+Do not leave any production route using SendGrid.
+
+SendGrid can remain only as disabled fallback:
+EMAIL_PROVIDER=resend
+
+Default must be Resend.
+
+==================================================
+3. INSTALL RESEND PACKAGE
+==================================================
+
+If not installed, install:
+
+resend
+
+Use backend only.
+
+Never expose RESEND_API_KEY to frontend.
+
+==================================================
+4. CONTACT / SALES / DEMO FORMS
+==================================================
+
+All forms must send email through Resend to:
+
+support@worlddigital.ai
+
+Forms:
+- contact form
+- contact sales
+- enterprise form
+- book a call
+- demo request
+- pricing/package inquiry
+- support form
+- career application
+
+Email subject examples:
+- New Contact Form Submission
+- New Sales Inquiry
+- New Demo Request
+- New Career Application
+
+Email body must include all submitted fields.
+
+Also save submission to database if database model exists.
+
+==================================================
+5. AUTH EMAILS
+==================================================
+
+Use Resend for:
+- password reset
+- email verification if implemented
+- welcome email if implemented
+- account alerts if implemented
+
+Password reset:
+- generate secure token
+- send reset link
+- link must use production domain:
+https://worlddigital.ai
+
+Do not use localhost.
+
+==================================================
+6. CAREER APPLICATION EMAILS
+==================================================
+
+Career applications must:
+- save to database
+- email support@worlddigital.ai
+- include:
+  - full name
+  - email
+  - phone
+  - role
+  - message
+  - resume link if uploaded
+  - submitted time
+
+If email fails, still save the application and show admin warning.
+
+==================================================
+7. ADMIN EMAIL HEALTH
+==================================================
+
+Update /admin/integrations and/or /admin/system email card.
+
+Replace SendGrid card with Resend card.
+
+Show:
+- RESEND_API_KEY present
+- provider: Resend
+- sender domain status if available
+- last test email status
+- last error
+- checkedAt
+
+Add button:
+Send Resend Test Email
+
+Create endpoint:
+GET /api/email/debug
+POST /api/email/test
+
+Debug must not expose API key.
+
+==================================================
+8. RESEND DOMAIN / SENDER HANDLING
+==================================================
+
+Use:
+support@worlddigital.ai
+
+If Resend says domain/sender is not verified:
+show:
+“Resend domain or sender is not verified yet.”
+
+Add setup guide:
+- open Resend dashboard
+- add worlddigital.ai domain
+- add DNS records
+- verify domain
+- then send test email
+
+==================================================
+9. ERROR HANDLING
+==================================================
+
+Do not show raw provider errors to users.
+
+User-facing:
+“Your message was saved, but email notification could not be sent. Our team can still review it.”
+
+Admin-facing:
+show safe provider reason:
+- missing RESEND_API_KEY
+- domain not verified
+- invalid sender
+- rate limited
+- bad request
+- provider rejected email
+
+==================================================
+10. REMOVE SENDGRID WARNINGS
+==================================================
+
+Remove old SendGrid-specific warnings from UI:
+- “SendGrid Email Action Required”
+- “SendGrid verified sender”
+- “SendGrid credits exceeded”
+- “SENDGRID_SENDER_VERIFIED”
+
+Replace with Resend status.
+
+==================================================
+11. FINAL TESTS
+==================================================
+
+Test:
+1. /api/email/debug
+2. /api/email/test
+3. contact form
+4. career form
+5. password reset email
+6. admin notification
+7. production domain reset links
+8. no SendGrid route still active
+9. no RESEND_API_KEY exposed frontend
+
+==================================================
+FINAL REPORT
+==================================================
+
+Report:
+1. Resend package installed yes/no
+2. central email service created yes/no
+3. SendGrid production usage removed yes/no
+4. forms migrated yes/no
+5. password reset migrated yes/no
+6. career emails migrated yes/no
+7. admin email health updated yes/no
+8. test email result
+9. files changed
+10. remaining Resend DNS/domain verification steps

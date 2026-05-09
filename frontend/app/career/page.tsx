@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
+import { ga } from "@/lib/gtag";
 
 const perks = [
   {
@@ -82,6 +83,7 @@ export default function CareerPage() {
         return;
       }
 
+      ga.careerFormSubmit(form.position);
       setSubmitted(true);
     } catch {
       setError("Network error — please check your connection and try again.");

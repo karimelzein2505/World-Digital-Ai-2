@@ -1,10 +1,11 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import Image from "next/image";
 import { useAuth } from "@/context/AuthContext";
 import { api } from "@/lib/api";
 import { PlatformIcon } from "@/components/PlatformIcon";
+import { ga } from "@/lib/gtag";
 
 // ── Types ────────────────────────────────────────────────────────────────────
 
@@ -201,6 +202,10 @@ function CartItem({ svc, onRemove }: { svc: ServiceItem; onRemove: () => void })
 export default function SubscribePage() {
   const { user } = useAuth();
 
+  useEffect(() => {
+    ga.packageView("pricing_page");
+  }, []);
+
   // Fixed plan state
   const [isYearly, setIsYearly] = useState(false);
   const [loadingPlan, setLoadingPlan] = useState<string | null>(null);
@@ -237,6 +242,8 @@ export default function SubscribePage() {
   const handleChoosePlan = async (monthlyPlanId: string) => {
     if (!user) { window.location.href = `/signup?next=/subscribe`; return; }
     const actualPlan = isYearly && yearlyPlanMap[monthlyPlanId] ? yearlyPlanMap[monthlyPlanId] : monthlyPlanId;
+    ga.packageSelect(monthlyPlanId);
+    ga.checkoutStart(monthlyPlanId);
     setLoadingPlan(monthlyPlanId);
     setCheckoutError(null);
     const res = await api.stripe.checkout(actualPlan);
@@ -251,6 +258,8 @@ export default function SubscribePage() {
   const handleCustomCheckout = async () => {
     if (!user) { window.location.href = `/signup?next=/subscribe`; return; }
     if (selected.size === 0) return;
+    ga.packageSelect("custom_package");
+    ga.checkoutStart("custom_package", customTotal);
     setCustomLoading(true);
     setCustomError(null);
     const res = await api.stripe.customCheckout(

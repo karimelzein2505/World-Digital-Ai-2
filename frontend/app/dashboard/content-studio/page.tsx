@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from "react";
 import { apiFetch } from "@/lib/api";
 import { PlatformIcon } from "@/components/PlatformIcon";
+import { ga } from "@/lib/gtag";
 
 interface BusinessProfile {
   businessName: string;
@@ -296,6 +297,7 @@ export default function ContentStudioPage() {
     });
 
     if (res.ok) {
+      ga.contentGenerate(contentType);
       setResult(res.data);
       setActiveTab("caption");
     } else if (res.status === 400) {
@@ -320,6 +322,7 @@ export default function ContentStudioPage() {
     );
 
     if (res.ok && res.data) {
+      ga.imageGenerate(platform);
       setResult((prev) => prev ? { ...prev, imageUrl: res.data!.imageUrl } : prev);
     } else if (res.status === 403) {
       setImageError("Image generation limit reached. Purchase an AI Image Pack to generate more.");
@@ -487,6 +490,7 @@ export default function ContentStudioPage() {
       setError("Add a customer destination URL before sending to queue.");
       return;
     }
+    ga.publishAttempt(platforms);
     setSendingToQueue(true);
     setPublishMsg("");
 
@@ -523,6 +527,7 @@ export default function ContentStudioPage() {
       setError("No connected platforms selected. Connect social accounts in Admin → Integrations.");
       return;
     }
+    ga.publishAttempt(readyPlatforms);
     setPublishingNow(true);
     setPublishResult(null);
     setPublishMsg("");

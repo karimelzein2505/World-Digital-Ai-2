@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useAuth } from "@/context/AuthContext";
+import { ga } from "@/lib/gtag";
 
 const APPLE_ENABLED = false;
 
@@ -51,8 +52,10 @@ export default function SignupPage() {
     if (form.password !== form.confirm) { setError("Passwords do not match"); return; }
     if (form.password.length < 8) { setError("Password must be at least 8 characters"); return; }
     setLoading(true);
+    ga.signupStart();
     const result = await signup(form.name, form.email, form.password);
     if (result.ok) {
+      ga.signupComplete();
       window.location.href = "/subscribe";
     } else {
       if (result.code === "EMAIL_EXISTS") {
@@ -122,7 +125,7 @@ export default function SignupPage() {
               type="button"
               className="w-full flex items-center justify-center gap-3 py-3 rounded-xl text-sm font-medium transition-all hover:shadow-sm active:scale-[0.98]"
               style={{ background: "white", border: "1px solid #e5e7eb", color: "#374151" }}
-              onClick={() => { window.location.href = "/api/v1/auth/google"; }}
+              onClick={() => { ga.signupStart(); window.location.href = "/api/v1/auth/google"; }}
             >
               <GoogleIcon />
               Sign up with Google

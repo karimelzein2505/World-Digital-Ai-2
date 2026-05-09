@@ -1,0 +1,139 @@
+Add and activate Snapchat OAuth/API authentication using the new Snapchat client secret.
+
+New Replit Secret:
+SNAPCHAT_CLIENT_SECRET
+
+Goal:
+Fully connect Snapchat integration/authentication safely and correctly for WorldDigital.ai.
+
+==================================================
+1. SNAPCHAT ENV + SECRET DETECTION
+==================================================
+
+Use:
+- SNAPCHAT_CLIENT_ID
+- SNAPCHAT_CLIENT_SECRET
+- SNAPCHAT_ACCESS_TOKEN if available
+
+Also support alias detection if old secret names exist.
+
+Do not expose secrets frontend-side.
+
+==================================================
+2. SNAPCHAT INTEGRATION HEALTH
+==================================================
+
+Update /admin/integrations Snapchat card.
+
+Show:
+- Client ID present
+- Client Secret present
+- Access Token present
+- OAuth configured
+- API reachable
+- Organic posting ready
+- Ads API ready/pending
+- Last checked
+- Exact missing setup steps
+
+Never expose raw secret values.
+
+==================================================
+3. SNAPCHAT OAUTH FLOW
+==================================================
+
+Implement/fix Snapchat OAuth connection flow.
+
+Requirements:
+- proper redirect URI handling
+- production domain support
+- secure token exchange
+- token refresh handling if supported
+- error handling
+- reconnect flow
+
+Supported domains:
+https://worlddigital.ai
+https://www.worlddigital.ai
+
+==================================================
+4. SNAPCHAT PUBLISHING READINESS
+==================================================
+
+Check whether Snapchat supports:
+- image posting
+- video/reels posting
+- ads management
+- analytics access
+
+If unsupported:
+show exact reason in admin.
+
+Do not fake posting capability.
+
+==================================================
+5. SNAPCHAT PLATFORM USAGE
+==================================================
+
+Use Snapchat integration in:
+- content publishing queue
+- campaign builder
+- admin integrations
+- platform selection UI
+- social readiness checks
+
+==================================================
+6. SNAPCHAT LOGO FINALIZATION
+==================================================
+
+Ensure Snapchat uses the correct uploaded transparent logo everywhere:
+- footer
+- homepage
+- integrations
+- platform cards
+- publishing queue
+
+No gray/white square artifact.
+No cropped ghost icon.
+
+==================================================
+7. DEBUG ENDPOINT
+==================================================
+
+Create/update:
+GET /api/integrations/snapchat/debug
+
+Return:
+{
+  clientIdPresent,
+  clientSecretPresent,
+  accessTokenPresent,
+  oauthReady,
+  apiReachable,
+  postingReady,
+  adsReady,
+  analyticsReady,
+  issues,
+  nextSteps,
+  checkedAt
+}
+
+==================================================
+8. FINAL QA
+==================================================
+
+Test:
+- Snapchat integration card
+- Snapchat OAuth flow
+- Snapchat status detection
+- Snapchat icon rendering
+- mobile view
+- publishing readiness checks
+
+Final report:
+- Snapchat secret detected yes/no
+- OAuth configured yes/no
+- posting readiness
+- ads readiness
+- remaining manual approval/setup needed
+- files changed

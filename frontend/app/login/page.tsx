@@ -6,6 +6,7 @@ import { useState, useEffect, Suspense } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
+import { ga } from "@/lib/gtag";
 
 // Apple Sign In requires APPLE_CLIENT_ID, APPLE_TEAM_ID, APPLE_KEY_ID and
 // APPLE_CLIENT_SECRET — none are configured yet, so the button is hidden.
@@ -56,6 +57,7 @@ function LoginContent() {
     setLoading(true);
     const result = await login(form.email, form.password);
     if (result.ok) {
+      ga.login("email");
       window.location.href = "/dashboard";
     } else {
       setError(result.error || "Login failed. Please check your credentials.");
@@ -114,7 +116,7 @@ function LoginContent() {
               type="button"
               className="w-full flex items-center justify-center gap-3 py-3 rounded-xl text-sm font-medium transition-all hover:shadow-sm active:scale-[0.98]"
               style={{ background: "white", border: "1px solid #e5e7eb", color: "#374151" }}
-              onClick={() => { window.location.href = "/api/v1/auth/google"; }}
+              onClick={() => { ga.login("google"); window.location.href = "/api/v1/auth/google"; }}
             >
               <GoogleIcon />
               Continue with Google
