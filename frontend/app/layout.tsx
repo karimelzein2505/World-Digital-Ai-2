@@ -45,6 +45,9 @@ export const metadata: Metadata = {
   },
   robots: { index: true, follow: true },
   metadataBase: new URL(process.env["NEXT_PUBLIC_SITE_URL"] || "https://worlddigital.ai"),
+  verification: {
+    google: "mrTTFEoWn4LZB-Dr9LZbK3PUZcdHy8hetz-lk7Ich1SCw",
+  },
   other: {
     "tiktok-developers-site-verification": "U64u3JXifuxoHdD8s8StIcmvN3eKQdEd",
   },
