@@ -34,20 +34,41 @@ export const metadata: Metadata = {
     locale: "en_US",
     url: "https://worlddigital.ai",
     siteName: "WorldDigital AI",
-    title: "WorldDigital AI — Automated Digital Marketing",
-    description: "AI-powered digital marketing that delivers smarter campaigns and real results.",
-    images: [{ url: "/og-image.png", width: 1200, height: 630, alt: "WorldDigital AI" }],
+    title: "WorldDigital AI — Automated Digital Marketing for Growing Businesses",
+    description: "AI-powered digital marketing that automates Google Ads, Meta Ads, Snapchat & TikTok for SMBs. Smarter campaigns, real results — from $350/mo.",
+    images: [
+      {
+        url: "https://worlddigital.ai/og-image.jpg",
+        width: 1200,
+        height: 630,
+        alt: "WorldDigital AI — AI-Powered Digital Marketing",
+        type: "image/jpeg",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "WorldDigital AI",
-    description: "AI-powered digital marketing automation for growing businesses.",
+    title: "WorldDigital AI — Automated Digital Marketing",
+    description: "AI-powered digital marketing that automates Google Ads, Meta Ads, Snapchat & TikTok for SMBs. From $350/mo.",
+    images: ["https://worlddigital.ai/og-image.jpg"],
   },
   robots: { index: true, follow: true },
   metadataBase: new URL(process.env["NEXT_PUBLIC_SITE_URL"] || "https://worlddigital.ai"),
   verification: {
     google: "mrTTFEoWn4LZB-Dr9LZbK3PUZcdHy8hetz-lk7Ich1SCw",
   },
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/android-chrome-192x192.png", type: "image/png", sizes: "192x192" },
+      { url: "/android-chrome-512x512.png", type: "image/png", sizes: "512x512" },
+    ],
+    apple: [
+      { url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
+    ],
+    shortcut: "/favicon.ico",
+  },
+  manifest: "/site.webmanifest",
   other: {
     "tiktok-developers-site-verification": "U64u3JXifuxoHdD8s8StIcmvN3eKQdEd",
   },

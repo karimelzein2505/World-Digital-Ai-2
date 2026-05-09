@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { renderBody } from "@/components/blog/BlogPostBody";
 
 export const metadata: Metadata = {
   title: "Best Snapchat Marketing Strategies for Small Businesses — WorldDigital.ai",
@@ -11,6 +12,24 @@ export const metadata: Metadata = {
     url: "https://worlddigital.ai/blog/snapchat-marketing-strategies",
     type: "article",
   },
+};
+
+const articleSchema = {
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  headline: "Best Snapchat Marketing Strategies for Small Businesses",
+  description: "Discover the top Snapchat marketing strategies that help small businesses reach Gen Z and millennial customers.",
+  author: { "@type": "Organization", name: "WorldDigital.ai", url: "https://worlddigital.ai" },
+  publisher: {
+    "@type": "Organization",
+    name: "WorldDigital.ai",
+    logo: { "@type": "ImageObject", url: "https://worlddigital.ai/icons/wdlogo.jpeg" },
+  },
+  datePublished: "2026-05-07",
+  dateModified: "2026-05-09",
+  url: "https://worlddigital.ai/blog/snapchat-marketing-strategies",
+  image: "https://worlddigital.ai/og-image.jpg",
+  mainEntityOfPage: { "@type": "WebPage", "@id": "https://worlddigital.ai/blog/snapchat-marketing-strategies" },
 };
 
 const sections = [
@@ -72,27 +91,12 @@ Start with one campaign objective — typically awareness or traffic — and exp
   },
 ];
 
-function ArticleSection({ heading, body }: { heading: string; body: string }) {
-  return (
-    <div className="mb-10">
-      <h2 className="font-black mb-4" style={{ fontSize: "clamp(1.25rem, 2.5vw, 1.625rem)", color: "#111827" }}>
-        {heading}
-      </h2>
-      <div className="space-y-4">
-        {body.split("\n\n").map((para, i) => (
-          <p key={i} className="text-base leading-relaxed" style={{ color: "#374151" }}
-            dangerouslySetInnerHTML={{ __html: para.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>") }}
-          />
-        ))}
-      </div>
-    </div>
-  );
-}
-
 export default function SnapchatMarketingStrategiesPage() {
   return (
     <main style={{ background: "linear-gradient(180deg, #FFE4DC 0%, #FFF5F3 15%, white 40%)", minHeight: "100vh" }}>
       <article className="max-w-3xl mx-auto px-6 pt-32 pb-20">
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema) }} />
+
         <Link href="/blog" className="inline-flex items-center gap-2 text-sm font-medium mb-8 hover:underline" style={{ color: "#4285C7" }}>
           <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
@@ -117,9 +121,14 @@ export default function SnapchatMarketingStrategiesPage() {
           </div>
         </header>
 
-        <div className="prose-like">
-          {sections.map((s) => <ArticleSection key={s.heading} {...s} />)}
-        </div>
+        {sections.map((s) => (
+          <div key={s.heading} className="mb-10">
+            <h2 className="font-black mb-4" style={{ fontSize: "clamp(1.25rem, 2.5vw, 1.625rem)", color: "#111827" }}>{s.heading}</h2>
+            <div className="space-y-4">
+              {renderBody(s.body)}
+            </div>
+          </div>
+        ))}
 
         <div className="mt-16 rounded-3xl p-8 text-center" style={{ background: "linear-gradient(135deg,#0F172A,#1E3A5F)" }}>
           <p className="text-sm font-semibold mb-3 uppercase tracking-wide" style={{ color: "rgba(255,255,255,0.5)" }}>Ready to run Snapchat ads?</p>

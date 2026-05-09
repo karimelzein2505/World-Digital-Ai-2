@@ -70,6 +70,18 @@ export function SEOLandingPage({ config }: { config: SEOPageConfig }) {
         areaServed: { "@type": "Country", name: "United States" },
         url: canonical,
       },
+      ...(config.faqs.length > 0
+        ? [
+            {
+              "@type": "FAQPage",
+              mainEntity: config.faqs.map(({ q, a }) => ({
+                "@type": "Question",
+                name: q,
+                acceptedAnswer: { "@type": "Answer", text: a },
+              })),
+            },
+          ]
+        : []),
     ],
   };
 

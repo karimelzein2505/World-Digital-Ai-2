@@ -28,25 +28,84 @@ const router = Router();
  */
 function buildCallbackUrl(req: Request): string {
   const env = process.env["GOOGLE_REDIRECT_URI"] ?? "";
-  if (env) {
+
+  // Validate: reject localhost/non-https values — they come from stale or misconfigured secrets.
+  const isValidProductionUri = (uri: string) => {
+    try {
+      const u = new URL(uri);
+      return u.protocol === "https:" &&
+             !u.hostname.includes("localhost") &&
+             !u.hostname.includes("127.0.0.1") &&
+             !u.hostname.includes("auth-ad");  // reject Replit's internal auth-ad proxy URIs
+    } catch { return false; }
+  };
+
+  if (env && isValidProductionUri(env)) {
+    logger.info({ redirectUri: env, source: "GOOGLE_REDIRECT_URI env" }, "Google OAuth — using configured redirect URI");
     return env;
   }
+
+  if (env) {
+    logger.error(
+      { GOOGLE_REDIRECT_URI: env },
+      "Google OAuth — GOOGLE_REDIRECT_URI is set but invalid (localhost / non-https / auth-ad proxy). " +
+      "Update it in Replit Secrets to: https://worlddigital.ai/api/v1/auth/google/callback"
+    );
+  }
+
   // Derive from the incoming Host header (works through Replit's reverse proxy).
-  const proto = req.headers["x-forwarded-proto"] ?? "https";
-  const host = req.headers["x-forwarded-host"] ?? req.headers["host"] ?? "localhost";
-  return `${proto}://${host}/api/v1/auth/google/callback`;
+  // x-forwarded-proto and x-forwarded-host may be comma-separated — take first value.
+  const rawProto = req.headers["x-forwarded-proto"];
+  const rawHost  = req.headers["x-forwarded-host"] ?? req.headers["host"];
+  const proto = (Array.isArray(rawProto) ? rawProto[0] : rawProto)?.split(",")[0]?.trim() ?? "https";
+  const host  = (Array.isArray(rawHost)  ? rawHost[0]  : rawHost )?.split(",")[0]?.trim() ?? "worlddigital.ai";
+  const derived = `${proto}://${host}/api/v1/auth/google/callback`;
+  logger.warn(
+    { redirectUri: derived, host, proto },
+    "Google OAuth — using header-derived redirect URI. " +
+    "Set GOOGLE_REDIRECT_URI=https://worlddigital.ai/api/v1/auth/google/callback in Replit Secrets."
+  );
+  return derived;
 }
 
-/** Return the frontend origin so we can redirect back after OAuth. */
+/** Return the frontend origin so we can redirect back after OAuth.
+ *
+ *  Priority:
+ *  1. Derive from GOOGLE_REDIRECT_URI (most reliable in production — same registered domain).
+ *  2. FRONTEND_URL / CLIENT_URL if not localhost.
+ *  3. x-forwarded-host / host headers from the incoming request.
+ */
 function frontendOrigin(req: Request): string {
+  // 1. Derive from GOOGLE_REDIRECT_URI — removes /api/v1/auth/google/callback suffix.
+  const callbackUri = process.env["GOOGLE_REDIRECT_URI"] ?? "";
+  if (callbackUri) {
+    try {
+      const origin = new URL(callbackUri).origin; // e.g. https://worlddigital.ai
+      logger.info({ origin, source: "GOOGLE_REDIRECT_URI" }, "Google OAuth — frontend origin from GOOGLE_REDIRECT_URI");
+      return origin;
+    } catch {
+      logger.warn({ callbackUri }, "Google OAuth — failed to parse GOOGLE_REDIRECT_URI as URL");
+    }
+  }
+
+  // 2. Explicit frontend URL env var.
   const env = process.env["FRONTEND_URL"] ?? process.env["CLIENT_URL"] ?? "";
   if (env && !env.includes("localhost") && !env.includes("127.0.0.1")) {
+    logger.info({ origin: env, source: "FRONTEND_URL" }, "Google OAuth — frontend origin from FRONTEND_URL");
     return env.replace(/\/$/, "");
   }
-  // Fall back to same origin as the API request.
-  const proto = req.headers["x-forwarded-proto"] ?? "https";
-  const host = req.headers["x-forwarded-host"] ?? req.headers["host"] ?? "localhost";
-  return `${proto}://${host}`;
+
+  // 3. Fall back to same origin as the API request.
+  const rawProto = req.headers["x-forwarded-proto"];
+  const rawHost  = req.headers["x-forwarded-host"] ?? req.headers["host"];
+  const proto = (Array.isArray(rawProto) ? rawProto[0] : rawProto)?.split(",")[0]?.trim() ?? "https";
+  const host  = (Array.isArray(rawHost)  ? rawHost[0]  : rawHost )?.split(",")[0]?.trim() ?? "worlddigital.ai";
+  const origin = `${proto}://${host}`;
+  logger.warn(
+    { origin, source: "headers" },
+    "Google OAuth — frontend origin derived from request headers. Set GOOGLE_REDIRECT_URI for reliable production redirects."
+  );
+  return origin;
 }
 
 interface GoogleTokenResponse {

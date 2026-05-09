@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { renderBody } from "@/components/blog/BlogPostBody";
 
 export const metadata: Metadata = {
   title: "Why Businesses Need Multi-Platform Advertising in 2026 — WorldDigital.ai",
@@ -13,27 +14,44 @@ export const metadata: Metadata = {
   },
 };
 
-export default function WhyOmnichannelAdsPage() {
-  const sections = [
-    {
-      heading: "The Single-Platform Trap",
-      body: `Most small businesses start advertising on one platform — typically Facebook or Google — and stick with it even as results plateau. This is understandable: learning one platform is already a significant investment of time and money.
+const articleSchema = {
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  headline: "Why Businesses Need Multi-Platform Advertising in 2026",
+  description: "Why advertising on a single platform is no longer enough — and how running coordinated campaigns across Google, Meta, TikTok, and Snapchat drives compounding results for SMBs.",
+  author: { "@type": "Organization", name: "WorldDigital.ai", url: "https://worlddigital.ai" },
+  publisher: {
+    "@type": "Organization",
+    name: "WorldDigital.ai",
+    logo: { "@type": "ImageObject", url: "https://worlddigital.ai/icons/wdlogo.jpeg" },
+  },
+  datePublished: "2026-05-07",
+  dateModified: "2026-05-09",
+  url: "https://worlddigital.ai/blog/why-businesses-need-omnichannel-ads",
+  image: "https://worlddigital.ai/og-image.jpg",
+  mainEntityOfPage: { "@type": "WebPage", "@id": "https://worlddigital.ai/blog/why-businesses-need-omnichannel-ads" },
+};
+
+const sections = [
+  {
+    heading: "The Single-Platform Trap",
+    body: `Most small businesses start advertising on one platform — typically Facebook or Google — and stick with it even as results plateau. This is understandable: learning one platform is already a significant investment of time and money.
 
 But single-platform advertising has a compounding problem: every platform has audience saturation limits. Once you've exhausted your core audience on Meta, reach becomes more expensive and conversion rates decline. The fix isn't to spend more — it's to extend your reach to platforms where your audience also exists.
 
 The businesses growing fastest in digital advertising aren't those spending the most. They're the ones reaching the same customer across multiple touchpoints — generating the familiarity and trust that drives conversion.`,
-    },
-    {
-      heading: "How Customer Touchpoints Actually Work",
-      body: `Marketing research consistently shows that most customers require 5–8 brand touchpoints before making a purchase decision. A customer who sees your Google ad, then your Instagram Reel, then your TikTok ad is far more likely to convert than one who only encountered you once on Facebook.
+  },
+  {
+    heading: "How Customer Touchpoints Actually Work",
+    body: `Marketing research consistently shows that most customers require 5–8 brand touchpoints before making a purchase decision. A customer who sees your Google ad, then your Instagram Reel, then your TikTok ad is far more likely to convert than one who only encountered you once on Facebook.
 
 Multi-platform advertising creates a "surround sound" effect — your brand appears consistently wherever the customer spends time online. This frequency builds familiarity, and familiarity builds trust. Trust is what converts browsers into buyers, especially for products and services above $50.
 
 The data supports this: businesses running coordinated campaigns across 3+ platforms see 30–70% higher conversion rates than comparable single-channel campaigns, even when total spend is the same.`,
-    },
-    {
-      heading: "Platform Roles: What Each Channel Does Best",
-      body: `Effective multi-platform advertising isn't about running the same ad everywhere — it's about assigning each platform a specific role in the customer journey.
+  },
+  {
+    heading: "Platform Roles: What Each Channel Does Best",
+    body: `Effective multi-platform advertising isn't about running the same ad everywhere — it's about assigning each platform a specific role in the customer journey.
 
 **Google Search**: Captures customers with active purchase intent — people searching for exactly what you sell. Highest conversion rate, most expensive per click.
 
@@ -44,18 +62,18 @@ The data supports this: businesses running coordinated campaigns across 3+ platf
 **Snapchat**: Reaches the 18–34 demographic in a high-attention, social context. Effective for local businesses and e-commerce.
 
 **LinkedIn**: B2B reach to decision-makers. Expensive but high-quality leads for businesses selling products or services above $1,000.`,
-    },
-    {
-      heading: "The Compounding Effect of Multi-Platform Campaigns",
-      body: `Here's the mechanism most businesses miss: multi-platform campaigns create compounding data advantages over time.
+  },
+  {
+    heading: "The Compounding Effect of Multi-Platform Campaigns",
+    body: `Here's the mechanism most businesses miss: multi-platform campaigns create compounding data advantages over time.
 
 When your TikTok ads generate awareness, some of those viewers will later search your brand on Google. Your Google Search data reveals which keywords are generating the most conversions, which informs your Meta interest targeting, which improves your click-through rates, which reduces your CPMs across the board.
 
 Each platform's data feeds the others. The result is a system that becomes more efficient over time rather than more expensive — which is the opposite of what happens with single-platform campaigns that hit saturation walls.`,
-    },
-    {
-      heading: "What Budget Do You Need for Multi-Platform Advertising?",
-      body: `Multi-platform advertising doesn't require a massive budget. The most efficient approach for SMBs is to start with two platforms — typically Google + Meta or Google + TikTok — and add a third as budget allows.
+  },
+  {
+    heading: "What Budget Do You Need for Multi-Platform Advertising?",
+    body: `Multi-platform advertising doesn't require a massive budget. The most efficient approach for SMBs is to start with two platforms — typically Google + Meta or Google + TikTok — and add a third as budget allows.
 
 A realistic starting budget:
 - **Platform 1 (Google or Meta)**: $500–$1,000/month in ad spend
@@ -63,10 +81,10 @@ A realistic starting budget:
 - **Management (WorldDigital.ai)**: $350/month per platform
 
 This is dramatically less than what a traditional multi-channel agency would charge ($5,000–$15,000/month for similar coverage), and AI automation makes the optimization work that used to require multiple specialists.`,
-    },
-    {
-      heading: "Getting Started: A Practical Three-Platform Strategy",
-      body: `For most consumer-facing SMBs, we recommend this starting configuration:
+  },
+  {
+    heading: "Getting Started: A Practical Three-Platform Strategy",
+    body: `For most consumer-facing SMBs, we recommend this starting configuration:
 
 1. **Google Search** for intent-based capture — reaching people who are actively searching for your product or service
 2. **Meta (Facebook + Instagram)** for audience-based reach — building awareness among people who match your customer profile
@@ -75,12 +93,15 @@ This is dramatically less than what a traditional multi-channel agency would cha
 Run coordinated messaging across all three: similar value propositions, consistent visual identity, and retargeting audiences shared across platforms where possible.
 
 Within 60–90 days, you'll have enough data to see which platform is contributing most to your business goals — and you can shift budget accordingly. This data-informed approach is fundamentally different from guessing which single channel to bet on.`,
-    },
-  ];
+  },
+];
 
+export default function WhyOmnichannelAdsPage() {
   return (
     <main style={{ background: "linear-gradient(180deg, #FFE4DC 0%, #FFF5F3 15%, white 40%)", minHeight: "100vh" }}>
       <article className="max-w-3xl mx-auto px-6 pt-32 pb-20">
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema) }} />
+
         <Link href="/blog" className="inline-flex items-center gap-2 text-sm font-medium mb-8 hover:underline" style={{ color: "#4285C7" }}>
           <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
@@ -109,11 +130,7 @@ Within 60–90 days, you'll have enough data to see which platform is contributi
           <div key={s.heading} className="mb-10">
             <h2 className="font-black mb-4" style={{ fontSize: "clamp(1.25rem, 2.5vw, 1.625rem)", color: "#111827" }}>{s.heading}</h2>
             <div className="space-y-4">
-              {s.body.split("\n\n").map((para, i) => (
-                <p key={i} className="text-base leading-relaxed" style={{ color: "#374151" }}
-                  dangerouslySetInnerHTML={{ __html: para.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>") }}
-                />
-              ))}
+              {renderBody(s.body)}
             </div>
           </div>
         ))}

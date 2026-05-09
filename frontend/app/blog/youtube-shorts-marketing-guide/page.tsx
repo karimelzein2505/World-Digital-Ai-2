@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { renderBody } from "@/components/blog/BlogPostBody";
 
 export const metadata: Metadata = {
   title: "YouTube Shorts Marketing Guide for Businesses — WorldDigital.ai",
@@ -13,19 +14,36 @@ export const metadata: Metadata = {
   },
 };
 
-export default function YouTubeShortsMarketingGuidePage() {
-  const sections = [
-    {
-      heading: "Why YouTube Shorts Matters for Business Advertising",
-      body: `YouTube Shorts launched in 2020 and has grown to generate over 70 billion daily views — making it one of the fastest-growing advertising placements available to businesses today. For context, that's more daily video views than TikTok and Instagram Reels combined.
+const articleSchema = {
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  headline: "YouTube Shorts Marketing Guide for Businesses",
+  description: "Complete guide to YouTube Shorts marketing for businesses in 2026 — how Shorts ads work, what content performs, budgets, and how to reach YouTube's 2B+ users.",
+  author: { "@type": "Organization", name: "WorldDigital.ai", url: "https://worlddigital.ai" },
+  publisher: {
+    "@type": "Organization",
+    name: "WorldDigital.ai",
+    logo: { "@type": "ImageObject", url: "https://worlddigital.ai/icons/wdlogo.jpeg" },
+  },
+  datePublished: "2026-05-07",
+  dateModified: "2026-05-09",
+  url: "https://worlddigital.ai/blog/youtube-shorts-marketing-guide",
+  image: "https://worlddigital.ai/og-image.jpg",
+  mainEntityOfPage: { "@type": "WebPage", "@id": "https://worlddigital.ai/blog/youtube-shorts-marketing-guide" },
+};
+
+const sections = [
+  {
+    heading: "Why YouTube Shorts Matters for Business Advertising",
+    body: `YouTube Shorts launched in 2020 and has grown to generate over 70 billion daily views — making it one of the fastest-growing advertising placements available to businesses today. For context, that's more daily video views than TikTok and Instagram Reels combined.
 
 What makes Shorts particularly powerful for advertisers is the combination of YouTube's massive user base (2B+ logged-in monthly users), Google's sophisticated targeting infrastructure, and the short-form video format's proven ability to drive brand recall and purchase consideration.
 
 Unlike TikTok, where most users are on mobile, YouTube's audience is more evenly distributed across devices — which matters for businesses selling products or services that people research on desktop before purchasing.`,
-    },
-    {
-      heading: "Understanding YouTube Shorts Ad Formats",
-      body: `YouTube Shorts ads appear within the Shorts feed as users swipe between short-form videos. Unlike standard YouTube pre-roll ads, Shorts ads are:
+  },
+  {
+    heading: "Understanding YouTube Shorts Ad Formats",
+    body: `YouTube Shorts ads appear within the Shorts feed as users swipe between short-form videos. Unlike standard YouTube pre-roll ads, Shorts ads are:
 
 - **Vertical (9:16 aspect ratio)**: Designed for mobile-first consumption
 - **Up to 60 seconds**: Though 15–30 seconds typically performs best for ads
@@ -33,10 +51,10 @@ Unlike TikTok, where most users are on mobile, YouTube's audience is more evenly
 - **Managed through Google Ads**: Using the same account and targeting tools as standard YouTube ads
 
 Beyond Shorts-specific placements, YouTube's standard ad formats remain highly effective for many business goals. We often run a combination: Shorts ads for broad awareness at low CPMs, and skippable in-stream ads before relevant YouTube content for higher-intent consideration campaigns.`,
-    },
-    {
-      heading: "What Content Performs Best in YouTube Shorts Ads",
-      body: `The most effective YouTube Shorts ads share several characteristics:
+  },
+  {
+    heading: "What Content Performs Best in YouTube Shorts Ads",
+    body: `The most effective YouTube Shorts ads share several characteristics:
 
 **Hook in the first 2 seconds**: Shorts users are swiping fast. If your opening frame doesn't create immediate curiosity or relevance, your ad is gone before it starts. Avoid logos, intros, or branded bumpers at the start — these belong at the end.
 
@@ -45,10 +63,10 @@ Beyond Shorts-specific placements, YouTube's standard ad formats remain highly e
 **Captions and text on screen**: 70%+ of mobile video is watched without sound. Captions aren't optional — they're essential for communicating your message effectively.
 
 **Clear single CTA**: Every Shorts ad should ask for one specific action — visit the website, claim the offer, download the app. Multiple CTAs dilute effectiveness.`,
-    },
-    {
-      heading: "YouTube Shorts vs TikTok: Key Differences for Advertisers",
-      body: `Businesses often ask whether YouTube Shorts or TikTok is the better advertising choice. The answer depends on your audience and goals.
+  },
+  {
+    heading: "YouTube Shorts vs TikTok: Key Differences for Advertisers",
+    body: `Businesses often ask whether YouTube Shorts or TikTok is the better advertising choice. The answer depends on your audience and goals.
 
 YouTube Shorts has a broader age demographic — while TikTok skews 18–24, YouTube's Shorts audience spans 18–45 more evenly. For businesses targeting millennials, YouTube Shorts often outperforms TikTok on conversion rates.
 
@@ -57,10 +75,10 @@ TikTok's algorithm is more discovery-oriented — it's designed to surface conte
 YouTube Shorts connects to Google's full advertising ecosystem — retargeting from Search, cross-platform conversion tracking, and Performance Max integration. This integration with the broader Google stack makes YouTube Shorts uniquely powerful for businesses already running Google Search campaigns.
 
 For most businesses, we recommend testing both platforms with a 60% YouTube / 40% TikTok budget split for awareness objectives, then adjusting based on which drives better downstream conversion.`,
-    },
-    {
-      heading: "Targeting Options for YouTube Shorts Advertising",
-      body: `YouTube's targeting capabilities are extensive, powered by Google's data advantage:
+  },
+  {
+    heading: "Targeting Options for YouTube Shorts Advertising",
+    body: `YouTube's targeting capabilities are extensive, powered by Google's data advantage:
 
 **Audience targeting**: In-market audiences (people actively researching products in your category), affinity audiences (people with sustained interest in relevant topics), and custom intent audiences (people who searched specific keywords on Google).
 
@@ -71,10 +89,10 @@ For most businesses, we recommend testing both platforms with a 60% YouTube / 40
 **Retargeting**: YouTube Customer Match (uploading your email list), website retargeting (from Google Analytics), and YouTube channel retargeting (reaching people who watched your own YouTube content without subscribing or converting).
 
 This targeting depth puts YouTube Shorts significantly ahead of TikTok for businesses with sophisticated audience data and Google Analytics integration.`,
-    },
-    {
-      heading: "Budget Recommendations for YouTube Shorts Campaigns",
-      body: `YouTube Shorts campaigns operate through Google Ads with YouTube's specific placements enabled. Cost benchmarks for Shorts advertising:
+  },
+  {
+    heading: "Budget Recommendations for YouTube Shorts Campaigns",
+    body: `YouTube Shorts campaigns operate through Google Ads with YouTube's specific placements enabled. Cost benchmarks for Shorts advertising:
 
 - **Cost per view (CPV)**: $0.01–$0.05 for Shorts ads (significantly lower than standard in-stream)
 - **Cost per thousand impressions (CPM)**: $3–$8 for Shorts placements
@@ -86,12 +104,15 @@ For a meaningful brand awareness campaign on YouTube Shorts, we recommend:
 - **Conversion-focused campaigns**: $1,000–$3,000/month (combined with retargeting)
 
 YouTube Shorts delivers the most cost-efficient reach of any major video advertising platform for businesses with engaging short-form creative. Pair with Google Search for a full-funnel approach that captures both discovery-stage and purchase-intent customers.`,
-    },
-  ];
+  },
+];
 
+export default function YouTubeShortsMarketingGuidePage() {
   return (
     <main style={{ background: "linear-gradient(180deg, #FFE4DC 0%, #FFF5F3 15%, white 40%)", minHeight: "100vh" }}>
       <article className="max-w-3xl mx-auto px-6 pt-32 pb-20">
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema) }} />
+
         <Link href="/blog" className="inline-flex items-center gap-2 text-sm font-medium mb-8 hover:underline" style={{ color: "#4285C7" }}>
           <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
@@ -120,11 +141,7 @@ YouTube Shorts delivers the most cost-efficient reach of any major video adverti
           <div key={s.heading} className="mb-10">
             <h2 className="font-black mb-4" style={{ fontSize: "clamp(1.25rem, 2.5vw, 1.625rem)", color: "#111827" }}>{s.heading}</h2>
             <div className="space-y-4">
-              {s.body.split("\n\n").map((para, i) => (
-                <p key={i} className="text-base leading-relaxed" style={{ color: "#374151" }}
-                  dangerouslySetInnerHTML={{ __html: para.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>") }}
-                />
-              ))}
+              {renderBody(s.body)}
             </div>
           </div>
         ))}

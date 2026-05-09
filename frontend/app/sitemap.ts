@@ -32,12 +32,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${BASE}/youtube-shorts-marketing`,  changeFrequency: "monthly", priority: 0.85, lastModified: now },
 
     // ── Blog Strategy Pages ─────────────────────────────────────────────────
-    { url: `${BASE}/blog/how-ai-marketing-automation-works`,         changeFrequency: "yearly", priority: 0.8, lastModified: now },
-    { url: `${BASE}/blog/google-ads-management-local-businesses`,    changeFrequency: "yearly", priority: 0.8, lastModified: now },
-    { url: `${BASE}/blog/snapchat-marketing-strategies`,             changeFrequency: "yearly", priority: 0.75, lastModified: now },
-    { url: `${BASE}/blog/tiktok-vs-instagram-ads`,                   changeFrequency: "yearly", priority: 0.75, lastModified: now },
-    { url: `${BASE}/blog/why-businesses-need-omnichannel-ads`,       changeFrequency: "yearly", priority: 0.75, lastModified: now },
-    { url: `${BASE}/blog/youtube-shorts-marketing-guide`,            changeFrequency: "yearly", priority: 0.75, lastModified: now },
+    { url: `${BASE}/blog/how-ai-marketing-automation-works`,                                    changeFrequency: "yearly", priority: 0.8,  lastModified: now },
+    { url: `${BASE}/blog/google-ads-management-local-businesses`,                               changeFrequency: "yearly", priority: 0.8,  lastModified: now },
+    { url: `${BASE}/blog/essential-strategies-for-effective-digital-marketing-in-2026`,         changeFrequency: "yearly", priority: 0.8,  lastModified: now },
+    { url: `${BASE}/blog/best-google-ads-automation-tool`,                                      changeFrequency: "yearly", priority: 0.8,  lastModified: now },
+    { url: `${BASE}/blog/snapchat-marketing-strategies`,                                        changeFrequency: "yearly", priority: 0.75, lastModified: now },
+    { url: `${BASE}/blog/tiktok-vs-instagram-ads`,                                              changeFrequency: "yearly", priority: 0.75, lastModified: now },
+    { url: `${BASE}/blog/why-businesses-need-omnichannel-ads`,                                  changeFrequency: "yearly", priority: 0.75, lastModified: now },
+    { url: `${BASE}/blog/youtube-shorts-marketing-guide`,                                       changeFrequency: "yearly", priority: 0.75, lastModified: now },
 
     // ── AI / LLM discoverability ────────────────────────────────────────────
     { url: `${BASE}/llms.txt`,                  changeFrequency: "monthly", priority: 0.5, lastModified: now },

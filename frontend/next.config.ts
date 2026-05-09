@@ -32,11 +32,11 @@ const nextConfig: NextConfig = {
           key: "Content-Security-Policy",
           value: [
             "default-src 'self'",
-            "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://js.stripe.com https://www.google.com https://www.gstatic.com",
+            "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://js.stripe.com https://www.google.com https://www.gstatic.com https://www.googletagmanager.com https://tagmanager.google.com",
             "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
             "font-src 'self' https://fonts.gstatic.com",
             "img-src 'self' data: blob: https: http:",
-            "connect-src 'self' https://api.stripe.com https://*.replit.dev https://*.replit.app https://*.repl.co",
+            "connect-src 'self' https://api.stripe.com https://*.replit.dev https://*.replit.app https://*.repl.co https://www.google-analytics.com https://analytics.google.com https://region1.google-analytics.com https://www.googletagmanager.com",
             "frame-src 'self' https://js.stripe.com https://www.google.com",
             "object-src 'none'",
             "base-uri 'self'",
