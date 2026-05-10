@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { apiFetch } from "@/lib/api";
 
 interface BusinessProfile {
@@ -45,6 +45,108 @@ function Field({ label, required, children, hint }: { label: string; required?: 
   );
 }
 
+function LogoUpload({ logoUrl, onLogoChange }: { logoUrl: string; onLogoChange: (url: string) => void }) {
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+  const [toast, setToast] = useState(false);
+
+  const handleFile = async (file: File) => {
+    const MAX = 5 * 1024 * 1024;
+    if (file.size > MAX) { setUploadError("File must be under 5 MB"); return; }
+    if (!file.type.startsWith("image/")) { setUploadError("Only image files are accepted"); return; }
+
+    setUploading(true);
+    setUploadError(null);
+
+    const token = typeof window !== "undefined" ? localStorage.getItem("wdai_token") : null;
+    const form = new FormData();
+    form.append("file", file);
+
+    try {
+      const res = await fetch("/api/v1/upload/logo", {
+        method: "POST",
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+        body: form,
+      });
+      const data = await res.json() as { url?: string; message?: string };
+      if (!res.ok || !data.url) {
+        setUploadError(data.message ?? "Upload failed");
+      } else {
+        onLogoChange(data.url);
+        setToast(true);
+        setTimeout(() => setToast(false), 3000);
+      }
+    } catch {
+      setUploadError("Network error — please try again");
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  return (
+    <div className="space-y-3">
+      {/* Preview */}
+      {logoUrl ? (
+        <div className="flex items-center gap-4">
+          <div className="w-20 h-20 rounded-xl overflow-hidden shrink-0" style={{ border: "1px solid rgba(0,0,0,0.1)", background: "#F9FAFB" }}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={logoUrl} alt="Business logo" className="w-full h-full object-contain" />
+          </div>
+          <div className="flex flex-col gap-2">
+            <button
+              type="button"
+              onClick={() => fileRef.current?.click()}
+              disabled={uploading}
+              className="px-4 py-2 rounded-xl text-xs font-bold transition-all hover:opacity-80 disabled:opacity-50"
+              style={{ background: "rgba(66,133,199,0.1)", color: "#4285C7", border: "1px solid rgba(66,133,199,0.2)" }}
+            >
+              {uploading ? "Uploading…" : "Replace Logo"}
+            </button>
+            <button
+              type="button"
+              onClick={() => onLogoChange("")}
+              className="px-4 py-2 rounded-xl text-xs font-bold transition-all hover:opacity-80"
+              style={{ background: "rgba(239,68,68,0.08)", color: "#DC2626", border: "1px solid rgba(239,68,68,0.15)" }}
+            >
+              Remove Logo
+            </button>
+          </div>
+        </div>
+      ) : (
+        <button
+          type="button"
+          onClick={() => fileRef.current?.click()}
+          disabled={uploading}
+          className="w-full flex flex-col items-center justify-center gap-3 py-8 rounded-xl transition-all hover:opacity-80 disabled:opacity-50"
+          style={{ border: "2px dashed rgba(66,133,199,0.3)", background: "rgba(66,133,199,0.03)", color: "#4285C7" }}
+        >
+          <svg className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+            <path strokeLinecap="round" strokeLinejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+          <span className="text-xs font-bold">{uploading ? "Uploading…" : "Click to upload logo"}</span>
+          <span className="text-[11px]" style={{ color: "#9CA3AF" }}>PNG, JPG, SVG · max 5 MB</span>
+        </button>
+      )}
+
+      <input
+        ref={fileRef}
+        type="file"
+        accept="image/*"
+        className="hidden"
+        onChange={(e) => { const f = e.target.files?.[0]; if (f) handleFile(f); e.target.value = ""; }}
+      />
+
+      {uploadError && (
+        <p className="text-xs text-red-600 font-medium">{uploadError}</p>
+      )}
+      {toast && (
+        <p className="text-xs font-bold" style={{ color: "#16A34A" }}>✓ Logo uploaded successfully</p>
+      )}
+    </div>
+  );
+}
+
 export default function BusinessProfilePage() {
   const [form, setForm] = useState<BusinessProfile>(EMPTY);
   const [loading, setLoading] = useState(true);
@@ -76,7 +178,6 @@ export default function BusinessProfilePage() {
     setSaving(true);
     setError(null);
     setSaved(false);
-    // destinationUrl mirrors websiteUrl — no separate field needed
     const body = { ...form, destinationUrl: form.websiteUrl };
     const res = await apiFetch("/v1/dashboard/business", { method: "PUT", body });
     if (res.ok) {
@@ -151,12 +252,15 @@ export default function BusinessProfilePage() {
           </div>
         </div>
 
-        {/* Branding */}
+        {/* Branding — with logo upload */}
         <div className="rounded-2xl p-6" style={{ background: "white", border: "1px solid rgba(0,0,0,0.07)" }}>
           <h2 className="text-sm font-black mb-4" style={{ color: "#111827" }}>Branding (Optional)</h2>
-          <div className="grid sm:grid-cols-2 gap-4">
-            <Field label="Logo URL" hint="Public URL to your logo image">
-              <input className={input} style={inputStyle} type="url" placeholder="https://yourbusiness.com/logo.png" value={form.logoUrl || ""} onChange={e => set("logoUrl", e.target.value)} />
+          <div className="space-y-4">
+            <Field label="Business Logo" hint="Upload your logo — used in AI-generated content and reports">
+              <LogoUpload
+                logoUrl={form.logoUrl || ""}
+                onLogoChange={(url) => { set("logoUrl", url); setSaved(false); }}
+              />
             </Field>
             <Field label="Brand Colors" hint="e.g. #C13A2A, #4285C7">
               <input className={input} style={inputStyle} placeholder="#C13A2A, #FFFFFF" value={form.brandColors || ""} onChange={e => set("brandColors", e.target.value)} />

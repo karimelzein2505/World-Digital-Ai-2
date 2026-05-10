@@ -1,0 +1,139 @@
+Fix these final launch blockers exactly.
+
+1. GOOGLE LOGIN
+Google login starts but does not finish.
+
+Fix:
+- complete OAuth callback flow
+- create/login user after Google approval
+- persist session
+- redirect user to dashboard
+- fix cookies on mobile
+- remove localhost redirects in production
+- use production callback URL only:
+  https://worlddigital.ai/api/v1/auth/google/callback
+- do full end-to-end test
+
+2. AI SEO BUTTON
+AI SEO button does not continue to the end.
+
+Fix:
+- find every AI SEO CTA/button
+- make it route correctly
+- if logged out: go to packages/checkout/signup flow
+- if logged in: go to dashboard SEO page
+- if purchased: open SEO dashboard
+- if not purchased: open AI SEO purchase flow
+- no dead buttons
+
+3. BUSINESS LOGO UPLOAD
+Users need to upload their business logo.
+
+Add logo upload to Business Profile:
+- upload logo
+- preview logo
+- remove/replace logo
+- save logo URL to user business profile
+- persist after refresh
+- use logo in content generation where useful
+- show success toast after save
+
+4. SNAPCHAT LOGIN / OAUTH
+Snapchat cannot be fully integrated only by pasting tokens.
+
+Add Snapchat connect flow:
+- admin clicks “Connect Snapchat”
+- redirect to Snapchat OAuth/login
+- return to site
+- save access token + refresh token server-side
+- refresh expired tokens automatically
+- show real status only
+- do not mark ready unless live API test passes
+
+5. ADMIN CONTENT CREATION FOR SOCIAL PLATFORMS
+Add/admin fix content creation so admin can generate captions for each platform we support.
+
+Platforms:
+- LinkedIn
+- X
+- Facebook
+- Instagram
+- Snapchat
+- YouTube Shorts
+- Google Ads
+- Meta Ads
+- AI SEO
+
+The caption generator must:
+- use AI SEO keywords from our own website/service pages
+- include the correct service landing page link
+- create platform-specific captions
+- include maximum 5 hashtags
+- include CTA link
+- avoid fake claims
+- allow copy/edit/save
+- allow sending to publishing queue
+
+Example output style:
+
+Grow your business faster with LinkedIn advertising powered by AI.
+
+WorldDigital.ai helps businesses generate high-quality B2B leads, improve conversions, and scale smarter with automated marketing solutions.
+
+Learn more: https://worlddigital.ai/linkedin-ads-agency
+
+#LinkedInAds #B2BMarketing #LeadGeneration #DigitalGrowth #AIAdvertising
+
+6. LINKS EMBEDDED AUTOMATICALLY
+Each platform/service caption must automatically use the right page:
+
+LinkedIn Ads:
+https://worlddigital.ai/linkedin-ads-agency
+
+Snapchat Marketing:
+https://worlddigital.ai/snapchat-marketing
+
+Snapchat Ads:
+https://worlddigital.ai/snapchat-ads-agency
+
+Google Ads:
+https://worlddigital.ai/google-ads-agency
+
+Meta Ads:
+https://worlddigital.ai/meta-ads-agency
+
+Instagram Marketing:
+https://worlddigital.ai/instagram-marketing
+
+TikTok Marketing:
+https://worlddigital.ai/tiktok-marketing
+
+YouTube Shorts:
+https://worlddigital.ai/youtube-shorts-marketing
+
+AI SEO:
+https://worlddigital.ai/ai-seo-agency
+
+AI Marketing:
+https://worlddigital.ai/ai-marketing-automation
+
+7. FINAL QA
+Test:
+- Google login completes
+- AI SEO button works fully
+- user can upload business logo
+- Snapchat OAuth/connect flow works or shows real setup error
+- admin can generate platform captions
+- max 5 hashtags
+- correct links embedded
+- captions save and can be queued
+- no fake “connected” statuses
+
+Final report:
+- Google login fixed yes/no
+- AI SEO button fixed yes/no
+- business logo upload added yes/no
+- Snapchat OAuth status
+- admin caption generator fixed yes/no
+- files changed
+- remaining manual provider actions

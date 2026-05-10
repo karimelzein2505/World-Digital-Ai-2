@@ -68,6 +68,8 @@ const config: SEOPageConfig = {
     { href: "/blog/google-ads-management-local-businesses", label: "Google Ads Management for Local Businesses" },
     { href: "/blog/how-ai-marketing-automation-works", label: "How AI Marketing Automation Works" },
   ],
+  planId: "auto-seo-monthly",
+  dashboardPath: "/dashboard/tools/ai-seo",
 };
 
 export default function AISEOAgencyPage() {

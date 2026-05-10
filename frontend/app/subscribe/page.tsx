@@ -206,6 +206,20 @@ export default function SubscribePage() {
     ga.packageView("pricing_page");
   }, []);
 
+  // Auto-select plan from ?plan= query param (e.g. from SEO landing page CTAs)
+  useEffect(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const planParam = params.get("plan");
+      if (planParam && user) {
+        // Small delay so the page renders first
+        const t = setTimeout(() => handleChoosePlan(planParam), 400);
+        return () => clearTimeout(t);
+      }
+    } catch { /* ignore */ }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user]);
+
   // Fixed plan state
   const [isYearly, setIsYearly] = useState(false);
   const [loadingPlan, setLoadingPlan] = useState<string | null>(null);

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { FAQAccordion } from "./FAQAccordion";
+import { SEOCtaButton } from "./SEOCtaButton";
 
 export interface SEOPageService {
   title: string;
@@ -28,6 +29,10 @@ export interface SEOPageConfig {
   faqs: Array<{ q: string; a: string }>;
   relatedPages: Array<{ href: string; label: string }>;
   blogLinks: Array<{ href: string; label: string }>;
+  /** Stripe plan id — appended to /subscribe?plan= for the primary CTA */
+  planId?: string;
+  /** Where logged-in users are sent (defaults to /dashboard) */
+  dashboardPath?: string;
 }
 
 function FeatureIcon({ d }: { d: string }) {
@@ -103,16 +108,12 @@ export function SEOLandingPage({ config }: { config: SEOPageConfig }) {
             {config.intro}
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-            <Link
-              href="/subscribe"
-              className="inline-flex items-center gap-2 px-8 py-4 rounded-full font-bold text-white transition-all hover:opacity-90"
-              style={{ background: "#C13A2A", boxShadow: "0 8px 24px rgba(193,58,42,0.28)" }}
-            >
-              Get Started — {config.price}
-              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
-              </svg>
-            </Link>
+            <SEOCtaButton
+              label="Get Started"
+              price={config.price}
+              planId={config.planId ?? "subscribe"}
+              dashboardPath={config.dashboardPath ?? "/dashboard"}
+            />
             <Link
               href="/build"
               className="inline-flex items-center gap-2 px-8 py-4 rounded-full font-bold transition-all hover:opacity-80"
@@ -223,13 +224,12 @@ export function SEOLandingPage({ config }: { config: SEOPageConfig }) {
                 ))}
               </ul>
 
-              <Link
-                href="/subscribe"
-                className="block w-full text-center py-3.5 rounded-2xl font-bold text-white transition-all hover:opacity-90"
-                style={{ background: "#C13A2A", boxShadow: "0 8px 20px rgba(193,58,42,0.35)" }}
-              >
-                Subscribe Now
-              </Link>
+              <SEOCtaButton
+                label="Subscribe Now"
+                price={config.price}
+                planId={config.planId ?? "subscribe"}
+                dashboardPath={config.dashboardPath ?? "/dashboard"}
+              />
               <p className="text-center text-xs mt-3" style={{ color: "rgba(255,255,255,0.4)" }}>
                 No contracts · Cancel anytime
               </p>
@@ -315,13 +315,12 @@ export function SEOLandingPage({ config }: { config: SEOPageConfig }) {
             {" "}— we typically respond within one business day.
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-            <Link
-              href="/subscribe"
-              className="inline-flex items-center gap-2 px-8 py-4 rounded-full font-bold text-white transition-all hover:opacity-90"
-              style={{ background: "#C13A2A", boxShadow: "0 8px 24px rgba(193,58,42,0.28)" }}
-            >
-              Subscribe Now
-            </Link>
+            <SEOCtaButton
+              label="Subscribe Now"
+              price={config.price}
+              planId={config.planId ?? "subscribe"}
+              dashboardPath={config.dashboardPath ?? "/dashboard"}
+            />
             <Link
               href="/packages"
               className="inline-flex items-center gap-2 px-8 py-4 rounded-full font-bold transition-all hover:opacity-80"
