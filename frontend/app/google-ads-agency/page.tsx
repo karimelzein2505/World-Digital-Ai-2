@@ -10,6 +10,14 @@ export const metadata: Metadata = {
     description: "WorldDigital.ai manages Google Search, Display, and Performance Max campaigns for SMBs using AI. Results without the agency overhead.",
     url: "https://worlddigital.ai/google-ads-agency",
     type: "website",
+    images: [{ url: "https://worlddigital.ai/og-image.jpg", width: 1200, height: 630, alt: "WorldDigital AI — AI-Powered Digital Marketing" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    site: "@worlddigitalai",
+    title: "Google Ads Agency for Small Businesses — WorldDigital.ai",
+    description: "WorldDigital.ai manages Google Search, Display, and Performance Max campaigns for SMBs using AI. Results without the agency overhead.",
+    images: ["https://worlddigital.ai/og-image.jpg"],
   },
 };
 

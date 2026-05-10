@@ -10,6 +10,14 @@ export const metadata: Metadata = {
     description: "WorldDigital.ai manages X (Twitter) ad campaigns for brands wanting real-time cultural reach. Full-service management at $350/mo.",
     url: "https://worlddigital.ai/x-ads-agency",
     type: "website",
+    images: [{ url: "https://worlddigital.ai/og-image.jpg", width: 1200, height: 630, alt: "WorldDigital AI — AI-Powered Digital Marketing" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    site: "@worlddigitalai",
+    title: "X Ads Agency — AI-Managed X (Twitter) Advertising — WorldDigital.ai",
+    description: "WorldDigital.ai manages X (Twitter) ad campaigns for brands wanting real-time cultural reach. Full-service management at $350/mo.",
+    images: ["https://worlddigital.ai/og-image.jpg"],
   },
 };
 

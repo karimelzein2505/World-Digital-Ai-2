@@ -5,6 +5,21 @@ export const metadata: Metadata = {
   title: "Blog — WorldDigital.ai",
   description: "Read the latest insights on digital marketing, AI automation, and ad strategy from WorldDigital.ai.",
   robots: { index: false },
+  openGraph: {
+    title: "Blog — WorldDigital.ai",
+    description: "Read the latest insights on digital marketing, AI automation, and ad strategy from WorldDigital.ai.",
+    url: "https://worlddigital.ai/blog",
+    type: "article",
+    siteName: "WorldDigital AI",
+    images: [{ url: "https://worlddigital.ai/og-image.jpg", width: 1200, height: 630, alt: "WorldDigital AI — AI-Powered Digital Marketing" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    site: "@worlddigitalai",
+    title: "Blog — WorldDigital.ai",
+    description: "Read the latest insights on digital marketing, AI automation, and ad strategy from WorldDigital.ai.",
+    images: ["https://worlddigital.ai/og-image.jpg"],
+  },
 };
 
 export default function BlogPostPage({ params }: { params: { slug: string } }) {

@@ -10,6 +10,14 @@ export const metadata: Metadata = {
     description: "WorldDigital.ai manages your Meta (Facebook + Instagram) ad campaigns with AI. Expert results without the agency overhead.",
     url: "https://worlddigital.ai/meta-ads-agency",
     type: "website",
+    images: [{ url: "https://worlddigital.ai/og-image.jpg", width: 1200, height: 630, alt: "WorldDigital AI — AI-Powered Digital Marketing" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    site: "@worlddigitalai",
+    title: "Meta Ads Agency — Facebook & Instagram Ads — WorldDigital.ai",
+    description: "WorldDigital.ai manages your Meta (Facebook + Instagram) ad campaigns with AI. Expert results without the agency overhead.",
+    images: ["https://worlddigital.ai/og-image.jpg"],
   },
 };
 

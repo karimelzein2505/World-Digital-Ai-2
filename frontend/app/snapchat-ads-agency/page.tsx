@@ -10,6 +10,14 @@ export const metadata: Metadata = {
     description: "Stop guessing on Snapchat. WorldDigital.ai manages your Snap Ads from strategy to results — AI-driven, no agency overhead.",
     url: "https://worlddigital.ai/snapchat-ads-agency",
     type: "website",
+    images: [{ url: "https://worlddigital.ai/og-image.jpg", width: 1200, height: 630, alt: "WorldDigital AI — AI-Powered Digital Marketing" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    site: "@worlddigitalai",
+    title: "Snapchat Ads Agency — AI-Managed Snap Advertising — WorldDigital.ai",
+    description: "Stop guessing on Snapchat. WorldDigital.ai manages your Snap Ads from strategy to results — AI-driven, no agency overhead.",
+    images: ["https://worlddigital.ai/og-image.jpg"],
   },
 };
 

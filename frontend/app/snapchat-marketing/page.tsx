@@ -10,6 +10,14 @@ export const metadata: Metadata = {
     description: "Reach Gen Z and millennials with AI-generated Snapchat Story ads managed entirely by WorldDigital.ai. Start at $350/mo.",
     url: "https://worlddigital.ai/snapchat-marketing",
     type: "website",
+    images: [{ url: "https://worlddigital.ai/og-image.jpg", width: 1200, height: 630, alt: "WorldDigital AI — AI-Powered Digital Marketing" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    site: "@worlddigitalai",
+    title: "Snapchat Marketing for Small Businesses — WorldDigital.ai",
+    description: "Reach Gen Z and millennials with AI-generated Snapchat Story ads managed entirely by WorldDigital.ai. Start at $350/mo.",
+    images: ["https://worlddigital.ai/og-image.jpg"],
   },
 };
 

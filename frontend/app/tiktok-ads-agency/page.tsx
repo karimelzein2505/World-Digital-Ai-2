@@ -10,6 +10,14 @@ export const metadata: Metadata = {
     description: "Expert TikTok ads management powered by AI. No big agency fees, no contracts. WorldDigital.ai handles everything at $350/mo.",
     url: "https://worlddigital.ai/tiktok-ads-agency",
     type: "website",
+    images: [{ url: "https://worlddigital.ai/og-image.jpg", width: 1200, height: 630, alt: "WorldDigital AI — AI-Powered Digital Marketing" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    site: "@worlddigitalai",
+    title: "TikTok Ads Agency — AI-Managed TikTok Advertising — WorldDigital.ai",
+    description: "Expert TikTok ads management powered by AI. No big agency fees, no contracts. WorldDigital.ai handles everything at $350/mo.",
+    images: ["https://worlddigital.ai/og-image.jpg"],
   },
 };
 

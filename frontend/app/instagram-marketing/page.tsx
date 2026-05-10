@@ -10,6 +10,14 @@ export const metadata: Metadata = {
     description: "Grow your brand on Instagram with AI-generated Reels, Stories, and carousel ads. Managed by WorldDigital.ai at $350/mo.",
     url: "https://worlddigital.ai/instagram-marketing",
     type: "website",
+    images: [{ url: "https://worlddigital.ai/og-image.jpg", width: 1200, height: 630, alt: "WorldDigital AI — AI-Powered Digital Marketing" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    site: "@worlddigitalai",
+    title: "Instagram Marketing for Small Businesses — WorldDigital.ai",
+    description: "Grow your brand on Instagram with AI-generated Reels, Stories, and carousel ads. Managed by WorldDigital.ai at $350/mo.",
+    images: ["https://worlddigital.ai/og-image.jpg"],
   },
 };
 

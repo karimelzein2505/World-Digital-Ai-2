@@ -51,6 +51,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
+    site: "@worlddigitalai",
+    creator: "@worlddigitalai",
     title: "WorldDigital AI — Automated Digital Marketing",
     description: "AI-powered digital marketing that automates Google Ads, Meta Ads, Snapchat & TikTok for SMBs. From $350/mo.",
     images: ["https://worlddigital.ai/og-image.jpg"],

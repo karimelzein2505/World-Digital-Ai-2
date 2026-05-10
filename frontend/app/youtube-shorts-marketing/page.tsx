@@ -10,6 +10,14 @@ export const metadata: Metadata = {
     description: "Put your business in front of YouTube's 2B+ users with AI-produced Shorts ads managed by WorldDigital.ai. Starting at $350/mo.",
     url: "https://worlddigital.ai/youtube-shorts-marketing",
     type: "website",
+    images: [{ url: "https://worlddigital.ai/og-image.jpg", width: 1200, height: 630, alt: "WorldDigital AI — AI-Powered Digital Marketing" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    site: "@worlddigitalai",
+    title: "YouTube Shorts Marketing for Businesses — WorldDigital.ai",
+    description: "Put your business in front of YouTube's 2B+ users with AI-produced Shorts ads managed by WorldDigital.ai. Starting at $350/mo.",
+    images: ["https://worlddigital.ai/og-image.jpg"],
   },
 };
 

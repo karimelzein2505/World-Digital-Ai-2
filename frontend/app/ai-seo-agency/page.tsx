@@ -10,6 +10,14 @@ export const metadata: Metadata = {
     description: "AI-powered SEO that finds your best keywords, optimizes your content, and builds your organic search presence — starting at $199.99/mo.",
     url: "https://worlddigital.ai/ai-seo-agency",
     type: "website",
+    images: [{ url: "https://worlddigital.ai/og-image.jpg", width: 1200, height: 630, alt: "WorldDigital AI — AI-Powered Digital Marketing" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    site: "@worlddigitalai",
+    title: "AI SEO Agency for Small Businesses — WorldDigital.ai",
+    description: "AI-powered SEO that finds your best keywords, optimizes your content, and builds your organic search presence — starting at $199.99/mo.",
+    images: ["https://worlddigital.ai/og-image.jpg"],
   },
 };
 

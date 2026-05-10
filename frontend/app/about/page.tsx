@@ -5,6 +5,22 @@ import Image from "next/image";
 export const metadata: Metadata = {
   title: "About Us — worlddigital.ai",
   description: "We combine innovation and intelligence to help brands grow effortlessly. Our mission is to simplify digital marketing with AI-driven solutions.",
+  alternates: { canonical: "https://worlddigital.ai/about" },
+  openGraph: {
+    title: "About WorldDigital.ai — AI-Powered Marketing for SMBs",
+    description: "We combine innovation and intelligence to help brands grow effortlessly. Our mission is to simplify digital marketing with AI-driven solutions.",
+    url: "https://worlddigital.ai/about",
+    type: "website",
+    siteName: "WorldDigital AI",
+    images: [{ url: "https://worlddigital.ai/og-image.jpg", width: 1200, height: 630, alt: "WorldDigital AI — AI-Powered Digital Marketing" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    site: "@worlddigitalai",
+    title: "About WorldDigital.ai — AI-Powered Marketing for SMBs",
+    description: "We combine innovation and intelligence to help brands grow effortlessly. Our mission is to simplify digital marketing with AI-driven solutions.",
+    images: ["https://worlddigital.ai/og-image.jpg"],
+  },
 };
 
 const differentiators = [

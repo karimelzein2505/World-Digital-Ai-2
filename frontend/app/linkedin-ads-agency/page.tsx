@@ -10,6 +10,14 @@ export const metadata: Metadata = {
     description: "Reach decision-makers on LinkedIn with AI-managed Sponsored Content, InMail, and Lead Gen campaigns. $350/mo, no contracts.",
     url: "https://worlddigital.ai/linkedin-ads-agency",
     type: "website",
+    images: [{ url: "https://worlddigital.ai/og-image.jpg", width: 1200, height: 630, alt: "WorldDigital AI — AI-Powered Digital Marketing" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    site: "@worlddigitalai",
+    title: "LinkedIn Ads Agency for B2B Businesses — WorldDigital.ai",
+    description: "Reach decision-makers on LinkedIn with AI-managed Sponsored Content, InMail, and Lead Gen campaigns. $350/mo, no contracts.",
+    images: ["https://worlddigital.ai/og-image.jpg"],
   },
 };
 

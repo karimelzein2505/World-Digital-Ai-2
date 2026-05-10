@@ -10,6 +10,14 @@ export const metadata: Metadata = {
     description: "Let AI handle your marketing. WorldDigital.ai automates ad creation, targeting, optimization, and reporting across every major platform — starting at $350/mo.",
     url: "https://worlddigital.ai/ai-marketing-automation",
     type: "website",
+    images: [{ url: "https://worlddigital.ai/og-image.jpg", width: 1200, height: 630, alt: "WorldDigital AI — AI-Powered Digital Marketing" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    site: "@worlddigitalai",
+    title: "AI Marketing Automation for Small Businesses — WorldDigital.ai",
+    description: "Let AI handle your marketing. WorldDigital.ai automates ad creation, targeting, optimization, and reporting across every major platform — starting at $350/mo.",
+    images: ["https://worlddigital.ai/og-image.jpg"],
   },
 };
 
