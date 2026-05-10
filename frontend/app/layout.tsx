@@ -4,6 +4,7 @@ import "./globals.css";
 import { AuthProvider } from "@/context/AuthContext";
 import { ClientShell } from "@/components/ClientShell";
 import { GoogleAnalytics } from "@/components/GoogleAnalytics";
+import { GTMScript, GTMNoScript } from "@/components/GoogleTagManager";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -84,6 +85,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" suppressHydrationWarning className={inter.variable} data-scroll-behavior="smooth">
       <body className={inter.className}>
+        {/* GTM noscript — must be immediately after opening <body> tag */}
+        <GTMNoScript />
+        {/* GTM script — strategy="beforeInteractive" injects this into <head> */}
+        <GTMScript />
         <GoogleAnalytics />
         <AuthProvider>
           <ClientShell>{children}</ClientShell>
