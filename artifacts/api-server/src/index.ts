@@ -25,6 +25,22 @@ if (missing.length > 0) {
 
 logger.info({ configuredCount: configured.length }, "Environment validation complete");
 
+const siteVerificationToken =
+  process.env["GOOGLE_SITE_VERIFICATION"] ??
+  process.env["NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION"];
+
+if (siteVerificationToken) {
+  logger.info(
+    { token: siteVerificationToken },
+    "Google Search Console verification token configured — renders as <meta name=\"google-site-verification\" content=\"...\" />"
+  );
+} else {
+  logger.warn(
+    "GOOGLE_SITE_VERIFICATION is not set — google-site-verification meta tag will be absent from the site. " +
+    "Set this secret to the token from Google Search Console → Settings → Ownership verification → HTML tag."
+  );
+}
+
 connectMongo()
   .then(() => {
     createIndexes().catch((err: unknown) => {
