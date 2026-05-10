@@ -254,7 +254,7 @@ export default function SubscribePage() {
   };
 
   const handleChoosePlan = async (monthlyPlanId: string) => {
-    if (!user) { window.location.href = `/signup?next=/subscribe`; return; }
+    if (!user) { window.location.href = `/signup?next=${encodeURIComponent(`/subscribe?plan=${monthlyPlanId}`)}`; return; }
     const actualPlan = isYearly && yearlyPlanMap[monthlyPlanId] ? yearlyPlanMap[monthlyPlanId] : monthlyPlanId;
     ga.packageSelect(monthlyPlanId);
     ga.checkoutStart(monthlyPlanId);

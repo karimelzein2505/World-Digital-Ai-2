@@ -58,7 +58,8 @@ function LoginContent() {
     const result = await login(form.email, form.password);
     if (result.ok) {
       ga.login("email");
-      window.location.href = "/dashboard";
+      const next = searchParams.get("next");
+      window.location.href = next || "/dashboard";
     } else {
       setError(result.error || "Login failed. Please check your credentials.");
       setLoading(false);

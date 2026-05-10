@@ -1,0 +1,192 @@
+Fix the entire purchase/checkout flow across ALL packages, services, add-ons, and payment options.
+
+Current issue:
+The AI SEO button is stuck and does not continue to checkout / Stripe payment. This cannot happen anywhere on the site.
+
+Goal:
+Every package, service, add-on, CTA, and pricing button must either:
+1. Go to the correct Stripe checkout flow, or
+2. If login/signup is required, save the intended plan and continue to checkout immediately after login/signup.
+
+==================================================
+1. FIX AI SEO BUTTON
+==================================================
+
+AI SEO button must work from:
+- homepage
+- packages page
+- pricing section
+- AI SEO landing page
+- add-on services section
+- dashboard upsell
+- mobile view
+
+Expected behavior:
+- If logged out: send user to signup/login with selected plan saved
+- After signup/login: redirect directly to checkout for AI SEO
+- If logged in: go directly to Stripe checkout
+- If already subscribed: go to AI SEO dashboard
+
+AI SEO plan slug:
+auto-seo-monthly
+
+Price:
+$199.99/month
+
+==================================================
+2. FULL PACKAGE CHECKOUT AUDIT
+==================================================
+
+Audit and fix every CTA button for:
+
+Core monthly packages:
+- Google Ads Management
+- Snapchat Ads
+- Meta Ads
+- AI Content Generation
+- AI Image Generator
+- Reels Generator
+- Auto SEO / AI SEO
+
+Add-ons:
+- 5 videos / 8 seconds / 5 descriptions — $49.99
+- 5 images / 5 descriptions — $19.99
+- 10 keywords — $19.99
+- 5 descriptions — $4.99
+- SEO — $199.99
+
+Also check:
+- custom package
+- contact sales
+- enterprise
+- yearly billing toggle
+- monthly billing toggle
+
+==================================================
+3. STRIPE CHECKOUT
+==================================================
+
+Verify every plan has:
+- correct internal slug
+- correct display name
+- correct price
+- correct billing interval
+- correct Stripe price ID or dynamic checkout mapping
+- correct success URL
+- correct cancel URL
+
+If Stripe price IDs are missing:
+- show exact admin error
+- do not silently fail
+- do not leave button stuck
+
+Create fallback:
+If Stripe product/price ID is missing, create checkout session dynamically using the service name, price, and interval.
+
+==================================================
+4. LOADING / ERROR HANDLING
+==================================================
+
+No button should ever look stuck.
+
+When clicked:
+- show loading spinner
+- disable duplicate clicks
+- timeout after 15 seconds
+- show clear error if checkout fails
+
+Errors must say:
+- missing Stripe key
+- missing price ID
+- unauthenticated
+- network failed
+- checkout session failed
+- invalid plan slug
+
+Do not show vague errors.
+
+==================================================
+5. AUTH + RETURN TO CHECKOUT
+==================================================
+
+If user is logged out:
+- save selected plan/service in localStorage and/or URL
+- route to signup/login
+- after account creation/login, automatically continue to Stripe checkout
+- clear pending checkout only after Stripe session starts
+
+No selected plan should be lost.
+
+==================================================
+6. ADMIN SERVICE CATALOG
+==================================================
+
+Add/admin verify service catalog contains every sellable item.
+
+Each service must have:
+- slug
+- name
+- price
+- billing interval
+- category
+- stripePriceId or dynamic checkout enabled
+- active true/false
+- visibleOnPublicSite true/false
+- visibleToUsers true/false
+
+Admin must be able to see:
+- missing Stripe mappings
+- checkout enabled yes/no
+- last checkout test status
+
+==================================================
+7. MOBILE QA
+==================================================
+
+Test on mobile:
+- buttons visible
+- buttons clickable
+- sticky checkout bar does not block clicks
+- AI chat bubble does not block checkout button
+- payment flow opens correctly
+
+==================================================
+8. END-TO-END TEST MATRIX
+==================================================
+
+Test these paths:
+
+Logged out:
+- click AI SEO → signup → checkout
+- click Google Ads → signup → checkout
+- click add-on → signup → checkout
+
+Logged in:
+- click AI SEO → checkout
+- click package → checkout
+- click add-on → checkout
+
+After payment success:
+- user returns to dashboard
+- purchased service appears in My Services
+- admin sees customer purchase
+- confirmation email sent via Resend
+
+After payment cancel:
+- user returns to pricing/package page
+- selected plan still visible
+- no fake purchase created
+
+==================================================
+9. FINAL REPORT
+==================================================
+
+Report:
+- AI SEO checkout fixed yes/no
+- all package buttons audited yes/no
+- Stripe mappings verified yes/no
+- missing Stripe IDs listed
+- dynamic checkout fallback added yes/no
+- auth return-to-checkout fixed yes/no
+- mobile checkout tested yes/no
+- files changed

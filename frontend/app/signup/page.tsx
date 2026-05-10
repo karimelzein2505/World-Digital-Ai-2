@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useAuth } from "@/context/AuthContext";
 import { ga } from "@/lib/gtag";
@@ -44,6 +44,12 @@ export default function SignupPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [emailExists, setEmailExists] = useState<EmailExistsInfo | null>(null);
+  const [signInHref, setSignInHref] = useState("/login");
+
+  useEffect(() => {
+    const next = new URLSearchParams(window.location.search).get("next");
+    if (next) setSignInHref(`/login?next=${encodeURIComponent(next)}`);
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -56,7 +62,9 @@ export default function SignupPage() {
     const result = await signup(form.name, form.email, form.password);
     if (result.ok) {
       ga.signupComplete();
-      window.location.href = "/subscribe";
+      const sp = new URLSearchParams(window.location.search);
+      const next = sp.get("next");
+      window.location.href = next || "/subscribe";
     } else {
       if (result.code === "EMAIL_EXISTS") {
         setEmailExists({ hasGoogle: !!result.hasGoogle, hasPassword: !!result.hasPassword });
@@ -266,7 +274,7 @@ export default function SignupPage() {
           </p>
           <p className="text-center text-sm text-gray-500 mt-4">
             Already have an account?{" "}
-            <Link href="/login" className="font-semibold" style={{ color: "#C13A2A" }}>Sign In</Link>
+            <Link href={signInHref} className="font-semibold" style={{ color: "#C13A2A" }}>Sign In</Link>
           </p>
         </div>
       </div>

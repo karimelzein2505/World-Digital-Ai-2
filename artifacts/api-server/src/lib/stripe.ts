@@ -28,6 +28,7 @@ export const PLAN_KEYS = [
   "meta-google-monthly", "meta-google-yearly",
   "snapchat-monthly", "snapchat-yearly",
   "all-monthly", "all-yearly",
+  "auto-seo-monthly", "auto-seo-yearly",
 ] as const;
 
 export type PlanKey = typeof PLAN_KEYS[number];
@@ -43,6 +44,8 @@ export const priceEnvMap: Record<PlanKey, string> = {
   "snapchat-yearly":     "PRICE_SNAPCHAT_YEARLY",
   "all-monthly":         "PRICE_META_GOOGLE_SNAPCHAT_MONTHLY",
   "all-yearly":          "PRICE_META_GOOGLE_SNAPCHAT_YEARLY",
+  "auto-seo-monthly":    "PRICE_AUTO_SEO_MONTHLY",
+  "auto-seo-yearly":     "PRICE_AUTO_SEO_YEARLY",
 };
 
 export function getPriceId(plan: PlanKey): string {
