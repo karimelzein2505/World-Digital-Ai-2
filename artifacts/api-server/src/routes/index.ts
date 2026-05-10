@@ -28,6 +28,8 @@ import reelVideoRouter from "./reelVideo.js";
 import seoKeywordsRouter from "./seoKeywords.js";
 import adminBlogImageRouter from "./adminBlogImage.js";
 import adminCaptionRouter from "./adminCaption.js";
+import adminLeadsRouter from "./adminLeads.js";
+import leadsRouter from "./leads.js";
 
 const router: IRouter = Router();
 
@@ -60,5 +62,7 @@ router.use(reelVideoRouter);
 router.use(seoKeywordsRouter);
 router.use(adminBlogImageRouter);
 router.use(adminCaptionRouter);
+router.use(adminLeadsRouter);
+router.use(leadsRouter);
 
 export default router;

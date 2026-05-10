@@ -5,6 +5,8 @@ import { AuthProvider } from "@/context/AuthContext";
 import { ClientShell } from "@/components/ClientShell";
 import { GoogleAnalytics } from "@/components/GoogleAnalytics";
 import { GTMScript, GTMNoScript } from "@/components/GoogleTagManager";
+import { CookieConsent } from "@/components/CookieConsent";
+import { LeadCapturePopup } from "@/components/LeadCapturePopup";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -93,6 +95,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <AuthProvider>
           <ClientShell>{children}</ClientShell>
         </AuthProvider>
+        <CookieConsent />
+        <LeadCapturePopup />
       </body>
     </html>
   );

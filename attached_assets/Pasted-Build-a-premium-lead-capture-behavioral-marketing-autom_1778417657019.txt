@@ -1,0 +1,236 @@
+Build a premium lead capture + behavioral marketing automation system for WorldDigital.ai.
+
+Goal:
+Track visitor behavior, capture qualified leads intelligently, and trigger automated marketing follow-ups — while staying compliant and professional.
+
+Do NOT attempt to magically collect anonymous visitor emails.
+Emails must only come from:
+- signup
+- forms
+- popups
+- checkout
+- AI assistant interactions
+- OAuth/login
+- newsletter opt-ins
+
+==================================================
+1. COOKIE CONSENT SYSTEM
+==================================================
+
+Create a premium cookie/privacy consent banner.
+
+Requirements:
+- modern minimal design
+- mobile responsive
+- not intrusive
+- appears on first visit
+- save preference in local storage/cookies
+
+Buttons:
+- Accept All
+- Reject Non-Essential
+- Customize
+
+Consent categories:
+- Necessary
+- Analytics
+- Marketing
+- Personalization
+
+If accepted:
+- enable analytics
+- enable marketing tracking
+- enable retargeting pixels
+
+==================================================
+2. VISITOR BEHAVIOR TRACKING
+==================================================
+
+Track:
+- page visits
+- time on page
+- package hovers
+- package clicks
+- CTA clicks
+- AI assistant opens
+- AI assistant conversations
+- scroll depth
+- pricing views
+- checkout start
+- checkout abandonment
+- repeated visits
+- service interest
+
+Store:
+- session ID
+- referral source
+- UTM params
+- country/device/browser
+- interested service/platform
+
+If user is logged in:
+attach behavior to user account.
+
+==================================================
+3. LEAD CAPTURE POPUPS
+==================================================
+
+Create intelligent lead capture prompts.
+
+Trigger examples:
+- exit intent
+- 30+ seconds on pricing
+- multiple package clicks
+- returning visitor
+- AI assistant engagement
+- abandoned checkout
+- deep scroll on service pages
+
+Popup examples:
+“Get a free AI marketing strategy for your business”
+“Want a custom growth plan?”
+“Get our AI advertising playbook”
+“Receive platform-specific recommendations”
+
+Fields:
+- name
+- email
+- optional business name
+- optional website
+- interested service
+
+Consent text:
+“I agree to receive emails and marketing communications from WorldDigital.ai.”
+
+==================================================
+4. RESEND EMAIL AUTOMATION
+==================================================
+
+Use Resend for all automations.
+
+When lead captured:
+- save lead to database
+- notify support@worlddigital.ai
+- send automated follow-up email
+
+Create automated flows:
+1. welcome lead
+2. abandoned checkout
+3. abandoned signup
+4. pricing interest follow-up
+5. AI assistant follow-up
+6. service recommendation follow-up
+
+Email examples:
+- AI SEO recommendations
+- Snapchat marketing guide
+- LinkedIn ads guide
+- custom strategy recommendations
+
+==================================================
+5. RETARGETING PIXELS
+==================================================
+
+Add and manage:
+- Google Tag Manager
+- Meta Pixel
+- TikTok Pixel
+- LinkedIn Insight Tag
+- X/Twitter Pixel
+
+Respect cookie consent settings.
+
+Track:
+- page_view
+- lead
+- signup
+- checkout_start
+- purchase
+- contact_submit
+
+==================================================
+6. AI GROWTH OPERATOR LEAD CAPTURE
+==================================================
+
+AI assistant should intelligently suggest:
+“Want me to email this strategy to you?”
+“Want a personalized growth plan?”
+“Want us to contact you about this service?”
+
+If accepted:
+capture email + save lead.
+
+==================================================
+7. ADMIN LEADS DASHBOARD
+==================================================
+
+Create/update:
+Admin → Leads
+
+Show:
+- lead name
+- email
+- interested service
+- session activity
+- source page
+- referral source
+- viewed packages
+- AI assistant interactions
+- status
+- contacted yes/no
+
+Actions:
+- export CSV
+- resend follow-up
+- mark contacted
+- assign sales rep
+- add notes
+
+==================================================
+8. ABANDONED CHECKOUT SYSTEM
+==================================================
+
+If user enters email but leaves checkout:
+- save checkout intent
+- send follow-up email after delay
+- recommend package again
+- include CTA back to checkout
+
+==================================================
+9. PRIVACY + COMPLIANCE
+==================================================
+
+Ensure:
+- no emails collected without submission/consent
+- GDPR-style consent handling
+- cookie preference saving
+- unsubscribe links in emails
+- no raw tracking abuse
+- secure data storage
+
+==================================================
+10. FINAL QA
+==================================================
+
+Test:
+- cookie banner
+- lead popup
+- email submission
+- Resend automation
+- AI assistant lead capture
+- abandoned checkout flow
+- admin leads dashboard
+- mobile behavior
+- analytics tracking
+- pixel firing
+
+Final report:
+1. cookie system added
+2. lead capture added
+3. behavioral tracking added
+4. email automations working
+5. admin leads dashboard added
+6. retargeting pixels status
+7. abandoned checkout working
+8. files changed
+9. remaining manual setup

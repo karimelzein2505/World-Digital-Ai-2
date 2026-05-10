@@ -9,22 +9,65 @@ interface SEOCtaButtonProps {
   dashboardPath?: string;
 }
 
+type CtaState = "loading" | "logged-out" | "subscribed" | "unsubscribed";
+
 /**
  * Smart CTA button for SEO landing pages.
- * - Logged out  → /subscribe?plan=<planId>
- * - Logged in   → <dashboardPath> (defaults to /dashboard)
+ * - No token / logged out      → /subscribe?plan=<planId>
+ * - Logged in, no active sub   → /subscribe?plan=<planId>
+ * - Logged in + active sub     → <dashboardPath>  (defaults to /dashboard)
  */
 export function SEOCtaButton({ label, price, planId, dashboardPath = "/dashboard" }: SEOCtaButtonProps) {
-  const [href, setHref] = useState(`/subscribe?plan=${planId}`);
+  const [ctaState, setCtaState] = useState<CtaState>("loading");
 
   useEffect(() => {
-    try {
-      const token = localStorage.getItem("wdai_token");
-      if (token) {
-        setHref(dashboardPath);
+    let cancelled = false;
+    async function resolveState() {
+      try {
+        const token = localStorage.getItem("wdai_token");
+        if (!token) { if (!cancelled) setCtaState("logged-out"); return; }
+
+        const res = await fetch("/api/v1/auth/me", {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (!res.ok) { if (!cancelled) setCtaState("logged-out"); return; }
+
+        const data = await res.json() as { subscriptionStatus?: string };
+        if (cancelled) return;
+        setCtaState(data.subscriptionStatus === "active" ? "subscribed" : "unsubscribed");
+      } catch {
+        if (!cancelled) setCtaState("logged-out");
       }
-    } catch { /* SSR / private browsing */ }
-  }, [dashboardPath]);
+    }
+    void resolveState();
+    return () => { cancelled = true; };
+  }, []);
+
+  const href =
+    ctaState === "subscribed"
+      ? dashboardPath
+      : `/subscribe?plan=${planId}`;
+
+  const buttonLabel =
+    ctaState === "subscribed"
+      ? "Go to Dashboard →"
+      : ctaState === "unsubscribed"
+      ? `Subscribe — ${price}`
+      : `${label} — ${price}`;
+
+  if (ctaState === "loading") {
+    return (
+      <span
+        className="inline-flex items-center gap-2 px-8 py-4 rounded-full font-bold text-white opacity-70 cursor-default"
+        style={{ background: "#C13A2A", boxShadow: "0 8px 24px rgba(193,58,42,0.28)" }}
+      >
+        {label} — {price}
+        <svg className="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+          <path strokeLinecap="round" strokeLinejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+        </svg>
+      </span>
+    );
+  }
 
   return (
     <a
@@ -32,7 +75,7 @@ export function SEOCtaButton({ label, price, planId, dashboardPath = "/dashboard
       className="inline-flex items-center gap-2 px-8 py-4 rounded-full font-bold text-white transition-all hover:opacity-90"
       style={{ background: "#C13A2A", boxShadow: "0 8px 24px rgba(193,58,42,0.28)" }}
     >
-      {label} — {price}
+      {buttonLabel}
       <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
         <path strokeLinecap="round" strokeLinejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
       </svg>
