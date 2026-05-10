@@ -1,0 +1,176 @@
+Fix and fully optimize ALL social sharing previews and metadata across every platform.
+
+Current issue:
+Some platforms show blank/empty previews or missing images when WorldDigital.ai links are posted.
+
+Goal:
+Every shared link from worlddigital.ai must show:
+- company logo
+- proper preview image
+- title
+- description
+- favicon
+- branding
+- no empty gray boxes
+
+Platforms:
+- X/Twitter
+- LinkedIn
+- Facebook
+- WhatsApp
+- Telegram
+- Discord
+- Slack
+- Snapchat
+- iMessage
+- Instagram DM previews
+- Google previews
+
+==================================================
+1. GLOBAL OPEN GRAPH METADATA
+==================================================
+
+Add complete Open Graph metadata globally.
+
+Required:
+og:title
+og:description
+og:image
+og:url
+og:type
+og:site_name
+og:image:width
+og:image:height
+
+Example:
+WorldDigital.ai — AI-Powered Marketing Automation
+
+==================================================
+2. TWITTER/X METADATA
+==================================================
+
+Add:
+twitter:card = summary_large_image
+twitter:title
+twitter:description
+twitter:image
+twitter:site
+twitter:creator
+
+Ensure large preview cards work on X/Twitter.
+
+==================================================
+3. ABSOLUTE IMAGE URLS
+==================================================
+
+ALL metadata images must use absolute HTTPS URLs:
+GOOD:
+https://worlddigital.ai/og-image.png
+
+BAD:
+./og-image.png
+/image.png
+
+==================================================
+4. CREATE DEDICATED SOCIAL PREVIEW IMAGE
+==================================================
+
+Create a professional OG image:
+- WorldDigital.ai branding
+- clean gradient
+- AI marketing visuals
+- readable text
+- logo centered
+- 1200x630 optimized
+
+Export:
+- og-image.png
+- twitter-image.png
+
+==================================================
+5. DYNAMIC PAGE METADATA
+==================================================
+
+Each service page should have unique metadata.
+
+Examples:
+/seo-agency
+/meta-ads-agency
+/linkedin-ads-agency
+/tiktok-marketing
+
+Each page:
+- unique title
+- unique description
+- unique OG image if possible
+- keywords tied to service
+
+==================================================
+6. NEXT.JS APP ROUTER FIX
+==================================================
+
+Ensure metadata uses:
+- generateMetadata()
+OR
+- metadata export
+
+Do NOT mix conflicting head systems.
+
+Remove duplicate or conflicting tags.
+
+==================================================
+7. FAVICON + APP ICON FIX
+==================================================
+
+Ensure:
+- favicon.ico
+- apple-touch-icon
+- android icons
+- manifest icons
+
+all load correctly.
+
+==================================================
+8. SOCIAL CRAWLER COMPATIBILITY
+==================================================
+
+Ensure:
+- metadata rendered server-side
+- not client-only
+- accessible without JS
+- crawlers can fetch image URLs
+- no robots blocking images
+
+==================================================
+9. CACHE + VALIDATION
+==================================================
+
+After deployment:
+- validate with Twitter Card Validator
+- validate with Facebook Sharing Debugger
+- validate LinkedIn Post Inspector
+
+Force recrawl if needed.
+
+==================================================
+10. FINAL QA
+==================================================
+
+Test sharing:
+- homepage
+- service pages
+- blog posts
+
+Verify:
+- image appears
+- logo appears
+- title correct
+- description correct
+- no empty gray preview blocks
+- mobile + desktop compatible
+
+Provide final report:
+- metadata files changed
+- preview image paths
+- validation results
+- platforms tested
