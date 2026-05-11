@@ -8,6 +8,17 @@ const CHAT_ENDPOINT = "/api/chat";
 const FRIENDLY_ERROR = "AI Operator is reconnecting. Please try again in a moment.";
 const REQUEST_TIMEOUT_MS = 30_000;
 
+function useMobileChatBottom() {
+  const [bottom, setBottom] = useState("20px");
+  useEffect(() => {
+    const update = () => setBottom(window.innerWidth < 1024 ? "88px" : "20px");
+    update();
+    window.addEventListener("resize", update, { passive: true });
+    return () => window.removeEventListener("resize", update);
+  }, []);
+  return bottom;
+}
+
 type Tab = "chat" | "actions" | "opportunities" | "tools";
 
 interface Message {
@@ -70,6 +81,7 @@ const TypingIndicator = memo(function TypingIndicator() {
 });
 
 export default function AIGrowthOperator() {
+  const chatBottom = useMobileChatBottom();
   const [open, setOpen] = useState(false);
   const [tab, setTab] = useState<Tab>("chat");
   const [messages, setMessages] = useState<Message[]>([]);
@@ -206,7 +218,7 @@ export default function AIGrowthOperator() {
         aria-live="polite"
         style={{
           position: "fixed",
-          bottom: "90px",
+          bottom: `calc(${chatBottom} + 68px)`,
           right: "20px",
           width: "380px",
           maxWidth: "calc(100vw - 24px)",
@@ -421,7 +433,7 @@ export default function AIGrowthOperator() {
         onClick={() => setOpen(v => !v)}
         aria-label={open ? "Close AI Growth Operator" : "Open AI Growth Operator"}
         style={{
-          position: "fixed", bottom: "20px", right: "20px", width: 56, height: 56,
+          position: "fixed", bottom: chatBottom, right: "20px", width: 56, height: 56,
           borderRadius: "50%", background: "linear-gradient(135deg, #1D7FE8 0%, #0d5ec7 100%)",
           border: "none", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center",
           boxShadow: "0 4px 20px rgba(29,127,232,0.45), 0 2px 8px rgba(0,0,0,0.12)",

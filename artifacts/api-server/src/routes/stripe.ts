@@ -31,7 +31,7 @@ router.post("/v1/stripe/checkout", requireAuth, async (req: AuthRequest, res: Re
     return;
   }
 
-  const frontendUrl = process.env["FRONTEND_URL"] || process.env["CLIENT_URL"] || "http://localhost:3000";
+  const frontendUrl = process.env["FRONTEND_URL"] || process.env["CLIENT_URL"] || "https://worlddigital.ai";
 
   try {
     const session = await createCheckoutSession({
@@ -88,7 +88,7 @@ router.post("/v1/stripe/checkout-custom", requireAuth, async (req: AuthRequest, 
     }
   }
 
-  const frontendUrl = process.env["FRONTEND_URL"] || process.env["CLIENT_URL"] || "http://localhost:3000";
+  const frontendUrl = process.env["FRONTEND_URL"] || process.env["CLIENT_URL"] || "https://worlddigital.ai";
 
   try {
     const session = await createCustomCheckoutSession({
@@ -106,7 +106,7 @@ router.post("/v1/stripe/checkout-custom", requireAuth, async (req: AuthRequest, 
 });
 
 router.post("/v1/stripe/portal", requireAuth, async (req: AuthRequest, res: Response) => {
-  const frontendUrl = process.env["FRONTEND_URL"] || process.env["CLIENT_URL"] || "http://localhost:3000";
+  const frontendUrl = process.env["FRONTEND_URL"] || process.env["CLIENT_URL"] || "https://worlddigital.ai";
 
   try {
     const users = getCollection<{ _id: ObjectId; stripeCustomerId?: string }>("users");
@@ -398,7 +398,7 @@ router.post("/v1/stripe/checkout-tool-pack", requireAuth, async (req: AuthReques
     return;
   }
 
-  const frontendUrl = process.env["FRONTEND_URL"] || process.env["CLIENT_URL"] || "http://localhost:3000";
+  const frontendUrl = process.env["FRONTEND_URL"] || process.env["CLIENT_URL"] || "https://worlddigital.ai";
 
   try {
     const stripe = (await import("../lib/stripe.js")).getStripe();

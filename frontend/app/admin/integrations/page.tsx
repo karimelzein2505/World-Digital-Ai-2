@@ -216,15 +216,63 @@ interface PlatformCardProps {
 }
 
 const PLATFORM_MANAGE_LINKS: Record<string, ManageLink[]> = {
-  meta:     [{ label: "Meta Business Manager", url: "https://business.facebook.com/settings" }, { label: "Meta Developers", url: "https://developers.facebook.com/apps" }],
-  tiktok:   [{ label: "TikTok Developers", url: "https://developers.tiktok.com" }, { label: "TikTok Ads", url: "https://ads.tiktok.com" }],
-  youtube:  [{ label: "YouTube Studio", url: "https://studio.youtube.com" }, { label: "Google Cloud", url: "https://console.cloud.google.com/apis/credentials" }],
-  linkedin: [{ label: "LinkedIn Developers", url: "https://www.linkedin.com/developers/apps" }],
-  x:        [{ label: "X Developer Portal", url: "https://developer.x.com/en/portal/dashboard" }],
-  snapchat: [{ label: "Snapchat Ads Manager", url: "https://ads.snapchat.com" }, { label: "Snap Developers", url: "https://developers.snap.com" }],
-  google:   [{ label: "Google Cloud Console", url: "https://console.cloud.google.com/apis/credentials" }, { label: "Google Ads", url: "https://ads.google.com" }],
-  stripe:   [{ label: "Stripe Dashboard", url: "https://dashboard.stripe.com" }],
-  resend: [{ label: "Resend Dashboard", url: "https://resend.com" }, { label: "API Keys", url: "https://resend.com/api-keys" }, { label: "Domains", url: "https://resend.com/domains" }],
+  meta: [
+    { label: "Meta Business Suite",        url: "https://business.facebook.com" },
+    { label: "Meta Developers",            url: "https://developers.facebook.com/apps" },
+    { label: "Page Settings",              url: "https://www.facebook.com/settings?tab=pages" },
+    { label: "Instagram Linked Accounts",  url: "https://www.instagram.com/accounts/linked_accounts/" },
+  ],
+  tiktok: [
+    { label: "TikTok Developers",          url: "https://developers.tiktok.com" },
+    { label: "TikTok Business Center",     url: "https://business.tiktok.com" },
+    { label: "TikTok Ads",                 url: "https://ads.tiktok.com" },
+    { label: "App Review",                 url: "https://developers.tiktok.com/apps/" },
+    { label: "Site Verification",          url: "https://developers.tiktok.com/doc/tiktok-pixel-website-integration/" },
+  ],
+  youtube: [
+    { label: "YouTube Studio",             url: "https://studio.youtube.com" },
+    { label: "Google Cloud Credentials",   url: "https://console.cloud.google.com/apis/credentials" },
+    { label: "OAuth Playground",           url: "https://developers.google.com/oauthplayground/" },
+    { label: "YouTube Data API",           url: "https://console.cloud.google.com/apis/library/youtube.googleapis.com" },
+  ],
+  linkedin: [
+    { label: "LinkedIn Developers",        url: "https://www.linkedin.com/developers/apps" },
+    { label: "Company Page Admin",         url: "https://www.linkedin.com/company/admin/overview" },
+  ],
+  x: [
+    { label: "X Developer Portal",         url: "https://developer.x.com/en/portal/dashboard" },
+    { label: "App Permissions",            url: "https://developer.x.com/en/portal/projects-and-apps" },
+  ],
+  snapchat: [
+    { label: "Snapchat Business Manager",  url: "https://business.snapchat.com" },
+    { label: "Snapchat Ads Manager",       url: "https://ads.snapchat.com" },
+    { label: "Snap Developers",            url: "https://developers.snap.com" },
+    { label: "Marketing API Docs",         url: "https://marketingapi.snapchat.com/docs/" },
+    { label: "OAuth / Access Token",       url: "https://developers.snap.com/api/marketing-api/guides/oauth/" },
+    { label: "Ad Account Settings",        url: "https://ads.snapchat.com/settings" },
+  ],
+  google: [
+    { label: "Google Cloud Credentials",   url: "https://console.cloud.google.com/apis/credentials" },
+    { label: "OAuth Consent Screen",       url: "https://console.cloud.google.com/apis/credentials/consent" },
+    { label: "Google Ads Manager",         url: "https://ads.google.com" },
+    { label: "Google Ads API Center",      url: "https://console.cloud.google.com/apis/library/googleads.googleapis.com" },
+    { label: "Search Console",             url: "https://search.google.com/search-console" },
+    { label: "GA4 Property",               url: "https://analytics.google.com" },
+    { label: "Google Tag Manager",         url: "https://tagmanager.google.com" },
+    { label: "Sitemap",                    url: "https://search.google.com/search-console/sitemaps" },
+    { label: "URL Inspection",             url: "https://search.google.com/search-console/inspect" },
+  ],
+  stripe: [
+    { label: "Stripe Dashboard",           url: "https://dashboard.stripe.com" },
+    { label: "Products / Prices",          url: "https://dashboard.stripe.com/products" },
+    { label: "Webhooks",                   url: "https://dashboard.stripe.com/webhooks" },
+    { label: "API Keys",                   url: "https://dashboard.stripe.com/apikeys" },
+  ],
+  resend: [
+    { label: "Resend Dashboard",           url: "https://resend.com/overview" },
+    { label: "API Keys",                   url: "https://resend.com/api-keys" },
+    { label: "Domains",                    url: "https://resend.com/domains" },
+  ],
 };
 
 function PlatformCard({ platform, name, level, details, issues, extra, manageLinks }: PlatformCardProps) {

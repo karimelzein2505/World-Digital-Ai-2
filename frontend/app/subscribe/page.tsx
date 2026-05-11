@@ -255,11 +255,27 @@ export default function SubscribePage() {
 
   const handleChoosePlan = async (monthlyPlanId: string) => {
     if (!user) { window.location.href = `/signup?next=${encodeURIComponent(`/subscribe?plan=${monthlyPlanId}`)}`; return; }
-    const actualPlan = isYearly && yearlyPlanMap[monthlyPlanId] ? yearlyPlanMap[monthlyPlanId] : monthlyPlanId;
     ga.packageSelect(monthlyPlanId);
     ga.checkoutStart(monthlyPlanId);
     setLoadingPlan(monthlyPlanId);
     setCheckoutError(null);
+
+    // Auto SEO uses dynamic custom checkout so it works regardless of whether
+    // PRICE_AUTO_SEO_MONTHLY / PRICE_AUTO_SEO_YEARLY env vars are set.
+    if (monthlyPlanId === "auto-seo-monthly" || monthlyPlanId === "auto-seo-yearly") {
+      const price = isYearly ? 2160 / 12 : 199.99;
+      const name  = isYearly ? "Auto AI SEO (Annual — billed monthly)" : "Auto AI SEO";
+      const res   = await api.stripe.customCheckout([{ id: "auto-seo", name, price }]);
+      if (res.ok && res.data.url) {
+        window.location.href = res.data.url;
+      } else {
+        setCheckoutError(res.error || "Could not start checkout. Please try again.");
+        setLoadingPlan(null);
+      }
+      return;
+    }
+
+    const actualPlan = isYearly && yearlyPlanMap[monthlyPlanId] ? yearlyPlanMap[monthlyPlanId] : monthlyPlanId;
     const res = await api.stripe.checkout(actualPlan);
     if (res.ok && res.data.url) {
       window.location.href = res.data.url;

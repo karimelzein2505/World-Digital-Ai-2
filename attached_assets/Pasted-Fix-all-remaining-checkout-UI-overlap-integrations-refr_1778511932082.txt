@@ -1,0 +1,255 @@
+Fix all remaining checkout, UI overlap, integrations-refresh, and API setup-link problems.
+
+CRITICAL ISSUES:
+1. AI SEO button still does nothing.
+2. Stripe checkout opens, then returns/errors to localhost instead of worlddigital.ai.
+3. Checkout button / admin links / footer links are being covered by the AI chatbot bubble.
+4. Integration statuses/secrets should refresh automatically.
+5. Integrations page needs better external setup/help links for every API.
+
+==================================================
+1. FIX STRIPE CHECKOUT REDIRECTS
+==================================================
+
+Stripe checkout must NEVER redirect to localhost in production.
+
+Set production URLs:
+SUCCESS_URL=https://worlddigital.ai/dashboard?checkout=success
+CANCEL_URL=https://worlddigital.ai/subscribe?checkout=cancelled
+
+Find and remove any:
+localhost
+127.0.0.1
+replit.dev
+preview-only URLs
+from Stripe success/cancel logic in production.
+
+Use env vars:
+NEXT_PUBLIC_APP_URL=https://worlddigital.ai
+APP_URL=https://worlddigital.ai
+FRONTEND_URL=https://worlddigital.ai
+
+If env vars are missing, fallback must still be:
+https://worlddigital.ai
+
+After Stripe checkout:
+- success returns to dashboard
+- purchased service appears in My Services
+- admin sees purchase
+- cancel returns to subscribe page
+- no Safari “could not connect to localhost”
+
+==================================================
+2. FIX AI SEO BUTTON FULLY
+==================================================
+
+AI SEO button must work everywhere:
+- homepage add-on service card
+- packages page
+- subscribe page
+- AI SEO landing page
+- mobile sticky checkout
+- dashboard upsell
+
+Behavior:
+- if logged out: signup/login then continue to Stripe checkout
+- if logged in: direct Stripe checkout
+- if already subscribed: go to /dashboard/tools/ai-seo
+
+Plan:
+auto-seo-monthly
+Price:
+$199.99/month
+
+Make sure:
+- click handler fires
+- no overlay blocks it
+- loading state appears
+- Stripe session opens
+- errors are visible
+- no silent failure
+
+==================================================
+3. FIX CHATBOT OVERLAP / BLOCKING
+==================================================
+
+The AI chatbot bubble is covering important buttons and links.
+
+Fix:
+- chatbot must stay fixed on the side/bottom corner only
+- chatbot must never cover checkout button
+- chatbot must never cover admin link
+- chatbot must never cover footer links
+- chatbot must never cover package buttons
+- on mobile, move chatbot above or beside sticky checkout bar
+- add proper z-index layering
+- add bottom padding to pages with sticky checkout
+- if checkout bar is visible, chatbot shifts upward
+
+Important:
+Buttons must remain clickable.
+
+==================================================
+4. CENTER IMPORTANT BUTTONS / FOOTER LINKS
+==================================================
+
+On mobile:
+- footer links like Admin, Privacy, Terms, Cookies should be centered and clickable
+- checkout CTA should be centered and not hidden
+- package modal buttons should be centered
+- no button should be under chatbot or browser bar
+
+==================================================
+5. AUTO-REFRESH INTEGRATION STATUSES
+==================================================
+
+In /admin/integrations:
+- refresh statuses automatically every 15 seconds
+- show “Last checked X seconds ago”
+- add manual “Re-check all” button
+- do not fake green statuses
+- if API is not really working, show real status
+- keep secret values masked
+
+Refresh:
+- Resend
+- Stripe
+- OpenAI / CHAT_BOT
+- Google OAuth
+- Google Ads
+- Google Search Console
+- Google Analytics
+- Meta/Facebook
+- Instagram
+- LinkedIn
+- X/Twitter
+- Snapchat
+- TikTok
+- YouTube
+- SEO tools
+
+==================================================
+6. ADD EXTERNAL SETUP / FIX LINKS FOR EVERY API
+==================================================
+
+For every integration card, add buttons that take admin to the real provider page needed to fix it.
+
+Examples:
+
+Stripe:
+- Stripe Dashboard
+- Products / Prices
+- Webhooks
+- API Keys
+
+Resend:
+- Resend Dashboard
+- API Keys
+- Domains
+
+Google OAuth:
+- Google Cloud Credentials
+- OAuth Consent Screen
+
+Google Ads:
+- Google Ads Manager
+- Google Ads API Center
+- Google Cloud Console
+
+Google Search Console:
+- Search Console
+- Sitemap
+- URL Inspection
+
+Google Analytics:
+- GA4 Property
+- Google Tag Manager
+
+Meta / Instagram:
+- Meta Business Suite
+- Meta Developers
+- Page Settings
+- Instagram Linked Accounts
+
+LinkedIn:
+- LinkedIn Developers
+- Company Page Admin
+
+X/Twitter:
+- X Developer Portal
+- App Permissions
+
+Snapchat:
+- Snapchat Business Manager
+- Snapchat Developers
+- Marketing API Docs
+- OAuth / Access Token Docs
+- Ad Account Settings
+
+TikTok:
+- TikTok Developers
+- TikTok Business Center
+- App Review
+- Site Verification
+
+YouTube:
+- YouTube Studio
+- Google Cloud Credentials
+- OAuth Playground
+- YouTube Data API
+
+Each card should show:
+- what is missing
+- where to get it
+- button to provider page
+- exact Replit secret name needed
+
+==================================================
+7. SERVICE SECRETS DISPLAY
+==================================================
+
+Make service secrets sections clearer.
+
+For each missing secret show:
+- secret name
+- status: set / not set / expired / invalid
+- provider link to get it
+- short explanation
+
+Example:
+SNAPCHAT_ACCESS_TOKEN
+Status: expired
+Action: click Snapchat OAuth / refresh token
+
+GOOGLE_SITE_VERIFICATION
+Status: set
+Action: verify in Search Console
+
+GOOGLE_SEARCH_CONSOLE_KEY
+Status: optional
+Action: add only if API keyword data is needed
+
+==================================================
+8. FINAL QA
+==================================================
+
+Test on mobile and desktop:
+1. AI SEO button opens Stripe checkout.
+2. Checkout success does NOT go to localhost.
+3. Checkout cancel does NOT go to localhost.
+4. Chatbot does not block any button.
+5. Footer/admin links clickable.
+6. Integration statuses refresh every 15 seconds.
+7. Every integration has provider setup links.
+8. No fake success statuses.
+9. Stripe purchase activates service.
+10. Admin sees purchase.
+
+Final report:
+- AI SEO checkout fixed yes/no
+- localhost redirect removed yes/no
+- chatbot overlap fixed yes/no
+- integration refresh added yes/no
+- external provider links added yes/no
+- files changed
+- remaining Stripe/Replit secrets needed
