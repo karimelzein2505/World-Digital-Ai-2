@@ -41,11 +41,6 @@ export const mongoConfig = {
   uri: loadEnv("MONGODB_URI"),
 } as const;
 
-// ── PostgreSQL ───────────────────────────────────────────────────────────────
-export const pgConfig = {
-  url: loadEnv("DATABASE_URL"),
-} as const;
-
 // ── Stripe ───────────────────────────────────────────────────────────────────
 export const stripeConfig = {
   secretKey: loadEnv("STRIPE_SECRET_KEY"),
@@ -146,8 +141,7 @@ const REQUIRED_VARS = [
   "AWS_ACCESS_KEY_ID",
   "AWS_SECRET_ACCESS_KEY",
   "S3_BUCKET_NAME",
-  "SENDGRID_API_KEY",
-  "EMAIL_FROM",
+  "RESEND_API_KEY",
   "RECAPTCHA_SECRET_KEY",
 ];
 
