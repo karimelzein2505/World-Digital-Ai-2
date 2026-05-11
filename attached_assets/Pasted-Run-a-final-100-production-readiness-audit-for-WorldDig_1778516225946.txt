@@ -1,0 +1,165 @@
+Run a final 100% production readiness audit for WorldDigital.ai.
+
+Goal:
+I need one definitive list of every missing API key, secret, token, Stripe price ID, OAuth setup, webhook, permission, or external approval needed so the whole site works end-to-end.
+
+Do NOT fix blindly.
+Do NOT fake green statuses.
+Do NOT mark anything ready unless it was tested live.
+
+Audit these areas:
+
+1. Stripe checkout
+- every package
+- every add-on
+- monthly/yearly
+- AI SEO
+- AI image pack
+- AI reels pack
+- captions pack
+- keyword pack
+- webhook
+- success/cancel redirect
+- purchased service activation
+
+2. Customer dashboard
+- My Services
+- billing
+- usage/credits
+- analytics
+- content generation
+- image generation
+- reel/video generation
+- content library
+- publishing queue
+
+3. Admin dashboard
+- users
+- purchases
+- revenue
+- services
+- integrations
+- leads
+- blogs
+- reports
+- analytics
+- logs
+
+4. Social publishing
+Check if we can actually post to:
+- Facebook
+- Instagram
+- X
+- LinkedIn
+- TikTok
+- YouTube Shorts
+- Snapchat
+
+For each platform report:
+- connected yes/no
+- token valid yes/no
+- posting ready yes/no
+- analytics ready yes/no
+- ads ready yes/no
+- missing secrets
+- missing permissions
+- external approval needed
+- where to get/fix it
+
+5. Ads / marketing APIs
+Check:
+- Google Ads
+- Meta Ads
+- Snapchat Ads
+- TikTok Ads
+- LinkedIn Ads
+- X Ads
+- YouTube Ads
+
+For each one report:
+- API connected
+- can create campaigns
+- can read analytics
+- can manage ads
+- missing tokens/secrets
+- provider approval needed
+- exact setup link
+
+6. SEO / analytics
+Check:
+- Google Analytics
+- Google Tag Manager
+- Search Console
+- sitemap.xml
+- robots.txt
+- llms.txt
+- AI SEO
+- keyword tracking
+- Google Search Console API
+- PageSpeed API if used
+- SERP/ranking API if used
+
+7. Email
+Check:
+- Resend API
+- domain verified
+- test email
+- contact forms
+- career forms
+- password reset
+- admin notifications
+- lead automations
+
+8. AI
+Check:
+- CHAT_BOT / OpenAI
+- image generation
+- video generation
+- caption generation
+- AI SEO
+- admin caption generator
+- AI assistant
+
+9. Secrets audit
+Compare all code-required env vars against current Replit Secrets.
+
+Output final report with these sections:
+
+A) FULLY WORKING
+- feature/platform
+- proof/test result
+
+B) PARTIALLY WORKING
+- what works
+- what is missing
+
+C) NOT WORKING
+- exact cause
+
+D) MISSING REQUIRED SECRETS
+For each:
+- secret name
+- provider
+- what it enables
+- required or optional
+- where to get it
+- exact link/page
+
+E) MISSING STRIPE PRICE IDS
+For each:
+- product
+- monthly/yearly/one-time
+- required secret name
+- where to get it
+
+F) EXTERNAL APPROVALS STILL NEEDED
+Example:
+- TikTok posting approval
+- Snapchat Marketing API approval
+- Google Ads developer token approval
+
+G) FINAL OWNER REQUEST LIST
+Write a clean casual list I can send the owner with only the remaining items needed from him.
+
+Important:
+Do not say “100% ready” unless every checkout, publishing, email, analytics, and dashboard flow was tested successfully.

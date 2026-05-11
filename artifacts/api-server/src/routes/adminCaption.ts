@@ -9,11 +9,30 @@
 
 import { Router } from "express";
 import type { Request, Response } from "express";
-import { requireAdmin, type AuthRequest } from "../middlewares/auth.js";
+import jwt from "jsonwebtoken";
 import { callAIJson, isAIReady } from "../lib/ai.js";
 import { logger } from "../lib/logger.js";
 
 const router = Router();
+
+function getAdminSecret(): string {
+  return process.env["ACCESS_TOKEN_SECRET"] || "fallback-dev-secret";
+}
+
+function requireAdmin(req: Request, res: Response, next: () => void): void {
+  const auth = req.headers["authorization"];
+  if (!auth?.startsWith("Bearer ")) {
+    res.status(401).json({ message: "Admin authentication required" });
+    return;
+  }
+  try {
+    const payload = jwt.verify(auth.slice(7), getAdminSecret()) as { isAdmin?: boolean };
+    if (!payload.isAdmin) throw new Error("not admin");
+    next();
+  } catch {
+    res.status(401).json({ message: "Invalid or expired admin token" });
+  }
+}
 
 // ── Platform → landing page URL map ──────────────────────────────────────────
 
@@ -63,10 +82,8 @@ const PLATFORM_LABELS: Record<string, string> = {
 
 // ── POST /v1/admin/content/generate-caption ───────────────────────────────────
 
-router.post(
-  "/v1/admin/content/generate-caption",
-  requireAdmin,
-  async (req: AuthRequest, res: Response) => {
+router.post("/v1/admin/content/generate-caption", (req: Request, res: Response) => {
+  requireAdmin(req, res, async () => {
     const { platform, topic, goal, tone } = req.body as {
       platform?: string;
       topic?: string;
@@ -149,7 +166,7 @@ Respond ONLY with valid JSON:
       logger.error({ err }, "Admin caption generation failed");
       res.status(500).json({ error: "Caption generation failed" });
     }
-  }
-);
+  });
+});
 
 export default router;
