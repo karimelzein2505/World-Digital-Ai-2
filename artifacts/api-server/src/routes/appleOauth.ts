@@ -1,0 +1,276 @@
+/**
+ * Apple Sign In — Authorization Code flow with form_post.
+ *
+ * Routes:
+ *   GET  /api/v1/auth/apple           → redirect to Apple consent screen
+ *   POST /api/v1/auth/apple/callback  → Apple POSTs here with code + optional user
+ *
+ * No extra npm packages needed:
+ *   - Client secret generation: jsonwebtoken (already a dep) with ES256
+ *   - Token exchange: native fetch
+ *   - id_token decode: jwt.decode (no sig verify needed — response is server-to-server)
+ */
+
+import { Router, type Request, type Response } from "express";
+import { ObjectId } from "mongodb";
+import jwt from "jsonwebtoken";
+import { getCollection } from "../lib/mongo.js";
+import { signToken } from "../lib/jwt.js";
+import { logger } from "../lib/logger.js";
+
+const router = Router();
+
+const PRODUCTION_ORIGIN       = "https://worlddigital.ai";
+const APPLE_CALLBACK_URI      = "https://worlddigital.ai/api/v1/auth/apple/callback";
+const APPLE_TOKEN_ENDPOINT    = "https://appleid.apple.com/auth/token";
+const APPLE_AUTHORIZE_ENDPOINT = "https://appleid.apple.com/auth/authorize";
+
+// ── Config helpers ────────────────────────────────────────────────────────────
+
+function getAppleSecrets() {
+  return {
+    clientId:   process.env["APPLE_CLIENT_ID"]   ?? "",
+    keyId:      process.env["APPLE_KEY_ID"]       ?? "",
+    teamId:     process.env["APPLE_TEAM_ID"]      ?? "",
+    privateKey: process.env["APPLE_PRIVATE_KEY"]  ?? "",
+  };
+}
+
+function isAppleConfigured(): boolean {
+  const s = getAppleSecrets();
+  return !!(s.clientId && s.keyId && s.teamId && s.privateKey);
+}
+
+/**
+ * Apple requires a short-lived JWT signed with your ES256 private key as the
+ * client_secret for every token exchange.  Generate one per request.
+ */
+function generateClientSecret(): string {
+  const { clientId, keyId, teamId, privateKey } = getAppleSecrets();
+
+  // Env vars often have literal \n instead of real newlines — fix that.
+  const pemKey = privateKey.includes("\\n")
+    ? privateKey.replace(/\\n/g, "\n")
+    : privateKey;
+
+  const now = Math.floor(Date.now() / 1000);
+
+  return jwt.sign(
+    {
+      iss: teamId,
+      iat: now,
+      exp: now + 86_400 * 180,       // 180 days (Apple's max)
+      aud: "https://appleid.apple.com",
+      sub: clientId,
+    },
+    pemKey,
+    {
+      algorithm: "ES256",
+      header:    { alg: "ES256", kid: keyId } as object,
+    } as jwt.SignOptions
+  );
+}
+
+// ── Shared types ──────────────────────────────────────────────────────────────
+
+interface AppleIdTokenPayload {
+  sub:             string;        // Unique stable Apple user ID
+  email?:          string;
+  email_verified?: boolean;
+}
+
+interface AppleTokenResponse {
+  id_token?:     string;
+  access_token?: string;
+  error?:        string;
+}
+
+interface UserDoc {
+  _id:                ObjectId;
+  email:              string;
+  name:               string;
+  passwordHash:       string;
+  role:               "user" | "admin";
+  subscriptionStatus: "none" | "active" | "paused" | "cancelled";
+  appleId?:           string;
+  googleId?:          string;
+  avatarUrl?:         string;
+  createdAt:          Date;
+}
+
+// ── GET /v1/auth/apple ────────────────────────────────────────────────────────
+
+router.get("/v1/auth/apple", (req: Request, res: Response) => {
+  if (!isAppleConfigured()) {
+    res.status(503).json({ error: "Apple Sign In is not configured" });
+    return;
+  }
+
+  const { clientId } = getAppleSecrets();
+
+  const params = new URLSearchParams({
+    client_id:     clientId,
+    redirect_uri:  APPLE_CALLBACK_URI,
+    response_type: "code",
+    scope:         "name email",
+    response_mode: "form_post",
+  });
+
+  logger.info({ redirectUri: APPLE_CALLBACK_URI }, "Apple OAuth — redirecting to Apple");
+  res.redirect(`${APPLE_AUTHORIZE_ENDPOINT}?${params.toString()}`);
+});
+
+// ── POST /v1/auth/apple/callback ──────────────────────────────────────────────
+// Apple POSTS here (form_post mode), never a GET.
+
+router.post("/v1/auth/apple/callback", async (req: Request, res: Response) => {
+  const frontend = PRODUCTION_ORIGIN;
+
+  const {
+    code,
+    error:  appleError,
+    user:   userJson,  // JSON string — only present on very first authorization
+  } = req.body as Record<string, string | undefined>;
+
+  // User denied or something went wrong on Apple's side.
+  if (appleError) {
+    logger.warn({ appleError }, "Apple OAuth denied or cancelled");
+    res.redirect(`${frontend}/login?error=${encodeURIComponent("Apple sign-in was cancelled")}`);
+    return;
+  }
+
+  if (!code) {
+    res.redirect(`${frontend}/login?error=${encodeURIComponent("No authorization code received from Apple")}`);
+    return;
+  }
+
+  if (!isAppleConfigured()) {
+    res.redirect(`${frontend}/login?error=${encodeURIComponent("Apple Sign In is not configured on this server")}`);
+    return;
+  }
+
+  try {
+    // 1. Generate client secret JWT ──────────────────────────────────────────
+    let clientSecret: string;
+    try {
+      clientSecret = generateClientSecret();
+    } catch (err) {
+      logger.error({ err }, "Apple OAuth — failed to generate client secret");
+      res.redirect(`${frontend}/login?error=${encodeURIComponent("Apple Sign In configuration error")}`);
+      return;
+    }
+
+    const { clientId } = getAppleSecrets();
+
+    // 2. Exchange authorization code for id_token ────────────────────────────
+    const tokenRes = await fetch(APPLE_TOKEN_ENDPOINT, {
+      method:  "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body:    new URLSearchParams({
+        client_id:     clientId,
+        client_secret: clientSecret,
+        code,
+        grant_type:    "authorization_code",
+        redirect_uri:  APPLE_CALLBACK_URI,
+      }),
+      signal: AbortSignal.timeout(12_000),
+    });
+
+    const tokenData = await tokenRes.json() as AppleTokenResponse;
+
+    if (!tokenRes.ok || !tokenData.id_token) {
+      logger.error(
+        { status: tokenRes.status, appleError: tokenData.error },
+        "Apple token exchange failed"
+      );
+      res.redirect(
+        `${frontend}/login?error=${encodeURIComponent("Apple sign-in failed. Please try again.")}`
+      );
+      return;
+    }
+
+    // 3. Decode id_token — safe to trust since we got it server-to-server ────
+    const payload = jwt.decode(tokenData.id_token) as AppleIdTokenPayload | null;
+
+    if (!payload?.sub) {
+      logger.error({}, "Apple id_token missing sub claim");
+      res.redirect(`${frontend}/login?error=${encodeURIComponent("Apple did not return a user identifier")}`);
+      return;
+    }
+
+    const appleId = payload.sub;
+    let   email   = payload.email?.toLowerCase() ?? null;
+    let   name    = "Apple User";
+
+    // Apple only sends name in the POST body on the VERY FIRST sign-in.
+    if (userJson) {
+      try {
+        const parsed = typeof userJson === "string" ? JSON.parse(userJson) : userJson;
+        const first  = (parsed as Record<string, Record<string, string>>).name?.firstName ?? "";
+        const last   = (parsed as Record<string, Record<string, string>>).name?.lastName  ?? "";
+        const full   = [first, last].filter(Boolean).join(" ").trim();
+        if (full) name = full;
+        // Some clients pass email here too — prefer id_token but fall back
+        if (!email && (parsed as Record<string, string>).email) {
+          email = ((parsed as Record<string, string>).email as string).toLowerCase();
+        }
+      } catch { /* ignore */ }
+    }
+
+    if (!email) {
+      res.redirect(
+        `${frontend}/login?error=${encodeURIComponent(
+          "Apple did not return an email. Please try again or sign in with email."
+        )}`
+      );
+      return;
+    }
+
+    // 4. Find or create user in MongoDB ──────────────────────────────────────
+    const users = getCollection<UserDoc>("users");
+
+    // Match by appleId first, then fall back to email (links existing account)
+    let user = await users.findOne({
+      $or: [{ appleId }, { email }],
+    });
+
+    if (user) {
+      if (!user.appleId) {
+        await users.updateOne({ _id: user._id }, { $set: { appleId } });
+        logger.info({ userId: user._id.toHexString() }, "Apple OAuth — linked appleId to existing account");
+      }
+      logger.info({ userId: user._id.toHexString(), email }, "Apple OAuth — existing user logged in");
+    } else {
+      const result = await users.insertOne({
+        _id:                new ObjectId(),
+        email,
+        name,
+        passwordHash:       "",     // OAuth-only — no password
+        role:               "user",
+        subscriptionStatus: "none",
+        appleId,
+        createdAt:          new Date(),
+      });
+      user = await users.findOne({ _id: result.insertedId });
+      logger.info({ userId: result.insertedId.toHexString(), email }, "Apple OAuth — new user created");
+    }
+
+    if (!user) {
+      res.redirect(`${frontend}/login?error=${encodeURIComponent("Account creation failed")}`);
+      return;
+    }
+
+    // 5. Issue our JWT and redirect to frontend ───────────────────────────────
+    const token  = signToken({ userId: user._id.toHexString(), email: user.email, role: user.role });
+    const isNew  = !user.subscriptionStatus || user.subscriptionStatus === "none";
+
+    res.redirect(
+      `${frontend}/auth/callback?token=${encodeURIComponent(token)}&redirect=${isNew ? "/subscribe" : "/dashboard"}`
+    );
+  } catch (err) {
+    logger.error({ err }, "Apple OAuth callback error");
+    res.redirect(`${frontend}/login?error=${encodeURIComponent("Apple sign-in failed. Please try again.")}`);
+  }
+});
+
+export default router;

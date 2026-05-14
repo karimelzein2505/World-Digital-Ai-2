@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useAuth } from "@/context/AuthContext";
 import { ga } from "@/lib/gtag";
 
-const APPLE_ENABLED = false;
+const APPLE_ENABLED = true;
 
 function WDLogo() {
   return (

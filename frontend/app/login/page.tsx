@@ -10,7 +10,7 @@ import { ga } from "@/lib/gtag";
 
 // Apple Sign In requires APPLE_CLIENT_ID, APPLE_TEAM_ID, APPLE_KEY_ID and
 // APPLE_CLIENT_SECRET — none are configured yet, so the button is hidden.
-const APPLE_ENABLED = false;
+const APPLE_ENABLED = true;
 
 function WDLogo() {
   return (
