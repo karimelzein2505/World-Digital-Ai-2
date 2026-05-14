@@ -129,15 +129,6 @@ export default function SignupPage() {
 
           {/* Social auth */}
           <div className="space-y-3 mb-6">
-            <button
-              type="button"
-              className="w-full flex items-center justify-center gap-3 py-3 rounded-xl text-sm font-medium transition-all hover:shadow-sm active:scale-[0.98]"
-              style={{ background: "white", border: "1px solid #e5e7eb", color: "#374151" }}
-              onClick={() => { ga.signupStart(); window.location.href = "/api/v1/auth/google"; }}
-            >
-              <GoogleIcon />
-              Sign up with Google
-            </button>
             {APPLE_ENABLED && (
               <button
                 type="button"
@@ -149,6 +140,15 @@ export default function SignupPage() {
                 Sign up with Apple
               </button>
             )}
+            <button
+              type="button"
+              className="w-full flex items-center justify-center gap-3 py-3 rounded-xl text-sm font-medium transition-all hover:shadow-sm active:scale-[0.98]"
+              style={{ background: "white", border: "1px solid #e5e7eb", color: "#374151" }}
+              onClick={() => { ga.signupStart(); window.location.href = "/api/v1/auth/google"; }}
+            >
+              <GoogleIcon />
+              Sign up with Google
+            </button>
           </div>
 
           <div className="flex items-center gap-3 mb-6">
