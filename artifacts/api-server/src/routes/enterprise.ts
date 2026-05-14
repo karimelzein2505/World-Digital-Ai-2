@@ -35,10 +35,9 @@ router.post("/v1/enterprise/contact", async (req: Request, res: Response) => {
     if (key) {
       try {
         const resend = new Resend(key);
-        const toEmail = process.env["ENTERPRISE_CONTACT_EMAIL"] || "support@worlddigital.ai";
         await resend.emails.send({
           from: "WorldDigital.ai <support@worlddigital.ai>",
-          to: [toEmail],
+          to: ["support@worlddigital.ai"],
           replyTo: `${name} <${email}>`,
           subject: `[Enterprise Lead] ${company || name} — ${budget || "Budget TBD"}`,
           text: [
@@ -67,7 +66,7 @@ router.post("/v1/enterprise/contact", async (req: Request, res: Response) => {
             </div>
           `,
         });
-        logger.info({ to: toEmail, email, company }, "Enterprise lead email sent via Resend");
+        logger.info({ to: "support@worlddigital.ai", email, company }, "Enterprise lead email sent via Resend");
       } catch (emailErr) {
         logger.error({ err: emailErr }, "Enterprise lead email send failed");
       }

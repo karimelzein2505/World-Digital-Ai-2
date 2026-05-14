@@ -346,12 +346,6 @@ router.post("/v1/admin/integrations/send-test-email", async (req: Request, res: 
   requireAdmin(req, res, async () => {
     noCacheHeaders(res);
 
-    const { toEmail } = (req.body ?? {}) as { toEmail?: string };
-    if (!toEmail) {
-      res.status(400).json({ success: false, message: "toEmail is required" });
-      return;
-    }
-
     const apiKey = process.env["RESEND_API_KEY"];
     const fromEmail = "support@worlddigital.ai";
     const ENDPOINT = "https://api.resend.com/emails";
@@ -362,12 +356,12 @@ router.post("/v1/admin/integrations/send-test-email", async (req: Request, res: 
         httpStatus: 0,
         code: "NO_KEY",
         message: "RESEND_API_KEY is not configured.",
-        toEmail,
+        toEmail: "support@worlddigital.ai",
         fromEmail,
         testedAt: new Date().toISOString(),
       };
       lastTestRecord = record;
-      logger.warn({ toEmail, code: record.code }, "Test email failed — Resend key missing");
+      logger.warn({ toEmail: "support@worlddigital.ai", code: record.code }, "Test email failed — Resend key missing");
       res.status(400).json({
         success: false,
         message: record.message,
@@ -383,7 +377,7 @@ router.post("/v1/admin/integrations/send-test-email", async (req: Request, res: 
         headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
         body: JSON.stringify({
           from: `WorldDigital.ai <${fromEmail}>`,
-          to: [toEmail],
+          to: ["support@worlddigital.ai"],
           subject: "WorldDigital.ai — Integration Test Email",
           html: `<div style="font-family:sans-serif;max-width:500px;margin:0 auto;padding:24px">
             <div style="border-top:4px solid;border-image:linear-gradient(to right,#4285C7,#C13A2A) 1;padding-top:20px;margin-bottom:20px"></div>
@@ -403,24 +397,24 @@ router.post("/v1/admin/integrations/send-test-email", async (req: Request, res: 
           status: "ok",
           httpStatus,
           code: "OK",
-          message: `Test email sent to ${toEmail}`,
-          toEmail,
+          message: "Test email sent to support@worlddigital.ai",
+          toEmail: "support@worlddigital.ai",
           fromEmail,
           testedAt: new Date().toISOString(),
         };
-        logger.info({ toEmail, fromEmail, httpStatus, endpoint: ENDPOINT }, "Integration test email sent via Resend");
+        logger.info({ toEmail: "support@worlddigital.ai", fromEmail, httpStatus, endpoint: ENDPOINT }, "Integration test email sent via Resend");
         try {
           await getCollection("webhookLogs").insertOne({
             source: "admin_integration_health",
             eventType: "test_email_sent",
             status: "processed",
-            summary: { toEmail, fromEmail, httpStatus, provider: "resend" },
+            summary: { toEmail: "support@worlddigital.ai", fromEmail, httpStatus, provider: "resend" },
             receivedAt: new Date(),
           } as Record<string, unknown>);
         } catch { /* non-fatal */ }
         res.json({
           success: true,
-          message: `Test email sent to ${toEmail} via Resend`,
+          message: "Test email sent to support@worlddigital.ai via Resend",
           fromEmail,
           endpoint: ENDPOINT,
           httpStatus,
@@ -444,11 +438,11 @@ router.post("/v1/admin/integrations/send-test-email", async (req: Request, res: 
           httpStatus,
           code,
           message: errorMsg,
-          toEmail,
+          toEmail: "support@worlddigital.ai",
           fromEmail,
           testedAt: new Date().toISOString(),
         };
-        logger.error({ toEmail, fromEmail, endpoint: ENDPOINT, httpStatus, code, errorMsg }, "Test email failed — Resend rejected");
+        logger.error({ toEmail: "support@worlddigital.ai", fromEmail, endpoint: ENDPOINT, httpStatus, code, errorMsg }, "Test email failed — Resend rejected");
         res.status(400).json({ success: false, message: errorMsg, code, actionable, fromEmail, endpoint: ENDPOINT, httpStatus });
       }
     } catch (e) {
@@ -458,11 +452,11 @@ router.post("/v1/admin/integrations/send-test-email", async (req: Request, res: 
         httpStatus: 0,
         code: "NETWORK_ERROR",
         message: errMsg,
-        toEmail,
+          toEmail: "support@worlddigital.ai",
         fromEmail,
         testedAt: new Date().toISOString(),
       };
-      logger.error({ toEmail, fromEmail, err: e }, "Test email network error");
+      logger.error({ toEmail: "support@worlddigital.ai", fromEmail, err: e }, "Test email network error");
       res.status(500).json({ success: false, message: errMsg, code: "NETWORK_ERROR" });
     }
   });
