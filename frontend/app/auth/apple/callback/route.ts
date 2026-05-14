@@ -5,43 +5,47 @@ import { type NextRequest, NextResponse } from "next/server";
  *
  * Apple uses response_mode=form_post, so it submits a browser form to this URL.
  * This route handler forwards the raw form body to the Express API handler at
- * /api/v1/auth/apple/callback, then returns the redirect that Express issues.
+ * /api/v1/auth/apple/callback, which returns JSON { redirectUrl } (never a redirect
+ * itself — that avoids the opaque-redirect issue with Node.js fetch).
  *
- * Why this exists: Apple Developer Console is registered with the /auth/apple/callback
- * path (no /api/v1/ prefix). The Next.js app receives the POST and proxies it so the
- * Express handler (which does the token exchange and user creation) can run.
+ * Port selection:
+ *   - In production: Express runs on port 8080 directly (no shared proxy).
+ *   - In development: same port 8080 (matching the dev workflow config).
+ *   Override with API_SERVER_PORT env var if needed.
  */
+
+const PRODUCTION_ORIGIN = "https://worlddigital.ai";
+const API_PORT = process.env["API_SERVER_PORT"] ?? "8080";
+
 export async function POST(req: NextRequest) {
   try {
     const body = await req.text();
 
-    // Call the Express backend through the shared proxy.
-    // redirect: "manual" so we capture the 302 Location header instead of following it.
-    const apiRes = await fetch("http://localhost:80/api/v1/auth/apple/callback", {
-      method: "POST",
-      headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      body,
-      redirect: "manual",
-    });
+    const apiRes = await fetch(
+      `http://localhost:${API_PORT}/api/v1/auth/apple/callback`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body,
+      }
+    );
 
-    const location = apiRes.headers.get("location");
+    const data = await apiRes.json() as { redirectUrl?: string };
+    const redirectUrl = data.redirectUrl;
 
-    if (location) {
-      // Express always responds with a redirect (success → /auth/callback, failure → /login?error=)
-      return NextResponse.redirect(location, { status: 302 });
+    if (redirectUrl) {
+      return NextResponse.redirect(redirectUrl, { status: 302 });
     }
 
-    // Unexpected: Express returned a non-redirect response
-    const text = await apiRes.text().catch(() => "");
-    console.error("[apple/callback] Express returned non-redirect:", apiRes.status, text);
+    console.error("[apple/callback] Express returned no redirectUrl:", apiRes.status, data);
     return NextResponse.redirect(
-      new URL("/login?error=" + encodeURIComponent("Apple sign-in failed. Please try again."), req.nextUrl.origin),
+      `${PRODUCTION_ORIGIN}/login?error=${encodeURIComponent("Apple sign-in failed. Please try again.")}`,
       { status: 302 }
     );
   } catch (err) {
     console.error("[apple/callback] Proxy error:", err);
     return NextResponse.redirect(
-      new URL("/login?error=" + encodeURIComponent("Apple sign-in failed. Please try again."), req.nextUrl.origin),
+      `${PRODUCTION_ORIGIN}/login?error=${encodeURIComponent("Apple sign-in failed. Please try again.")}`,
       { status: 302 }
     );
   }
