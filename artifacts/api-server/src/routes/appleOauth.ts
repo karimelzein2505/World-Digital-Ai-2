@@ -123,10 +123,19 @@ router.get("/v1/auth/apple", (req: Request, res: Response) => {
 });
 
 // ── POST /v1/auth/apple/callback ──────────────────────────────────────────────
-// Apple POSTS here (form_post mode), never a GET.
+// This endpoint is called internally by the Next.js route handler at
+// /auth/apple/callback (the URL registered with Apple).  It returns JSON
+// { redirectUrl } instead of res.redirect() so that Node.js fetch() in the
+// Next.js proxy can reliably read the target URL without hitting the opaque-
+// redirect / ECONNREFUSED issues that affect redirect: "manual" on port 80.
 
 router.post("/v1/auth/apple/callback", async (req: Request, res: Response) => {
   const frontend = PRODUCTION_ORIGIN;
+
+  /** Send a JSON response telling the Next.js proxy where to redirect. */
+  function jsonRedirect(url: string, status = 200): void {
+    res.status(status).json({ redirectUrl: url });
+  }
 
   const {
     code,
@@ -137,17 +146,17 @@ router.post("/v1/auth/apple/callback", async (req: Request, res: Response) => {
   // User denied or something went wrong on Apple's side.
   if (appleError) {
     logger.warn({ appleError }, "Apple OAuth denied or cancelled");
-    res.redirect(`${frontend}/login?error=${encodeURIComponent("Apple sign-in was cancelled")}`);
+    jsonRedirect(`${frontend}/login?error=${encodeURIComponent("Apple sign-in was cancelled")}`);
     return;
   }
 
   if (!code) {
-    res.redirect(`${frontend}/login?error=${encodeURIComponent("No authorization code received from Apple")}`);
+    jsonRedirect(`${frontend}/login?error=${encodeURIComponent("No authorization code received from Apple")}`);
     return;
   }
 
   if (!isAppleConfigured()) {
-    res.redirect(`${frontend}/login?error=${encodeURIComponent("Apple Sign In is not configured on this server")}`);
+    jsonRedirect(`${frontend}/login?error=${encodeURIComponent("Apple Sign In is not configured on this server")}`);
     return;
   }
 
@@ -158,7 +167,7 @@ router.post("/v1/auth/apple/callback", async (req: Request, res: Response) => {
       clientSecret = generateClientSecret();
     } catch (err) {
       logger.error({ err }, "Apple OAuth — failed to generate client secret");
-      res.redirect(`${frontend}/login?error=${encodeURIComponent("Apple Sign In configuration error")}`);
+      jsonRedirect(`${frontend}/login?error=${encodeURIComponent("Apple Sign In configuration error")}`);
       return;
     }
 
@@ -185,9 +194,7 @@ router.post("/v1/auth/apple/callback", async (req: Request, res: Response) => {
         { status: tokenRes.status, appleError: tokenData.error },
         "Apple token exchange failed"
       );
-      res.redirect(
-        `${frontend}/login?error=${encodeURIComponent("Apple sign-in failed. Please try again.")}`
-      );
+      jsonRedirect(`${frontend}/login?error=${encodeURIComponent("Apple sign-in failed. Please try again.")}`);
       return;
     }
 
@@ -196,7 +203,7 @@ router.post("/v1/auth/apple/callback", async (req: Request, res: Response) => {
 
     if (!payload?.sub) {
       logger.error({}, "Apple id_token missing sub claim");
-      res.redirect(`${frontend}/login?error=${encodeURIComponent("Apple did not return a user identifier")}`);
+      jsonRedirect(`${frontend}/login?error=${encodeURIComponent("Apple did not return a user identifier")}`);
       return;
     }
 
@@ -220,7 +227,7 @@ router.post("/v1/auth/apple/callback", async (req: Request, res: Response) => {
     }
 
     if (!email) {
-      res.redirect(
+      jsonRedirect(
         `${frontend}/login?error=${encodeURIComponent(
           "Apple did not return an email. Please try again or sign in with email."
         )}`
@@ -258,20 +265,21 @@ router.post("/v1/auth/apple/callback", async (req: Request, res: Response) => {
     }
 
     if (!user) {
-      res.redirect(`${frontend}/login?error=${encodeURIComponent("Account creation failed")}`);
+      jsonRedirect(`${frontend}/login?error=${encodeURIComponent("Account creation failed")}`);
       return;
     }
 
-    // 5. Issue our JWT and redirect to frontend ───────────────────────────────
+    // 5. Issue our JWT and return redirect URL to the Next.js proxy ───────────
     const token  = signToken({ userId: user._id.toHexString(), email: user.email, role: user.role });
     const isNew  = !user.subscriptionStatus || user.subscriptionStatus === "none";
 
-    res.redirect(
+    logger.info({ userId: user._id.toHexString(), isNew }, "Apple OAuth — success, issuing token");
+    jsonRedirect(
       `${frontend}/auth/callback?token=${encodeURIComponent(token)}&redirect=${isNew ? "/subscribe" : "/dashboard"}`
     );
   } catch (err) {
     logger.error({ err }, "Apple OAuth callback error");
-    res.redirect(`${frontend}/login?error=${encodeURIComponent("Apple sign-in failed. Please try again.")}`);
+    jsonRedirect(`${frontend}/login?error=${encodeURIComponent("Apple sign-in failed. Please try again.")}`);
   }
 });
 
