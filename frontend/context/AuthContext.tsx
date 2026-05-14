@@ -23,7 +23,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (token) {
       api.auth.me().then((res) => {
         if (res.ok) setUser(res.data);
-        else clearToken();
+        else if (res.status === 401) clearToken();
         setLoading(false);
       });
     } else {

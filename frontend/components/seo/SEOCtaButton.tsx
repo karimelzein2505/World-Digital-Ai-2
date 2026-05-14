@@ -30,7 +30,10 @@ export function SEOCtaButton({ label, price, planId, dashboardPath = "/dashboard
         const res = await fetch("/api/v1/auth/me", {
           headers: { Authorization: `Bearer ${token}` },
         });
-        if (!res.ok) { if (!cancelled) setCtaState("logged-out"); return; }
+        if (!res.ok) {
+          if (!cancelled) setCtaState(res.status === 401 ? "logged-out" : "unsubscribed");
+          return;
+        }
 
         const data = await res.json() as { subscriptionStatus?: string };
         if (cancelled) return;
