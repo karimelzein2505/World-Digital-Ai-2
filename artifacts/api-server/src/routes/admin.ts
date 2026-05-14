@@ -401,6 +401,350 @@ router.get("/v1/admin/integrations", async (req: Request, res: Response) => {
   });
 });
 
+// ── Customer account lifecycle ────────────────────────────────────────────────
+
+// POST /v1/admin/customers/:id/cancel
+// Body: { immediately?: boolean, notify?: boolean }
+router.post("/v1/admin/customers/:id/cancel", async (req: Request, res: Response) => {
+  requireAdmin(req, res, async () => {
+    try {
+      let oid: ObjectId;
+      try { oid = new ObjectId(req.params.id); } catch { res.status(400).json({ message: "Invalid ID" }); return; }
+
+      const immediately = req.body?.immediately === true;
+      const notify = req.body?.notify !== false;
+
+      const user = await getCollection("users").findOne(
+        { _id: oid },
+        { projection: { passwordHash: 0 } }
+      ) as Record<string, unknown> | null;
+
+      if (!user) { res.status(404).json({ message: "Customer not found" }); return; }
+
+      let stripeResult: Record<string, unknown> | null = null;
+      let periodEnd: string | undefined;
+
+      if (user.stripeSubscriptionId) {
+        try {
+          const { getStripe } = await import("../lib/stripe.js");
+          const stripe = getStripe();
+          if (immediately) {
+            await stripe.subscriptions.cancel(String(user.stripeSubscriptionId));
+          } else {
+            const updated = await stripe.subscriptions.update(
+              String(user.stripeSubscriptionId),
+              { cancel_at_period_end: true }
+            );
+            if (updated.current_period_end) {
+              periodEnd = new Date(updated.current_period_end * 1000).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
+            }
+          }
+          stripeResult = { cancelled: true, immediately };
+        } catch (stripeErr) {
+          logger.warn({ err: stripeErr, userId: String(oid) }, "Stripe cancel failed — continuing DB update");
+          stripeResult = { cancelled: false, error: stripeErr instanceof Error ? stripeErr.message : "Stripe error" };
+        }
+      }
+
+      const newStatus = immediately ? "cancelled" : "cancelling";
+      await getCollection("users").updateOne(
+        { _id: oid },
+        { $set: { subscriptionStatus: newStatus, cancelledAt: new Date(), cancelledByAdmin: true, updatedAt: new Date() } }
+      );
+
+      if (notify && user.email) {
+        const { sendSubscriptionCancelledByAdminEmail } = await import("../lib/email.js");
+        await sendSubscriptionCancelledByAdminEmail(
+          String(user.email),
+          String(user.name || ""),
+          { immediately, periodEnd }
+        ).catch(() => {});
+      }
+
+      logger.info({ userId: String(oid), immediately, notify }, "Admin cancelled customer subscription");
+      res.json({ success: true, status: newStatus, stripe: stripeResult, periodEnd: periodEnd || null });
+    } catch (err) {
+      logger.error({ err }, "admin cancel subscription error");
+      res.status(500).json({ message: "Failed to cancel subscription" });
+    }
+  });
+});
+
+// POST /v1/admin/customers/:id/pause
+// Body: { notify?: boolean }
+router.post("/v1/admin/customers/:id/pause", async (req: Request, res: Response) => {
+  requireAdmin(req, res, async () => {
+    try {
+      let oid: ObjectId;
+      try { oid = new ObjectId(req.params.id); } catch { res.status(400).json({ message: "Invalid ID" }); return; }
+
+      const notify = req.body?.notify !== false;
+      const user = await getCollection("users").findOne({ _id: oid }, { projection: { passwordHash: 0 } }) as Record<string, unknown> | null;
+      if (!user) { res.status(404).json({ message: "Customer not found" }); return; }
+
+      let stripeResult: Record<string, unknown> | null = null;
+      if (user.stripeSubscriptionId) {
+        try {
+          const { getStripe } = await import("../lib/stripe.js");
+          const stripe = getStripe();
+          await stripe.subscriptions.update(String(user.stripeSubscriptionId), {
+            pause_collection: { behavior: "void" },
+          });
+          stripeResult = { paused: true };
+        } catch (stripeErr) {
+          logger.warn({ err: stripeErr, userId: String(oid) }, "Stripe pause failed — continuing DB update");
+          stripeResult = { paused: false, error: stripeErr instanceof Error ? stripeErr.message : "Stripe error" };
+        }
+      }
+
+      await getCollection("users").updateOne(
+        { _id: oid },
+        { $set: { subscriptionStatus: "paused", pausedAt: new Date(), pausedByAdmin: true, updatedAt: new Date() } }
+      );
+
+      if (notify && user.email) {
+        const { sendSubscriptionPausedByAdminEmail } = await import("../lib/email.js");
+        await sendSubscriptionPausedByAdminEmail(String(user.email), String(user.name || "")).catch(() => {});
+      }
+
+      logger.info({ userId: String(oid) }, "Admin paused customer subscription");
+      res.json({ success: true, status: "paused", stripe: stripeResult });
+    } catch (err) {
+      logger.error({ err }, "admin pause subscription error");
+      res.status(500).json({ message: "Failed to pause subscription" });
+    }
+  });
+});
+
+// POST /v1/admin/customers/:id/resume
+// Body: { notify?: boolean }
+router.post("/v1/admin/customers/:id/resume", async (req: Request, res: Response) => {
+  requireAdmin(req, res, async () => {
+    try {
+      let oid: ObjectId;
+      try { oid = new ObjectId(req.params.id); } catch { res.status(400).json({ message: "Invalid ID" }); return; }
+
+      const user = await getCollection("users").findOne({ _id: oid }, { projection: { passwordHash: 0 } }) as Record<string, unknown> | null;
+      if (!user) { res.status(404).json({ message: "Customer not found" }); return; }
+
+      let stripeResult: Record<string, unknown> | null = null;
+      if (user.stripeSubscriptionId) {
+        try {
+          const { getStripe } = await import("../lib/stripe.js");
+          const stripe = getStripe();
+          await stripe.subscriptions.update(String(user.stripeSubscriptionId), {
+            pause_collection: "",
+          } as Parameters<typeof stripe.subscriptions.update>[1]);
+          stripeResult = { resumed: true };
+        } catch (stripeErr) {
+          logger.warn({ err: stripeErr, userId: String(oid) }, "Stripe resume failed — continuing DB update");
+          stripeResult = { resumed: false, error: stripeErr instanceof Error ? stripeErr.message : "Stripe error" };
+        }
+      }
+
+      await getCollection("users").updateOne(
+        { _id: oid },
+        {
+          $set: { subscriptionStatus: "active", resumedAt: new Date(), resumedByAdmin: true, updatedAt: new Date() },
+          $unset: { pausedAt: "", pausedByAdmin: "" },
+        }
+      );
+
+      logger.info({ userId: String(oid) }, "Admin resumed customer subscription");
+      res.json({ success: true, status: "active", stripe: stripeResult });
+    } catch (err) {
+      logger.error({ err }, "admin resume subscription error");
+      res.status(500).json({ message: "Failed to resume subscription" });
+    }
+  });
+});
+
+// POST /v1/admin/customers/:id/refund
+// Body: { amount?: number (in cents, 0 = full), reason?: string }
+router.post("/v1/admin/customers/:id/refund", async (req: Request, res: Response) => {
+  requireAdmin(req, res, async () => {
+    try {
+      let oid: ObjectId;
+      try { oid = new ObjectId(req.params.id); } catch { res.status(400).json({ message: "Invalid ID" }); return; }
+
+      const user = await getCollection("users").findOne({ _id: oid }, { projection: { passwordHash: 0 } }) as Record<string, unknown> | null;
+      if (!user) { res.status(404).json({ message: "Customer not found" }); return; }
+
+      if (!user.stripeCustomerId) {
+        res.status(400).json({ message: "This customer has no Stripe account — no charges to refund." });
+        return;
+      }
+
+      const { getStripe } = await import("../lib/stripe.js");
+      const stripe = getStripe();
+
+      const paymentIntents = await stripe.paymentIntents.list({ customer: String(user.stripeCustomerId), limit: 5 });
+      const succeeded = paymentIntents.data.find((pi) => pi.status === "succeeded");
+
+      if (!succeeded) {
+        res.status(400).json({ message: "No successful charges found for this customer." });
+        return;
+      }
+
+      const requestedAmount = req.body?.amount ? Number(req.body.amount) : undefined;
+      const reason = (req.body?.reason || "requested_by_customer") as "duplicate" | "fraudulent" | "requested_by_customer";
+
+      const refund = await stripe.refunds.create({
+        payment_intent: succeeded.id,
+        ...(requestedAmount && requestedAmount > 0 ? { amount: requestedAmount } : {}),
+        reason,
+      });
+
+      logger.info({ userId: String(oid), refundId: refund.id, amount: refund.amount }, "Admin issued Stripe refund");
+      res.json({
+        success: true,
+        refundId: refund.id,
+        amount: refund.amount,
+        currency: refund.currency,
+        status: refund.status,
+      });
+    } catch (err) {
+      logger.error({ err }, "admin refund error");
+      const msg = err instanceof Error ? err.message : "Failed to issue refund";
+      res.status(500).json({ message: msg });
+    }
+  });
+});
+
+// PATCH /v1/admin/customers/:id/credits
+// Body: { delta: number, reason?: string }
+router.patch("/v1/admin/customers/:id/credits", async (req: Request, res: Response) => {
+  requireAdmin(req, res, async () => {
+    try {
+      let oid: ObjectId;
+      try { oid = new ObjectId(req.params.id); } catch { res.status(400).json({ message: "Invalid ID" }); return; }
+
+      const delta = Number(req.body?.delta);
+      if (isNaN(delta) || delta === 0) {
+        res.status(400).json({ message: "Provide a non-zero delta (positive to add, negative to subtract)" });
+        return;
+      }
+
+      const user = await getCollection("users").findOne({ _id: oid }) as Record<string, unknown> | null;
+      if (!user) { res.status(404).json({ message: "Customer not found" }); return; }
+
+      const existing = await getCollection("usageCredits").findOne({ userId: String(oid) }) as Record<string, unknown> | null;
+
+      if (existing) {
+        const currentCredits = Number(existing.credits || 0);
+        const newCredits = Math.max(0, currentCredits + delta);
+        await getCollection("usageCredits").updateOne(
+          { userId: String(oid) },
+          { $set: { credits: newCredits, updatedAt: new Date(), lastAdminAdjustment: { delta, reason: req.body?.reason || "", at: new Date() } } }
+        );
+        logger.info({ userId: String(oid), delta, newCredits }, "Admin adjusted credits");
+        res.json({ success: true, credits: newCredits, delta });
+      } else {
+        const newCredits = Math.max(0, delta);
+        await getCollection("usageCredits").insertOne({
+          userId: String(oid),
+          credits: newCredits,
+          creditsUsed: 0,
+          createdAt: new Date(),
+          updatedAt: new Date(),
+          lastAdminAdjustment: { delta, reason: req.body?.reason || "", at: new Date() },
+        });
+        logger.info({ userId: String(oid), delta, newCredits }, "Admin created credits record");
+        res.json({ success: true, credits: newCredits, delta });
+      }
+    } catch (err) {
+      logger.error({ err }, "admin adjust credits error");
+      res.status(500).json({ message: "Failed to adjust credits" });
+    }
+  });
+});
+
+// POST /v1/admin/customers/:id/delete
+// Body: { confirm: "DELETE", notify?: boolean }
+// Full hard delete: cancels Stripe sub, removes all MongoDB data
+router.post("/v1/admin/customers/:id/delete", async (req: Request, res: Response) => {
+  requireAdmin(req, res, async () => {
+    try {
+      if (req.body?.confirm !== "DELETE") {
+        res.status(400).json({ message: 'Send confirm: "DELETE" in the request body to proceed.' });
+        return;
+      }
+
+      let oid: ObjectId;
+      try { oid = new ObjectId(req.params.id); } catch { res.status(400).json({ message: "Invalid ID" }); return; }
+
+      const notify = req.body?.notify !== false;
+      const user = await getCollection("users").findOne({ _id: oid }, { projection: { passwordHash: 0 } }) as Record<string, unknown> | null;
+      if (!user) { res.status(404).json({ message: "Customer not found" }); return; }
+
+      const userId = String(oid);
+      const userEmail = String(user.email || "");
+      const userName = String(user.name || "");
+
+      // 1. Send deletion email BEFORE removing data (so we have their details)
+      if (notify && userEmail) {
+        const { sendAccountDeletedByAdminEmail } = await import("../lib/email.js");
+        await sendAccountDeletedByAdminEmail(userEmail, userName).catch(() => {});
+      }
+
+      // 2. Cancel Stripe subscription + subscription schedule if present
+      if (user.stripeSubscriptionId || user.stripeCustomerId) {
+        try {
+          const { getStripe } = await import("../lib/stripe.js");
+          const stripe = getStripe();
+          if (user.stripeSubscriptionId) {
+            await stripe.subscriptions.cancel(String(user.stripeSubscriptionId)).catch(() => {});
+          }
+          // Note: we deliberately do NOT delete the Stripe customer so charge history is preserved for finance
+        } catch { /* best-effort */ }
+      }
+
+      // 3. Wipe all MongoDB collections for this user
+      const collections = [
+        "businessProfiles",
+        "usageCredits",
+        "generatedContent",
+        "adGenerations",
+        "publishingJobs",
+        "postAnalytics",
+        "socialConnections",
+        "oauthTokens",
+        "passwordResetTokens",
+        "adminNotifications",
+      ];
+
+      const deleteResults: Record<string, number> = {};
+      await Promise.all(
+        collections.map(async (col) => {
+          try {
+            const result = await getCollection(col).deleteMany({ userId });
+            deleteResults[col] = result.deletedCount;
+          } catch { deleteResults[col] = -1; }
+        })
+      );
+
+      // Also remove any leads matching this email
+      if (userEmail) {
+        const leadsResult = await getCollection("leads").deleteMany({ email: userEmail }).catch(() => ({ deletedCount: 0 }));
+        deleteResults["leads"] = leadsResult.deletedCount;
+      }
+
+      // 4. Finally delete the user record itself
+      await getCollection("users").deleteOne({ _id: oid });
+
+      logger.info({ userId, email: userEmail, collections: deleteResults }, "Admin hard-deleted customer account");
+      res.json({
+        success: true,
+        message: `Account for ${userEmail} has been permanently deleted.`,
+        collections: deleteResults,
+      });
+    } catch (err) {
+      logger.error({ err }, "admin delete customer error");
+      res.status(500).json({ message: "Failed to delete customer" });
+    }
+  });
+});
+
 // ── Sales (Stripe) ────────────────────────────────────────────────────────────
 router.get("/v1/admin/sales", async (req: Request, res: Response) => {
   requireAdmin(req, res, async () => {

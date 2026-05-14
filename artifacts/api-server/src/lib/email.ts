@@ -384,4 +384,94 @@ export async function sendCareerApplicationEmails(
   }
 }
 
+// ── sendSubscriptionCancelledByAdminEmail ─────────────────────────────────────
+
+export async function sendSubscriptionCancelledByAdminEmail(
+  email: string,
+  name: string,
+  opts: { immediately: boolean; periodEnd?: string }
+): Promise<void> {
+  const resend = getResend();
+  if (!resend) return;
+  const firstName = (name || "").split(" ")[0] || "there";
+  const timing = opts.immediately
+    ? "Your subscription has been cancelled <strong>immediately</strong> and access has ended."
+    : `Your subscription has been cancelled and will remain active until <strong>${opts.periodEnd || "the end of your billing period"}</strong>.`;
+
+  const html = emailWrapper(`
+    <tr><td style="padding:40px 40px 28px;text-align:center">
+      ${logo()}
+      <h1 style="margin:0 0 8px;font-size:22px;font-weight:800;color:#111827">Subscription Cancelled</h1>
+      <p style="margin:0;font-size:15px;color:#6B7280">Hi ${firstName},</p>
+    </td></tr>
+    <tr><td style="padding:0 40px 32px">
+      <p style="font-size:14px;color:#374151;line-height:1.6">${timing}</p>
+      <p style="font-size:14px;color:#374151;line-height:1.6">If you believe this was done in error or have any questions, please reply to this email and our team will assist you right away.</p>
+      <p style="font-size:14px;color:#374151;line-height:1.6">You can re-subscribe at any time from our website.</p>
+      <div style="text-align:center;margin-top:24px">
+        <a href="https://worlddigital.ai/subscribe" style="display:inline-block;background:linear-gradient(to right,#4285C7,#C13A2A);color:#ffffff;text-decoration:none;font-size:14px;font-weight:700;padding:12px 28px;border-radius:10px">Re-subscribe</a>
+      </div>
+    </td></tr>`);
+
+  try {
+    await resend.emails.send({ from: FROM, to: [email], subject: "Your WorldDigital.ai subscription has been cancelled", html });
+    logger.info({ to: email, immediately: opts.immediately }, "Admin cancellation email sent");
+  } catch (err) {
+    logger.error({ err, to: email }, "Admin cancellation email failed");
+  }
+}
+
+// ── sendAccountDeletedByAdminEmail ────────────────────────────────────────────
+
+export async function sendAccountDeletedByAdminEmail(email: string, name: string): Promise<void> {
+  const resend = getResend();
+  if (!resend) return;
+  const firstName = (name || "").split(" ")[0] || "there";
+
+  const html = emailWrapper(`
+    <tr><td style="padding:40px 40px 28px;text-align:center">
+      ${logo()}
+      <h1 style="margin:0 0 8px;font-size:22px;font-weight:800;color:#111827">Account Removed</h1>
+      <p style="margin:0;font-size:15px;color:#6B7280">Hi ${firstName},</p>
+    </td></tr>
+    <tr><td style="padding:0 40px 32px">
+      <p style="font-size:14px;color:#374151;line-height:1.6">Your WorldDigital.ai account and all associated data have been permanently removed from our system.</p>
+      <p style="font-size:14px;color:#374151;line-height:1.6">Any active subscription has been cancelled and you will not be charged again. If a refund is applicable, it will appear on your statement within 5–10 business days.</p>
+      <p style="font-size:14px;color:#374151;line-height:1.6">If you believe this was done in error, please contact us at <a href="mailto:support@worlddigital.ai" style="color:#4285C7">support@worlddigital.ai</a>.</p>
+    </td></tr>`);
+
+  try {
+    await resend.emails.send({ from: FROM, to: [email], subject: "Your WorldDigital.ai account has been removed", html });
+    logger.info({ to: email }, "Account deletion email sent");
+  } catch (err) {
+    logger.error({ err, to: email }, "Account deletion email failed");
+  }
+}
+
+// ── sendSubscriptionPausedByAdminEmail ────────────────────────────────────────
+
+export async function sendSubscriptionPausedByAdminEmail(email: string, name: string): Promise<void> {
+  const resend = getResend();
+  if (!resend) return;
+  const firstName = (name || "").split(" ")[0] || "there";
+
+  const html = emailWrapper(`
+    <tr><td style="padding:40px 40px 28px;text-align:center">
+      ${logo()}
+      <h1 style="margin:0 0 8px;font-size:22px;font-weight:800;color:#111827">Subscription Paused</h1>
+      <p style="margin:0;font-size:15px;color:#6B7280">Hi ${firstName},</p>
+    </td></tr>
+    <tr><td style="padding:0 40px 32px">
+      <p style="font-size:14px;color:#374151;line-height:1.6">Your WorldDigital.ai subscription has been temporarily paused. You won't be charged during this time.</p>
+      <p style="font-size:14px;color:#374151;line-height:1.6">If you have questions or would like to resume your account, please contact us at <a href="mailto:support@worlddigital.ai" style="color:#4285C7">support@worlddigital.ai</a>.</p>
+    </td></tr>`);
+
+  try {
+    await resend.emails.send({ from: FROM, to: [email], subject: "Your WorldDigital.ai subscription has been paused", html });
+    logger.info({ to: email }, "Admin subscription pause email sent");
+  } catch (err) {
+    logger.error({ err, to: email }, "Admin subscription pause email failed");
+  }
+}
+
 export { isConfigured };
