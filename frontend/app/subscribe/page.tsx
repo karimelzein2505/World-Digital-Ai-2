@@ -27,7 +27,6 @@ const yearlyPlanMap: Record<string, string> = {
   "snapchat-monthly": "snapchat-yearly",
   "meta-monthly":     "meta-yearly",
   "google-monthly":   "google-yearly",
-  "auto-seo-monthly": "auto-seo-yearly",
 };
 
 const plans = [
@@ -260,12 +259,9 @@ export default function SubscribePage() {
     setLoadingPlan(monthlyPlanId);
     setCheckoutError(null);
 
-    // Auto SEO uses dynamic custom checkout so it works regardless of whether
-    // PRICE_AUTO_SEO_MONTHLY / PRICE_AUTO_SEO_YEARLY env vars are set.
-    if (monthlyPlanId === "auto-seo-monthly" || monthlyPlanId === "auto-seo-yearly") {
-      const price = isYearly ? 2160 / 12 : 199.99;
-      const name  = isYearly ? "Auto AI SEO (Annual — billed monthly)" : "Auto AI SEO";
-      const res   = await api.stripe.customCheckout([{ id: "auto-seo", name, price }]);
+    // Auto SEO is monthly only at $199.99.
+    if (monthlyPlanId === "auto-seo-monthly") {
+      const res = await api.stripe.customCheckout([{ id: "auto-seo", name: "Auto AI SEO", price: 199.99 }]);
       if (res.ok && res.data.url) {
         window.location.href = res.data.url;
       } else {
