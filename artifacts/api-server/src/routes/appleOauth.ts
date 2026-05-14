@@ -21,7 +21,9 @@ import { logger } from "../lib/logger.js";
 const router = Router();
 
 const PRODUCTION_ORIGIN       = "https://worlddigital.ai";
-const APPLE_CALLBACK_URI      = "https://worlddigital.ai/api/v1/auth/apple/callback";
+// This URI must match EXACTLY what is registered in Apple Developer Console
+// → Services → Sign In with Apple → Redirect URIs
+const APPLE_CALLBACK_URI      = "https://worlddigital.ai/auth/apple/callback";
 const APPLE_TOKEN_ENDPOINT    = "https://appleid.apple.com/auth/token";
 const APPLE_AUTHORIZE_ENDPOINT = "https://appleid.apple.com/auth/authorize";
 
