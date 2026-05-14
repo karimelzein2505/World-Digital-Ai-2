@@ -17,108 +17,24 @@ const router = Router();
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
-// ── Hardcoded production URI ──────────────────────────────────────────────────
-// This is the canonical callback URI registered in Google Cloud Console.
-// It is used as the authoritative fallback whenever the GOOGLE_REDIRECT_URI
-// env var is missing, localhost-valued, or otherwise invalid.
+// ── Hardcoded production URIs ─────────────────────────────────────────────────
+// These are the canonical values registered in Google Cloud Console.
+// Using a single source of truth eliminates any risk of a wrong env var or
+// header-derived URI causing a token-exchange mismatch with Google.
 const PRODUCTION_CALLBACK_URI = "https://worlddigital.ai/api/v1/auth/google/callback";
-const PRODUCTION_ORIGIN = "https://worlddigital.ai";
+const PRODUCTION_ORIGIN       = "https://worlddigital.ai";
 
-/** Return true for any https:// URI that is not localhost / auth-ad proxy */
-function isValidProductionUri(uri: string): boolean {
-  try {
-    const u = new URL(uri);
-    return (
-      u.protocol === "https:" &&
-      !u.hostname.includes("localhost") &&
-      !u.hostname.includes("127.0.0.1") &&
-      !u.hostname.includes("auth-ad")
-    );
-  } catch { return false; }
-}
-
-/** Build the callback URL.
- *
- *  Priority:
- *  1. GOOGLE_REDIRECT_URI env var — when it is a valid https production URI.
- *  2. Header-derived URL — when request arrives from a non-localhost host.
- *  3. Hardcoded PRODUCTION_CALLBACK_URI — guaranteed safe final fallback.
- *
- *  The resolved URI is logged on every request so it can be verified easily.
+/** Always returns the hardcoded production callback URI.
+ *  Google Cloud Console → Credentials → Authorized redirect URIs must list:
+ *    https://worlddigital.ai/api/v1/auth/google/callback
  */
-function buildCallbackUrl(req: Request): string {
-  const env = process.env["GOOGLE_REDIRECT_URI"] ?? "";
-
-  if (env && isValidProductionUri(env)) {
-    logger.info({ redirectUri: env, source: "GOOGLE_REDIRECT_URI env" }, "Google OAuth — redirect URI (env)");
-    return env;
-  }
-
-  if (env) {
-    logger.warn(
-      { GOOGLE_REDIRECT_URI: env },
-      "Google OAuth — GOOGLE_REDIRECT_URI is invalid (localhost/non-https/auth-ad). " +
-      "Update Replit Secret to: " + PRODUCTION_CALLBACK_URI
-    );
-  }
-
-  // Derive from request headers — works through Replit's reverse proxy.
-  const rawProto = req.headers["x-forwarded-proto"];
-  const rawHost  = req.headers["x-forwarded-host"] ?? req.headers["host"];
-  const proto = (Array.isArray(rawProto) ? rawProto[0] : rawProto)?.split(",")[0]?.trim() ?? "https";
-  const host  = (Array.isArray(rawHost)  ? rawHost[0]  : rawHost )?.split(",")[0]?.trim() ?? "";
-
-  if (host && isValidProductionUri(`https://${host}`)) {
-    const derived = `${proto}://${host}/api/v1/auth/google/callback`;
-    logger.info({ redirectUri: derived, source: "x-forwarded-host" }, "Google OAuth — redirect URI (headers)");
-    return derived;
-  }
-
-  // Final fallback — hardcoded production URI.
-  logger.info({ redirectUri: PRODUCTION_CALLBACK_URI, source: "hardcoded" }, "Google OAuth — redirect URI (hardcoded production)");
+function buildCallbackUrl(_req: Request): string {
+  logger.info({ redirectUri: PRODUCTION_CALLBACK_URI }, "Google OAuth — redirect URI");
   return PRODUCTION_CALLBACK_URI;
 }
 
-/** Return the frontend origin so we can redirect back after OAuth.
- *
- *  Priority:
- *  1. Derive from GOOGLE_REDIRECT_URI when it is a valid production URI.
- *  2. FRONTEND_URL / CLIENT_URL when not localhost.
- *  3. x-forwarded-host / host headers when from a valid production host.
- *  4. Hardcoded PRODUCTION_ORIGIN — guaranteed safe final fallback.
- */
-function frontendOrigin(req: Request): string {
-  // 1. Derive from GOOGLE_REDIRECT_URI.
-  const callbackUri = process.env["GOOGLE_REDIRECT_URI"] ?? "";
-  if (callbackUri && isValidProductionUri(callbackUri)) {
-    try {
-      const origin = new URL(callbackUri).origin;
-      logger.info({ origin, source: "GOOGLE_REDIRECT_URI" }, "Google OAuth — frontend origin (env)");
-      return origin;
-    } catch { /* fall through */ }
-  }
-
-  // 2. Explicit frontend URL env var.
-  const envUrl = process.env["FRONTEND_URL"] ?? process.env["CLIENT_URL"] ?? "";
-  if (envUrl && isValidProductionUri(envUrl)) {
-    logger.info({ origin: envUrl, source: "FRONTEND_URL" }, "Google OAuth — frontend origin (FRONTEND_URL)");
-    return envUrl.replace(/\/$/, "");
-  }
-
-  // 3. Request headers.
-  const rawProto = req.headers["x-forwarded-proto"];
-  const rawHost  = req.headers["x-forwarded-host"] ?? req.headers["host"];
-  const proto = (Array.isArray(rawProto) ? rawProto[0] : rawProto)?.split(",")[0]?.trim() ?? "https";
-  const host  = (Array.isArray(rawHost)  ? rawHost[0]  : rawHost )?.split(",")[0]?.trim() ?? "";
-
-  if (host && isValidProductionUri(`https://${host}`)) {
-    const origin = `${proto}://${host}`;
-    logger.info({ origin, source: "headers" }, "Google OAuth — frontend origin (headers)");
-    return origin;
-  }
-
-  // 4. Hardcoded production origin.
-  logger.info({ origin: PRODUCTION_ORIGIN, source: "hardcoded" }, "Google OAuth — frontend origin (hardcoded)");
+/** Always returns the hardcoded production frontend origin. */
+function frontendOrigin(_req: Request): string {
   return PRODUCTION_ORIGIN;
 }
 
