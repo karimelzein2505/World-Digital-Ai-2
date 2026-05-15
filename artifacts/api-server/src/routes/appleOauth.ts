@@ -44,16 +44,45 @@ function isAppleConfigured(): boolean {
 }
 
 /**
+ * Normalise the APPLE_PRIVATE_KEY env var into a valid PEM string.
+ *
+ * The secret may arrive in several forms:
+ *   1. Full PEM  — already has -----BEGIN PRIVATE KEY----- headers
+ *   2. Literal \n — env var stored with \n escape sequences (common in Replit)
+ *   3. Raw base64 — just the base64 body, possibly with spaces/line-breaks stripped
+ *
+ * All three are handled and produce a properly-formatted PEM for jsonwebtoken.
+ */
+function normalisePem(raw: string): string {
+  // Form 1 — already valid PEM (real or literal \n headers)
+  const withReal = raw.replace(/\\n/g, "\n").trim();
+  if (withReal.includes("-----BEGIN")) return withReal;
+
+  // Form 3 — raw base64 body (strip any whitespace then wrap in PEM headers)
+  const b64 = raw.replace(/\s+/g, "");
+  const lines = (b64.match(/.{1,64}/g) ?? []).join("\n");
+  return `-----BEGIN PRIVATE KEY-----\n${lines}\n-----END PRIVATE KEY-----`;
+}
+
+/**
  * Apple requires a short-lived JWT signed with your ES256 private key as the
  * client_secret for every token exchange.  Generate one per request.
  */
 function generateClientSecret(): string {
   const { clientId, keyId, teamId, privateKey } = getAppleSecrets();
 
-  // Env vars often have literal \n instead of real newlines — fix that.
-  const pemKey = privateKey.includes("\\n")
-    ? privateKey.replace(/\\n/g, "\n")
-    : privateKey;
+  const pemKey = normalisePem(privateKey);
+
+  logger.info(
+    {
+      keyId,
+      teamId,
+      clientId,
+      pemFirstLine: pemKey.split("\n")[0],
+      pemLines: pemKey.split("\n").length,
+    },
+    "Apple OAuth — generating client secret JWT"
+  );
 
   const now = Math.floor(Date.now() / 1000);
 
