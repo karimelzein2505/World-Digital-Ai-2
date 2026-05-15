@@ -14,7 +14,8 @@ import { logger } from "../../lib/logger.js";
 import { resolveEnv } from "../../lib/secretResolver.js";
 import { snapFetch } from "../../lib/snapTokenManager.js";
 
-const SNAP_AUTH = "https://accounts.snapchat.com/login/oauth2";
+const SNAP_AUTH       = "https://accounts.snapchat.com/login/oauth2";
+const SNAP_TOKEN_URL  = "https://accounts.snapchat.com/login/oauth2/token";
 const SNAP_ADS  = "https://adsapi.snapchat.com/v1";
 
 function mask(v: string): string {
@@ -143,7 +144,7 @@ export async function refreshSnapchatToken(): Promise<TokenRefreshResult> {
       client_secret: secret,
     });
 
-    const resp = await fetch(`${SNAP_AUTH}/access_token`, {
+    const resp = await fetch(SNAP_TOKEN_URL, {
       method: "POST",
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
       body: body.toString(),

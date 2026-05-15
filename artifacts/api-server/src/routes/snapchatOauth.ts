@@ -48,7 +48,8 @@ function requireAdmin(_req: Request, res: Response, next: NextFunction): void {
   }
 }
 
-const SNAP_AUTH_BASE = "https://accounts.snapchat.com/login/oauth2";
+const SNAP_AUTH_BASE     = "https://accounts.snapchat.com/login/oauth2";
+const SNAP_TOKEN_URL     = "https://accounts.snapchat.com/login/oauth2/token";
 
 // Scopes: marketing-api read+write
 const SNAP_SCOPES = [
@@ -230,7 +231,7 @@ router.post("/v1/social/snapchat/exchange", async (req: Request, res: Response) 
       client_secret: secret,
     });
 
-    const tokenResp = await fetch(`${SNAP_AUTH_BASE}/access_token`, {
+    const tokenResp = await fetch(SNAP_TOKEN_URL, {
       method:  "POST",
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
       body:    body.toString(),
