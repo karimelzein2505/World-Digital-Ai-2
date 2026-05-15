@@ -91,17 +91,12 @@ function validateAdminQuery(token: string | undefined): boolean {
   }
 }
 
-// ── Helpers ────────────────────────────────────────────────────────────────────
-
-function getCallbackUrl(req: Request): string {
-  const envUrl = process.env["SNAP_REDIRECT_URI"];
-  if (envUrl && envUrl.includes("snapchat/callback")) return envUrl;
-  if (envUrl) return envUrl.replace(/\/$/, "") + "/api/social/snapchat/callback";
-  const host = process.env["REPLIT_DOMAINS"]?.split(",")[0]
-    ?? req.headers["host"]
-    ?? "worlddigital.ai";
-  return `https://${host}/api/social/snapchat/callback`;
-}
+// ── Callback URL ───────────────────────────────────────────────────────────────
+// Must match exactly what is registered in the Snapchat Developer Portal.
+// Snapchat redirects to this URL (handled by the Next.js route at
+// frontend/app/auth/snapchat/callback/route.ts), which then calls
+// POST /api/v1/social/snapchat/exchange to complete the token exchange.
+const SNAPCHAT_CALLBACK_URL = "https://worlddigital.ai/auth/snapchat/callback";
 
 function clientId(): string {
   return process.env["SNAPCHAT_CLIENT_ID"] ?? process.env["SNAP_CLIENT_ID"] ?? "";
@@ -174,12 +169,11 @@ router.get("/social/snapchat/connect", (req: Request, res: Response) => {
       .send("SNAP_CLIENT_SECRET (or SNAPCHAT_CLIENT_SECRET) is not set. Add it from the Snapchat Developer Portal before connecting.");
   }
 
-  const callbackUrl = getCallbackUrl(req);
   const state = `admin_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
 
   const params = new URLSearchParams({
     client_id: cid,
-    redirect_uri: callbackUrl,
+    redirect_uri: SNAPCHAT_CALLBACK_URL,
     response_type: "code",
     scope: SNAP_SCOPES,
     state,
@@ -187,48 +181,60 @@ router.get("/social/snapchat/connect", (req: Request, res: Response) => {
 
   const authUrl = `${SNAP_AUTH_BASE}/authorize?${params.toString()}`;
 
-  logger.info({ callbackUrl, scope: SNAP_SCOPES }, "Redirecting admin to Snapchat OAuth");
+  logger.info({ callbackUrl: SNAPCHAT_CALLBACK_URL, scope: SNAP_SCOPES }, "Redirecting admin to Snapchat OAuth");
   return res.redirect(authUrl);
 });
 
-// ── GET /api/social/snapchat/callback ─────────────────────────────────────────
+// ── POST /api/v1/social/snapchat/exchange ─────────────────────────────────────
+// Called by the Next.js callback handler at /auth/snapchat/callback.
+// Exchanges the authorization code for tokens and returns { success, redirectUrl }.
 
-router.get("/social/snapchat/callback", async (req: Request, res: Response) => {
-  const { code, error: oauthError, error_description } = req.query as Record<string, string>;
+router.post("/v1/social/snapchat/exchange", async (req: Request, res: Response) => {
+  const { code, error: oauthError, error_description } = req.body as {
+    code?: string;
+    error?: string;
+    error_description?: string;
+  };
 
   if (oauthError) {
-    logger.warn({ oauthError, error_description }, "Snapchat OAuth callback error");
-    return res.redirect(
-      `/admin/integrations/snapchat?snap_error=${encodeURIComponent(error_description ?? oauthError)}`
-    );
+    logger.warn({ oauthError, error_description }, "Snapchat OAuth error received in exchange");
+    return res.json({
+      success: false,
+      redirectUrl: `/admin/integrations/snapchat?snap_error=${encodeURIComponent(error_description ?? oauthError)}`,
+    });
   }
 
   if (!code) {
-    return res.redirect("/admin/integrations/snapchat?snap_error=no_code");
+    return res.json({
+      success: false,
+      redirectUrl: "/admin/integrations/snapchat?snap_error=no_code",
+    });
   }
 
   const cid    = clientId();
   const secret = clientSecret();
-  const callbackUrl = getCallbackUrl(req);
 
   if (!cid || !secret) {
-    return res.redirect("/admin/integrations/snapchat?snap_error=missing_credentials");
+    return res.json({
+      success: false,
+      redirectUrl: "/admin/integrations/snapchat?snap_error=missing_credentials",
+    });
   }
 
   try {
     const body = new URLSearchParams({
-      grant_type: "authorization_code",
+      grant_type:    "authorization_code",
       code,
-      redirect_uri: callbackUrl,
-      client_id: cid,
+      redirect_uri:  SNAPCHAT_CALLBACK_URL,
+      client_id:     cid,
       client_secret: secret,
     });
 
     const tokenResp = await fetch(`${SNAP_AUTH_BASE}/access_token`, {
-      method: "POST",
+      method:  "POST",
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      body: body.toString(),
-      signal: AbortSignal.timeout(15000),
+      body:    body.toString(),
+      signal:  AbortSignal.timeout(15000),
     });
 
     const tokenData = (await tokenResp.json()) as {
@@ -240,31 +246,53 @@ router.get("/social/snapchat/callback", async (req: Request, res: Response) => {
     };
 
     if (!tokenResp.ok || !tokenData.access_token) {
+      const errMsg = tokenData.error_description ?? tokenData.error ?? "token_exchange_failed";
       logger.error({ error: tokenData.error }, "Snapchat token exchange failed");
-      return res.redirect(
-        `/admin/integrations/snapchat?snap_error=${encodeURIComponent(
-          tokenData.error_description ?? tokenData.error ?? "token_exchange_failed"
-        )}`
-      );
+      return res.json({
+        success: false,
+        redirectUrl: `/admin/integrations/snapchat?snap_error=${encodeURIComponent(errMsg)}`,
+      });
     }
 
-    // Store result in memory — one-time fetch by nonce
+    // Store result under a one-time nonce so the admin UI can retrieve it
     const nonce = `snap_${Date.now()}_${Math.random().toString(36).slice(2, 12)}`;
     cleanupPending();
     pendingResults.set(nonce, {
-      accessToken: tokenData.access_token,
+      accessToken:  tokenData.access_token,
       refreshToken: tokenData.refresh_token ?? "",
-      expiresIn: tokenData.expires_in ?? 1800,
-      created: Date.now(),
+      expiresIn:    tokenData.expires_in ?? 1800,
+      created:      Date.now(),
     });
 
     logger.info({ nonce, expiresIn: tokenData.expires_in }, "Snapchat OAuth tokens received — stored for admin retrieval");
 
-    return res.redirect(`/admin/integrations/snapchat?snap_nonce=${nonce}`);
+    return res.json({
+      success:     true,
+      redirectUrl: `/admin/integrations/snapchat?snap_nonce=${nonce}`,
+    });
   } catch (err) {
     logger.error({ err }, "Snapchat callback token exchange error");
-    return res.redirect("/admin/integrations/snapchat?snap_error=network_error");
+    return res.json({
+      success:     false,
+      redirectUrl: "/admin/integrations/snapchat?snap_error=network_error",
+    });
   }
+});
+
+// ── GET /api/social/snapchat/callback (legacy — kept for backward compat) ─────
+// Primary flow now goes through /auth/snapchat/callback (Next.js) →
+// POST /api/v1/social/snapchat/exchange. This route is no longer the main path.
+
+router.get("/social/snapchat/callback", (req: Request, res: Response) => {
+  const { error: oauthError, error_description } = req.query as Record<string, string>;
+  if (oauthError) {
+    return res.redirect(
+      `/admin/integrations/snapchat?snap_error=${encodeURIComponent(error_description ?? oauthError)}`
+    );
+  }
+  // Redirect to the Next.js callback which handles the exchange properly
+  const qs = req.url.includes("?") ? req.url.slice(req.url.indexOf("?")) : "";
+  return res.redirect(`/auth/snapchat/callback${qs}`);
 });
 
 // ── GET /api/social/snapchat/result ───────────────────────────────────────────
