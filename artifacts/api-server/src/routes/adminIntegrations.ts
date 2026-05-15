@@ -302,6 +302,9 @@ router.get("/v1/admin/integrations/health", async (req: Request, res: Response) 
       },
       tiktok: {
         secrets: {
+          TIKTOK_CLIENT_KEY:        secret("TIKTOK_CLIENT_KEY"),
+          TIKTOK_CLIENT_SECRET:     secret("TIKTOK_CLIENT_SECRET"),
+          TIKTOK_ACCESS_TOKEN:      secret("TIKTOK_ACCESS_TOKEN"),
           TIKTOK_SITE_VERIFICATION: secret("TIKTOK_SITE_VERIFICATION"),
         },
       },

@@ -85,6 +85,29 @@ interface VideoCapabilityResult {
   checkedAt: string;
 }
 
+interface TikTokStatus {
+  clientKeySet: boolean;
+  clientSecretSet: boolean;
+  accessTokenSet: boolean;
+  accessTokenMasked: string | null;
+  oauthReady: boolean;
+  postingReady: boolean;
+  callbackUrl: string;
+  issues: string[];
+}
+
+interface TikTokOAuthResult {
+  success: boolean;
+  accessTokenMasked: string;
+  refreshTokenMasked: string | null;
+  openId: string;
+  expiresIn: number;
+  scope: string;
+  TIKTOK_ACCESS_TOKEN: string;
+  TIKTOK_REFRESH_TOKEN: string | null;
+  note: string;
+}
+
 interface SocialDebugResult {
   checked_at: string;
   dry_run_mode: boolean;
@@ -354,6 +377,11 @@ export default function AdminIntegrations() {
   const [videoCaps, setVideoCaps] = useState<VideoCapabilityResult | null>(null);
   const [videoCapsLoading, setVideoCapsLoading] = useState(false);
 
+  const [tiktokStatus, setTiktokStatus] = useState<TikTokStatus | null>(null);
+  const [tiktokOAuthResult, setTiktokOAuthResult] = useState<TikTokOAuthResult | null>(null);
+  const [tiktokConnecting, setTiktokConnecting] = useState(false);
+  const [tiktokCopied, setTiktokCopied] = useState(false);
+
   const [toast, setToast] = useState<{ msg: string; ok: boolean } | null>(null);
   const [testEmailAddr, setTestEmailAddr] = useState("");
   const [testEmailLoading, setTestEmailLoading] = useState(false);
@@ -436,6 +464,30 @@ export default function AdminIntegrations() {
     } catch { /* non-fatal */ }
   }, [token]);
 
+  const fetchTiktokStatus = useCallback(async () => {
+    try {
+      const r = await fetch(`/api/social/tiktok/status?t=${Date.now()}`);
+      if (r.ok) setTiktokStatus((await r.json()) as TikTokStatus);
+    } catch { /* non-fatal */ }
+  }, []);
+
+  const fetchTiktokResult = useCallback(async (nonce: string) => {
+    if (!token) return;
+    try {
+      const r = await fetch(
+        `/api/social/tiktok/result?adminToken=${encodeURIComponent(token)}&nonce=${encodeURIComponent(nonce)}`
+      );
+      if (r.ok) {
+        const data = (await r.json()) as TikTokOAuthResult;
+        setTiktokOAuthResult(data);
+        setTiktokStatus((prev) =>
+          prev ? { ...prev, accessTokenSet: true, accessTokenMasked: data.accessTokenMasked, postingReady: true, issues: [] } : prev
+        );
+        showToast("TikTok connected! Copy the token below into Replit Secrets.", true);
+      }
+    } catch { /* non-fatal */ }
+  }, [token, showToast]);
+
   const fetchResolver = useCallback(async (invalidateFirst = false) => {
     if (!token) return;
     setResolverLoading(true);
@@ -455,6 +507,23 @@ export default function AdminIntegrations() {
     }
   }, [token]);
 
+  // Detect TikTok OAuth return params and clean up URL
+  useEffect(() => {
+    if (!token) return;
+    const params = new URLSearchParams(window.location.search);
+    const nonce  = params.get("tiktok_nonce");
+    const error  = params.get("tiktok_error");
+    if (nonce) {
+      fetchTiktokResult(nonce);
+      const clean = window.location.pathname;
+      window.history.replaceState({}, "", clean);
+    } else if (error) {
+      showToast(`TikTok connect failed: ${decodeURIComponent(error)}`, false);
+      const clean = window.location.pathname;
+      window.history.replaceState({}, "", clean);
+    }
+  }, [token, fetchTiktokResult, showToast]);
+
   // Initial load
   useEffect(() => {
     if (!token) return;
@@ -464,7 +533,8 @@ export default function AdminIntegrations() {
     fetchResolver();
     fetchAiCaps();
     fetchVideoCaps();
-  }, [token, fetchHealth, fetchSocial, fetchEvents, fetchResolver, fetchAiCaps, fetchVideoCaps]);
+    fetchTiktokStatus();
+  }, [token, fetchHealth, fetchSocial, fetchEvents, fetchResolver, fetchAiCaps, fetchVideoCaps, fetchTiktokStatus]);
 
   // Auto-refresh every 15s
   useEffect(() => {
@@ -1043,16 +1113,114 @@ export default function AdminIntegrations() {
                 ]}
                 issues={social.meta.issues}
               />
-              <PlatformCard
-                platform="tiktok" name="TikTok"
-                level={socialLevel("tiktok", social)}
-                details={[
-                  { label: "Site verification set",  value: social.tiktok.siteVerificationConfigured },
-                  { label: "Meta tag in HTML",        value: social.tiktok.verificationMetaTag },
-                  { label: "Posting ready",           value: social.tiktok.postingReady },
-                ]}
-                issues={social.tiktok.issues}
-              />
+              {/* TikTok — custom card with OAuth connect */}
+              <div className="rounded-2xl p-5" style={{ background: "white", border: "1px solid #E2E8F0" }}>
+                <div className="flex items-center justify-between mb-3">
+                  <div className="flex items-center gap-2">
+                    <PlatformIcon platform="tiktok" size={22} />
+                    <span className="font-bold text-sm" style={{ color: "#0F172A" }}>TikTok</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <LevelBadge level={tiktokStatus?.postingReady ? "ready" : tiktokStatus?.oauthReady ? "oauth" : socialLevel("tiktok", social)} />
+                    {tiktokStatus?.oauthReady && !tiktokStatus.accessTokenSet && (
+                      <button
+                        onClick={() => {
+                          setTiktokConnecting(true);
+                          window.location.href = `/api/social/tiktok/connect?adminToken=${encodeURIComponent(token ?? "")}`;
+                        }}
+                        disabled={tiktokConnecting || !token}
+                        className="px-2.5 py-1 rounded-full text-xs font-bold transition-all hover:opacity-80 disabled:opacity-50"
+                        style={{ background: "rgba(0,0,0,0.85)", color: "white" }}
+                      >
+                        {tiktokConnecting ? "Redirecting…" : "Connect TikTok"}
+                      </button>
+                    )}
+                    {tiktokStatus?.accessTokenSet && !tiktokOAuthResult && (
+                      <button
+                        onClick={() => {
+                          setTiktokConnecting(true);
+                          window.location.href = `/api/social/tiktok/connect?adminToken=${encodeURIComponent(token ?? "")}`;
+                        }}
+                        disabled={tiktokConnecting || !token}
+                        className="px-2.5 py-1 rounded-full text-xs font-bold transition-all hover:opacity-80 disabled:opacity-50"
+                        style={{ background: "rgba(22,163,74,0.1)", color: "#16A34A" }}
+                      >
+                        {tiktokConnecting ? "Redirecting…" : "Reconnect"}
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-x-4 gap-y-1 mb-2">
+                  {[
+                    { label: "Client Key",         value: tiktokStatus?.clientKeySet    ?? false },
+                    { label: "Client Secret",      value: tiktokStatus?.clientSecretSet ?? false },
+                    { label: "Access Token",       value: tiktokStatus?.accessTokenSet ? (tiktokStatus.accessTokenMasked ?? true) : false },
+                    { label: "Site verification",  value: social.tiktok.siteVerificationConfigured },
+                    { label: "Meta tag in HTML",   value: social.tiktok.verificationMetaTag },
+                    { label: "Posting ready",      value: tiktokStatus?.postingReady ?? social.tiktok.postingReady },
+                  ].map(({ label, value }) => (
+                    <div key={label} className="flex items-center justify-between text-xs">
+                      <span style={{ color: "#94A3B8" }}>{label}</span>
+                      <span className="font-medium" style={{ color: value === true ? "#16A34A" : value === false ? "#DC2626" : "#374151" }}>
+                        {value === true ? "✓ Yes" : value === false ? "✗ No" : (value ?? "—")}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+
+                {/* One-time token display after successful OAuth */}
+                {tiktokOAuthResult && (
+                  <div className="mt-3 p-3 rounded-xl text-xs" style={{ background: "#F0FDF4", border: "1px solid #86EFAC" }}>
+                    <p className="font-bold mb-2" style={{ color: "#15803D" }}>✓ TikTok connected! Save this token now — shown only once.</p>
+                    <div className="flex items-center gap-2 mb-1">
+                      <span className="font-mono break-all" style={{ color: "#0F172A", fontSize: 10 }}>
+                        TIKTOK_ACCESS_TOKEN={tiktokOAuthResult.TIKTOK_ACCESS_TOKEN}
+                      </span>
+                      <button
+                        onClick={() => {
+                          void navigator.clipboard.writeText(tiktokOAuthResult.TIKTOK_ACCESS_TOKEN);
+                          setTiktokCopied(true);
+                          setTimeout(() => setTiktokCopied(false), 2000);
+                        }}
+                        className="shrink-0 px-2 py-1 rounded-lg font-bold transition-colors"
+                        style={{ background: tiktokCopied ? "#16A34A" : "#E2E8F0", color: tiktokCopied ? "white" : "#374151", fontSize: 10 }}
+                      >
+                        {tiktokCopied ? "Copied!" : "Copy"}
+                      </button>
+                    </div>
+                    {tiktokOAuthResult.openId && (
+                      <p style={{ color: "#64748B" }}>Open ID: {tiktokOAuthResult.openId}</p>
+                    )}
+                    <p className="mt-1 font-semibold" style={{ color: "#92400E" }}>
+                      → Paste TIKTOK_ACCESS_TOKEN into Replit Secrets to persist across restarts.
+                    </p>
+                  </div>
+                )}
+
+                {/* Issues */}
+                {(tiktokStatus?.issues ?? social.tiktok.issues).map((iss, i) => (
+                  <div key={i} className="mt-1.5 px-3 py-1.5 rounded-xl text-xs" style={{ background: "#FEF3C7", color: "#92400E" }}>
+                    ⚠ {iss}
+                  </div>
+                ))}
+
+                {/* Manage links */}
+                <div className="flex flex-wrap gap-1.5 mt-3 pt-3" style={{ borderTop: "1px solid #F1F5F9" }}>
+                  {(PLATFORM_MANAGE_LINKS["tiktok"] ?? []).map((link) => (
+                    <a
+                      key={link.url}
+                      href={link.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-[10px] font-semibold px-2.5 py-1.5 rounded-lg transition-colors hover:opacity-80"
+                      style={{ background: "#F1F5F9", color: "#4285C7", textDecoration: "none" }}
+                    >
+                      {link.label} ↗
+                    </a>
+                  ))}
+                </div>
+              </div>
               <PlatformCard
                 platform="youtube" name="YouTube"
                 level={socialLevel("youtube", social)}
