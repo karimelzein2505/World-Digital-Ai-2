@@ -31,6 +31,7 @@ import adminBlogImageRouter from "./adminBlogImage.js";
 import adminCaptionRouter from "./adminCaption.js";
 import adminLeadsRouter from "./adminLeads.js";
 import leadsRouter from "./leads.js";
+import unsubscribeRouter from "./unsubscribe.js";
 
 const router: IRouter = Router();
 
@@ -66,5 +67,6 @@ router.use(adminBlogImageRouter);
 router.use(adminCaptionRouter);
 router.use(adminLeadsRouter);
 router.use(leadsRouter);
+router.use(unsubscribeRouter);
 
 export default router;
