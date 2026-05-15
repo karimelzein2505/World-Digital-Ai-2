@@ -9,6 +9,14 @@ import { logger } from "../../lib/logger.js";
 import { resolveEnv } from "../../lib/secretResolver.js";
 
 const GRAPH = "https://graph.facebook.com/v19.0";
+const META_STATUS_CACHE_TTL_MS = 10 * 60 * 1000;
+
+type MetaCacheEntry = {
+  expiresAt: number;
+  value: MetaSocialStatus;
+};
+
+const metaStatusCache = new Map<string, MetaCacheEntry>();
 
 function mask(v: string): string {
   return v.length > 10 ? `${v.slice(0, 4)}****${v.slice(-4)}` : "****";
@@ -45,11 +53,18 @@ export async function testMetaConnection(): Promise<MetaSocialStatus> {
   const token = resolveEnv("META_ACCESS_TOKEN", "FB_ACCESS_TOKEN", "FACEBOOK_ACCESS_TOKEN", "FB_PAGE_ACCESS_TOKEN", "META_PAGE_ACCESS_TOKEN");
   const pageId = resolveEnv("FB_PAGE_ID", "FACEBOOK_PAGE_ID", "META_PAGE_ID");
   const igId = resolveEnv("INSTAGRAM_BUSINESS_ACCOUNT_ID", "IG_BUSINESS_ACCOUNT_ID", "INSTAGRAM_ACCOUNT_ID", "IG_ACCOUNT_ID");
+  const cacheKey = [token, pageId, igId].map((v) => (v ? v.slice(0, 8) : "")).join(":");
+  const cached = metaStatusCache.get(cacheKey);
+  if (cached && cached.expiresAt > Date.now()) {
+    return cached.value;
+  }
   const issues: string[] = [];
 
   if (!token) {
     issues.push("META_ACCESS_TOKEN is not set — add a page access token from Meta Business Suite");
-    return { configured: false, tokenValid: false, tokenMasked: null, pagesFound: false, pageName: null, instagramBusinessFound: false, canPostFacebook: false, canPostInstagram: false, issues };
+    const value = { configured: false, tokenValid: false, tokenMasked: null, pagesFound: false, pageName: null, instagramBusinessFound: false, canPostFacebook: false, canPostInstagram: false, issues };
+    metaStatusCache.set(cacheKey, { expiresAt: Date.now() + META_STATUS_CACHE_TTL_MS, value });
+    return value;
   }
 
   // Test token
@@ -157,7 +172,7 @@ export async function testMetaConnection(): Promise<MetaSocialStatus> {
     issues.push("INSTAGRAM_BUSINESS_ACCOUNT_ID is not set — add it to post to Instagram");
   }
 
-  return {
+  const value = {
     configured: true,
     tokenValid,
     tokenMasked: mask(token),
@@ -168,6 +183,8 @@ export async function testMetaConnection(): Promise<MetaSocialStatus> {
     canPostInstagram: tokenValid && instagramBusinessFound,
     issues,
   };
+  metaStatusCache.set(cacheKey, { expiresAt: Date.now() + META_STATUS_CACHE_TTL_MS, value });
+  return value;
 }
 
 // ── Publish ───────────────────────────────────────────────────────────────────
