@@ -205,7 +205,9 @@ function SnapchatSetupContent() {
       });
       const data = await r.json() as RefreshResult;
       setRefreshResult(data);
-      if (data.success) fetchStatus();
+      if (data.success) {
+        await fetchStatus();
+      }
     } finally {
       setRefreshing(false);
     }

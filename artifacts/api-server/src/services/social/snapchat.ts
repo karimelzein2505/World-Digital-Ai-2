@@ -166,6 +166,10 @@ export async function refreshSnapchatToken(): Promise<TokenRefreshResult> {
     }
 
     logger.info("Snapchat token refreshed successfully");
+    process.env["SNAP_ACCESS_TOKEN"] = data.access_token;
+    if (data.refresh_token) {
+      process.env["SNAP_REFRESH_TOKEN"] = data.refresh_token;
+    }
 
     return {
       success: true,

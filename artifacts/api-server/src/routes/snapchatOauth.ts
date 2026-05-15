@@ -108,7 +108,14 @@ router.post("/social/snapchat/refresh", requireAdmin, async (_req: AuthRequest, 
     return res.status(400).json({ success: false, error: result.error });
   }
 
-  // Never send raw tokens in response — only masked + instructions
+  // Update the active process env so the new token is immediately usable.
+  if (result.newAccessToken) {
+    process.env["SNAP_ACCESS_TOKEN"] = result.newAccessToken;
+  }
+  if (result.newRefreshToken) {
+    process.env["SNAP_REFRESH_TOKEN"] = result.newRefreshToken;
+  }
+
   return res.json({
     success: true,
     accessTokenMasked: result.accessTokenMasked,
