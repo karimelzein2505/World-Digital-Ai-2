@@ -7,10 +7,27 @@ const FROM_NAME  = "WorldDigital AI";
 const FROM       = `${FROM_NAME} <${FROM_EMAIL}>`;
 
 // ── CAN-SPAM / RFC 2369 compliance constants ───────────────────────────────────
-// Update PHYSICAL_ADDRESS to your registered business address.
 const PHYSICAL_ADDRESS = "WorldDigital AI · 536 Haviture Way · Murfreesboro, TN";
-const UNSUBSCRIBE_BASE = "https://worlddigital.ai/api/v1/unsubscribe";
+const UNSUBSCRIBE_BASE  = "https://worlddigital.ai/api/v1/unsubscribe";
 const UNSUBSCRIBE_MAILTO = "mailto:unsubscribe@worlddigital.ai?subject=unsubscribe";
+
+// ── Brand ──────────────────────────────────────────────────────────────────────
+const LOGO_URL    = "https://worlddigital.ai/logo-email.png";
+const BRAND_RED   = "#C13A2A";
+const BRAND_BLUE  = "#4285C7";
+const SITE_URL    = "https://worlddigital.ai";
+
+// ── Social media ───────────────────────────────────────────────────────────────
+const SOCIAL = [
+  { name: "LinkedIn",  url: "https://www.linkedin.com/company/worlddigital-ai",  color: "#0A66C2", abbr: "in" },
+  { name: "X",         url: "https://twitter.com/Worlddigitalai",                color: "#000000", abbr: "𝕏"  },
+  { name: "Instagram", url: "https://www.instagram.com/worlddigitalai",           color: "#E1306C", abbr: "IG" },
+  { name: "Facebook",  url: "https://www.facebook.com/worlddigitalai",            color: "#1877F2", abbr: "f"  },
+  { name: "YouTube",   url: "https://www.youtube.com/@worlddigitalai",            color: "#FF0000", abbr: "▶"  },
+  { name: "TikTok",    url: "https://www.tiktok.com/@worlddigitalai",             color: "#010101", abbr: "TT" },
+];
+
+// ── Helpers ────────────────────────────────────────────────────────────────────
 
 function unsubscribeUrl(email: string): string {
   return `${UNSUBSCRIBE_BASE}?email=${encodeURIComponent(email)}`;
@@ -18,7 +35,7 @@ function unsubscribeUrl(email: string): string {
 
 function listUnsubscribeHeaders(email: string): Record<string, string> {
   return {
-    "List-Unsubscribe": `<${UNSUBSCRIBE_MAILTO}>, <${unsubscribeUrl(email)}>`,
+    "List-Unsubscribe":      `<${UNSUBSCRIBE_MAILTO}>, <${unsubscribeUrl(email)}>`,
     "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
   };
 }
@@ -31,15 +48,11 @@ function getResend(): Resend | null {
   return new Resend(key);
 }
 
-function isConfigured(): boolean {
+export function isConfigured(): boolean {
   return !!process.env["RESEND_API_KEY"];
 }
 
 // ── Central send helper ────────────────────────────────────────────────────────
-// Wraps resend.emails.send() to guarantee:
-//   - List-Unsubscribe + List-Unsubscribe-Post headers (when recipientEmail set)
-//   - plain text alongside HTML
-//   - consistent error logging
 
 interface SendOptions {
   resend: Resend;
@@ -52,66 +65,160 @@ interface SendOptions {
 }
 
 async function sendEmail(opts: SendOptions): Promise<void> {
-  const toArr = Array.isArray(opts.to) ? opts.to : [opts.to];
+  const toArr       = Array.isArray(opts.to) ? opts.to : [opts.to];
   const extraHeaders = opts.recipientEmail ? listUnsubscribeHeaders(opts.recipientEmail) : {};
 
   await opts.resend.emails.send({
-    from: FROM,
-    to: toArr,
+    from:    FROM,
+    to:      toArr,
     subject: opts.subject,
-    html: opts.html,
-    text: opts.text,
+    html:    opts.html,
+    text:    opts.text,
     ...(opts.replyTo ? { replyTo: opts.replyTo } : {}),
     headers: extraHeaders,
   });
 }
 
-// ── Shared HTML helpers ────────────────────────────────────────────────────────
+// ── Shared HTML template ───────────────────────────────────────────────────────
 
 /**
- * Wraps email body rows in the full HTML shell.
- * Pass recipientEmail to include a physical address + unsubscribe link in the footer.
+ * Full branded email wrapper.
+ *
+ * Layout:
+ *   ┌──────────────────────────────────┐
+ *   │  ████ gradient accent bar ████   │  4 px
+ *   │  [Logo 120 px centered]          │
+ *   │                                  │
+ *   │  ── body rows (injected) ──      │
+ *   │                                  │
+ *   │  ── footer ──                    │
+ *   │  logo · social icons             │
+ *   │  address · unsubscribe · © year  │
+ *   └──────────────────────────────────┘
  */
 function emailWrapper(body: string, recipientEmail?: string): string {
-  const footerExtra = recipientEmail
-    ? `<p style="margin:6px 0 0;font-size:11px;color:#9CA3AF">${PHYSICAL_ADDRESS}</p>
-       <p style="margin:6px 0 0;font-size:11px;color:#9CA3AF">
-         <a href="${unsubscribeUrl(recipientEmail)}" style="color:#9CA3AF;text-decoration:underline">Unsubscribe</a> from these emails
+  // Social icon pills
+  const socialIcons = SOCIAL.map(
+    (s) =>
+      `<a href="${s.url}" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin:0 4px;width:32px;height:32px;border-radius:50%;background:${s.color};color:#ffffff;text-decoration:none;font-size:13px;font-weight:700;line-height:32px;text-align:center;vertical-align:middle">${s.abbr}</a>`
+  ).join("");
+
+  const unsubRow = recipientEmail
+    ? `<p style="margin:10px 0 0;font-size:11px;color:#9CA3AF">
+         <a href="${unsubscribeUrl(recipientEmail)}" style="color:#9CA3AF;text-decoration:underline">Unsubscribe</a>
+         &nbsp;·&nbsp;
+         <a href="mailto:${FROM_EMAIL}" style="color:#9CA3AF;text-decoration:underline">Contact support</a>
        </p>`
-    : `<p style="margin:6px 0 0;font-size:11px;color:#9CA3AF">${PHYSICAL_ADDRESS}</p>`;
+    : `<p style="margin:10px 0 0;font-size:11px;color:#9CA3AF">
+         <a href="mailto:${FROM_EMAIL}" style="color:#9CA3AF;text-decoration:underline">Contact support</a>
+       </p>`;
 
   return `<!DOCTYPE html>
-<html>
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
-<body style="margin:0;padding:0;background:#f3f4f6;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">
-  <table width="100%" cellpadding="0" cellspacing="0" style="background:#f3f4f6;padding:40px 16px">
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="supported-color-schemes" content="light">
+  <title>WorldDigital AI</title>
+</head>
+<body style="margin:0;padding:0;background:#F1F5F9;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F1F5F9;padding:40px 16px">
     <tr><td align="center">
-      <table width="560" cellpadding="0" cellspacing="0" style="background:#ffffff;border-radius:16px;overflow:hidden;max-width:560px;width:100%">
-        <tr><td style="background:linear-gradient(to right,#4285C7,#C13A2A);height:4px"></td></tr>
+
+      <!-- Card -->
+      <table role="presentation" width="580" cellpadding="0" cellspacing="0"
+             style="background:#ffffff;border-radius:20px;overflow:hidden;max-width:580px;width:100%;box-shadow:0 4px 24px rgba(0,0,0,0.08)">
+
+        <!-- Gradient accent bar -->
+        <tr>
+          <td style="background:linear-gradient(90deg,${BRAND_RED} 0%,${BRAND_BLUE} 100%);height:5px;font-size:0;line-height:0">&nbsp;</td>
+        </tr>
+
+        <!-- Logo header -->
+        <tr>
+          <td align="center" style="padding:36px 40px 8px">
+            <a href="${SITE_URL}" style="text-decoration:none;display:inline-block">
+              <img src="${LOGO_URL}"
+                   alt="WorldDigital AI"
+                   width="100"
+                   height="100"
+                   style="display:block;width:100px;height:100px;object-fit:contain;border:0;outline:none;text-decoration:none"
+              />
+            </a>
+            <p style="margin:10px 0 0;font-size:11px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:#94A3B8">WorldDigital AI</p>
+          </td>
+        </tr>
+
+        <!-- Divider -->
+        <tr>
+          <td style="padding:0 40px">
+            <div style="height:1px;background:linear-gradient(90deg,transparent,#E2E8F0,transparent)"></div>
+          </td>
+        </tr>
+
+        <!-- Body (injected) -->
         ${body}
-        <tr><td style="padding:24px 40px;border-top:1px solid #F3F4F6;text-align:center">
-          <p style="margin:0;font-size:12px;color:#9CA3AF">© ${new Date().getFullYear()} WorldDigital AI</p>
-          ${footerExtra}
-        </td></tr>
+
+        <!-- Footer -->
+        <tr>
+          <td style="background:#F8FAFC;padding:28px 40px 32px;border-top:1px solid #E2E8F0;text-align:center">
+
+            <!-- Footer logo -->
+            <a href="${SITE_URL}" style="text-decoration:none;display:inline-block;margin-bottom:16px">
+              <img src="${LOGO_URL}"
+                   alt="WorldDigital AI"
+                   width="40"
+                   height="40"
+                   style="display:block;width:40px;height:40px;object-fit:contain;border:0;opacity:0.7"
+              />
+            </a>
+
+            <!-- Social icons -->
+            <div style="margin-bottom:18px">${socialIcons}</div>
+
+            <!-- Address + copyright -->
+            <p style="margin:0;font-size:12px;color:#94A3B8;line-height:1.6">
+              © ${new Date().getFullYear()} WorldDigital AI. All rights reserved.
+            </p>
+            <p style="margin:6px 0 0;font-size:11px;color:#9CA3AF">${PHYSICAL_ADDRESS}</p>
+
+            ${unsubRow}
+          </td>
+        </tr>
+
       </table>
+      <!-- /Card -->
+
     </td></tr>
   </table>
 </body>
 </html>`;
 }
 
-function logo(): string {
-  return `<div style="display:inline-block;background:#f9fafb;border-radius:12px;padding:12px;margin-bottom:20px">
-    <span style="font-size:24px;font-weight:900;color:#111827">W</span><span style="font-size:24px;font-weight:900;color:#C13A2A">D</span>
-  </div>`;
+// ── Gradient CTA button ────────────────────────────────────────────────────────
+
+function ctaButton(label: string, url: string): string {
+  return `<a href="${url}"
+     style="display:inline-block;background:linear-gradient(90deg,${BRAND_BLUE} 0%,${BRAND_RED} 100%);color:#ffffff;text-decoration:none;font-size:15px;font-weight:700;padding:14px 36px;border-radius:12px;letter-spacing:0.01em"
+  >${label}</a>`;
 }
 
 // ── Plain-text footer helper ───────────────────────────────────────────────────
 
 function textFooter(email?: string): string {
-  const addr = `\n\n---\n${PHYSICAL_ADDRESS}`;
-  if (!email) return addr + "\n© WorldDigital AI";
-  return addr + `\nUnsubscribe: ${unsubscribeUrl(email)}\n© WorldDigital AI`;
+  const lines = [
+    "",
+    "---",
+    "WorldDigital AI — worlddigital.ai",
+    PHYSICAL_ADDRESS,
+    "LinkedIn: https://www.linkedin.com/company/worlddigital-ai",
+    "X/Twitter: https://twitter.com/Worlddigitalai",
+    "Instagram: https://www.instagram.com/worlddigitalai",
+  ];
+  if (email) lines.push(`Unsubscribe: ${unsubscribeUrl(email)}`);
+  lines.push(`© ${new Date().getFullYear()} WorldDigital AI`);
+  return lines.join("\n");
 }
 
 // ── Kept for backward compat — no-op with Resend ──────────────────────────────
@@ -128,69 +235,91 @@ export async function sendTemplateEmail(_opts: EmailOptions): Promise<boolean> {
 }
 
 export const templates = {
-  signup:               () => "",
-  forgotPassword:       () => "",
-  subscriptionCreated:  () => "",
-  subscriptionPaused:   () => "",
-  subscriptionResumed:  () => "",
-  subscriptionWillEnd:  () => "",
-  stripeInvoice:        () => "",
-  careerReceived:       () => "",
-  careerConfirmation:   () => "",
+  signup:              () => "",
+  forgotPassword:      () => "",
+  subscriptionCreated: () => "",
+  subscriptionPaused:  () => "",
+  subscriptionResumed: () => "",
+  subscriptionWillEnd: () => "",
+  stripeInvoice:       () => "",
+  careerReceived:      () => "",
+  careerConfirmation:  () => "",
 };
 
 // ── sendWelcomeEmail ──────────────────────────────────────────────────────────
 
 export async function sendWelcomeEmail(email: string, name: string): Promise<void> {
   const resend = getResend();
-  if (!resend) {
-    logger.warn("Resend not configured — skipping welcome email");
-    return;
-  }
+  if (!resend) { logger.warn("Resend not configured — skipping welcome email"); return; }
+
+  const firstName = (name || "").split(" ")[0] || "there";
 
   const html = emailWrapper(`
-    <tr><td style="padding:40px 40px 32px;text-align:center">
-      ${logo()}
-      <h1 style="margin:0 0 8px;font-size:22px;font-weight:800;color:#111827">Welcome to WorldDigital AI!</h1>
-      <p style="margin:0;font-size:15px;color:#6B7280">Hi ${name}, your account is ready. Start automating your social media today.</p>
+    <tr><td style="padding:32px 40px 8px;text-align:center">
+      <h1 style="margin:0 0 10px;font-size:26px;font-weight:800;color:#0F172A;letter-spacing:-0.02em">
+        Welcome, ${firstName}! 🎉
+      </h1>
+      <p style="margin:0;font-size:16px;color:#475569;line-height:1.6">
+        Your WorldDigital AI account is ready. Start automating your social media and growing your brand today.
+      </p>
     </td></tr>
-    <tr><td style="padding:0 40px 32px;text-align:center">
-      <a href="https://worlddigital.ai/dashboard" style="display:inline-block;background:linear-gradient(to right,#4285C7,#C13A2A);color:#ffffff;text-decoration:none;font-size:15px;font-weight:700;padding:14px 32px;border-radius:12px">Go to Dashboard</a>
+    <tr><td style="padding:24px 40px 8px">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+        ${featureRow("🤖", "AI Content Generation", "Write captions, scripts, and ad copy for every platform in seconds.")}
+        ${featureRow("📅", "Automated Publishing", "Schedule and publish to Meta, Instagram, LinkedIn, TikTok, and more.")}
+        ${featureRow("📊", "Analytics Dashboard", "Track performance and engagement across all your channels.")}
+      </table>
+    </td></tr>
+    <tr><td style="padding:28px 40px 36px;text-align:center">
+      ${ctaButton("Go to Dashboard →", "https://worlddigital.ai/dashboard")}
+      <p style="margin:18px 0 0;font-size:13px;color:#94A3B8">
+        Need help? Reply to this email or visit our <a href="https://worlddigital.ai/help" style="color:${BRAND_BLUE};text-decoration:none;font-weight:600">help center</a>.
+      </p>
     </td></tr>`, email);
 
-  const text = `Welcome to WorldDigital AI!\n\nHi ${name},\n\nYour account is ready. Start automating your social media today.\n\nhttps://worlddigital.ai/dashboard${textFooter(email)}`;
+  const text = `Welcome to WorldDigital AI, ${firstName}!\n\nYour account is ready. Start automating your social media today.\n\nDashboard: https://worlddigital.ai/dashboard\n\nWhat you can do:\n• AI content generation for every platform\n• Automated scheduling & publishing\n• Analytics across all channels${textFooter(email)}`;
 
   try {
-    await sendEmail({ resend, to: email, subject: "Welcome to WorldDigital AI", html, text, recipientEmail: email });
+    await sendEmail({ resend, to: email, subject: `Welcome to WorldDigital AI, ${firstName}!`, html, text, recipientEmail: email });
     logger.info({ to: email }, "Welcome email sent");
   } catch (err) {
     logger.error({ err, to: email }, "Resend welcome email failed");
   }
 }
 
+function featureRow(icon: string, title: string, desc: string): string {
+  return `<tr>
+    <td style="padding:10px 16px 10px 0;vertical-align:top;width:44px;font-size:22px">${icon}</td>
+    <td style="padding:10px 0;vertical-align:top;border-bottom:1px solid #F1F5F9">
+      <p style="margin:0 0 2px;font-size:14px;font-weight:700;color:#0F172A">${title}</p>
+      <p style="margin:0;font-size:13px;color:#64748B;line-height:1.5">${desc}</p>
+    </td>
+  </tr>`;
+}
+
 // ── sendForgotPasswordEmail ───────────────────────────────────────────────────
 
 export async function sendForgotPasswordEmail(email: string, resetUrl: string): Promise<void> {
   const resend = getResend();
-  if (!resend) {
-    logger.warn("Resend not configured — skipping forgot-password email");
-    return;
-  }
+  if (!resend) { logger.warn("Resend not configured — skipping forgot-password email"); return; }
 
   const html = emailWrapper(`
-    <tr><td style="padding:40px 40px 32px;text-align:center">
-      ${logo()}
-      <h1 style="margin:0 0 8px;font-size:22px;font-weight:800;color:#111827">Reset your password</h1>
-      <p style="margin:0;font-size:15px;color:#6B7280">We received a request to reset the password for your WorldDigital AI account.</p>
+    <tr><td style="padding:32px 40px 8px;text-align:center">
+      <div style="display:inline-flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:16px;background:#FEF2F2;margin-bottom:16px;font-size:28px">🔐</div>
+      <h1 style="margin:0 0 10px;font-size:24px;font-weight:800;color:#0F172A;letter-spacing:-0.02em">Reset your password</h1>
+      <p style="margin:0;font-size:15px;color:#475569;line-height:1.6">
+        We received a request to reset the password for your WorldDigital AI account. Click the button below — this link expires in <strong>1 hour</strong>.
+      </p>
+    </td></tr>
+    <tr><td style="padding:28px 40px 12px;text-align:center">
+      ${ctaButton("Reset My Password", resetUrl)}
     </td></tr>
     <tr><td style="padding:0 40px 32px;text-align:center">
-      <p style="font-size:14px;color:#374151;margin:0 0 24px">Click the button below to set a new password. This link expires in <strong>1 hour</strong>.</p>
-      <a href="${resetUrl}" style="display:inline-block;background:linear-gradient(to right,#4285C7,#C13A2A);color:#ffffff;text-decoration:none;font-size:15px;font-weight:700;padding:14px 32px;border-radius:12px">Reset My Password</a>
-      <p style="margin:24px 0 0;font-size:12px;color:#9CA3AF">Or copy and paste this link into your browser:</p>
-      <p style="margin:6px 0 0;font-size:11px;color:#6B7280;word-break:break-all">${resetUrl}</p>
-    </td></tr>
-    <tr><td style="padding:0 40px 12px;text-align:center">
-      <p style="margin:0;font-size:12px;color:#9CA3AF">If you didn't request this, you can safely ignore this email — your password won't change.</p>
+      <p style="margin:16px 0 4px;font-size:12px;color:#94A3B8">Or paste this link into your browser:</p>
+      <p style="margin:0;font-size:11px;color:#64748B;word-break:break-all;font-family:monospace">${resetUrl}</p>
+      <p style="margin:20px 0 0;font-size:12px;color:#94A3B8">
+        Didn't request this? You can safely ignore this email — your password won't change.
+      </p>
     </td></tr>`, email);
 
   const text = `Reset your WorldDigital AI password\n\nClick the link below (expires in 1 hour):\n\n${resetUrl}\n\nIf you didn't request this, ignore this email.${textFooter(email)}`;
@@ -210,16 +339,23 @@ export async function sendSubscriptionCreatedEmail(email: string, plan: string):
   if (!resend) return;
 
   const html = emailWrapper(`
-    <tr><td style="padding:40px 40px 32px;text-align:center">
-      ${logo()}
-      <h1 style="margin:0 0 8px;font-size:22px;font-weight:800;color:#111827">Subscription activated!</h1>
-      <p style="margin:0;font-size:15px;color:#6B7280">Your <strong>${plan}</strong> plan is now active. You have full access to all features.</p>
+    <tr><td style="padding:32px 40px 8px;text-align:center">
+      <div style="font-size:42px;margin-bottom:12px">🚀</div>
+      <h1 style="margin:0 0 10px;font-size:24px;font-weight:800;color:#0F172A;letter-spacing:-0.02em">You're all set!</h1>
+      <p style="margin:0;font-size:15px;color:#475569;line-height:1.6">
+        Your <strong>${plan}</strong> plan is now active. You have full access to all WorldDigital AI features.
+      </p>
     </td></tr>
-    <tr><td style="padding:0 40px 32px;text-align:center">
-      <a href="https://worlddigital.ai/dashboard" style="display:inline-block;background:linear-gradient(to right,#4285C7,#C13A2A);color:#ffffff;text-decoration:none;font-size:15px;font-weight:700;padding:14px 32px;border-radius:12px">Go to Dashboard</a>
+    <tr><td style="padding:12px 40px 8px">
+      <div style="background:#F0FDF4;border:1px solid #86EFAC;border-radius:12px;padding:16px 20px;text-align:center">
+        <p style="margin:0;font-size:14px;font-weight:600;color:#15803D">✓ Subscription active — ${plan}</p>
+      </div>
+    </td></tr>
+    <tr><td style="padding:24px 40px 36px;text-align:center">
+      ${ctaButton("Go to Dashboard →", "https://worlddigital.ai/dashboard")}
     </td></tr>`, email);
 
-  const text = `Your ${plan} subscription is active — WorldDigital AI\n\nYour ${plan} plan is now active. You have full access to all features.\n\nhttps://worlddigital.ai/dashboard${textFooter(email)}`;
+  const text = `Your ${plan} subscription is active — WorldDigital AI\n\nYour ${plan} plan is now active. You have full access to all features.\n\nDashboard: https://worlddigital.ai/dashboard${textFooter(email)}`;
 
   try {
     await sendEmail({ resend, to: email, subject: `Your ${plan} subscription is active — WorldDigital AI`, html, text, recipientEmail: email });
@@ -234,16 +370,18 @@ export async function sendSubscriptionPausedEmail(email: string): Promise<void> 
   if (!resend) return;
 
   const html = emailWrapper(`
-    <tr><td style="padding:40px 40px 32px;text-align:center">
-      ${logo()}
-      <h1 style="margin:0 0 8px;font-size:22px;font-weight:800;color:#111827">Subscription paused</h1>
-      <p style="margin:0;font-size:15px;color:#6B7280">Your WorldDigital AI subscription has been paused. Resume anytime from your billing settings.</p>
+    <tr><td style="padding:32px 40px 8px;text-align:center">
+      <div style="font-size:42px;margin-bottom:12px">⏸️</div>
+      <h1 style="margin:0 0 10px;font-size:24px;font-weight:800;color:#0F172A;letter-spacing:-0.02em">Subscription paused</h1>
+      <p style="margin:0;font-size:15px;color:#475569;line-height:1.6">
+        Your WorldDigital AI subscription has been paused. You won't be charged while it's paused — resume anytime from your billing settings.
+      </p>
     </td></tr>
-    <tr><td style="padding:0 40px 32px;text-align:center">
-      <a href="https://worlddigital.ai/dashboard/billing" style="display:inline-block;background:linear-gradient(to right,#4285C7,#C13A2A);color:#ffffff;text-decoration:none;font-size:15px;font-weight:700;padding:14px 32px;border-radius:12px">Manage Billing</a>
+    <tr><td style="padding:24px 40px 36px;text-align:center">
+      ${ctaButton("Manage Billing", "https://worlddigital.ai/dashboard/billing")}
     </td></tr>`, email);
 
-  const text = `Your WorldDigital AI subscription is paused\n\nYour subscription has been paused. Resume anytime from your billing settings:\nhttps://worlddigital.ai/dashboard/billing${textFooter(email)}`;
+  const text = `Your WorldDigital AI subscription is paused\n\nYour subscription has been paused. Resume anytime:\nhttps://worlddigital.ai/dashboard/billing${textFooter(email)}`;
 
   try {
     await sendEmail({ resend, to: email, subject: "Your WorldDigital AI subscription is paused", html, text, recipientEmail: email });
@@ -258,16 +396,18 @@ export async function sendSubscriptionResumedEmail(email: string): Promise<void>
   if (!resend) return;
 
   const html = emailWrapper(`
-    <tr><td style="padding:40px 40px 32px;text-align:center">
-      ${logo()}
-      <h1 style="margin:0 0 8px;font-size:22px;font-weight:800;color:#111827">Subscription resumed!</h1>
-      <p style="margin:0;font-size:15px;color:#6B7280">Your WorldDigital AI subscription is active again. Welcome back!</p>
+    <tr><td style="padding:32px 40px 8px;text-align:center">
+      <div style="font-size:42px;margin-bottom:12px">✅</div>
+      <h1 style="margin:0 0 10px;font-size:24px;font-weight:800;color:#0F172A;letter-spacing:-0.02em">Welcome back!</h1>
+      <p style="margin:0;font-size:15px;color:#475569;line-height:1.6">
+        Your WorldDigital AI subscription is active again. Everything is ready to go.
+      </p>
     </td></tr>
-    <tr><td style="padding:0 40px 32px;text-align:center">
-      <a href="https://worlddigital.ai/dashboard" style="display:inline-block;background:linear-gradient(to right,#4285C7,#C13A2A);color:#ffffff;text-decoration:none;font-size:15px;font-weight:700;padding:14px 32px;border-radius:12px">Go to Dashboard</a>
+    <tr><td style="padding:24px 40px 36px;text-align:center">
+      ${ctaButton("Go to Dashboard →", "https://worlddigital.ai/dashboard")}
     </td></tr>`, email);
 
-  const text = `Your WorldDigital AI subscription is back on\n\nYour subscription is active again. Welcome back!\n\nhttps://worlddigital.ai/dashboard${textFooter(email)}`;
+  const text = `Your WorldDigital AI subscription is back on\n\nYour subscription is active again. Welcome back!\nhttps://worlddigital.ai/dashboard${textFooter(email)}`;
 
   try {
     await sendEmail({ resend, to: email, subject: "Your WorldDigital AI subscription is back on", html, text, recipientEmail: email });
@@ -282,16 +422,23 @@ export async function sendSubscriptionWillEndEmail(email: string, endDate: strin
   if (!resend) return;
 
   const html = emailWrapper(`
-    <tr><td style="padding:40px 40px 32px;text-align:center">
-      ${logo()}
-      <h1 style="margin:0 0 8px;font-size:22px;font-weight:800;color:#111827">Subscription ending soon</h1>
-      <p style="margin:0;font-size:15px;color:#6B7280">Your WorldDigital AI subscription will end on <strong>${endDate}</strong>. Renew to keep access.</p>
+    <tr><td style="padding:32px 40px 8px;text-align:center">
+      <div style="font-size:42px;margin-bottom:12px">⏰</div>
+      <h1 style="margin:0 0 10px;font-size:24px;font-weight:800;color:#0F172A;letter-spacing:-0.02em">Subscription ending soon</h1>
+      <p style="margin:0;font-size:15px;color:#475569;line-height:1.6">
+        Your WorldDigital AI subscription will end on <strong>${endDate}</strong>. Renew now to keep uninterrupted access to all features.
+      </p>
     </td></tr>
-    <tr><td style="padding:0 40px 32px;text-align:center">
-      <a href="https://worlddigital.ai/dashboard/billing" style="display:inline-block;background:linear-gradient(to right,#4285C7,#C13A2A);color:#ffffff;text-decoration:none;font-size:15px;font-weight:700;padding:14px 32px;border-radius:12px">Renew Subscription</a>
+    <tr><td style="padding:12px 40px 8px">
+      <div style="background:#FFFBEB;border:1px solid #FCD34D;border-radius:12px;padding:16px 20px;text-align:center">
+        <p style="margin:0;font-size:14px;font-weight:600;color:#92400E">⚠ Access ends on ${endDate}</p>
+      </div>
+    </td></tr>
+    <tr><td style="padding:24px 40px 36px;text-align:center">
+      ${ctaButton("Renew Subscription", "https://worlddigital.ai/dashboard/billing")}
     </td></tr>`, email);
 
-  const text = `Your WorldDigital AI subscription is ending soon\n\nYour subscription will end on ${endDate}. Renew to keep access:\nhttps://worlddigital.ai/dashboard/billing${textFooter(email)}`;
+  const text = `Your WorldDigital AI subscription is ending soon\n\nYour subscription will end on ${endDate}. Renew:\nhttps://worlddigital.ai/dashboard/billing${textFooter(email)}`;
 
   try {
     await sendEmail({ resend, to: email, subject: "Your WorldDigital AI subscription is ending soon", html, text, recipientEmail: email });
@@ -310,8 +457,8 @@ export async function sendSubscriptionCancelledByAdminEmail(
 ): Promise<void> {
   const resend = getResend();
   if (!resend) return;
-  const firstName = (name || "").split(" ")[0] || "there";
-  const timing = opts.immediately
+  const firstName  = (name || "").split(" ")[0] || "there";
+  const timingHtml = opts.immediately
     ? "Your subscription has been cancelled <strong>immediately</strong> and access has ended."
     : `Your subscription has been cancelled and will remain active until <strong>${opts.periodEnd || "the end of your billing period"}</strong>.`;
   const timingText = opts.immediately
@@ -319,18 +466,18 @@ export async function sendSubscriptionCancelledByAdminEmail(
     : `Your subscription has been cancelled and will remain active until ${opts.periodEnd || "the end of your billing period"}.`;
 
   const html = emailWrapper(`
-    <tr><td style="padding:40px 40px 28px;text-align:center">
-      ${logo()}
-      <h1 style="margin:0 0 8px;font-size:22px;font-weight:800;color:#111827">Subscription Cancelled</h1>
-      <p style="margin:0;font-size:15px;color:#6B7280">Hi ${firstName},</p>
+    <tr><td style="padding:32px 40px 8px;text-align:center">
+      <div style="font-size:42px;margin-bottom:12px">📋</div>
+      <h1 style="margin:0 0 10px;font-size:24px;font-weight:800;color:#0F172A;letter-spacing:-0.02em">Subscription Cancelled</h1>
+      <p style="margin:0;font-size:15px;color:#475569">Hi ${firstName},</p>
     </td></tr>
-    <tr><td style="padding:0 40px 32px">
-      <p style="font-size:14px;color:#374151;line-height:1.6">${timing}</p>
-      <p style="font-size:14px;color:#374151;line-height:1.6">If you believe this was done in error or have any questions, please reply to this email and our team will assist you right away.</p>
-      <p style="font-size:14px;color:#374151;line-height:1.6">You can re-subscribe at any time from our website.</p>
-      <div style="text-align:center;margin-top:24px">
-        <a href="https://worlddigital.ai/subscribe" style="display:inline-block;background:linear-gradient(to right,#4285C7,#C13A2A);color:#ffffff;text-decoration:none;font-size:14px;font-weight:700;padding:12px 28px;border-radius:10px">Re-subscribe</a>
-      </div>
+    <tr><td style="padding:12px 40px 8px">
+      <p style="font-size:15px;color:#374151;line-height:1.7;margin:0 0 12px">${timingHtml}</p>
+      <p style="font-size:15px;color:#374151;line-height:1.7;margin:0 0 12px">If you believe this was done in error or have any questions, please reply to this email and our team will assist you right away.</p>
+      <p style="font-size:15px;color:#374151;line-height:1.7;margin:0">You can re-subscribe at any time from our website.</p>
+    </td></tr>
+    <tr><td style="padding:24px 40px 36px;text-align:center">
+      ${ctaButton("Re-subscribe", "https://worlddigital.ai/subscribe")}
     </td></tr>`, email);
 
   const text = `Subscription Cancelled — WorldDigital AI\n\nHi ${firstName},\n\n${timingText}\n\nIf you believe this was done in error, please reply to this email.\n\nRe-subscribe: https://worlddigital.ai/subscribe${textFooter(email)}`;
@@ -351,18 +498,18 @@ export async function sendAccountDeletedByAdminEmail(email: string, name: string
   const firstName = (name || "").split(" ")[0] || "there";
 
   const html = emailWrapper(`
-    <tr><td style="padding:40px 40px 28px;text-align:center">
-      ${logo()}
-      <h1 style="margin:0 0 8px;font-size:22px;font-weight:800;color:#111827">Account Removed</h1>
-      <p style="margin:0;font-size:15px;color:#6B7280">Hi ${firstName},</p>
+    <tr><td style="padding:32px 40px 8px;text-align:center">
+      <div style="font-size:42px;margin-bottom:12px">🗑️</div>
+      <h1 style="margin:0 0 10px;font-size:24px;font-weight:800;color:#0F172A;letter-spacing:-0.02em">Account Removed</h1>
+      <p style="margin:0;font-size:15px;color:#475569">Hi ${firstName},</p>
     </td></tr>
-    <tr><td style="padding:0 40px 32px">
-      <p style="font-size:14px;color:#374151;line-height:1.6">Your WorldDigital AI account and all associated data have been permanently removed from our system.</p>
-      <p style="font-size:14px;color:#374151;line-height:1.6">Any active subscription has been cancelled and you will not be charged again. If a refund is applicable, it will appear on your statement within 5–10 business days.</p>
-      <p style="font-size:14px;color:#374151;line-height:1.6">If you believe this was done in error, please contact us at <a href="mailto:support@worlddigital.ai" style="color:#4285C7">support@worlddigital.ai</a>.</p>
+    <tr><td style="padding:12px 40px 36px">
+      <p style="font-size:15px;color:#374151;line-height:1.7;margin:0 0 12px">Your WorldDigital AI account and all associated data have been permanently removed from our system.</p>
+      <p style="font-size:15px;color:#374151;line-height:1.7;margin:0 0 12px">Any active subscription has been cancelled and you will not be charged again. If a refund is applicable, it will appear on your statement within 5–10 business days.</p>
+      <p style="font-size:15px;color:#374151;line-height:1.7;margin:0">If you believe this was done in error, please contact us at <a href="mailto:${FROM_EMAIL}" style="color:${BRAND_BLUE};font-weight:600;text-decoration:none">${FROM_EMAIL}</a>.</p>
     </td></tr>`);
 
-  const text = `Account Removed — WorldDigital AI\n\nHi ${firstName},\n\nYour WorldDigital AI account and all associated data have been permanently removed from our system.\n\nAny active subscription has been cancelled and you will not be charged again.\n\nIf you believe this was done in error, contact us at support@worlddigital.ai.${textFooter()}`;
+  const text = `Account Removed — WorldDigital AI\n\nHi ${firstName},\n\nYour WorldDigital AI account and all associated data have been permanently removed from our system.\n\nAny active subscription has been cancelled and you will not be charged again.\n\nIf you believe this was done in error, contact us at ${FROM_EMAIL}.${textFooter()}`;
 
   try {
     await sendEmail({ resend, to: email, subject: "Your WorldDigital AI account has been removed", html, text });
@@ -380,17 +527,17 @@ export async function sendSubscriptionPausedByAdminEmail(email: string, name: st
   const firstName = (name || "").split(" ")[0] || "there";
 
   const html = emailWrapper(`
-    <tr><td style="padding:40px 40px 28px;text-align:center">
-      ${logo()}
-      <h1 style="margin:0 0 8px;font-size:22px;font-weight:800;color:#111827">Subscription Paused</h1>
-      <p style="margin:0;font-size:15px;color:#6B7280">Hi ${firstName},</p>
+    <tr><td style="padding:32px 40px 8px;text-align:center">
+      <div style="font-size:42px;margin-bottom:12px">⏸️</div>
+      <h1 style="margin:0 0 10px;font-size:24px;font-weight:800;color:#0F172A;letter-spacing:-0.02em">Subscription Paused</h1>
+      <p style="margin:0;font-size:15px;color:#475569">Hi ${firstName},</p>
     </td></tr>
-    <tr><td style="padding:0 40px 32px">
-      <p style="font-size:14px;color:#374151;line-height:1.6">Your WorldDigital AI subscription has been temporarily paused. You won't be charged during this time.</p>
-      <p style="font-size:14px;color:#374151;line-height:1.6">If you have questions or would like to resume your account, please contact us at <a href="mailto:support@worlddigital.ai" style="color:#4285C7">support@worlddigital.ai</a>.</p>
+    <tr><td style="padding:12px 40px 36px">
+      <p style="font-size:15px;color:#374151;line-height:1.7;margin:0 0 12px">Your WorldDigital AI subscription has been temporarily paused. You won't be charged during this time.</p>
+      <p style="font-size:15px;color:#374151;line-height:1.7;margin:0">If you have questions or would like to resume your account, please contact us at <a href="mailto:${FROM_EMAIL}" style="color:${BRAND_BLUE};font-weight:600;text-decoration:none">${FROM_EMAIL}</a>.</p>
     </td></tr>`, email);
 
-  const text = `Subscription Paused — WorldDigital AI\n\nHi ${firstName},\n\nYour WorldDigital AI subscription has been temporarily paused. You won't be charged during this time.\n\nTo resume, contact us at support@worlddigital.ai${textFooter(email)}`;
+  const text = `Subscription Paused — WorldDigital AI\n\nHi ${firstName},\n\nYour WorldDigital AI subscription has been temporarily paused. You won't be charged during this time.\n\nTo resume, contact us at ${FROM_EMAIL}${textFooter(email)}`;
 
   try {
     await sendEmail({ resend, to: email, subject: "Your WorldDigital AI subscription has been paused", html, text, recipientEmail: email });
@@ -435,123 +582,147 @@ export async function sendCareerNotificationEmail(data: CareerEmailData): Promis
   const fullName     = `${data.firstName} ${data.lastName}`;
   const submittedStr = data.submittedAt.toUTCString();
 
-  const optRow = (label: string, value?: string) =>
-    value
-      ? `<tr><td style="padding:6px 0;color:#6B7280;font-size:13px;width:140px;vertical-align:top">${label}</td><td style="padding:6px 0;color:#111827;font-size:13px">${value}</td></tr>`
-      : "";
+  function infoRow(label: string, value?: string | null): string {
+    if (!value) return "";
+    return `<tr>
+      <td style="padding:8px 16px 8px 0;color:#64748B;font-size:13px;width:150px;vertical-align:top;white-space:nowrap;font-weight:600">${label}</td>
+      <td style="padding:8px 0;color:#0F172A;font-size:13px;vertical-align:top">${value}</td>
+    </tr>`;
+  }
 
-  const html = `<!DOCTYPE html>
-<html>
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
-<body style="margin:0;padding:0;background:#f3f4f6;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">
-  <table width="100%" cellpadding="0" cellspacing="0" style="background:#f3f4f6;padding:40px 16px">
-    <tr><td align="center">
-      <table width="600" cellpadding="0" cellspacing="0" style="background:#ffffff;border-radius:16px;overflow:hidden;max-width:600px;width:100%">
-        <tr><td style="background:linear-gradient(to right,#4285C7,#C13A2A);height:4px"></td></tr>
-        <tr><td style="padding:32px 40px 24px">
-          <div style="display:inline-block;background:#f9fafb;border-radius:10px;padding:10px 14px;margin-bottom:16px">
-            <span style="font-size:20px;font-weight:900;color:#111827">W</span><span style="font-size:20px;font-weight:900;color:#C13A2A">D</span><span style="font-size:14px;font-weight:600;color:#6B7280;margin-left:4px">WorldDigital AI</span>
-          </div>
-          <h1 style="margin:0 0 6px;font-size:20px;font-weight:800;color:#111827">New Career Application</h1>
-          <p style="margin:0;font-size:14px;color:#6B7280">Submitted ${submittedStr}</p>
-        </td></tr>
-        <tr><td style="padding:0 40px 32px">
-          <div style="background:#F8FAFC;border-radius:12px;padding:24px;border:1px solid #E2E8F0">
-            <table width="100%" cellpadding="0" cellspacing="0">
-              <tr><td style="padding:6px 0;color:#6B7280;font-size:13px;width:140px;vertical-align:top">Full Name</td><td style="padding:6px 0;color:#111827;font-size:13px;font-weight:600">${fullName}</td></tr>
-              <tr><td style="padding:6px 0;color:#6B7280;font-size:13px;width:140px;vertical-align:top">Email</td><td style="padding:6px 0;font-size:13px"><a href="mailto:${data.email}" style="color:#4285C7">${data.email}</a></td></tr>
-              ${optRow("Phone", data.phone)}
-              <tr><td style="padding:6px 0;color:#6B7280;font-size:13px;width:140px;vertical-align:top">Position</td><td style="padding:6px 0;color:#111827;font-size:13px;font-weight:600">${data.position}</td></tr>
-              <tr><td style="padding:6px 0;color:#6B7280;font-size:13px;width:140px;vertical-align:top">Experience</td><td style="padding:6px 0;color:#111827;font-size:13px">${data.experience}</td></tr>
-              ${optRow("LinkedIn", data.linkedInUrl ? `<a href="${data.linkedInUrl}" style="color:#4285C7">${data.linkedInUrl}</a>` : undefined)}
-              ${optRow("Portfolio", data.portfolioUrl ? `<a href="${data.portfolioUrl}" style="color:#4285C7">${data.portfolioUrl}</a>` : undefined)}
-              ${optRow("Resume", data.resumeUrl ? `<a href="${data.resumeUrl}" style="color:#4285C7">Download Resume</a>` : undefined)}
-              ${optRow("Cover Letter", data.coverLetterUrl ? `<a href="${data.coverLetterUrl}" style="color:#4285C7">Download Cover Letter</a>` : undefined)}
-            </table>
-          </div>
-          <div style="margin-top:20px">
-            <p style="margin:0 0 8px;font-size:13px;font-weight:600;color:#374151">Why they want to join:</p>
-            <div style="background:#F8FAFC;border-radius:10px;padding:16px;border-left:3px solid #4285C7;border:1px solid #E2E8F0">
-              <p style="margin:0;font-size:13px;color:#374151;line-height:1.6;white-space:pre-wrap">${data.message}</p>
-            </div>
-          </div>
-        </td></tr>
-        <tr><td style="padding:20px 40px;border-top:1px solid #F3F4F6;text-align:center">
-          <p style="margin:0;font-size:11px;color:#9CA3AF">Sent via WorldDigital AI Career System · ${submittedStr}</p>
-          <p style="margin:6px 0 0;font-size:11px;color:#9CA3AF">© ${new Date().getFullYear()} WorldDigital AI</p>
-          <p style="margin:6px 0 0;font-size:11px;color:#9CA3AF">${PHYSICAL_ADDRESS}</p>
-        </td></tr>
-      </table>
+  const optionalLinks: string[] = [];
+  if (data.linkedInUrl)   optionalLinks.push(`<a href="${data.linkedInUrl}" style="color:${BRAND_BLUE}">LinkedIn</a>`);
+  if (data.portfolioUrl)  optionalLinks.push(`<a href="${data.portfolioUrl}" style="color:${BRAND_BLUE}">Portfolio</a>`);
+  if (data.resumeUrl)     optionalLinks.push(`<a href="${data.resumeUrl}" style="color:${BRAND_BLUE}">Resume</a>`);
+  if (data.coverLetterUrl) optionalLinks.push(`<a href="${data.coverLetterUrl}" style="color:${BRAND_BLUE}">Cover Letter</a>`);
+
+  const html = emailWrapper(`
+    <tr><td style="padding:32px 40px 8px">
+      <h1 style="margin:0 0 4px;font-size:22px;font-weight:800;color:#0F172A">New Career Application</h1>
+      <p style="margin:0;font-size:13px;color:#94A3B8">Received ${submittedStr}</p>
     </td></tr>
-  </table>
-</body>
-</html>`;
+    <tr><td style="padding:12px 40px 8px">
+      <div style="background:#F8FAFC;border-radius:12px;padding:20px;border:1px solid #E2E8F0">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+          ${infoRow("Position", data.position)}
+          ${infoRow("Name", fullName)}
+          ${infoRow("Email", `<a href="mailto:${data.email}" style="color:${BRAND_BLUE}">${data.email}</a>`)}
+          ${infoRow("Phone", data.phone)}
+          ${infoRow("Experience", data.experience)}
+          ${optionalLinks.length > 0 ? infoRow("Links", optionalLinks.join(" · ")) : ""}
+        </table>
+      </div>
+    </td></tr>
+    <tr><td style="padding:12px 40px 8px">
+      <p style="margin:0 0 8px;font-size:13px;font-weight:700;color:#374151;text-transform:uppercase;letter-spacing:0.05em">Cover Message</p>
+      <div style="background:#FFFBEB;border-left:3px solid #FCD34D;border-radius:0 8px 8px 0;padding:16px 20px">
+        <p style="margin:0;font-size:14px;color:#374151;line-height:1.7;white-space:pre-wrap">${data.message}</p>
+      </div>
+    </td></tr>
+    <tr><td style="padding:20px 40px 36px;text-align:center">
+      ${ctaButton(`Reply to ${data.firstName}`, `mailto:${data.email}`)}
+    </td></tr>`);
 
-  const text = [
+  const textLines = [
     `New Career Application — WorldDigital AI`,
-    `Submitted: ${submittedStr}`,
-    ``,
-    `Name: ${fullName}`,
-    `Email: ${data.email}`,
-    data.phone ? `Phone: ${data.phone}` : "",
-    `Position: ${data.position}`,
+    `Received: ${submittedStr}`,
+    "",
+    `Position:   ${data.position}`,
+    `Name:       ${fullName}`,
+    `Email:      ${data.email}`,
+    data.phone ? `Phone:      ${data.phone}` : "",
     `Experience: ${data.experience}`,
-    data.linkedInUrl ? `LinkedIn: ${data.linkedInUrl}` : "",
-    data.portfolioUrl ? `Portfolio: ${data.portfolioUrl}` : "",
-    data.resumeUrl ? `Resume: ${data.resumeUrl}` : "",
-    data.coverLetterUrl ? `Cover Letter: ${data.coverLetterUrl}` : "",
-    ``,
-    `Message:`,
+    data.linkedInUrl   ? `LinkedIn:   ${data.linkedInUrl}`   : "",
+    data.portfolioUrl  ? `Portfolio:  ${data.portfolioUrl}`  : "",
+    data.resumeUrl     ? `Resume:     ${data.resumeUrl}`     : "",
+    data.coverLetterUrl ? `Cover Ltr: ${data.coverLetterUrl}` : "",
+    "",
+    "Message:",
     data.message,
-    ``,
-    `---`,
-    PHYSICAL_ADDRESS,
   ].filter(Boolean).join("\n");
 
   try {
-    await sendEmail({
-      resend,
-      to: ADMIN_CAREER_EMAIL,
-      subject: `New Career Application — ${data.position} — WorldDigital AI`,
+    await resend.emails.send({
+      from:    FROM,
+      to:      [ADMIN_CAREER_EMAIL],
+      replyTo: data.email,
+      subject: `New Application: ${data.position} — ${fullName}`,
       html,
-      text,
-      replyTo: `${fullName} <${data.email}>`,
+      text:    textLines + textFooter(),
     });
-    logger.info({ to: ADMIN_CAREER_EMAIL, applicant: data.email, position: data.position }, "Career notification email sent");
+
+    logger.info({ position: data.position, applicant: fullName }, "Career notification email sent");
     return { sent: true };
-  } catch (err: unknown) {
-    const raw = err instanceof Error ? err.message : String(err);
-    logger.error({ to: ADMIN_CAREER_EMAIL, applicant: data.email, err }, "Career notification email failed");
-    return { sent: false, error: raw };
+  } catch (err) {
+    logger.error({ err }, "Career notification email failed");
+    return { sent: false, error: err instanceof Error ? err.message : "send failed" };
   }
 }
 
-export async function sendCareerApplicationEmails(
-  applicantEmail: string,
-  applicantName: string,
-  _adminEmail: string
-): Promise<void> {
+// ── sendCareerConfirmationEmail ───────────────────────────────────────────────
+
+export async function sendCareerConfirmationEmail(data: CareerEmailData): Promise<CareerEmailResult> {
   const resend = getResend();
-  if (!resend) return;
+  if (!resend) return { sent: false, error: "Resend not configured" };
+
+  const firstName = data.firstName || "there";
 
   const html = emailWrapper(`
-    <tr><td style="padding:40px 40px 32px;text-align:center">
-      ${logo()}
-      <h1 style="margin:0 0 8px;font-size:22px;font-weight:800;color:#111827">Application received!</h1>
-      <p style="margin:0;font-size:15px;color:#6B7280">Hi ${applicantName}, we've received your application and will be in touch soon.</p>
+    <tr><td style="padding:32px 40px 8px;text-align:center">
+      <div style="font-size:42px;margin-bottom:12px">📬</div>
+      <h1 style="margin:0 0 10px;font-size:24px;font-weight:800;color:#0F172A;letter-spacing:-0.02em">Application Received!</h1>
+      <p style="margin:0;font-size:15px;color:#475569">Hi ${firstName},</p>
     </td></tr>
-    <tr><td style="padding:0 40px 32px;text-align:center">
-      <a href="https://worlddigital.ai/careers" style="display:inline-block;background:linear-gradient(to right,#4285C7,#C13A2A);color:#ffffff;text-decoration:none;font-size:15px;font-weight:700;padding:14px 32px;border-radius:12px">View Open Positions</a>
-    </td></tr>`, applicantEmail);
+    <tr><td style="padding:12px 40px 36px">
+      <p style="font-size:15px;color:#374151;line-height:1.7;margin:0 0 12px">
+        Thank you for applying for the <strong>${data.position}</strong> position at WorldDigital AI. We've received your application and will review it carefully.
+      </p>
+      <p style="font-size:15px;color:#374151;line-height:1.7;margin:0 0 12px">
+        Our team will be in touch within a few business days. If you have any questions in the meantime, feel free to reply to this email.
+      </p>
+      <p style="font-size:15px;color:#374151;line-height:1.7;margin:0">
+        Thank you for your interest in joining WorldDigital AI!
+      </p>
+    </td></tr>`, data.email);
 
-  const text = `Application received — WorldDigital AI\n\nHi ${applicantName},\n\nWe've received your application and will be in touch soon.\n\nhttps://worlddigital.ai/careers${textFooter(applicantEmail)}`;
+  const text = `Application Received — WorldDigital AI\n\nHi ${firstName},\n\nThank you for applying for the ${data.position} position. We've received your application and will be in touch within a few business days.${textFooter(data.email)}`;
 
   try {
-    await sendEmail({ resend, to: applicantEmail, subject: "We received your application — WorldDigital AI", html, text, recipientEmail: applicantEmail });
-    logger.info({ to: applicantEmail }, "Career confirmation email sent to applicant");
+    await sendEmail({ resend, to: data.email, subject: `We received your application — ${data.position}`, html, text, recipientEmail: data.email });
+    logger.info({ to: data.email, position: data.position }, "Career confirmation email sent");
+    return { sent: true };
   } catch (err) {
-    logger.error({ err, to: applicantEmail }, "Career confirmation email failed");
+    logger.error({ err, to: data.email }, "Career confirmation email failed");
+    return { sent: false, error: err instanceof Error ? err.message : "send failed" };
   }
 }
 
-export { isConfigured };
+// ── sendTestEmail (admin) ─────────────────────────────────────────────────────
+
+export async function sendTestEmail(to: string): Promise<{ success: boolean; error?: string }> {
+  const resend = getResend();
+  if (!resend) return { success: false, error: "RESEND_API_KEY not configured" };
+
+  const html = emailWrapper(`
+    <tr><td style="padding:32px 40px 8px;text-align:center">
+      <div style="font-size:42px;margin-bottom:12px">✉️</div>
+      <h1 style="margin:0 0 10px;font-size:24px;font-weight:800;color:#0F172A;letter-spacing:-0.02em">Test Email</h1>
+      <p style="margin:0;font-size:15px;color:#475569;line-height:1.6">
+        This is a test email from your WorldDigital AI admin panel. If you're seeing this, your email pipeline is working correctly!
+      </p>
+    </td></tr>
+    <tr><td style="padding:20px 40px 36px">
+      <div style="background:#F0FDF4;border:1px solid #86EFAC;border-radius:12px;padding:16px 20px;text-align:center">
+        <p style="margin:0;font-size:14px;font-weight:600;color:#15803D">✓ Resend API connected · Sender verified · Template rendering correctly</p>
+      </div>
+    </td></tr>`);
+
+  const text = `Test Email — WorldDigital AI\n\nThis is a test email from your WorldDigital AI admin panel. If you're seeing this, your email pipeline is working correctly!\n\nResend API: connected\nSender: ${FROM_EMAIL}\nTemplate: rendering correctly${textFooter()}`;
+
+  try {
+    await sendEmail({ resend, to, subject: "Test Email — WorldDigital AI", html, text });
+    return { success: true };
+  } catch (err) {
+    return { success: false, error: err instanceof Error ? err.message : "send failed" };
+  }
+}

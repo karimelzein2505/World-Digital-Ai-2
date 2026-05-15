@@ -9,13 +9,15 @@ interface SEOCtaButtonProps {
   dashboardPath?: string;
 }
 
-type CtaState = "loading" | "logged-out" | "subscribed" | "unsubscribed";
+type CtaState = "loading" | "logged-out" | "subscribed" | "logged-in";
 
 /**
  * Smart CTA button for SEO landing pages.
- * - No token / logged out      → /subscribe?plan=<planId>
- * - Logged in, no active sub   → /subscribe?plan=<planId>
- * - Logged in + active sub     → <dashboardPath>  (defaults to /dashboard)
+ *
+ * Routing logic:
+ *   - Not logged in               → /subscribe?plan=<planId>   (drive sign-up)
+ *   - Logged in, no active sub    → <dashboardPath>            (try the tool, upsell in-context)
+ *   - Logged in + active sub      → <dashboardPath>            (go straight to tool)
  */
 export function SEOCtaButton({ label, price, planId, dashboardPath = "/dashboard" }: SEOCtaButtonProps) {
   const [ctaState, setCtaState] = useState<CtaState>("loading");
@@ -25,19 +27,24 @@ export function SEOCtaButton({ label, price, planId, dashboardPath = "/dashboard
     async function resolveState() {
       try {
         const token = localStorage.getItem("wdai_token");
-        if (!token) { if (!cancelled) setCtaState("logged-out"); return; }
+        if (!token) {
+          if (!cancelled) setCtaState("logged-out");
+          return;
+        }
 
         const res = await fetch("/api/v1/auth/me", {
           headers: { Authorization: `Bearer ${token}` },
         });
+
         if (!res.ok) {
-          if (!cancelled) setCtaState(res.status === 401 ? "logged-out" : "unsubscribed");
+          // 401 = expired/invalid token → treat as logged out
+          if (!cancelled) setCtaState(res.status === 401 ? "logged-out" : "logged-in");
           return;
         }
 
         const data = await res.json() as { subscriptionStatus?: string };
         if (cancelled) return;
-        setCtaState(data.subscriptionStatus === "active" ? "subscribed" : "unsubscribed");
+        setCtaState(data.subscriptionStatus === "active" ? "subscribed" : "logged-in");
       } catch {
         if (!cancelled) setCtaState("logged-out");
       }
@@ -46,16 +53,19 @@ export function SEOCtaButton({ label, price, planId, dashboardPath = "/dashboard
     return () => { cancelled = true; };
   }, []);
 
+  // Logged-in users (with or without subscription) go to the tool dashboard page
   const href =
-    ctaState === "subscribed"
-      ? dashboardPath
-      : `/subscribe?plan=${planId}`;
+    ctaState === "logged-out"
+      ? `/subscribe?plan=${planId}`
+      : dashboardPath;
 
   const buttonLabel =
     ctaState === "subscribed"
       ? "Go to Dashboard →"
-      : ctaState === "unsubscribed"
-      ? `Subscribe — ${price}`
+      : ctaState === "logged-in"
+      ? "Access in Dashboard →"
+      : ctaState === "loading"
+      ? `${label} — ${price}`
       : `${label} — ${price}`;
 
   if (ctaState === "loading") {
