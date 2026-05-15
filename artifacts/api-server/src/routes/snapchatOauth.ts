@@ -16,9 +16,8 @@
  */
 
 import { Router } from "express";
-import type { Request, Response } from "express";
-import { requireAdmin, type AuthRequest } from "../middlewares/auth.js";
-import { verifyToken } from "../lib/jwt.js";
+import type { Request, Response, NextFunction } from "express";
+import jwt from "jsonwebtoken";
 import { logger } from "../lib/logger.js";
 import {
   testSnapchatConnection,
@@ -27,6 +26,27 @@ import {
 } from "../services/social/snapchat.js";
 
 const router = Router();
+
+// ── Admin panel JWT auth (checks isAdmin: true, signed with ACCESS_TOKEN_SECRET) ─
+
+function getAdminSecret(): string {
+  return process.env["ACCESS_TOKEN_SECRET"] || "fallback-dev-secret";
+}
+
+function requireAdmin(_req: Request, res: Response, next: NextFunction): void {
+  const auth = _req.headers["authorization"];
+  if (!auth?.startsWith("Bearer ")) {
+    res.status(401).json({ message: "Admin authentication required" });
+    return;
+  }
+  try {
+    const payload = jwt.verify(auth.slice(7), getAdminSecret()) as { isAdmin?: boolean };
+    if (!payload.isAdmin) throw new Error("not admin");
+    next();
+  } catch {
+    res.status(401).json({ message: "Invalid or expired admin token" });
+  }
+}
 
 const SNAP_AUTH_BASE = "https://accounts.snapchat.com/login/oauth2";
 
@@ -64,8 +84,8 @@ function mask(v: string): string {
 function validateAdminQuery(token: string | undefined): boolean {
   if (!token) return false;
   try {
-    const payload = verifyToken(token);
-    return payload.role === "admin";
+    const payload = jwt.verify(token, getAdminSecret()) as { isAdmin?: boolean };
+    return !!payload.isAdmin;
   } catch {
     return false;
   }
@@ -100,7 +120,7 @@ router.get("/social/snapchat/status", async (_req: Request, res: Response) => {
 
 // ── POST /api/social/snapchat/refresh ─────────────────────────────────────────
 
-router.post("/social/snapchat/refresh", requireAdmin, async (_req: AuthRequest, res: Response) => {
+router.post("/social/snapchat/refresh", requireAdmin, async (_req: Request, res: Response) => {
   logger.info("Snapchat token refresh requested by admin");
   const result = await refreshSnapchatToken();
 
@@ -282,7 +302,7 @@ router.get("/social/snapchat/result", (req: Request, res: Response) => {
 
 // ── GET /api/social/snapchat/accounts ─────────────────────────────────────────
 
-router.get("/social/snapchat/accounts", requireAdmin, async (_req: AuthRequest, res: Response) => {
+router.get("/social/snapchat/accounts", requireAdmin, async (_req: Request, res: Response) => {
   const result = await discoverSnapchatAdAccounts();
   return res.json(result);
 });

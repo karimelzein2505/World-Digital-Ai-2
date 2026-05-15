@@ -16,10 +16,30 @@
  */
 
 import { Router } from "express";
-import type { Request, Response } from "express";
-import { requireAdmin, type AuthRequest } from "../middlewares/auth.js";
-import { verifyToken } from "../lib/jwt.js";
+import type { Request, Response, NextFunction } from "express";
+import jwt from "jsonwebtoken";
 import { logger } from "../lib/logger.js";
+
+// ── Admin panel JWT auth (checks isAdmin: true, signed with ACCESS_TOKEN_SECRET) ─
+
+function getAdminSecret(): string {
+  return process.env["ACCESS_TOKEN_SECRET"] || "fallback-dev-secret";
+}
+
+function requireAdmin(_req: Request, res: Response, next: NextFunction): void {
+  const auth = _req.headers["authorization"];
+  if (!auth?.startsWith("Bearer ")) {
+    res.status(401).json({ message: "Admin authentication required" });
+    return;
+  }
+  try {
+    const payload = jwt.verify(auth.slice(7), getAdminSecret()) as { isAdmin?: boolean };
+    if (!payload.isAdmin) throw new Error("not admin");
+    next();
+  } catch {
+    res.status(401).json({ message: "Invalid or expired admin token" });
+  }
+}
 
 const router = Router();
 
@@ -69,8 +89,8 @@ function mask(v: string): string {
 function validateAdminQuery(token: string | undefined): boolean {
   if (!token) return false;
   try {
-    const payload = verifyToken(token);
-    return payload.role === "admin";
+    const payload = jwt.verify(token, getAdminSecret()) as { isAdmin?: boolean };
+    return !!payload.isAdmin;
   } catch {
     return false;
   }
@@ -300,7 +320,7 @@ router.get("/social/tiktok/result", (req: Request, res: Response) => {
 
 // ── POST /api/social/tiktok/disconnect ────────────────────────────────────────
 
-router.post("/social/tiktok/disconnect", requireAdmin, (_req: AuthRequest, res: Response) => {
+router.post("/social/tiktok/disconnect", requireAdmin, (_req: Request, res: Response) => {
   delete process.env["TIKTOK_ACCESS_TOKEN"];
   logger.info("TikTok access token cleared from process.env by admin");
   return res.json({
