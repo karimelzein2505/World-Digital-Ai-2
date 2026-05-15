@@ -8,7 +8,7 @@ const FROM       = `${FROM_NAME} <${FROM_EMAIL}>`;
 
 // ── CAN-SPAM / RFC 2369 compliance constants ───────────────────────────────────
 // Update PHYSICAL_ADDRESS to your registered business address.
-const PHYSICAL_ADDRESS = "WorldDigital AI · 1000 Market St, Suite 100 · San Francisco, CA 94103";
+const PHYSICAL_ADDRESS = "WorldDigital AI · 536 Haviture Way · Murfreesboro, TN";
 const UNSUBSCRIBE_BASE = "https://worlddigital.ai/api/v1/unsubscribe";
 const UNSUBSCRIBE_MAILTO = "mailto:unsubscribe@worlddigital.ai?subject=unsubscribe";
 
