@@ -12,6 +12,7 @@
 
 import { logger } from "../../lib/logger.js";
 import { resolveEnv } from "../../lib/secretResolver.js";
+import { snapFetch } from "../../lib/snapTokenManager.js";
 
 const SNAP_AUTH = "https://accounts.snapchat.com/login/oauth2";
 const SNAP_ADS  = "https://adsapi.snapchat.com/v1";
@@ -73,7 +74,7 @@ export async function testSnapchatConnection(): Promise<SnapchatStatus> {
 
   if (token && accountId) {
     try {
-      const resp = await fetch(`${SNAP_ADS}/adaccounts/${accountId}`, {
+      const resp = await snapFetch(`${SNAP_ADS}/adaccounts/${accountId}`, {
         headers: { Authorization: `Bearer ${token}` },
         signal: AbortSignal.timeout(8000),
       });
@@ -206,7 +207,7 @@ export async function discoverSnapchatAdAccounts(
 
   try {
     // Step 1: get organizations
-    const orgsResp = await fetch(`${SNAP_ADS}/me/organizations`, {
+    const orgsResp = await snapFetch(`${SNAP_ADS}/me/organizations`, {
       headers: { Authorization: `Bearer ${token}` },
       signal: AbortSignal.timeout(10000),
     });
@@ -233,7 +234,7 @@ export async function discoverSnapchatAdAccounts(
     await Promise.all(
       orgs.map(async (org) => {
         try {
-          const acctResp = await fetch(`${SNAP_ADS}/organizations/${org.id}/adaccounts`, {
+          const acctResp = await snapFetch(`${SNAP_ADS}/organizations/${org.id}/adaccounts`, {
             headers: { Authorization: `Bearer ${token}` },
             signal: AbortSignal.timeout(10000),
           });

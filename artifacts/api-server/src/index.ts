@@ -2,6 +2,7 @@ import app from "./app.js";
 import { logger } from "./lib/logger.js";
 import { connectMongo, createIndexes } from "./lib/mongo.js";
 import { validateConfig } from "./lib/config.js";
+import { startSnapchatTokenRefreshJob } from "./lib/snapTokenManager.js";
 
 const rawPort = process.env["PORT"];
 
@@ -41,6 +42,11 @@ if (siteVerificationToken) {
   );
 }
 
+function onServerListening() {
+  logger.info({ port }, "Server listening");
+  startSnapchatTokenRefreshJob();
+}
+
 connectMongo()
   .then(() => {
     createIndexes().catch((err: unknown) => {
@@ -51,7 +57,7 @@ connectMongo()
         logger.error({ err }, "Error listening on port");
         process.exit(1);
       }
-      logger.info({ port }, "Server listening");
+      onServerListening();
     });
   })
   .catch((err: unknown) => {
@@ -62,5 +68,6 @@ connectMongo()
         process.exit(1);
       }
       logger.info({ port }, "Server listening (no MongoDB)");
+      startSnapchatTokenRefreshJob();
     });
   });

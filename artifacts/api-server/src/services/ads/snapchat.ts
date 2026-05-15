@@ -5,6 +5,7 @@
  */
 
 import { resolveEnv } from "../../lib/secretResolver.js";
+import { snapFetch } from "../../lib/snapTokenManager.js";
 
 export interface SnapchatConfig {
   adAccountId: string;
@@ -64,7 +65,7 @@ export async function checkSnapchatConnection(): Promise<{
 
   const cfg = getConfig()!;
   try {
-    const resp = await fetch("https://adsapi.snapchat.com/v1/me", {
+    const resp = await snapFetch("https://adsapi.snapchat.com/v1/me", {
       headers: { Authorization: `Bearer ${cfg.accessToken}` },
     });
     if (resp.ok) return { status: "reachable" };
