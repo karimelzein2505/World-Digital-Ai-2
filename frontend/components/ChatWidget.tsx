@@ -325,29 +325,25 @@ export default function ChatWidget() {
             </svg>
           </button>
         </div>
-        <div style={{ textAlign: "center", padding: "2px 12px 8px", background: "#fff" }}>
-          <span style={{ fontSize: "10px", color: "#CBD5E1" }}>
-            Powered by{" "}
-            <a
-              href="https://worlddigital.ai"
-              target="_blank"
-              rel="noopener noreferrer"
-              style={{ color: "#94A3B8", fontWeight: 700, textDecoration: "none" }}
-            >
-              WorldDigital.ai
-            </a>
-          </span>
-        </div>
       </div>
 
-      {/* ── Floating toggle button ───────────────────────────────────────── */}
+      {/* ── Floating toggle button + label ──────────────────────────────── */}
+      <div
+        style={{
+          position: "fixed",
+          bottom: "16px",
+          right: "16px",
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          gap: "6px",
+          zIndex: 9999,
+        }}
+      >
       <button
         onClick={() => setOpen((v) => !v)}
         aria-label={open ? "Close chat" : "Open chat assistant"}
         style={{
-          position: "fixed",
-          bottom: "20px",
-          right: "20px",
           width: 56,
           height: 56,
           borderRadius: "50%",
@@ -358,7 +354,6 @@ export default function ChatWidget() {
           alignItems: "center",
           justifyContent: "center",
           boxShadow: "0 4px 20px rgba(29,127,232,0.45), 0 2px 8px rgba(0,0,0,0.12)",
-          zIndex: 9999,
           transition: "transform 200ms cubic-bezier(0.34,1.56,0.64,1), box-shadow 200ms",
         }}
         onMouseEnter={(e) => {
@@ -406,6 +401,29 @@ export default function ChatWidget() {
           <path d="M18 6L6 18M6 6l12 12" />
         </svg>
       </button>
+
+      {/* label below bubble */}
+      <a
+        href="https://worlddigital.ai"
+        target="_blank"
+        rel="noopener noreferrer"
+        style={{
+          fontSize: "9px",
+          fontWeight: 700,
+          letterSpacing: "0.08em",
+          color: "#94A3B8",
+          textDecoration: "none",
+          textTransform: "uppercase",
+          opacity: 0.85,
+          transition: "opacity 180ms",
+          whiteSpace: "nowrap",
+        }}
+        onMouseEnter={(e) => ((e.currentTarget as HTMLAnchorElement).style.opacity = "1")}
+        onMouseLeave={(e) => ((e.currentTarget as HTMLAnchorElement).style.opacity = "0.85")}
+      >
+        Powered by WorldDigital.ai
+      </a>
+      </div>
 
       <style>{`
         @keyframes chatBounce {
