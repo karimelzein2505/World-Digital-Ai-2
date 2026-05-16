@@ -262,7 +262,7 @@ export default function ChatWidget() {
         {/* Input */}
         <div
           style={{
-            padding: "12px 12px",
+            padding: "12px 12px 6px",
             borderTop: "1px solid #E5EAF2",
             background: "#fff",
             display: "flex",
@@ -282,7 +282,7 @@ export default function ChatWidget() {
               border: "1.5px solid #E5EAF2",
               borderRadius: "12px",
               padding: "10px 14px",
-              fontSize: "13.5px",
+              fontSize: "16px",
               outline: "none",
               background: "#F7FAFC",
               color: "#1a1a1a",
@@ -324,6 +324,19 @@ export default function ChatWidget() {
               <path d="M22 2L11 13M22 2L15 22l-4-9-9-4 20-7z" />
             </svg>
           </button>
+        </div>
+        <div style={{ textAlign: "center", padding: "2px 12px 8px", background: "#fff" }}>
+          <span style={{ fontSize: "10px", color: "#CBD5E1" }}>
+            Powered by{" "}
+            <a
+              href="https://worlddigital.ai"
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{ color: "#94A3B8", fontWeight: 700, textDecoration: "none" }}
+            >
+              WorldDigital.ai
+            </a>
+          </span>
         </div>
       </div>
 

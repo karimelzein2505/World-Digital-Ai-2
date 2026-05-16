@@ -23,6 +23,49 @@ export default function NewBlogPost() {
   const [uploadingImage, setUploadingImage] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  const [aiTopic, setAiTopic] = useState("");
+  const [aiKeywords, setAiKeywords] = useState("");
+  const [aiGenerating, setAiGenerating] = useState(false);
+  const [aiError, setAiError] = useState("");
+
+  const handleAiGenerate = async () => {
+    if (!aiTopic.trim() || !token) return;
+    setAiGenerating(true);
+    setAiError("");
+    try {
+      const r = await fetch("/api/v1/admin/blogs/ai-generate", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ topic: aiTopic, keywords: aiKeywords }),
+      });
+      const d = await r.json() as {
+        success?: boolean;
+        title?: string;
+        slug?: string;
+        excerpt?: string;
+        content?: string;
+        tags?: string[];
+        message?: string;
+      };
+      if (!r.ok || !d.success) {
+        setAiError(d.message ?? "AI generation failed. Try again.");
+        return;
+      }
+      setForm((f) => ({
+        ...f,
+        title: d.title ?? f.title,
+        slug: d.slug ?? f.slug,
+        excerpt: d.excerpt ?? f.excerpt,
+        content: d.content ?? f.content,
+        tags: Array.isArray(d.tags) ? d.tags.join(", ") : f.tags,
+      }));
+    } catch {
+      setAiError("Network error. Try again.");
+    } finally {
+      setAiGenerating(false);
+    }
+  };
+
   const set = (k: string, v: string) => {
     setForm((f) => {
       const updated = { ...f, [k]: v };
@@ -186,6 +229,57 @@ export default function NewBlogPost() {
             <Field label="Tags (comma separated)">
               <input value={form.tags} onChange={(e) => set("tags", e.target.value)} placeholder="AI, Marketing, Ads" />
             </Field>
+          </div>
+
+          {/* AI Generate Panel */}
+          <div className="rounded-2xl p-5 space-y-3" style={{ background: "linear-gradient(135deg,rgba(66,133,199,0.06),rgba(16,185,129,0.06))", border: "1px solid rgba(66,133,199,0.2)" }}>
+            <div className="flex items-center gap-2 mb-1">
+              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="#4285C7" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+              </svg>
+              <h3 className="text-sm font-black" style={{ color: "#0F172A" }}>AI Write Post</h3>
+            </div>
+            <p className="text-xs" style={{ color: "#64748B" }}>Enter a topic and let AI draft the full blog post for you.</p>
+            <div>
+              <label className="block text-xs font-bold mb-1" style={{ color: "#475569" }}>Topic *</label>
+              <input
+                value={aiTopic}
+                onChange={(e) => setAiTopic(e.target.value)}
+                placeholder="e.g. How AI helps SMBs with social media ads"
+                className="w-full px-3 py-2 rounded-xl text-sm outline-none transition-all"
+                style={{ border: "1px solid #E2E8F0", background: "#F8FAFC" }}
+                onFocus={(e) => (e.currentTarget.style.borderColor = "#4285C7")}
+                onBlur={(e) => (e.currentTarget.style.borderColor = "#E2E8F0")}
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-bold mb-1" style={{ color: "#475569" }}>Target Keywords (optional)</label>
+              <input
+                value={aiKeywords}
+                onChange={(e) => setAiKeywords(e.target.value)}
+                placeholder="e.g. AI marketing, small business ads"
+                className="w-full px-3 py-2 rounded-xl text-sm outline-none transition-all"
+                style={{ border: "1px solid #E2E8F0", background: "#F8FAFC" }}
+                onFocus={(e) => (e.currentTarget.style.borderColor = "#4285C7")}
+                onBlur={(e) => (e.currentTarget.style.borderColor = "#E2E8F0")}
+              />
+            </div>
+            {aiError && (
+              <p className="text-xs" style={{ color: "#C13A2A" }}>{aiError}</p>
+            )}
+            <button
+              onClick={() => void handleAiGenerate()}
+              disabled={aiGenerating || !aiTopic.trim()}
+              className="w-full py-2.5 rounded-xl text-sm font-bold text-white transition-all hover:opacity-90 disabled:opacity-50 flex items-center justify-center gap-2"
+              style={{ background: "linear-gradient(135deg,#4285C7,#10B981)" }}
+            >
+              {aiGenerating ? (
+                <>
+                  <div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                  Generating…
+                </>
+              ) : "Generate with AI"}
+            </button>
           </div>
 
           <div className="rounded-2xl p-5 space-y-3" style={{ background: "white", border: "1px solid #E2E8F0" }}>

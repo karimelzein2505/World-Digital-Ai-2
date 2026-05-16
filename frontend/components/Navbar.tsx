@@ -12,6 +12,7 @@ const navLinks = [
   { href: "/services", label: "Platform" },
   { href: "/subscribe", label: "Packages" },
   { href: "/blog", label: "Blog" },
+  { href: "/enterprise", label: "Enterprise" },
 ];
 
 export function Navbar() {

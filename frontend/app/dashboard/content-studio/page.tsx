@@ -365,8 +365,12 @@ export default function ContentStudioPage() {
 
   const handleLaunchAd = async () => {
     if (!result || !isAd) return;
-    if (adSettings.budget <= 0) {
-      setError("Please set a daily budget before launching an ad.");
+    const hasLinkedIn = adSettings.platforms.includes("linkedin");
+    const minBudget = hasLinkedIn ? 30 : 10;
+    if (adSettings.budget < minBudget) {
+      setError(hasLinkedIn
+        ? "LinkedIn requires a minimum daily budget of $30/day."
+        : "Minimum daily budget is $10/day.");
       return;
     }
     setAdLaunching(true);
@@ -778,10 +782,16 @@ export default function ContentStudioPage() {
                   <label className="block text-xs font-bold mb-1.5" style={{ color: "#374151" }}>Daily Budget (USD) <span className="text-red-500">*</span></label>
                   <div className="relative">
                     <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm font-bold" style={{ color: "#94A3B8" }}>$</span>
-                    <input type="number" min={1} step={1} className={inputClass} style={{ ...inputStyle, paddingLeft: "1.5rem" }}
-                      placeholder="10" value={adSettings.budget || ""}
+                    <input type="number" min={adSettings.platforms.includes("linkedin") ? 30 : 10} step={1} className={inputClass} style={{ ...inputStyle, paddingLeft: "1.5rem" }}
+                      placeholder={adSettings.platforms.includes("linkedin") ? "30" : "10"} value={adSettings.budget || ""}
                       onChange={e => setAdSettings(prev => ({ ...prev, budget: Number(e.target.value) }))} />
                   </div>
+                  {adSettings.platforms.includes("linkedin") && (
+                    <p className="text-[10px] mt-1" style={{ color: "#D97706" }}>LinkedIn minimum: $30/day</p>
+                  )}
+                  {!adSettings.platforms.includes("linkedin") && (
+                    <p className="text-[10px] mt-1" style={{ color: "#9CA3AF" }}>Minimum: $10/day</p>
+                  )}
                 </div>
                 <div>
                   <label className="block text-xs font-bold mb-1.5" style={{ color: "#374151" }}>Duration (days)</label>

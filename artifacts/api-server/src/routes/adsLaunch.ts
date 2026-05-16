@@ -63,8 +63,17 @@ router.post("/ads/launch", requireAuth, async (req: AuthRequest, res: Response) 
     }
 
     const budget = adSettings.budget ?? 0;
-    if (!isAdsDryRun() && budget <= 0) {
-      return res.status(400).json({ success: false, error: "adSettings.budget must be > 0 (USD/day)" });
+    if (!isAdsDryRun()) {
+      const hasLinkedIn = platforms.some((p: string) => p.toLowerCase() === "linkedin");
+      const minBudget = hasLinkedIn ? 30 : 10;
+      if (budget < minBudget) {
+        return res.status(400).json({
+          success: false,
+          error: hasLinkedIn
+            ? "LinkedIn requires a minimum daily budget of $30/day"
+            : "Minimum daily budget is $10/day",
+        });
+      }
     }
 
     // Auto-fill location and destination from business profile if not provided
