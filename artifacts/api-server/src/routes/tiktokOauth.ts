@@ -240,7 +240,17 @@ router.post("/v1/social/tiktok/exchange", async (req: Request, res: Response) =>
 
     if (!tokenResp.ok || !data?.access_token) {
       const errMsg = tokenData.error?.message ?? tokenData.error?.code ?? "token_exchange_failed";
-      logger.error({ error: tokenData.error }, "TikTok token exchange failed");
+      logger.error(
+        {
+          httpStatus:    tokenResp.status,
+          tiktokError:   tokenData.error,
+          redirectUri:   TIKTOK_CALLBACK_URL,
+          tokenUrl:      TIKTOK_TOKEN_URL,
+          clientKeyLen:  key.length,
+          isAlphanumeric: /[a-zA-Z]/.test(key),
+        },
+        "TikTok token exchange failed — check client_key is the alphanumeric Client Key (not App ID) and redirect_uri matches developer portal"
+      );
       return res.json({
         success: false,
         redirectUrl: `/admin/integrations?tiktok_error=${encodeURIComponent(errMsg)}`,

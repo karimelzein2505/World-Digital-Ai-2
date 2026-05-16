@@ -248,7 +248,16 @@ router.post("/v1/social/snapchat/exchange", async (req: Request, res: Response) 
 
     if (!tokenResp.ok || !tokenData.access_token) {
       const errMsg = tokenData.error_description ?? tokenData.error ?? "token_exchange_failed";
-      logger.error({ error: tokenData.error }, "Snapchat token exchange failed");
+      logger.error(
+        {
+          httpStatus:       tokenResp.status,
+          snapError:        tokenData.error,
+          snapErrorDesc:    tokenData.error_description,
+          redirectUri:      SNAPCHAT_CALLBACK_URL,
+          tokenUrl:         SNAP_TOKEN_URL,
+        },
+        "Snapchat token exchange failed — check redirect_uri matches what is registered in Snapchat Developer Portal"
+      );
       return res.json({
         success: false,
         redirectUrl: `/admin/integrations/snapchat?snap_error=${encodeURIComponent(errMsg)}`,

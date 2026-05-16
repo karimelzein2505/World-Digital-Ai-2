@@ -152,9 +152,10 @@ function SnapchatSetupContent() {
   const [accountsLoading, setAccountsLoading] = useState(false);
   const [accountsError, setAccountsError] = useState<string | null>(null);
 
-  const callbackUrl = typeof window !== "undefined"
-    ? `${window.location.origin}/api/social/snapchat/callback`
-    : "https://worlddigital.ai/api/social/snapchat/callback";
+  // This must match EXACTLY what is registered in the Snapchat Developer Portal
+  // AND what the code sends as redirect_uri in the OAuth request.
+  // The /auth/snapchat/callback path is handled by Next.js (not the API server).
+  const callbackUrl = "https://worlddigital.ai/auth/snapchat/callback";
 
   // ── Fetch status ─────────────────────────────────────────────────────────────
 
@@ -334,7 +335,7 @@ function SnapchatSetupContent() {
           <CopyButton value={callbackUrl} label="Copy URL" />
         </div>
         <p className="text-[10px] mt-2" style={{ color: "#9CA3AF" }}>
-          Also set <strong>SNAP_REDIRECT_URI</strong> in Replit Secrets to this same value.
+          Register this exact URL in Snapchat Developer Portal → your app → OAuth Redirect URIs. No trailing slash.
         </p>
       </div>
 
