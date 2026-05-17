@@ -305,7 +305,7 @@ export default function ContentStudioPage() {
     } else if (res.status === 400) {
       setError("Please complete your business profile before generating content.");
     } else if (res.status === 403) {
-      setError("Content generation limit reached. Upgrade your plan to generate more.");
+      setError("Not enough tokens. Buy more to continue.");
     } else {
       setError(res.error || "Generation failed. Please try again.");
     }
@@ -327,7 +327,7 @@ export default function ContentStudioPage() {
       ga.imageGenerate(platform);
       setResult((prev) => prev ? { ...prev, imageUrl: res.data!.imageUrl } : prev);
     } else if (res.status === 403) {
-      setImageError("Image generation limit reached. Purchase an AI Image Pack to generate more.");
+      setImageError("Not enough tokens. Buy more to continue.");
     } else {
       setImageError(res.error || "Image generation failed. Please try again.");
     }

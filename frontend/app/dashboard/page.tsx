@@ -65,8 +65,6 @@ export default function DashboardOverviewPage() {
     else setPortalLoading(false);
   };
 
-  const captionPct = credits ? Math.round((credits.captionsUsed / Math.max(credits.captionsLimit, 1)) * 100) : 0;
-  const postPct = credits ? Math.round((credits.socialPostsUsed / Math.max(credits.socialPostsLimit, 1)) * 100) : 0;
   const hasMetrics = analytics && analytics.postMetrics.totalPublishedPosts > 0;
 
   return (
@@ -218,27 +216,16 @@ export default function DashboardOverviewPage() {
               <Link href="/dashboard/usage" className="text-xs font-semibold" style={{ color: "#4285C7" }}>Details →</Link>
             </div>
             {[
-              { label: "Captions generated", pct: captionPct, used: credits.captionsUsed, limit: credits.captionsLimit, warn: "#C13A2A", ok: "#4285C7" },
-              { label: "Posts published", pct: postPct, used: credits.socialPostsUsed, limit: credits.socialPostsLimit, warn: "#C13A2A", ok: "#16A34A" },
-            ].map(({ label, pct, used, limit, warn, ok }) => (
+              { label: "Captions generated", used: credits.captionsUsed },
+              { label: "Posts published", used: credits.socialPostsUsed },
+            ].map(({ label, used }) => (
               <div key={label} className="mb-3">
                 <div className="flex justify-between text-xs mb-1">
                   <span style={{ color: "#374151" }}>{label}</span>
-                  <span className="font-bold" style={{ color: pct >= 80 ? warn : "#111827" }}>{used} / {limit}</span>
-                </div>
-                <div className="h-2 rounded-full overflow-hidden" style={{ background: "rgba(0,0,0,0.06)" }}>
-                  <div className="h-full rounded-full" style={{ width: `${Math.min(pct, 100)}%`, background: pct >= 80 ? warn : ok, transition: "width 0.5s ease" }} />
+                  <span className="font-bold" style={{ color: "#111827" }}>{used} this month</span>
                 </div>
               </div>
             ))}
-            {(captionPct >= 80 || postPct >= 80) && (
-              <p className="text-[11px] mt-2 flex items-center gap-1" style={{ color: "#C13A2A" }}>
-                <svg className="w-3 h-3 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-                </svg>
-                Approaching limit — <Link href="/subscribe" className="underline">upgrade plan</Link>
-              </p>
-            )}
           </div>
         )}
 

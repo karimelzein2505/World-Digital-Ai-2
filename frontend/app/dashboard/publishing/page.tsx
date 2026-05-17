@@ -75,7 +75,7 @@ export default function PublishingPage() {
       }
       load();
     } else if (res.status === 403) {
-      flash("Publishing limit reached. Upgrade your plan.", false);
+      flash("Not enough tokens. Buy more to continue.", false);
     } else {
       flash((res as { error?: string }).error || "Publishing failed", false);
     }

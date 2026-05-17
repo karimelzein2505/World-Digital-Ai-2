@@ -1,14 +1,13 @@
 /**
  * Content Media routes — real image generation for content items.
- * Credits are deducted ONLY after a successful generation.
+ * Token balance is checked before generation. Tokens are deducted only on success.
  */
 
 import { Router, type Response } from "express";
 import { ObjectId } from "mongodb";
 import { requireAuth, type AuthRequest } from "../middlewares/auth.js";
 import { getCollection } from "../lib/mongo.js";
-import { canGenerate, consumeCredit } from "../lib/credits.js";
-import { deductTokens } from "../services/tokenService.js";
+import { deductTokens, getBalance, getCost } from "../services/tokenService.js";
 import { generateMarketingImage } from "../services/aiMediaService.js";
 import { logger } from "../lib/logger.js";
 
@@ -30,9 +29,9 @@ interface ContentDoc {
  *
  * Generates a real DALL-E 3 image for a content item.
  * - Returns cached image immediately if already generated (pass forceRegenerate=true to redo)
- * - Checks imagePost credit before calling the API
- * - Deducts credit only on success — never on failure
- * - Stores base64 data-URL in MongoDB so it persists across sessions
+ * - Only gate: token balance. If user has enough tokens, generation proceeds.
+ * - Tokens are deducted only on success — never on failure.
+ * - Stores base64 data-URL in MongoDB so it persists across sessions.
  */
 router.post(
   "/v1/dashboard/content/:id/generate-image",
@@ -71,30 +70,35 @@ router.post(
         return;
       }
 
-      // Check credit before hitting the API
-      const hasCredit = await canGenerate(userId, "imagePost");
-      if (!hasCredit) {
+      // Token balance check — the ONLY gate
+      const [balance, cost] = await Promise.all([getBalance(userId), getCost("image")]);
+      console.log(`[IMAGE GEN] userId=${userId} balance=${balance} cost=${cost}`);
+      if (balance < cost) {
         res.status(403).json({
-          message:
-            "Image generation limit reached. Purchase an AI Image Pack to generate more.",
-          code: "LIMIT_REACHED",
+          message: "Not enough tokens. Buy more to continue.",
+          code: "INSUFFICIENT_TOKENS",
+          balance,
+          required: cost,
         });
         return;
       }
 
-      // Generate — no credit deducted yet
+      // Generate — tokens NOT yet deducted
       const result = await generateMarketingImage({ prompt: doc.imagePrompt, platform });
 
       if (!result.success) {
-        // Do NOT deduct credit on failure
+        // Do NOT deduct tokens on failure
+        console.error(`[IMAGE GEN] Failed for userId=${userId}: ${result.error}`);
         res.status(422).json({ message: result.error, code: result.code });
         return;
       }
 
-      // Deduct credit only after confirmed success
-      await consumeCredit(userId, "imagePost");
-      // Also deduct from the token economy (non-blocking — tokens supplement old credits)
-      await deductTokens(userId, "image", "AI Image Generation via Content Studio").catch(() => {});
+      // Deduct tokens only after confirmed success
+      const deductResult = await deductTokens(userId, "image", "AI Image Generation via Content Studio").catch((e) => {
+        console.error("[IMAGE GEN] Token deduction error:", e);
+        return null;
+      });
+      console.log(`[IMAGE GEN] Success for userId=${userId}. Tokens deducted:`, deductResult);
 
       // Persist image data URL to DB
       // eslint-disable-next-line @typescript-eslint/no-explicit-any

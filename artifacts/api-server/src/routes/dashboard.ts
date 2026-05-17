@@ -5,8 +5,8 @@ import { getCollection } from "../lib/mongo.js";
 import { logger } from "../lib/logger.js";
 import {
   ensureUserCredits, getUserCredits,
-  canGenerate, consumeCredit, releaseCredit,
 } from "../lib/credits.js";
+import { deductTokens, getBalance, getCost } from "../services/tokenService.js";
 import { generateContent } from "../lib/contentGeneration.js";
 import { publishToPlatform } from "../lib/socialPublishers.js";
 import { syncAllAnalyticsForUser, type PostAnalyticsDoc } from "../lib/analyticsSync.js";
@@ -251,9 +251,10 @@ router.post("/v1/dashboard/content/generate", requireAuth, aiGenerationLimiter, 
       return;
     }
 
-    const canGen = await canGenerate(userId, "caption");
-    if (!canGen) {
-      res.status(403).json({ message: "Caption generation limit reached. Upgrade to generate more content.", code: "LIMIT_REACHED" });
+    // Token balance check — the only gate for content generation
+    const [balance, cost] = await Promise.all([getBalance(userId), getCost("content")]);
+    if (balance < cost) {
+      res.status(403).json({ message: "Not enough tokens. Buy more to continue.", code: "INSUFFICIENT_TOKENS", balance, required: cost });
       return;
     }
 
@@ -278,11 +279,8 @@ router.post("/v1/dashboard/content/generate", requireAuth, aiGenerationLimiter, 
       },
     });
 
-    const creditConsumed = await consumeCredit(userId, "caption");
-    if (!creditConsumed) {
-      res.status(403).json({ message: "Caption generation limit reached.", code: "LIMIT_REACHED" });
-      return;
-    }
+    // Deduct tokens after successful generation
+    await deductTokens(userId, "content", "AI Content Generation").catch(() => {});
 
     const now = new Date();
     const contentDoc: GeneratedContentDoc = {
@@ -318,7 +316,6 @@ router.post("/v1/dashboard/content/generate", requireAuth, aiGenerationLimiter, 
     });
   } catch (err) {
     logger.error({ err }, "POST /dashboard/content/generate error");
-    await releaseCredit(req.user!.userId, "caption").catch(() => {});
     res.status(500).json({ message: "Content generation failed. Please try again." });
   }
 });
@@ -503,12 +500,6 @@ router.post("/v1/dashboard/publishing/:id/publish", requireAuth, async (req: Aut
     if (!job) { res.status(404).json({ message: "Publishing job not found" }); return; }
     if (job.status === "published") { res.status(400).json({ message: "Already published" }); return; }
 
-    const canPub = await canGenerate(userId, "socialPost");
-    if (!canPub) {
-      res.status(403).json({ message: "Publishing limit reached. Upgrade to publish more posts.", code: "LIMIT_REACHED" });
-      return;
-    }
-
     await jobCol.updateOne(
       { _id: new ObjectId(req.params["id"]) } as Parameters<typeof jobCol.updateOne>[0],
       { $set: { status: "publishing", updatedAt: new Date() } }
@@ -533,8 +524,6 @@ router.post("/v1/dashboard/publishing/:id/publish", requireAuth, async (req: Aut
     const finalStatus = anySuccess ? "published" : "failed";
 
     if (anySuccess) {
-      await consumeCredit(userId, "socialPost");
-
       const analyticsCol = getCollection<PostAnalyticsDoc>("postAnalytics");
       const now2 = new Date();
       for (const [platform, result] of Object.entries(results)) {

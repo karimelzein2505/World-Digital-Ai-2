@@ -70,23 +70,33 @@ export async function generateMarketingImage(
   const size = platformSize(input.platform);
 
   try {
-    // Use direct fetch with OPENAI_API_KEY — only required fields per OpenAI DALL-E 3 spec
+    const requestBody = {
+      model: "dall-e-3",
+      prompt: input.prompt,
+      n: 1,
+      size,
+    };
+
+    // Deep diagnostics — log exact request to OpenAI
+    console.log("[DALLE3] OPENAI_API_KEY present:", !!key, "| key length:", key.length, "| key prefix:", key.slice(0, 8));
+    console.log("[DALLE3] Request URL: https://api.openai.com/v1/images/generations");
+    console.log("[DALLE3] Request body:", JSON.stringify(requestBody));
+
     const apiRes = await fetch("https://api.openai.com/v1/images/generations", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
         "Authorization": `Bearer ${key}`,
       },
-      body: JSON.stringify({
-        model: "dall-e-3",
-        prompt: input.prompt,
-        n: 1,
-        size,
-      }),
+      body: JSON.stringify(requestBody),
     });
 
+    const rawBody = await apiRes.text();
+    console.log(`[DALLE3] Response status: ${apiRes.status}`);
+    console.log("[DALLE3] Response body:", rawBody.slice(0, 500));
+
     if (!apiRes.ok) {
-      const errBody = await apiRes.text().catch(() => "");
+      const errBody = rawBody;
       logger.error({ status: apiRes.status, body: errBody }, "DALL-E 3 API error");
 
       if (apiRes.status === 401) {
@@ -101,7 +111,7 @@ export async function generateMarketingImage(
       return { success: false, error: `Image generation failed (HTTP ${apiRes.status})`, code: "GENERATION_FAILED" };
     }
 
-    const data = await apiRes.json() as { data?: Array<{ url?: string; revised_prompt?: string }> };
+    const data = JSON.parse(rawBody) as { data?: Array<{ url?: string; revised_prompt?: string }> };
     const imageUrl = data.data?.[0]?.url;
     if (!imageUrl) {
       return { success: false, error: "Image generation returned no URL.", code: "EMPTY_RESPONSE" };
