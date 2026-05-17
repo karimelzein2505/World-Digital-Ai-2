@@ -8,6 +8,7 @@ import { ObjectId } from "mongodb";
 import { requireAuth, type AuthRequest } from "../middlewares/auth.js";
 import { getCollection } from "../lib/mongo.js";
 import { canGenerate, consumeCredit } from "../lib/credits.js";
+import { deductTokens } from "../services/tokenService.js";
 import { generateMarketingImage } from "../services/aiMediaService.js";
 import { logger } from "../lib/logger.js";
 
@@ -92,6 +93,8 @@ router.post(
 
       // Deduct credit only after confirmed success
       await consumeCredit(userId, "imagePost");
+      // Also deduct from the token economy (non-blocking — tokens supplement old credits)
+      await deductTokens(userId, "image", "AI Image Generation via Content Studio").catch(() => {});
 
       // Persist image data URL to DB
       // eslint-disable-next-line @typescript-eslint/no-explicit-any

@@ -1,0 +1,33 @@
+Replace the token pack selection modal with a single interactive slider experience. Here is exactly how it must work:
+TOKEN PURCHASE SLIDER
+Show a clean, premium full-width horizontal slider that goes from $0 to $499. As the user drags the slider left or right it updates in real time showing:
+	•	The dollar amount they are spending (large bold number, e.g. ‘$75’)
+	•	The number of tokens they receive (calculated in real time based on the pricing below)
+	•	A value label showing the deal tier they are on
+SLIDER TOKEN CALCULATION
+Use a tiered rate that gives more tokens per dollar as they spend more — this encourages higher spend:
+	•	$1 to $9: 8 tokens per dollar
+	•	$10 to $24: 10 tokens per dollar
+	•	$25 to $49: 12 tokens per dollar
+	•	$50 to $99: 15 tokens per dollar
+	•	$100 to $199: 18 tokens per dollar
+	•	$200 to $349: 22 tokens per dollar
+	•	$350 to $499: 25 tokens per dollar
+So for example:
+	•	$10 = 100 tokens
+	•	$50 = 750 tokens
+	•	$100 = 1800 tokens
+	•	$250 = 5500 tokens
+	•	$499 = 12475 tokens
+SLIDER UI DESIGN
+	•	Large bold dollar amount shown above the slider updating live as they drag
+	•	Below the dollar amount show ‘You get: X tokens’ in a highlighted badge
+	•	Below that show the tier label such as ‘Good Value’, ‘Great Value’, ‘Best Value’, ‘Maximum Value’ depending on where they are on the slider
+	•	The slider track should have a gradient going from grey on the left to the brand color on the right
+	•	The slider handle/dot should be large, easy to drag, and show the current dollar amount on it
+	•	Below the slider show a clean summary box: Amount: $X — Tokens: X — Rate: X tokens per dollar
+	•	A large ‘Get X Tokens for $X’ confirm button at the bottom that creates a Stripe checkout session for the exact dollar amount and on success adds the exact number of tokens to the user’s account in MongoDB
+	•	Minimum purchase is $5 — if slider is below $5 show ‘Minimum purchase is $5’ and disable the confirm button
+STRIPE INTEGRATION
+When confirm is clicked, create a dynamic Stripe checkout session server-side for the exact dollar amount selected. On successful payment webhook, calculate the token amount for that dollar value using the same tiered formula and credit it to the user’s account immediately. Send a confirmation email showing tokens purchased and new balance.
+Place this slider in the Buy Tokens modal accessible from the Usage and Credits page in the customer dashboard and also as a button in the low balance warning banner. Make it beautiful, smooth, and professional.”

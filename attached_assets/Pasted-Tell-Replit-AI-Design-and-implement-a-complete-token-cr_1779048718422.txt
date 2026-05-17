@@ -1,0 +1,55 @@
+Tell Replit AI:
+“Design and implement a complete token/credits system from 0 to 100. Every detail below must be implemented fully and perfectly:
+TOKEN ECONOMY — PRICING STRUCTURE
+Set up the following token costs per action. These must be configurable by the admin:
+	•	AI Caption generation (1 caption): 2 tokens
+	•	AI Content generation (full post copy): 5 tokens
+	•	AI Image generation (1 image): 10 tokens
+	•	AI Reel/Video generation (8 second video): 50 tokens
+	•	AI Reel/Video generation (15 second video): 80 tokens
+	•	AI Reel/Video generation (30 second video): 150 tokens
+	•	AI Blog post generation: 15 tokens
+	•	Full Campaign Plan (strategy + audience + copy): 25 tokens
+	•	Each individual asset generated within a campaign: normal token cost applies
+	•	Publishing to each platform: 1 token per platform
+TOKEN PACKAGES — STRIPE CHECKOUT
+Create the following purchasable token packs with Stripe checkout. When a user clicks Buy Tokens it opens Stripe checkout and on success tokens are added to their account instantly:
+	•	Starter Pack: 100 tokens for $9.99
+	•	Growth Pack: 300 tokens for $24.99
+	•	Pro Pack: 750 tokens for $49.99
+	•	Scale Pack: 2000 tokens for $99.99
+	•	Enterprise Pack: 10000 tokens for $399.99
+SUBSCRIPTION PACKAGES — TOKEN INCLUSIONS
+When a user subscribes to any package they receive tokens monthly. Update packages page with these token allocations:
+	•	Auto SEO ($199.99/mo): 200 tokens/month
+	•	AI Content Generation ($149.99/mo): 500 tokens/month
+	•	AI Image Generator ($19.99/pack): 50 tokens per pack (5 images)
+	•	Reels Generator ($49.99/pack): 100 tokens per pack (5 reels)
+	•	AI Captions ($4.99/pack): 15 tokens per pack (5 captions)
+	•	Platform subscriptions (Meta, Google, TikTok, etc at $350/mo each): 300 tokens/month included
+TOKEN DEDUCTION LOGIC
+Before every AI generation action, check if the user has enough tokens. If yes, deduct the tokens and proceed. If no, show a modal saying ‘You are out of tokens. Purchase more to continue.’ with a Buy Tokens button that opens Stripe checkout. Never allow a generation to proceed without sufficient tokens. Token deduction must happen server-side, never client-side only. Log every token transaction in MongoDB with: user ID, action performed, tokens deducted, timestamp, and remaining balance.
+ADMIN TOKEN CONTROLS
+In the admin dashboard add a full token management panel where the admin can:
+	•	View any user’s current token balance and full transaction history
+	•	Manually add or remove tokens from any user’s account with a reason note
+	•	Change the token cost of any action in real time without code changes
+	•	View total tokens consumed across all users per day/week/month
+	•	See which actions are consuming the most tokens
+	•	Set a token bonus for new signups (default: 25 free tokens on registration)
+USER DASHBOARD — USAGE AND CREDITS PAGE
+In the customer dashboard under Usage and Credits show:
+	•	Current token balance displayed prominently with a progress bar
+	•	Tokens used this month vs total received
+	•	Full transaction history table: date, action, tokens used, remaining balance
+	•	Buy More Tokens button that opens the token pack selection modal
+	•	Token pack selection modal showing all 5 packs with Stripe checkout integration
+	•	If user has an active subscription, show when their monthly tokens reset
+	•	Low token warning banner when balance drops below 20 tokens
+PACKAGES PAGE UPDATES
+Remove AI Content Generation, AI Image Generator, Reels Generator, and AI Captions as separate standalone purchasable items from the Build Your Own section. These are now token-based only. Keep Auto SEO as a subscription. Keep all platform subscriptions (Meta, Google, TikTok, LinkedIn, X, Snapchat, YouTube) as monthly subscriptions with their included token allocations shown on each card.
+STRIPE INTEGRATION
+Create Stripe payment links or checkout sessions for each token pack. On successful payment webhook from Stripe, immediately credit the purchased tokens to the user’s account in MongoDB. Handle failed payments gracefully. Send a confirmation email via Resend when tokens are purchased showing how many tokens were added and new balance.
+FREE TOKENS ON SIGNUP
+Every new user who registers gets 25 free tokens automatically added to their account so they can try the platform before buying. Show this as ‘Welcome Bonus: 25 tokens’ in their transaction history.
+Implement everything above completely, end to end, with no placeholders. The token system must be live, connected to Stripe, connected to MongoDB, enforced server-side on every AI generation call, and fully visible to both users and admins.”

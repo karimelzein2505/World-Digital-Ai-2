@@ -750,3 +750,73 @@ export async function sendTestEmail(to: string): Promise<{ success: boolean; err
     return { success: false, error: err instanceof Error ? err.message : "send failed" };
   }
 }
+
+// ── sendTokenPurchaseEmail ─────────────────────────────────────────────────────
+
+export async function sendTokenPurchaseEmail(
+  to: string,
+  tokens: number,
+  dollars: number,
+  tierLabel?: string
+): Promise<void> {
+  const resend = getResend();
+  if (!resend) return;
+
+  const subject = `Your ${tokens.toLocaleString()} tokens are ready — WorldDigital AI`;
+
+  const imagesCount  = Math.floor(tokens / 10);
+  const postsCount   = Math.floor(tokens / 5);
+  const captionsCount = Math.floor(tokens / 2);
+  const videosCount  = Math.floor(tokens / 50);
+
+  const usageRows = [
+    imagesCount  > 0 ? `<tr><td style="padding:3px 0;color:${BRAND_RED};font-weight:700">•</td><td style="padding:3px 8px;font-size:13px;color:#374151"><strong>${imagesCount}</strong> AI-generated images (10 tokens each)</td></tr>` : "",
+    postsCount   > 0 ? `<tr><td style="padding:3px 0;color:${BRAND_RED};font-weight:700">•</td><td style="padding:3px 8px;font-size:13px;color:#374151"><strong>${postsCount}</strong> AI content posts (5 tokens each)</td></tr>` : "",
+    captionsCount > 0 ? `<tr><td style="padding:3px 0;color:${BRAND_RED};font-weight:700">•</td><td style="padding:3px 8px;font-size:13px;color:#374151"><strong>${captionsCount}</strong> AI captions (2 tokens each)</td></tr>` : "",
+    videosCount  > 0 ? `<tr><td style="padding:3px 0;color:${BRAND_RED};font-weight:700">•</td><td style="padding:3px 8px;font-size:13px;color:#374151"><strong>${videosCount}</strong> short video ads (50 tokens each)</td></tr>` : "",
+  ].filter(Boolean).join("");
+
+  const body = `
+    <tr><td style="padding:32px 40px 8px;text-align:center">
+      <div style="display:inline-block;background:rgba(22,163,74,0.1);border-radius:50%;padding:16px;margin-bottom:16px">
+        <img src="https://worlddigital.ai/icons/wdlogo.jpeg" width="40" height="40" alt="" style="border-radius:8px;display:block" />
+      </div>
+      <h1 style="margin:0 0 8px;font-size:26px;font-weight:900;color:#111827">Payment Confirmed!</h1>
+      <p style="margin:0;font-size:16px;color:#6B7280">${tokens.toLocaleString()} tokens have been added to your account</p>
+    </td></tr>
+    <tr><td style="padding:16px 40px">
+      <table width="100%" cellpadding="0" cellspacing="0" style="background:#F9FAFB;border-radius:16px;border:1px solid rgba(0,0,0,0.06)">
+        <tr>
+          <td style="text-align:center;padding:16px;border-right:1px solid rgba(0,0,0,0.08)">
+            <p style="margin:0 0 4px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#9CA3AF">Amount Paid</p>
+            <p style="margin:0;font-size:22px;font-weight:900;color:#111827">$${dollars.toFixed(2)}</p>
+          </td>
+          <td style="text-align:center;padding:16px;border-right:1px solid rgba(0,0,0,0.08)">
+            <p style="margin:0 0 4px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#9CA3AF">Tokens Added</p>
+            <p style="margin:0;font-size:22px;font-weight:900;color:${BRAND_RED}">${tokens.toLocaleString()}</p>
+          </td>
+          <td style="text-align:center;padding:16px">
+            <p style="margin:0 0 4px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#9CA3AF">Value Tier</p>
+            <p style="margin:0;font-size:16px;font-weight:800;color:#16A34A">${tierLabel ?? "Token Pack"}</p>
+          </td>
+        </tr>
+      </table>
+    </td></tr>
+    <tr><td style="padding:8px 40px">
+      <p style="margin:0 0 16px;font-size:15px;line-height:1.7;color:#374151">
+        Your tokens never expire and can be used for any AI tool — image generation, caption writing, content creation, and more.
+      </p>
+      <div style="background:rgba(193,58,42,0.04);border-radius:14px;padding:20px;border:1px solid rgba(193,58,42,0.1)">
+        <p style="margin:0 0 12px;font-size:13px;font-weight:700;color:${BRAND_RED}">What you can do with ${tokens.toLocaleString()} tokens:</p>
+        <table cellpadding="0" cellspacing="0">${usageRows}</table>
+      </div>
+    </td></tr>
+    <tr><td style="padding:24px 40px 36px;text-align:center">
+      ${ctaButton("View Your Token Balance →", `${SITE_URL}/dashboard/usage`)}
+    </td></tr>`;
+
+  const html = emailWrapper(body, to);
+  const text = `Payment Confirmed — WorldDigital AI\n\n${tokens.toLocaleString()} tokens have been added to your account.\n\nAmount paid: $${dollars.toFixed(2)}\nTokens added: ${tokens.toLocaleString()}\nValue tier: ${tierLabel ?? "Token Pack"}\n\nYour tokens never expire. View your balance: ${SITE_URL}/dashboard/usage${textFooter()}`;
+
+  await sendEmail({ resend, to, subject, html, text, recipientEmail: to });
+}

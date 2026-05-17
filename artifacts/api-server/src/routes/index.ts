@@ -33,6 +33,8 @@ import adminCaptionRouter from "./adminCaption.js";
 import adminLeadsRouter from "./adminLeads.js";
 import leadsRouter from "./leads.js";
 import unsubscribeRouter from "./unsubscribe.js";
+import tokensRouter from "./tokens.js";
+import adminTokensRouter from "./adminTokens.js";
 
 const router: IRouter = Router();
 
@@ -70,5 +72,7 @@ router.use(adminCaptionRouter);
 router.use(adminLeadsRouter);
 router.use(leadsRouter);
 router.use(unsubscribeRouter);
+router.use(tokensRouter);
+router.use(adminTokensRouter);
 
 export default router;

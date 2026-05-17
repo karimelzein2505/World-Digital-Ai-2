@@ -16,6 +16,7 @@ import {
   sendSubscriptionPausedEmail,
   sendSubscriptionResumedEmail,
   sendSubscriptionWillEndEmail,
+  sendTokenPurchaseEmail,
 } from "../lib/email.js";
 import { logger } from "../lib/logger.js";
 import { logWebhookEvent } from "../lib/activityLogger.js";
@@ -163,12 +164,30 @@ router.post(
           const session = event.data.object as {
             customer?: string;
             subscription?: string;
-            metadata?: { userId?: string; plan?: string; type?: string; tool?: string; credits?: string };
+            metadata?: { userId?: string; plan?: string; type?: string; tool?: string; credits?: string; tokens?: string; dollars?: string; tierLabel?: string };
             amount_total?: number;
           };
           const userId = session.metadata?.userId;
           const plan   = session.metadata?.plan;
           const customerId = session.customer as string | undefined;
+
+          // ── Token purchase — add tokens ──────────────────────────────────────
+          if (session.metadata?.type === "token-purchase" && userId) {
+            const tokens  = Number(session.metadata.tokens  || "0");
+            const dollars = Number(session.metadata.dollars || "0");
+            const tierLabel = session.metadata.tierLabel || "";
+            if (tokens > 0) {
+              const { addTokens } = await import("../services/tokenService.js");
+              await addTokens(userId, tokens, "token_purchase", `Purchased ${tokens} tokens ($${dollars})`, { dollars, tierLabel });
+              const user = await users.findOne({ _id: new ObjectId(userId) });
+              if (user) sendTokenPurchaseEmail(user.email, tokens, dollars, tierLabel).catch(() => {});
+              await logWebhookEvent("stripe", event.type, "processed", {
+                eventId: event.id, metadata: { userId, tokens, dollars, tierLabel },
+              }).catch(() => {});
+              logger.info({ userId, tokens, dollars }, "Token purchase credited after payment");
+            }
+            break;
+          }
 
           // ── Tool pack purchase — add credits ─────────────────────────────────
           if (session.metadata?.type === "tool-pack" && userId) {
@@ -209,6 +228,12 @@ router.post(
             );
             // Seed usage credits for new subscriber
             await ensureUserCredits(userId, planId).catch((e) => logger.warn({ e }, "Credit seed failed"));
+            // Grant subscription token allocation
+            const { addTokens, SUBSCRIPTION_TOKENS } = await import("../services/tokenService.js");
+            const subTokens = SUBSCRIPTION_TOKENS[planId] ?? 0;
+            if (subTokens > 0) {
+              await addTokens(userId, subTokens, "subscription_grant", `${planId} monthly token allocation`, { plan: planId }).catch(() => {});
+            }
 
             const user = await users.findOne({ _id: new ObjectId(userId) });
             if (user) sendSubscriptionCreatedEmail(user.email, planId).catch(() => {});

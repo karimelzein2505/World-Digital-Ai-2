@@ -7,6 +7,7 @@ import { signToken, verifyToken, extractTokenFromHeader } from "../lib/jwt.js";
 import { verifyRecaptcha } from "../lib/recaptcha.js";
 import { sendWelcomeEmail, sendForgotPasswordEmail } from "../lib/email.js";
 import { logger } from "../lib/logger.js";
+import { addTokens, SIGNUP_BONUS } from "../services/tokenService.js";
 import type { AuthRequest } from "../middlewares/auth.js";
 
 const router: IRouter = Router();
@@ -114,6 +115,7 @@ router.post("/v1/auth/signup", async (req: Request, res: Response) => {
     const token = signToken({ userId, email: email.toLowerCase(), role: "user" });
 
     sendWelcomeEmail(email.toLowerCase(), name).catch(() => {});
+    addTokens(userId, SIGNUP_BONUS, "signup_bonus", "Welcome bonus — 25 free tokens on registration").catch(() => {});
 
     logger.info({ userId, email: email.toLowerCase() }, "New user signed up");
     res.status(201).json({
