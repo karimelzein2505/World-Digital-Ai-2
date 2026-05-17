@@ -238,7 +238,12 @@ router.post("/v1/auth/apple/callback", async (req: Request, res: Response) => {
 
     const appleId = payload.sub;
     let   email   = payload.email?.toLowerCase() ?? null;
-    let   name    = "Apple User";
+    // Empty string intentionally — Apple only sends name on the very first
+    // sign-in.  Subsequent logins will have no name data from Apple, and we
+    // must never fabricate a name ("Apple", "Apple User", etc.).
+    // If the user previously saved a name we preserve it; if not, the
+    // dashboard prompts them to complete their profile.
+    let   name    = "";
 
     // Apple only sends name in the POST body on the VERY FIRST sign-in.
     if (userJson) {
@@ -273,10 +278,30 @@ router.post("/v1/auth/apple/callback", async (req: Request, res: Response) => {
     });
 
     if (user) {
+      // Build the $set patch for the existing user
+      const patch: Partial<UserDoc> = {};
+
+      // Link appleId if this account was found by email only
       if (!user.appleId) {
-        await users.updateOne({ _id: user._id }, { $set: { appleId } });
+        patch.appleId = appleId;
         logger.info({ userId: user._id.toHexString() }, "Apple OAuth — linked appleId to existing account");
       }
+
+      // Apple only sends the real name on the very first authorisation.
+      // Accept it if we received one AND the stored name is blank or was a
+      // legacy placeholder we want to replace.
+      const isPlaceholderName = !user.name || user.name === "Apple User" || user.name === "Apple";
+      if (name && isPlaceholderName) {
+        patch.name = name;
+        logger.info({ userId: user._id.toHexString(), name }, "Apple OAuth — saved name from first-login payload");
+      }
+
+      if (Object.keys(patch).length > 0) {
+        await users.updateOne({ _id: user._id }, { $set: patch });
+        // Reflect patch in the in-memory user so the JWT is accurate
+        user = { ...user, ...patch };
+      }
+
       logger.info({ userId: user._id.toHexString(), email }, "Apple OAuth — existing user logged in");
     } else {
       const result = await users.insertOne({

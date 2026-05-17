@@ -101,10 +101,16 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       <div className="mx-3 mt-3 mb-1 p-3 rounded-xl shrink-0" style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.07)" }}>
         <div className="flex items-center gap-2.5">
           <div className="w-8 h-8 rounded-full flex items-center justify-center text-white text-xs font-black shrink-0" style={{ background: "linear-gradient(135deg,#4285C7,#C13A2A)" }}>
-            {user.name.charAt(0).toUpperCase()}
+            {user.name ? user.name.charAt(0).toUpperCase() : user.email.charAt(0).toUpperCase()}
           </div>
           <div className="min-w-0">
-            <p className="text-xs font-bold text-white truncate">{user.name}</p>
+            {user.name ? (
+              <p className="text-xs font-bold text-white truncate">{user.name}</p>
+            ) : (
+              <Link href="/dashboard/account" onClick={() => setSidebarOpen(false)} className="text-xs font-bold truncate block hover:underline" style={{ color: "#FCA5A5" }}>
+                Set your name →
+              </Link>
+            )}
             <p className="text-[10px] truncate" style={{ color: "#64748B" }}>{user.email}</p>
           </div>
         </div>
@@ -200,10 +206,31 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           </div>
           <div className="ml-auto flex items-center gap-2">
             <div className="w-7 h-7 rounded-full flex items-center justify-center text-white text-xs font-black" style={{ background: "linear-gradient(135deg,#4285C7,#C13A2A)" }}>
-              {user.name.charAt(0).toUpperCase()}
+              {user.name ? user.name.charAt(0).toUpperCase() : user.email.charAt(0).toUpperCase()}
             </div>
           </div>
         </div>
+
+        {/* Profile-completion nudge — shown only when name is missing */}
+        {!user.name && (
+          <div className="mx-4 mt-4 sm:mx-6 lg:mx-8 rounded-xl px-4 py-3 flex items-center justify-between gap-4" style={{ background: "rgba(66,133,199,0.07)", border: "1px solid rgba(66,133,199,0.18)" }}>
+            <div className="flex items-center gap-2.5 min-w-0">
+              <svg className="w-4 h-4 flex-shrink-0" style={{ color: "#4285C7" }} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+              </svg>
+              <p className="text-xs font-semibold truncate" style={{ color: "#1E40AF" }}>
+                Welcome! Complete your profile by adding your name.
+              </p>
+            </div>
+            <Link
+              href="/dashboard/account"
+              className="shrink-0 text-xs font-bold px-3 py-1.5 rounded-lg transition-colors hover:opacity-80"
+              style={{ background: "#4285C7", color: "white" }}
+            >
+              Add Name
+            </Link>
+          </div>
+        )}
 
         <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-full overflow-x-hidden">
           <ErrorBoundary>
