@@ -1,7 +1,6 @@
 /**
- * AI Video Service — Runway Gen-4 video generation + ElevenLabs voiceover.
- * Video:     RUNWAY_API_KEY → POST /v1/text_to_video → poll /v1/tasks/{id}
- * Voiceover: ELEVENLABS_API_KEY → POST /v1/text-to-speech/{voice_id}
+ * AI Video Service — Runway Gen-4 video generation (no audio/voiceover).
+ * Video: RUNWAY_API_KEY → POST /v1/text_to_video → poll /v1/tasks/{id}
  */
 
 import { getCollection } from "../lib/mongo.js";
@@ -13,10 +12,6 @@ import { ObjectId } from "mongodb";
 const RUNWAY_BASE = "https://api.runwayml.com/v1";
 const RUNWAY_VERSION = "2024-11-06";
 
-const ELEVENLABS_BASE = "https://api.elevenlabs.io/v1";
-// Rachel — neutral, professional female voice
-const DEFAULT_VOICE_ID = "21m00Tcm4TlvDq8ikWAM";
-
 // ── Types ─────────────────────────────────────────────────────────────────────
 
 export type VideoJobStatus =
@@ -26,8 +21,6 @@ export type VideoJobStatus =
   | "completed"
   | "failed"
   | "unsupported";
-
-export type AudioStatus = "idle" | "generating" | "completed" | "failed";
 
 export interface ReelVideoJob {
   _id?: ObjectId;
@@ -52,10 +45,6 @@ export interface ReelVideoJob {
   error: string | null;
   errorCode: string | null;
   unsupportedReason: string | null;
-  // ── Voiceover fields ──────────────────────────────────────────────────────
-  audioStatus: AudioStatus;
-  audioUrl: string | null;
-  audioError: string | null;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -79,14 +68,10 @@ export interface VideoStartOutput {
   unsupportedReason?: string;
 }
 
-// ── Key helpers ───────────────────────────────────────────────────────────────
+// ── Key helper ────────────────────────────────────────────────────────────────
 
 function runwayKey(): string | null {
   return process.env["RUNWAY_API_KEY"] ?? null;
-}
-
-function elevenLabsKey(): string | null {
-  return process.env["ELEVENLABS_API_KEY"] ?? null;
 }
 
 // ── Runway capability probe ───────────────────────────────────────────────────
@@ -204,9 +189,6 @@ export async function startVideoGeneration(
       error: null,
       errorCode: "VIDEO_UNSUPPORTED",
       unsupportedReason: probe.reason,
-      audioStatus: "idle",
-      audioUrl: null,
-      audioError: null,
       createdAt: now,
       updatedAt: now,
     };
@@ -235,9 +217,6 @@ export async function startVideoGeneration(
     error: null,
     errorCode: null,
     unsupportedReason: null,
-    audioStatus: elevenLabsKey() ? "idle" : "idle",
-    audioUrl: null,
-    audioError: null,
     createdAt: now,
     updatedAt: now,
   };
@@ -365,13 +344,6 @@ async function runVideoGeneration(
           thumbnailUrl: null,
         });
         logger.info({ jobId, runwayTaskId, hasVideo: !!videoUrl }, "Runway video generation completed");
-
-        // Auto-trigger voiceover if ElevenLabs key is configured
-        if (elevenLabsKey()) {
-          void generateJobVoiceover(jobId, input.script, input.businessName).catch((e) => {
-            logger.error({ jobId, err: e }, "Auto-voiceover failed");
-          });
-        }
         return;
       }
 
@@ -415,89 +387,6 @@ async function runVideoGeneration(
   }
 }
 
-// ── ElevenLabs Voiceover ───────────────────────────────────────────────────────
-
-function buildVoiceoverScript(script: string, businessName?: string): string {
-  // Strip markdown, trim to ~500 chars so ElevenLabs stays fast
-  const cleaned = script
-    .replace(/\*\*/g, "")
-    .replace(/#{1,6}\s/g, "")
-    .replace(/\n{2,}/g, " ")
-    .trim();
-  const maxLen = 500;
-  if (cleaned.length <= maxLen) return cleaned;
-  // Cut at last sentence boundary
-  const truncated = cleaned.slice(0, maxLen);
-  const lastPeriod = Math.max(truncated.lastIndexOf(". "), truncated.lastIndexOf("! "), truncated.lastIndexOf("? "));
-  return lastPeriod > 200 ? truncated.slice(0, lastPeriod + 1) : truncated;
-}
-
-export async function generateJobVoiceover(
-  jobId: string,
-  script: string,
-  businessName?: string
-): Promise<void> {
-  const key = elevenLabsKey();
-  if (!key) {
-    await updateJob(jobId, {
-      audioStatus: "failed",
-      audioError: "ElevenLabs API key not configured. Set ELEVENLABS_API_KEY.",
-    });
-    return;
-  }
-
-  await updateJob(jobId, { audioStatus: "generating" });
-
-  const text = buildVoiceoverScript(script, businessName);
-
-  try {
-    const res = await fetch(
-      `${ELEVENLABS_BASE}/text-to-speech/${DEFAULT_VOICE_ID}?output_format=mp3_44100_128`,
-      {
-        method: "POST",
-        headers: {
-          "xi-api-key": key,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          text,
-          model_id: "eleven_turbo_v2_5",
-          voice_settings: {
-            stability: 0.45,
-            similarity_boost: 0.80,
-            style: 0.35,
-            use_speaker_boost: true,
-          },
-        }),
-      }
-    );
-
-    if (!res.ok) {
-      const body = await res.text().catch(() => "");
-      logger.error({ jobId, status: res.status, body }, "ElevenLabs TTS failed");
-
-      let audioError = `ElevenLabs error ${res.status}`;
-      if (res.status === 401) audioError = "Invalid ElevenLabs API key.";
-      else if (res.status === 429) audioError = "ElevenLabs rate limit hit — try again shortly.";
-      else if (res.status === 422) audioError = "ElevenLabs: voice not available.";
-
-      await updateJob(jobId, { audioStatus: "failed", audioError });
-      return;
-    }
-
-    const arrayBuffer = await res.arrayBuffer();
-    const b64 = Buffer.from(arrayBuffer).toString("base64");
-    const audioUrl = `data:audio/mpeg;base64,${b64}`;
-
-    await updateJob(jobId, { audioStatus: "completed", audioUrl });
-    logger.info({ jobId, audioBytes: arrayBuffer.byteLength }, "ElevenLabs voiceover generated");
-  } catch (err) {
-    const msg = err instanceof Error ? err.message : String(err);
-    logger.error({ jobId, err }, "ElevenLabs voiceover generation failed");
-    await updateJob(jobId, { audioStatus: "failed", audioError: msg });
-  }
-}
-
 // ── Admin capability check ────────────────────────────────────────────────────
 
 export interface VideoCapabilityResult {
@@ -507,13 +396,10 @@ export interface VideoCapabilityResult {
   reason: string;
   videoModels: string[];
   checkedAt: string;
-  voiceoverAvailable: boolean;
-  voiceoverReason: string;
 }
 
 export async function checkVideoCapability(): Promise<VideoCapabilityResult> {
   const runwayPresent = !!runwayKey();
-  const elevenLabsPresent = !!elevenLabsKey();
   const checkedAt = new Date().toISOString();
 
   return {
@@ -525,9 +411,5 @@ export async function checkVideoCapability(): Promise<VideoCapabilityResult> {
       : "Set RUNWAY_API_KEY to enable Runway Gen-4 video generation.",
     videoModels: runwayPresent ? ["gen4_turbo"] : [],
     checkedAt,
-    voiceoverAvailable: elevenLabsPresent,
-    voiceoverReason: elevenLabsPresent
-      ? "ElevenLabs voiceover is configured and ready."
-      : "Set ELEVENLABS_API_KEY to enable AI voiceover.",
   };
 }

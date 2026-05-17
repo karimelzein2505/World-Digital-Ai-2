@@ -45,9 +45,6 @@ interface VideoJobState {
   thumbnailUrl: string | null;
   error: string | null;
   unsupportedReason: string | null;
-  audioStatus: "idle" | "generating" | "completed" | "failed";
-  audioUrl: string | null;
-  audioError: string | null;
 }
 
 interface PlatformPublishResult {
@@ -189,10 +186,8 @@ export default function ContentStudioPage() {
   const [video, setVideo] = useState<VideoJobState>({
     jobId: null, status: "idle", progress: 0,
     videoUrl: null, thumbnailUrl: null, error: null, unsupportedReason: null,
-    audioStatus: "idle", audioUrl: null, audioError: null,
   });
   const videoElemRef = useRef<HTMLVideoElement>(null);
-  const audioElemRef = useRef<HTMLAudioElement>(null);
   const [videoStarting, setVideoStarting] = useState(false);
   const videoPollRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
@@ -241,18 +236,15 @@ export default function ContentStudioPage() {
     });
   }, []);
 
-  // Video + voiceover polling
+  // Video polling
   useEffect(() => {
     const videoActive = video.status === "queued" || video.status === "generating" || video.status === "rendering";
-    const audioActive = video.audioStatus === "generating";
-    if (video.jobId && (videoActive || audioActive)) {
+    if (video.jobId && videoActive) {
       videoPollRef.current = setInterval(async () => {
         const res = await apiFetch<{
           jobId: string; status: VideoStatus; progress: number;
           videoUrl: string | null; thumbnailUrl: string | null;
           error: string | null; unsupportedReason: string | null;
-          audioStatus: "idle" | "generating" | "completed" | "failed";
-          audioUrl: string | null; audioError: string | null;
         }>(`/v1/ai/reel-video/status/${video.jobId}`);
 
         if (res.ok && res.data) {
@@ -265,19 +257,12 @@ export default function ContentStudioPage() {
             thumbnailUrl: d.thumbnailUrl,
             error: d.error,
             unsupportedReason: d.unsupportedReason,
-            audioStatus: d.audioStatus,
-            audioUrl: d.audioUrl,
-            audioError: d.audioError,
           }));
 
           const videoTerminal = d.status === "completed" || d.status === "failed" || d.status === "unsupported";
-          const audioTerminal = d.audioStatus !== "generating" && d.audioStatus !== "idle";
-          if (videoTerminal && (audioTerminal || d.audioStatus === "idle")) {
+          if (videoTerminal) {
             if (videoPollRef.current) clearInterval(videoPollRef.current);
-            if (d.status === "completed" && d.audioStatus === "completed") {
-              setSavedMsg("Video + voiceover ready! Save to your content library.");
-              setTimeout(() => setSavedMsg(""), 5000);
-            } else if (d.status === "completed") {
+            if (d.status === "completed") {
               setSavedMsg("Video generated! Save it to your content library.");
               setTimeout(() => setSavedMsg(""), 5000);
             }
@@ -289,7 +274,7 @@ export default function ContentStudioPage() {
     return () => {
       if (videoPollRef.current) clearInterval(videoPollRef.current);
     };
-  }, [video.jobId, video.status, video.audioStatus]);
+  }, [video.jobId, video.status]);
 
   const togglePlatform = (p: string) => {
     setPlatforms((prev) => prev.includes(p) ? prev.filter((x) => x !== p) : [...prev, p]);
@@ -304,7 +289,7 @@ export default function ContentStudioPage() {
     setError(null);
     setResult(null);
     setImageError(null);
-    setVideo({ jobId: null, status: "idle", progress: 0, videoUrl: null, thumbnailUrl: null, error: null, unsupportedReason: null, audioStatus: "idle", audioUrl: null, audioError: null });
+    setVideo({ jobId: null, status: "idle", progress: 0, videoUrl: null, thumbnailUrl: null, error: null, unsupportedReason: null });
     setPublishResult(null);
     setPublishMsg("");
 
@@ -475,7 +460,7 @@ export default function ContentStudioPage() {
 
   const handleRegenerateVideo = async () => {
     if (!video.jobId) return;
-    setVideo(prev => ({ ...prev, status: "queued", progress: 5, error: null, videoUrl: null, thumbnailUrl: null, unsupportedReason: null, audioStatus: "idle", audioUrl: null, audioError: null }));
+    setVideo(prev => ({ ...prev, status: "queued", progress: 5, error: null, videoUrl: null, thumbnailUrl: null, unsupportedReason: null }));
 
     const res = await apiFetch<{ jobId: string; status: VideoStatus; unsupportedReason?: string }>(
       "/v1/ai/reel-video/regenerate",
@@ -1257,60 +1242,7 @@ export default function ContentStudioPage() {
                           className="w-full rounded-xl"
                           style={{ maxHeight: 400, background: "#000", border: "1px solid rgba(0,0,0,0.08)" }}
                           poster={video.thumbnailUrl ?? undefined}
-                          onPlay={() => { audioElemRef.current?.play().catch(() => {}); }}
-                          onPause={() => { audioElemRef.current?.pause(); }}
-                          onSeeked={() => { if (audioElemRef.current && videoElemRef.current) audioElemRef.current.currentTime = videoElemRef.current.currentTime; }}
                         />
-                        {/* Hidden audio element for voiceover sync */}
-                        {video.audioUrl && (
-                          <audio ref={audioElemRef} src={video.audioUrl} preload="auto" style={{ display: "none" }} />
-                        )}
-
-                        {/* Voiceover status */}
-                        {video.audioStatus === "generating" && (
-                          <div className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl" style={{ background: "rgba(66,133,199,0.05)", border: "1px solid rgba(66,133,199,0.15)" }}>
-                            <Spinner size={4} color="#4285C7" />
-                            <div>
-                              <p className="text-xs font-semibold" style={{ color: "#1D4ED8" }}>Generating AI voiceover…</p>
-                              <p className="text-[10px] mt-0.5" style={{ color: "#6B7280" }}>ElevenLabs — professional voice will be added automatically</p>
-                            </div>
-                          </div>
-                        )}
-                        {video.audioStatus === "completed" && video.audioUrl && (
-                          <div className="rounded-xl overflow-hidden" style={{ border: "1px solid rgba(22,163,74,0.2)", background: "rgba(22,163,74,0.04)" }}>
-                            <div className="px-3 py-2 flex items-center justify-between">
-                              <div className="flex items-center gap-2">
-                                <div className="w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0" style={{ background: "rgba(22,163,74,0.15)" }}>
-                                  <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="#16A34A" strokeWidth={2.5}><path strokeLinecap="round" strokeLinejoin="round" d="M15.536 8.464a5 5 0 010 7.072M12 6v12m-3.536-9.536a5 5 0 000 7.072" /></svg>
-                                </div>
-                                <div>
-                                  <p className="text-xs font-semibold" style={{ color: "#15803D" }}>Voiceover ready</p>
-                                  <p className="text-[10px]" style={{ color: "#6B7280" }}>Press play on video above to hear it synced</p>
-                                </div>
-                              </div>
-                              <span className="text-[10px] px-2 py-0.5 rounded-full font-bold" style={{ background: "rgba(22,163,74,0.1)", color: "#16A34A" }}>ElevenLabs</span>
-                            </div>
-                            <audio controls src={video.audioUrl} className="w-full" style={{ height: 36 }} />
-                          </div>
-                        )}
-                        {video.audioStatus === "failed" && (
-                          <div className="flex items-center justify-between px-3 py-2.5 rounded-xl" style={{ background: "rgba(239,68,68,0.04)", border: "1px solid rgba(239,68,68,0.15)" }}>
-                            <div>
-                              <p className="text-xs font-semibold" style={{ color: "#B91C1C" }}>Voiceover failed</p>
-                              <p className="text-[10px]" style={{ color: "#9CA3AF" }}>{video.audioError || "Set ELEVENLABS_API_KEY to enable voiceover"}</p>
-                            </div>
-                            <button
-                              onClick={async () => {
-                                if (!video.jobId) return;
-                                setVideo(prev => ({ ...prev, audioStatus: "generating", audioError: null }));
-                                await apiFetch(`/v1/ai/reel-video/voiceover/${video.jobId}`, { method: "POST" });
-                              }}
-                              className="text-[10px] font-bold px-3 py-1 rounded-lg flex-shrink-0 ml-3" style={{ background: "rgba(66,133,199,0.1)", color: "#4285C7" }}
-                            >
-                              Retry
-                            </button>
-                          </div>
-                        )}
                         <div className="grid grid-cols-2 gap-2">
                           <button
                             onClick={() => handleDownloadVideo(video.videoUrl!)}
@@ -1413,7 +1345,6 @@ export default function ContentStudioPage() {
                           <p className="text-[10px] font-bold mb-1" style={{ color: "#4285C7" }}>Admin: Enable Video Generation</p>
                           <p className="text-[10px]" style={{ color: "#6B7280" }}>
                             Sign up at <a href="https://runwayml.com" target="_blank" rel="noopener noreferrer" className="underline" style={{ color: "#4285C7" }}>runwayml.com</a> and add your <strong>RUNWAY_API_KEY</strong> in environment secrets.
-                            For AI voiceover, add <strong>ELEVENLABS_API_KEY</strong> from <a href="https://elevenlabs.io" target="_blank" rel="noopener noreferrer" className="underline" style={{ color: "#4285C7" }}>elevenlabs.io</a>.
                           </p>
                           <a href="/admin/integrations" className="inline-block mt-2 text-[10px] font-bold px-3 py-1 rounded-lg" style={{ background: "rgba(66,133,199,0.1)", color: "#4285C7" }}>
                             View AI Media Status →
@@ -1458,14 +1389,8 @@ export default function ContentStudioPage() {
                   {/* Video + Voiceover preview card (shows when video is ready) */}
                   {video.status === "completed" && video.videoUrl && (
                     <div className="rounded-xl overflow-hidden" style={{ border: "1px solid rgba(193,58,42,0.2)" }}>
-                      <div className="px-3 py-2 flex items-center justify-between" style={{ background: "rgba(193,58,42,0.05)" }}>
+                      <div className="px-3 py-2" style={{ background: "rgba(193,58,42,0.05)" }}>
                         <p className="text-[10px] font-black uppercase tracking-wider" style={{ color: "#C13A2A" }}>Final Video Preview</p>
-                        {video.audioStatus === "completed" && (
-                          <span className="text-[10px] px-2 py-0.5 rounded-full font-bold" style={{ background: "rgba(22,163,74,0.1)", color: "#16A34A" }}>+ AI Voiceover</span>
-                        )}
-                        {video.audioStatus === "generating" && (
-                          <span className="flex items-center gap-1 text-[10px]" style={{ color: "#4285C7" }}><Spinner size={3} color="#4285C7" /> Adding voiceover…</span>
-                        )}
                       </div>
                       <video
                         src={video.videoUrl}
@@ -1474,28 +1399,7 @@ export default function ContentStudioPage() {
                         className="w-full"
                         style={{ maxHeight: 220, background: "#000" }}
                         poster={video.thumbnailUrl ?? undefined}
-                        onPlay={(e) => {
-                          const vid = e.currentTarget;
-                          const aud = vid.nextElementSibling as HTMLAudioElement | null;
-                          aud?.play().catch(() => {});
-                        }}
-                        onPause={(e) => {
-                          const vid = e.currentTarget;
-                          const aud = vid.nextElementSibling as HTMLAudioElement | null;
-                          aud?.pause();
-                        }}
-                        onSeeked={(e) => {
-                          const vid = e.currentTarget;
-                          const aud = vid.nextElementSibling as HTMLAudioElement | null;
-                          if (aud) aud.currentTime = vid.currentTime;
-                        }}
                       />
-                      {video.audioUrl && (
-                        <audio src={video.audioUrl} preload="auto" style={{ display: "none" }} />
-                      )}
-                      {!video.audioUrl && video.audioStatus !== "generating" && (
-                        <p className="text-[10px] text-center py-1.5" style={{ color: "#9CA3AF" }}>No voiceover — set ELEVENLABS_API_KEY to add AI audio</p>
-                      )}
                     </div>
                   )}
 

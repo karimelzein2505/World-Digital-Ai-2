@@ -15,7 +15,6 @@ import {
   getVideoJob,
   getVideoJobsByContent,
   checkVideoCapability,
-  generateJobVoiceover,
 } from "../services/aiVideoService.js";
 import { logger } from "../lib/logger.js";
 
@@ -114,9 +113,6 @@ router.get(
         platform: job.platform,
         durationSeconds: job.durationSeconds,
         aspectRatio: job.aspectRatio,
-        audioStatus: job.audioStatus ?? "idle",
-        audioUrl: job.audioUrl ?? null,
-        audioError: job.audioError ?? null,
         updatedAt: job.updatedAt,
       });
     } catch (err) {
@@ -215,50 +211,6 @@ router.get(
     } catch (err) {
       logger.error({ err }, "GET /v1/ai/reel-video/capability error");
       return res.status(500).json({ success: false, error: "Failed to check video capability" });
-    }
-  }
-);
-
-// ── POST /v1/ai/reel-video/voiceover/:jobId ────────────────────────────────────
-// Manually (re)trigger ElevenLabs voiceover for a completed video job
-
-router.post(
-  "/v1/ai/reel-video/voiceover/:jobId",
-  requireAuth,
-  async (req: AuthRequest, res: Response) => {
-    try {
-      const userId = req.user!.userId;
-      const { jobId } = req.params;
-
-      const job = await getVideoJob(jobId, userId);
-      if (!job) {
-        return res.status(404).json({ success: false, error: "Video job not found" });
-      }
-
-      if (job.status !== "completed") {
-        return res.status(409).json({
-          success: false,
-          error: "Voiceover can only be generated for completed video jobs.",
-        });
-      }
-
-      if (job.audioStatus === "generating") {
-        return res.status(409).json({
-          success: false,
-          error: "Voiceover is already being generated.",
-        });
-      }
-
-      // Fire and forget — client polls for status
-      void generateJobVoiceover(jobId, job.script, job.businessName || undefined).catch((e) => {
-        logger.error({ jobId, err: e }, "Manual voiceover trigger failed");
-      });
-
-      logger.info({ userId, jobId }, "Manual voiceover generation triggered");
-      return res.json({ success: true, message: "Voiceover generation started" });
-    } catch (err) {
-      logger.error({ err }, "POST /v1/ai/reel-video/voiceover error");
-      return res.status(500).json({ success: false, error: "Failed to start voiceover" });
     }
   }
 );

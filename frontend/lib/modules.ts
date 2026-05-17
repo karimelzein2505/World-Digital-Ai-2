@@ -410,7 +410,6 @@ export const MODULES: Module[] = [
     ],
     features: [
       { title: "One-Click Platform Optimization", desc: "Export directly for Instagram Reels, TikTok, YouTube Shorts, and Snapchat Spotlight — aspect ratios and file sizes auto-adjusted." },
-      { title: "AI-Powered Music & Voiceover", desc: "Royalty-free tracks matched to your reel's mood. Or generate a natural-sounding AI voiceover from your script." },
       { title: "Automated Captions & Subtitles", desc: "Over 85% of short videos are watched without sound. Animated captions burned in automatically — increasing watch time and accessibility." },
       { title: "Brand Consistency", desc: "Every video uses your logo, fonts, and color palette — no random styles that confuse your audience." },
       { title: "Batch Generation", desc: "Create 5, 10, or 20 variations of a single reel with different hooks, music, or endings — test which one performs best without extra work." },
