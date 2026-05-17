@@ -1,23 +1,21 @@
 /**
- * AI Video Service — OpenAI video generation (Sora) with proper unsupported fallback.
- * Uses CHAT_BOT / OPENAI_API_KEY / AI_API_KEY key candidates.
- * All calls are backend-only — no keys are ever sent to the client.
+ * AI Video Service — Runway Gen-4 video generation + ElevenLabs voiceover.
+ * Video:     RUNWAY_API_KEY → POST /v1/text_to_video → poll /v1/tasks/{id}
+ * Voiceover: ELEVENLABS_API_KEY → POST /v1/text-to-speech/{voice_id}
  */
 
-import { getAIClient } from "../lib/ai.js";
 import { getCollection } from "../lib/mongo.js";
 import { logger } from "../lib/logger.js";
 import { ObjectId } from "mongodb";
 
-// ── Key name resolution (mirrors aiMediaService.ts pattern) ──────────────────
-const AI_KEY_CANDIDATES = ["CHAT_BOT", "OPENAI_API_KEY", "AI_API_KEY"] as const;
+// ── Constants ─────────────────────────────────────────────────────────────────
 
-function getActiveAIKeyName(): string | null {
-  for (const k of AI_KEY_CANDIDATES) {
-    if (process.env[k]) return k;
-  }
-  return null;
-}
+const RUNWAY_BASE = "https://api.runwayml.com/v1";
+const RUNWAY_VERSION = "2024-11-06";
+
+const ELEVENLABS_BASE = "https://api.elevenlabs.io/v1";
+// Rachel — neutral, professional female voice
+const DEFAULT_VOICE_ID = "21m00Tcm4TlvDq8ikWAM";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -29,6 +27,8 @@ export type VideoJobStatus =
   | "failed"
   | "unsupported";
 
+export type AudioStatus = "idle" | "generating" | "completed" | "failed";
+
 export interface ReelVideoJob {
   _id?: ObjectId;
   jobId: string;
@@ -36,6 +36,8 @@ export interface ReelVideoJob {
   userId: string;
   status: VideoJobStatus;
   progress: number;
+  runwayTaskId: string | null;
+  /** @deprecated kept for backward compat with old Sora jobs */
   openaiJobId: string | null;
   videoUrl: string | null;
   thumbnailUrl: string | null;
@@ -50,6 +52,10 @@ export interface ReelVideoJob {
   error: string | null;
   errorCode: string | null;
   unsupportedReason: string | null;
+  // ── Voiceover fields ──────────────────────────────────────────────────────
+  audioStatus: AudioStatus;
+  audioUrl: string | null;
+  audioError: string | null;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -73,49 +79,31 @@ export interface VideoStartOutput {
   unsupportedReason?: string;
 }
 
-// ── Video capability probe ─────────────────────────────────────────────────────
+// ── Key helpers ───────────────────────────────────────────────────────────────
+
+function runwayKey(): string | null {
+  return process.env["RUNWAY_API_KEY"] ?? null;
+}
+
+function elevenLabsKey(): string | null {
+  return process.env["ELEVENLABS_API_KEY"] ?? null;
+}
+
+// ── Runway capability probe ───────────────────────────────────────────────────
 
 export async function probeVideoCapability(): Promise<{
   available: boolean;
   reason: string;
   model?: string;
 }> {
-  const client = getAIClient();
-  if (!client) {
+  const key = runwayKey();
+  if (!key) {
     return {
       available: false,
-      reason: "No AI key configured. Set the CHAT_BOT environment variable.",
+      reason: "No Runway API key configured. Set the RUNWAY_API_KEY environment variable.",
     };
   }
-
-  try {
-    const models = await client.models.list();
-    const videoModels = models.data
-      .map((m) => m.id)
-      .filter(
-        (id) =>
-          id.includes("sora") ||
-          id.startsWith("video-") ||
-          id.includes("-video")
-      );
-
-    if (videoModels.length === 0) {
-      return {
-        available: false,
-        reason:
-          "Video generation is not enabled on this OpenAI account. The Sora API requires special access. Your reel script and storyboard are saved.",
-      };
-    }
-
-    return {
-      available: true,
-      reason: `Video generation available (${videoModels.length} model${videoModels.length > 1 ? "s" : ""} found)`,
-      model: videoModels[0],
-    };
-  } catch (e) {
-    const msg = e instanceof Error ? e.message : String(e);
-    return { available: false, reason: `Could not check video availability: ${msg}` };
-  }
+  return { available: true, reason: "Runway Gen-4 is ready.", model: "gen4_turbo" };
 }
 
 // ── Job helpers ───────────────────────────────────────────────────────────────
@@ -150,21 +138,30 @@ export async function getVideoJobsByContent(
 
 function buildVideoPrompt(input: VideoStartInput): string {
   const { script, shotList, businessName, platform, ctaUrl, style } = input;
-  const shots = shotList.slice(0, 5).join(". ");
+  const shots = shotList.slice(0, 4).join(". ");
   const tone = style || "professional and engaging";
-  const cta = ctaUrl ? ` Visit ${ctaUrl}.` : "";
+  const cta = ctaUrl ? ` End with a clear call to action: visit ${ctaUrl}.` : "";
+  const biz = businessName ? `for ${businessName}` : "for a business";
 
   return [
-    `Vertical 9:16 short-form video reel for ${businessName || "a business"}.`,
+    `Short-form vertical marketing video ${biz}.`,
     `Style: ${tone}.`,
-    `Platform: ${platform || "Instagram Reels / TikTok / YouTube Shorts"}.`,
-    `Script summary: ${script.slice(0, 300)}.`,
-    shots ? `Key shots: ${shots}.` : "",
-    `End with a clear call to action.${cta}`,
-    "Visually dynamic, brand-safe, no text overlays needed.",
+    `Platform: ${platform || "Instagram Reels, TikTok, YouTube Shorts"}.`,
+    `Scene: ${script.slice(0, 280)}.`,
+    shots ? `Key visuals: ${shots}.` : "",
+    `High-energy, vibrant colours, dynamic motion, brand-safe, no on-screen text.${cta}`,
   ]
     .filter(Boolean)
     .join(" ");
+}
+
+// ── Runway ratio helper ───────────────────────────────────────────────────────
+
+function runwayRatio(aspectRatio: string): string {
+  if (aspectRatio === "16:9") return "1280:768";
+  if (aspectRatio === "1:1")  return "1280:1280";
+  // Default: vertical 9:16 for reels
+  return "768:1280";
 }
 
 // ── Update job helper ─────────────────────────────────────────────────────────
@@ -184,7 +181,6 @@ export async function startVideoGeneration(
   const jobId = makeJobId();
   const now = new Date();
 
-  // Probe capability first — never deduct credits if unsupported
   const probe = await probeVideoCapability();
   if (!probe.available) {
     const job: ReelVideoJob = {
@@ -193,13 +189,14 @@ export async function startVideoGeneration(
       userId: input.userId,
       status: "unsupported",
       progress: 0,
+      runwayTaskId: null,
       openaiJobId: null,
       videoUrl: null,
       thumbnailUrl: null,
       script: input.script,
       shotList: input.shotList,
       platform: input.platform || "instagram",
-      durationSeconds: input.durationSeconds || 8,
+      durationSeconds: input.durationSeconds || 5,
       aspectRatio: input.aspectRatio || "9:16",
       style: input.style || "professional",
       ctaUrl: input.ctaUrl || "",
@@ -207,31 +204,30 @@ export async function startVideoGeneration(
       error: null,
       errorCode: "VIDEO_UNSUPPORTED",
       unsupportedReason: probe.reason,
+      audioStatus: "idle",
+      audioUrl: null,
+      audioError: null,
       createdAt: now,
       updatedAt: now,
     };
     await col().insertOne(job);
-    logger.info(
-      { jobId, contentId: input.contentId, reason: probe.reason },
-      "Video generation unsupported — no credit deducted"
-    );
     return { jobId, status: "unsupported", unsupportedReason: probe.reason };
   }
 
-  // Create a queued job record immediately so client gets a jobId to poll
   const job: ReelVideoJob = {
     jobId,
     contentId: input.contentId,
     userId: input.userId,
     status: "queued",
     progress: 5,
+    runwayTaskId: null,
     openaiJobId: null,
     videoUrl: null,
     thumbnailUrl: null,
     script: input.script,
     shotList: input.shotList,
     platform: input.platform || "instagram",
-    durationSeconds: input.durationSeconds || 8,
+    durationSeconds: input.durationSeconds || 5,
     aspectRatio: input.aspectRatio || "9:16",
     style: input.style || "professional",
     ctaUrl: input.ctaUrl || "",
@@ -239,208 +235,266 @@ export async function startVideoGeneration(
     error: null,
     errorCode: null,
     unsupportedReason: null,
+    audioStatus: elevenLabsKey() ? "idle" : "idle",
+    audioUrl: null,
+    audioError: null,
     createdAt: now,
     updatedAt: now,
   };
   await col().insertOne(job);
-  logger.info(
-    { jobId, contentId: input.contentId, model: probe.model },
-    "Reel video job queued — starting background generation"
-  );
+  logger.info({ jobId, contentId: input.contentId }, "Reel video job queued — Runway Gen-4");
 
-  // Fire off generation in background — non-blocking
-  void runVideoGeneration(jobId, input, probe.model).catch((e) => {
+  void runVideoGeneration(jobId, input).catch((e) => {
     logger.error({ jobId, err: e }, "Video generation background job crashed");
   });
 
   return { jobId, status: "queued" };
 }
 
-// ── Background generation runner ──────────────────────────────────────────────
+// ── Background generation runner (Runway Gen-4) ────────────────────────────────
 
 async function runVideoGeneration(
   jobId: string,
-  input: VideoStartInput,
-  model?: string
+  input: VideoStartInput
 ): Promise<void> {
-  const client = getAIClient();
-  if (!client) {
+  const key = runwayKey();
+  if (!key) {
     await updateJob(jobId, {
       status: "failed",
-      error: "AI client unavailable.",
+      error: "Runway API key not configured.",
       errorCode: "CLIENT_UNAVAILABLE",
       progress: 0,
     });
     return;
   }
 
-  await updateJob(jobId, { status: "generating", progress: 20 });
+  await updateJob(jobId, { status: "generating", progress: 15 });
 
   const prompt = buildVideoPrompt(input);
-  const videoModel = model || "sora-1.5-mini";
-  const duration = input.durationSeconds || 8;
-  const size = (input.aspectRatio || "9:16") === "9:16" ? "1080x1920" : "1920x1080";
+  const duration = [5, 10].includes(input.durationSeconds ?? 5)
+    ? (input.durationSeconds ?? 5)
+    : 5;
+  const ratio = runwayRatio(input.aspectRatio || "9:16");
 
   try {
-    // Access the videos.generations endpoint if the SDK supports it
-    const raw = client as unknown as {
-      videos?: {
-        generations?: {
-          create: (params: unknown) => Promise<{
-            id?: string;
-            status?: string;
-            [k: string]: unknown;
-          }>;
-          retrieve?: (id: string) => Promise<{
-            id?: string;
-            status?: string;
-            output?: Array<{ url?: string; thumbnail_url?: string }>;
-            error?: string;
-            [k: string]: unknown;
-          }>;
-        };
-      };
-    };
-
-    if (!raw.videos?.generations?.create) {
-      // SDK version predates the video API — return unsupported rather than crash
-      await updateJob(jobId, {
-        status: "unsupported",
-        errorCode: "SDK_NO_VIDEO",
-        unsupportedReason:
-          "This OpenAI SDK version does not include the video generation endpoint. The Sora API is not yet in general availability. Your reel script and storyboard are saved.",
-        progress: 0,
-      });
-      return;
-    }
-
-    await updateJob(jobId, { progress: 35 });
-
-    const response = await raw.videos.generations.create({
-      model: videoModel,
-      prompt,
-      n: 1,
-      size,
-      duration,
+    // ── 1. Create Runway task ────────────────────────────────────────────────
+    const createRes = await fetch(`${RUNWAY_BASE}/text_to_video`, {
+      method: "POST",
+      headers: {
+        "Authorization": `Bearer ${key}`,
+        "X-Runway-Version": RUNWAY_VERSION,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        model: "gen4_turbo",
+        prompt_text: prompt,
+        ratio,
+        duration,
+      }),
     });
 
-    const openaiJobId = response.id as string | undefined;
-    if (!openaiJobId) {
-      throw new Error("No job ID returned from OpenAI video API");
-    }
+    if (!createRes.ok) {
+      const body = await createRes.text().catch(() => "");
+      logger.error({ jobId, status: createRes.status, body }, "Runway task creation failed");
 
-    await updateJob(jobId, {
-      openaiJobId,
-      status: "generating",
-      progress: 50,
-    });
-    logger.info(
-      { jobId, openaiJobId },
-      "OpenAI video job created — polling for completion"
-    );
-
-    // Poll for completion (max 10 min, 10 s intervals)
-    const maxAttempts = 60;
-    for (let attempt = 0; attempt < maxAttempts; attempt++) {
-      await new Promise((r) => setTimeout(r, 10_000));
-
-      const poll = await raw.videos.generations.retrieve?.(openaiJobId);
-      if (!poll) break;
-
-      const pollStatus = poll.status as string | undefined;
-
-      if (pollStatus === "completed") {
-        const outputs = poll.output as
-          | Array<{ url?: string; thumbnail_url?: string }>
-          | undefined;
-        const videoUrl = outputs?.[0]?.url ?? null;
-        const thumbnailUrl = outputs?.[0]?.thumbnail_url ?? null;
+      if (createRes.status === 401 || createRes.status === 403) {
         await updateJob(jobId, {
-          status: "completed",
-          progress: 100,
-          videoUrl,
-          thumbnailUrl,
+          status: "unsupported",
+          errorCode: "VIDEO_UNSUPPORTED",
+          unsupportedReason: "Invalid or missing Runway API key. Set RUNWAY_API_KEY in your environment secrets.",
+          progress: 0,
         });
-        logger.info(
-          { jobId, openaiJobId, hasVideo: !!videoUrl },
-          "Reel video generation completed"
-        );
         return;
       }
-
-      if (pollStatus === "failed") {
-        const errMsg =
-          (poll.error as string) || "Video generation failed on OpenAI side.";
+      if (createRes.status === 402) {
         await updateJob(jobId, {
           status: "failed",
-          error: errMsg,
-          errorCode: "OPENAI_FAILED",
+          error: "Runway account has insufficient credits.",
+          errorCode: "QUOTA_EXCEEDED",
           progress: 0,
         });
         return;
       }
 
-      const progressMap: Record<string, number> = {
-        queued: 50,
-        processing: 70,
-        rendering: 85,
+      throw new Error(`Runway API error ${createRes.status}: ${body}`);
+    }
+
+    const taskData = await createRes.json() as { id?: string; status?: string };
+    const runwayTaskId = taskData.id;
+    if (!runwayTaskId) {
+      throw new Error("Runway returned no task ID");
+    }
+
+    await updateJob(jobId, { runwayTaskId, progress: 30 });
+    logger.info({ jobId, runwayTaskId }, "Runway task created — polling");
+
+    // ── 2. Poll until complete (max 8 min, 8 s intervals) ───────────────────
+    const maxAttempts = 60;
+    for (let attempt = 0; attempt < maxAttempts; attempt++) {
+      await new Promise((r) => setTimeout(r, 8_000));
+
+      const pollRes = await fetch(`${RUNWAY_BASE}/tasks/${runwayTaskId}`, {
+        headers: {
+          "Authorization": `Bearer ${key}`,
+          "X-Runway-Version": RUNWAY_VERSION,
+        },
+      });
+
+      if (!pollRes.ok) {
+        logger.warn({ jobId, runwayTaskId, attempt, status: pollRes.status }, "Runway poll failed — retrying");
+        continue;
+      }
+
+      const poll = await pollRes.json() as {
+        id?: string;
+        status?: string;
+        output?: string[];
+        progress?: number;
+        failure?: string;
+        failureCode?: string;
       };
-      const statusMap: Record<string, VideoJobStatus> = {
-        queued: "generating",
-        processing: "generating",
-        rendering: "rendering",
-      };
-      const prog = progressMap[pollStatus ?? ""] ?? Math.min(55 + attempt * 2, 92);
+
+      const pollStatus = poll.status;
+
+      if (pollStatus === "SUCCEEDED") {
+        const videoUrl = poll.output?.[0] ?? null;
+        await updateJob(jobId, {
+          status: "completed",
+          progress: 100,
+          videoUrl,
+          thumbnailUrl: null,
+        });
+        logger.info({ jobId, runwayTaskId, hasVideo: !!videoUrl }, "Runway video generation completed");
+
+        // Auto-trigger voiceover if ElevenLabs key is configured
+        if (elevenLabsKey()) {
+          void generateJobVoiceover(jobId, input.script, input.businessName).catch((e) => {
+            logger.error({ jobId, err: e }, "Auto-voiceover failed");
+          });
+        }
+        return;
+      }
+
+      if (pollStatus === "FAILED") {
+        const errMsg = poll.failure || poll.failureCode || "Runway video generation failed.";
+        await updateJob(jobId, {
+          status: "failed",
+          error: errMsg,
+          errorCode: "RUNWAY_FAILED",
+          progress: 0,
+        });
+        return;
+      }
+
+      // PENDING or RUNNING — update progress
+      const runwayProgress = typeof poll.progress === "number" ? poll.progress : 0;
+      const mappedProgress = Math.min(30 + Math.round(runwayProgress * 65), 95);
       const mappedStatus: VideoJobStatus =
-        statusMap[pollStatus ?? ""] ?? "generating";
-      await updateJob(jobId, { status: mappedStatus, progress: prog });
+        pollStatus === "RUNNING" ? "generating" : "generating";
+
+      await updateJob(jobId, { status: mappedStatus, progress: mappedProgress });
     }
 
     // Timed out
     await updateJob(jobId, {
       status: "failed",
-      error: "Video generation timed out after 10 minutes.",
+      error: "Video generation timed out after 8 minutes.",
       errorCode: "TIMEOUT",
       progress: 0,
     });
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
-    logger.error({ jobId, err }, "Video generation failed");
-
-    let errorCode = "GENERATION_FAILED";
-    let status: VideoJobStatus = "failed";
-    let unsupportedReason: string | null = null;
-
-    if (
-      msg.includes("404") ||
-      msg.includes("not found") ||
-      msg.includes("model_not_found") ||
-      msg.includes("does not exist")
-    ) {
-      errorCode = "VIDEO_UNSUPPORTED";
-      status = "unsupported";
-      unsupportedReason =
-        "Video generation is not enabled on this OpenAI account. The Sora API requires special access. Your reel script and storyboard are saved.";
-    } else if (
-      msg.includes("permission") ||
-      msg.includes("403") ||
-      msg.includes("access")
-    ) {
-      errorCode = "VIDEO_UNSUPPORTED";
-      status = "unsupported";
-      unsupportedReason =
-        "Your OpenAI account does not have access to the video generation API. Your reel script and storyboard are saved.";
-    } else if (msg.includes("quota") || msg.includes("billing")) {
-      errorCode = "QUOTA_EXCEEDED";
-    }
+    logger.error({ jobId, err }, "Runway video generation failed");
 
     await updateJob(jobId, {
-      status,
-      error: status === "unsupported" ? null : msg,
-      errorCode,
-      unsupportedReason,
+      status: "failed",
+      error: msg,
+      errorCode: "GENERATION_FAILED",
       progress: 0,
     });
+  }
+}
+
+// ── ElevenLabs Voiceover ───────────────────────────────────────────────────────
+
+function buildVoiceoverScript(script: string, businessName?: string): string {
+  // Strip markdown, trim to ~500 chars so ElevenLabs stays fast
+  const cleaned = script
+    .replace(/\*\*/g, "")
+    .replace(/#{1,6}\s/g, "")
+    .replace(/\n{2,}/g, " ")
+    .trim();
+  const maxLen = 500;
+  if (cleaned.length <= maxLen) return cleaned;
+  // Cut at last sentence boundary
+  const truncated = cleaned.slice(0, maxLen);
+  const lastPeriod = Math.max(truncated.lastIndexOf(". "), truncated.lastIndexOf("! "), truncated.lastIndexOf("? "));
+  return lastPeriod > 200 ? truncated.slice(0, lastPeriod + 1) : truncated;
+}
+
+export async function generateJobVoiceover(
+  jobId: string,
+  script: string,
+  businessName?: string
+): Promise<void> {
+  const key = elevenLabsKey();
+  if (!key) {
+    await updateJob(jobId, {
+      audioStatus: "failed",
+      audioError: "ElevenLabs API key not configured. Set ELEVENLABS_API_KEY.",
+    });
+    return;
+  }
+
+  await updateJob(jobId, { audioStatus: "generating" });
+
+  const text = buildVoiceoverScript(script, businessName);
+
+  try {
+    const res = await fetch(
+      `${ELEVENLABS_BASE}/text-to-speech/${DEFAULT_VOICE_ID}?output_format=mp3_44100_128`,
+      {
+        method: "POST",
+        headers: {
+          "xi-api-key": key,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          text,
+          model_id: "eleven_turbo_v2_5",
+          voice_settings: {
+            stability: 0.45,
+            similarity_boost: 0.80,
+            style: 0.35,
+            use_speaker_boost: true,
+          },
+        }),
+      }
+    );
+
+    if (!res.ok) {
+      const body = await res.text().catch(() => "");
+      logger.error({ jobId, status: res.status, body }, "ElevenLabs TTS failed");
+
+      let audioError = `ElevenLabs error ${res.status}`;
+      if (res.status === 401) audioError = "Invalid ElevenLabs API key.";
+      else if (res.status === 429) audioError = "ElevenLabs rate limit hit — try again shortly.";
+      else if (res.status === 422) audioError = "ElevenLabs: voice not available.";
+
+      await updateJob(jobId, { audioStatus: "failed", audioError });
+      return;
+    }
+
+    const arrayBuffer = await res.arrayBuffer();
+    const b64 = Buffer.from(arrayBuffer).toString("base64");
+    const audioUrl = `data:audio/mpeg;base64,${b64}`;
+
+    await updateJob(jobId, { audioStatus: "completed", audioUrl });
+    logger.info({ jobId, audioBytes: arrayBuffer.byteLength }, "ElevenLabs voiceover generated");
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    logger.error({ jobId, err }, "ElevenLabs voiceover generation failed");
+    await updateJob(jobId, { audioStatus: "failed", audioError: msg });
   }
 }
 
@@ -453,76 +507,27 @@ export interface VideoCapabilityResult {
   reason: string;
   videoModels: string[];
   checkedAt: string;
+  voiceoverAvailable: boolean;
+  voiceoverReason: string;
 }
 
 export async function checkVideoCapability(): Promise<VideoCapabilityResult> {
-  const keyName = getActiveAIKeyName();
-  const keyPresent = !!keyName;
+  const runwayPresent = !!runwayKey();
+  const elevenLabsPresent = !!elevenLabsKey();
   const checkedAt = new Date().toISOString();
 
-  if (!keyPresent) {
-    return {
-      available: false,
-      keyPresent: false,
-      activeKeyName: null,
-      reason: "No AI key configured. Set CHAT_BOT, OPENAI_API_KEY, or AI_API_KEY.",
-      videoModels: [],
-      checkedAt,
-    };
-  }
-
-  const client = getAIClient();
-  if (!client) {
-    return {
-      available: false,
-      keyPresent: true,
-      activeKeyName: keyName,
-      reason: "AI client unavailable.",
-      videoModels: [],
-      checkedAt,
-    };
-  }
-
-  try {
-    const models = await client.models.list();
-    const videoModels = models.data
-      .map((m) => m.id)
-      .filter(
-        (id) =>
-          id.includes("sora") ||
-          id.startsWith("video-") ||
-          id.includes("-video")
-      );
-
-    if (videoModels.length === 0) {
-      return {
-        available: false,
-        keyPresent: true,
-        activeKeyName: keyName,
-        reason:
-          "Video generation not enabled for this account. Sora API requires special access from OpenAI.",
-        videoModels: [],
-        checkedAt,
-      };
-    }
-
-    return {
-      available: true,
-      keyPresent: true,
-      activeKeyName: keyName,
-      reason: `Video generation available — ${videoModels.length} model(s) accessible`,
-      videoModels,
-      checkedAt,
-    };
-  } catch (e) {
-    const msg = e instanceof Error ? e.message : String(e);
-    return {
-      available: false,
-      keyPresent: true,
-      activeKeyName: keyName,
-      reason: `Model check failed: ${msg}`,
-      videoModels: [],
-      checkedAt,
-    };
-  }
+  return {
+    available: runwayPresent,
+    keyPresent: runwayPresent,
+    activeKeyName: runwayPresent ? "RUNWAY_API_KEY" : null,
+    reason: runwayPresent
+      ? "Runway Gen-4 video generation is configured and ready."
+      : "Set RUNWAY_API_KEY to enable Runway Gen-4 video generation.",
+    videoModels: runwayPresent ? ["gen4_turbo"] : [],
+    checkedAt,
+    voiceoverAvailable: elevenLabsPresent,
+    voiceoverReason: elevenLabsPresent
+      ? "ElevenLabs voiceover is configured and ready."
+      : "Set ELEVENLABS_API_KEY to enable AI voiceover.",
+  };
 }
