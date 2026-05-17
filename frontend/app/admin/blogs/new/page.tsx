@@ -17,11 +17,15 @@ export default function NewBlogPost() {
     author: "WorldDigital.ai Team",
     status: "draft" as "draft" | "published",
     tags: "",
+    brandLogo: "",
+    brandUrl: "",
   });
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [uploadingImage, setUploadingImage] = useState(false);
+  const [uploadingBrandLogo, setUploadingBrandLogo] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const brandLogoInputRef = useRef<HTMLInputElement>(null);
 
   const [aiTopic, setAiTopic] = useState("");
   const [aiKeywords, setAiKeywords] = useState("");
@@ -76,12 +80,13 @@ export default function NewBlogPost() {
     });
   };
 
-  const handleImageFile = async (file: File) => {
+  const handleImageFile = async (file: File, field: "coverImageUrl" | "brandLogo") => {
     if (!file.type.startsWith("image/")) {
       setError("Please select an image file");
       return;
     }
-    setUploadingImage(true);
+    if (field === "coverImageUrl") setUploadingImage(true);
+    else setUploadingBrandLogo(true);
     setError("");
     try {
       const formData = new FormData();
@@ -93,14 +98,15 @@ export default function NewBlogPost() {
       });
       const d = await r.json();
       if (r.ok) {
-        set("coverImageUrl", d.imageUrl as string);
+        set(field, d.imageUrl as string);
       } else {
         setError((d.message as string) || "Failed to upload image");
       }
     } catch {
       setError("Failed to upload image. Please try again.");
     } finally {
-      setUploadingImage(false);
+      if (field === "coverImageUrl") setUploadingImage(false);
+      else setUploadingBrandLogo(false);
     }
   };
 
@@ -213,12 +219,70 @@ export default function NewBlogPost() {
                 type="file"
                 accept="image/*"
                 className="hidden"
-                onChange={(e) => { const f = e.target.files?.[0]; if (f) void handleImageFile(f); }}
+                onChange={(e) => { const f = e.target.files?.[0]; if (f) void handleImageFile(f, "coverImageUrl"); }}
               />
               <input
                 value={form.coverImageUrl.startsWith("/api/") ? "" : form.coverImageUrl}
                 onChange={(e) => set("coverImageUrl", e.target.value)}
                 placeholder="Or paste image URL…"
+                className="w-full px-3 py-2 rounded-xl text-sm outline-none transition-all"
+                style={{ border: "1px solid #E2E8F0", background: "#F8FAFC" }}
+                onFocus={(e) => (e.currentTarget.style.borderColor = "#4285C7")}
+                onBlur={(e) => (e.currentTarget.style.borderColor = "#E2E8F0")}
+              />
+            </div>
+
+            {/* Brand Logo */}
+            <div>
+              <label className="block text-xs font-bold mb-1.5" style={{ color: "#475569" }}>Brand Logo <span className="font-normal text-slate-400">(optional)</span></label>
+              <div
+                className="rounded-xl overflow-hidden mb-2"
+                style={{ border: "2px dashed #CBD5E1", background: "#F8FAFC", minHeight: 60 }}
+              >
+                {form.brandLogo ? (
+                  <div className="relative flex items-center justify-center p-3">
+                    <img src={form.brandLogo} alt="Brand logo" className="h-10 object-contain" />
+                    <button
+                      onClick={() => set("brandLogo", "")}
+                      className="absolute top-1.5 right-1.5 w-5 h-5 rounded-full flex items-center justify-center text-white text-xs font-bold"
+                      style={{ background: "rgba(0,0,0,0.5)" }}
+                    >✕</button>
+                  </div>
+                ) : (
+                  <button
+                    onClick={() => brandLogoInputRef.current?.click()}
+                    disabled={uploadingBrandLogo}
+                    className="w-full h-full flex flex-col items-center justify-center gap-1.5 py-4 transition-colors hover:bg-slate-100"
+                    style={{ color: "#94A3B8" }}
+                  >
+                    {uploadingBrandLogo ? (
+                      <div className="w-4 h-4 border-2 border-blue-400 border-t-transparent rounded-full animate-spin" />
+                    ) : (
+                      <span className="text-xs">Upload brand logo</span>
+                    )}
+                  </button>
+                )}
+              </div>
+              <input
+                ref={brandLogoInputRef}
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={(e) => { const f = e.target.files?.[0]; if (f) void handleImageFile(f, "brandLogo"); }}
+              />
+              <input
+                value={form.brandLogo.startsWith("/api/") ? "" : form.brandLogo}
+                onChange={(e) => set("brandLogo", e.target.value)}
+                placeholder="Or paste logo URL…"
+                className="w-full px-3 py-2 rounded-xl text-sm outline-none transition-all mb-2"
+                style={{ border: "1px solid #E2E8F0", background: "#F8FAFC" }}
+                onFocus={(e) => (e.currentTarget.style.borderColor = "#4285C7")}
+                onBlur={(e) => (e.currentTarget.style.borderColor = "#E2E8F0")}
+              />
+              <input
+                value={form.brandUrl}
+                onChange={(e) => set("brandUrl", e.target.value)}
+                placeholder="Brand website URL (e.g. https://example.com)"
                 className="w-full px-3 py-2 rounded-xl text-sm outline-none transition-all"
                 style={{ border: "1px solid #E2E8F0", background: "#F8FAFC" }}
                 onFocus={(e) => (e.currentTarget.style.borderColor = "#4285C7")}

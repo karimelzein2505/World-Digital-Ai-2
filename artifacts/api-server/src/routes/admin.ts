@@ -123,7 +123,7 @@ router.get("/v1/admin/blogs", async (req: Request, res: Response) => {
 router.post("/v1/admin/blogs", async (req: Request, res: Response) => {
   requireAdmin(req, res, async () => {
     try {
-      const { title, slug, excerpt, content, coverImageUrl, author, status, tags } =
+      const { title, slug, excerpt, content, coverImageUrl, author, status, tags, brandLogo, brandUrl } =
         req.body ?? {};
       if (!title || !slug) {
         res.status(400).json({ message: "title and slug are required" });
@@ -139,6 +139,8 @@ router.post("/v1/admin/blogs", async (req: Request, res: Response) => {
         author: author || "WorldDigital.ai Team",
         status: status || "draft",
         tags: tags || [],
+        brandLogo: brandLogo || "",
+        brandUrl: brandUrl || "",
         createdAt: now,
         updatedAt: now,
         publishedAt: status === "published" ? now : null,
@@ -156,7 +158,7 @@ router.post("/v1/admin/blogs", async (req: Request, res: Response) => {
 router.put("/v1/admin/blogs/:id", async (req: Request, res: Response) => {
   requireAdmin(req, res, async () => {
     try {
-      const { title, slug, excerpt, content, coverImageUrl, author, status, tags } =
+      const { title, slug, excerpt, content, coverImageUrl, author, status, tags, brandLogo, brandUrl } =
         req.body ?? {};
       const now = new Date();
       const update: Record<string, unknown> = {
@@ -169,6 +171,8 @@ router.put("/v1/admin/blogs/:id", async (req: Request, res: Response) => {
         ...(author && { author }),
         ...(status && { status }),
         ...(tags && { tags }),
+        ...(brandLogo !== undefined && { brandLogo }),
+        ...(brandUrl !== undefined && { brandUrl }),
       };
       if (status === "published") update.publishedAt = now;
       if (status === "draft") update.publishedAt = null;

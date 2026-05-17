@@ -75,7 +75,7 @@ router.post("/v1/admin/blogs/ai-generate", (req, res, next) => requireAdmin(req,
     `- Excerpt: 1–2 sentence summary, under 155 characters`,
     `- Content: 600–900 words in plain text/Markdown (use ## headings, bullet points)`,
     `- Tags: 3–5 relevant comma-separated tags`,
-    `Return ONLY valid JSON with keys: title, slug, excerpt, content, tags (array of strings).`,
+    `Return ONLY valid JSON with keys: title, slug, excerpt, content, tags (array of strings). No markdown fences.`,
   ].filter(Boolean).join("\n");
 
   try {
@@ -85,7 +85,7 @@ router.post("/v1/admin/blogs/ai-generate", (req, res, next) => requireAdmin(req,
       excerpt: string;
       content: string;
       tags: string[];
-    }>(prompt);
+    }>([{ role: "user", content: prompt }]);
 
     if (!result?.title || !result?.content) {
       res.status(502).json({ message: "AI returned an unexpected response. Try again." });

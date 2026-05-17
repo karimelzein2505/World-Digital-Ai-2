@@ -310,6 +310,95 @@ export default function EnterprisePage() {
         </div>
       </section>
 
+      {/* ── API Integration & Tokens ────────────────────────────────────────── */}
+      <section style={{ padding: "80px 24px" }}>
+        <div style={{ maxWidth: 900, margin: "0 auto" }}>
+          <div className="text-center mb-12">
+            <span className="inline-block px-4 py-1.5 rounded-full text-xs font-bold mb-4" style={{ background: "rgba(16,185,129,0.1)", color: "#10B981" }}>Developer Access</span>
+            <h2 className="font-black mb-4" style={{ fontSize: "clamp(1.6rem,3vw,2.25rem)", color: "#0F172A" }}>Enterprise API & Integrations</h2>
+            <p className="text-sm leading-relaxed" style={{ color: "#64748B", maxWidth: 560, margin: "0 auto" }}>
+              Connect WorldDigital.ai's AI content, ad management, and SEO capabilities directly into your own systems with our REST API. Ideal for agencies, developers, and multi-location businesses.
+            </p>
+          </div>
+
+          <div className="grid sm:grid-cols-2 gap-6 mb-10">
+            {[
+              { title: "Content Generation API", color: "#4285C7", icon: "M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z", desc: "Generate platform-optimized captions, ad copy, and blog posts programmatically. Specify platform, tone, target audience, and keywords via API.", badge: "REST" },
+              { title: "Ad Campaign API",         color: "#C13A2A", icon: "M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z",                                                              desc: "Create, pause, and manage campaigns on Google, Meta, Snapchat, and TikTok from your own dashboard or CRM without touching ad managers.", badge: "REST" },
+              { title: "SEO & Publishing API",    color: "#10B981", icon: "M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z",                                                              desc: "Submit URLs for SEO analysis, retrieve keyword rankings, trigger blog post generation, and publish directly to your CMS via webhook.", badge: "REST + Webhooks" },
+              { title: "Analytics API",           color: "#6366F1", icon: "M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z", desc: "Pull spend, impressions, clicks, and conversion data across all platforms into your own BI tools, dashboards, or client reports.", badge: "REST" },
+            ].map(({ title, color, icon, desc, badge }) => (
+              <div key={title} className="rounded-2xl p-6" style={{ background: "white", border: "1px solid #E5EAF2" }}>
+                <div className="flex items-start gap-4 mb-3">
+                  <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style={{ background: `${color}15` }}>
+                    <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke={color} strokeWidth={1.8}><path strokeLinecap="round" strokeLinejoin="round" d={icon} /></svg>
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2 mb-1">
+                      <h3 className="font-black text-sm" style={{ color: "#0F172A" }}>{title}</h3>
+                      <span className="px-2 py-0.5 rounded text-[10px] font-bold" style={{ background: `${color}15`, color }}>{badge}</span>
+                    </div>
+                    <p className="text-xs leading-relaxed" style={{ color: "#64748B" }}>{desc}</p>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Code snippet */}
+          <div className="rounded-2xl overflow-hidden mb-10" style={{ background: "#0F172A", border: "1px solid rgba(255,255,255,0.08)" }}>
+            <div className="flex items-center gap-3 px-5 py-3" style={{ background: "rgba(255,255,255,0.04)", borderBottom: "1px solid rgba(255,255,255,0.06)" }}>
+              <div className="flex gap-1.5">
+                <span className="w-3 h-3 rounded-full" style={{ background: "#EF4444" }} />
+                <span className="w-3 h-3 rounded-full" style={{ background: "#F59E0B" }} />
+                <span className="w-3 h-3 rounded-full" style={{ background: "#10B981" }} />
+              </div>
+              <span className="text-xs font-mono" style={{ color: "rgba(255,255,255,0.4)" }}>generate-caption.js</span>
+            </div>
+            <pre className="px-6 py-5 text-sm overflow-x-auto" style={{ color: "#E2E8F0", lineHeight: 1.7, margin: 0 }}>
+              <code>{`// Generate a platform-specific marketing caption
+const response = await fetch("https://worlddigital.ai/api/v1/content/generate", {
+  method: "POST",
+  headers: {
+    "Authorization": "Bearer YOUR_API_TOKEN",
+    "Content-Type": "application/json",
+  },
+  body: JSON.stringify({
+    platform: "instagram",
+    topic: "Summer sale — 30% off all products",
+    tone: "Friendly & Approachable",
+    maxHashtags: 5,
+  }),
+});
+
+const { caption, hashtags, cta } = await response.json();
+// → caption: "☀️ Summer is here and so are the savings! ..."
+// → hashtags: ["SummerSale", "ShopNow", "SmallBusiness", ...]
+// → cta: "Shop Now"`}</code>
+            </pre>
+          </div>
+
+          {/* API token info */}
+          <div className="rounded-2xl p-6" style={{ background: "linear-gradient(135deg,rgba(66,133,199,0.06),rgba(16,185,129,0.04))", border: "1px solid rgba(66,133,199,0.15)" }}>
+            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+              <div className="flex-1">
+                <h3 className="font-black text-sm mb-1" style={{ color: "#0F172A" }}>Get Your Enterprise API Token</h3>
+                <p className="text-xs leading-relaxed" style={{ color: "#64748B" }}>
+                  API access is available on Enterprise plans. Contact us to receive your credentials, review the full API reference, and get white-glove onboarding from our engineering team.
+                </p>
+              </div>
+              <a
+                href="mailto:support@worlddigital.ai?subject=Enterprise API Access"
+                className="px-6 py-3 rounded-xl text-sm font-bold text-white whitespace-nowrap hover:opacity-90 transition-opacity"
+                style={{ background: "linear-gradient(135deg,#4285C7,#10B981)" }}
+              >
+                Request API Access →
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* ── Enterprise contact CTA ──────────────────────────────────────────── */}
       <section style={{ padding: "0 24px 80px" }}>
         <div style={{ maxWidth: 720, margin: "0 auto" }}>
