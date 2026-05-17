@@ -69,18 +69,32 @@ export async function generateMarketingImage(
       prompt: input.prompt,
       n: 1,
       size,
-      response_format: "b64_json",
       quality: "standard",
     });
 
-    const b64 = response.data?.[0]?.b64_json;
-    if (!b64) {
+    const imageUrl = response.data?.[0]?.url;
+    if (!imageUrl) {
       return { success: false, error: "Image generation returned no data.", code: "EMPTY_RESPONSE" };
+    }
+
+    // Fetch the image from OpenAI's CDN and convert to a persistent base64 data URL.
+    // OpenAI CDN URLs expire after ~1 hour, so we store the data directly in MongoDB.
+    let persistentUrl: string;
+    try {
+      const imgRes = await fetch(imageUrl);
+      if (!imgRes.ok) throw new Error(`Failed to fetch image: ${imgRes.status}`);
+      const buffer = await imgRes.arrayBuffer();
+      const b64 = Buffer.from(buffer).toString("base64");
+      const contentType = imgRes.headers.get("content-type") ?? "image/png";
+      persistentUrl = `data:${contentType};base64,${b64}`;
+    } catch {
+      // Fall back to the raw URL if the fetch fails — it may expire but is better than nothing
+      persistentUrl = imageUrl;
     }
 
     return {
       success: true,
-      imageUrl: `data:image/png;base64,${b64}`,
+      imageUrl: persistentUrl,
       revisedPrompt: response.data?.[0]?.revised_prompt,
       model: "dall-e-3",
       size,
