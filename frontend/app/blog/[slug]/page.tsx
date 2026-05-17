@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState, useEffect } from "react";
+import { useParams } from "next/navigation";
 import Image from "next/image";
 
 interface BlogPost {
@@ -32,23 +33,28 @@ function renderMarkdown(text: string): string {
     .replace(/^(?!<[hlu]|<li|<\/p|<p)(.+)$/gm, '<p class="leading-relaxed mb-4" style="color:#374151">$1</p>');
 }
 
-export default function BlogPostPage({ params }: { params: { slug: string } }) {
+export default function BlogPostPage() {
+  const params = useParams();
+  const slug = typeof params?.slug === "string" ? params.slug : Array.isArray(params?.slug) ? params.slug[0] : "";
+
   const [post, setPost] = useState<BlogPost | null>(null);
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
 
   useEffect(() => {
-    fetch(`/api/v1/blog/${params.slug}`)
+    if (!slug) { setNotFound(true); setLoading(false); return; }
+    fetch(`/api/v1/blog/${slug}`)
       .then((r) => {
         if (r.status === 404) { setNotFound(true); setLoading(false); return null; }
         return r.json();
       })
       .then((data: BlogPost | null) => {
-        if (data) { setPost(data); }
+        if (data && data.slug) { setPost(data); }
+        else if (data) { setNotFound(true); }
         setLoading(false);
       })
       .catch(() => { setNotFound(true); setLoading(false); });
-  }, [params.slug]);
+  }, [slug]);
 
   if (loading) {
     return (
@@ -74,9 +80,9 @@ export default function BlogPostPage({ params }: { params: { slug: string } }) {
                 <path strokeLinecap="round" strokeLinejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.966 8.966 0 00-6 2.292m0-14.25v14.25" />
               </svg>
             </div>
-            <h1 className="text-2xl font-black mb-3" style={{ color: "#111827" }}>Article Coming Soon</h1>
-            <p className="text-base mb-2" style={{ color: "#6B7280" }}>This article is being prepared and will be published shortly.</p>
-            <p className="text-sm font-mono px-3 py-1 rounded-lg inline-block mb-8" style={{ background: "#F3F4F6", color: "#9CA3AF" }}>/blog/{params.slug}</p>
+            <h1 className="text-2xl font-black mb-3" style={{ color: "#111827" }}>Article Not Found</h1>
+            <p className="text-base mb-2" style={{ color: "#6B7280" }}>This article may have been moved or unpublished.</p>
+            <p className="text-sm font-mono px-3 py-1 rounded-lg inline-block mb-8" style={{ background: "#F3F4F6", color: "#9CA3AF" }}>/blog/{slug}</p>
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
               <Link href="/blog" className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full text-sm font-bold text-white" style={{ background: "#C13A2A" }}>Browse All Articles</Link>
               <Link href="/ai-marketing-automation" className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full text-sm font-bold" style={{ background: "#F3F4F6", color: "#374151" }}>Explore Our Platform</Link>
@@ -100,49 +106,24 @@ export default function BlogPostPage({ params }: { params: { slug: string } }) {
           Back to Blog
         </Link>
 
-        {/* Brand logo */}
         {post.brandLogo && (
           <div className="mb-6">
             {post.brandUrl ? (
               <a href={post.brandUrl} target="_blank" rel="noopener noreferrer" className="inline-block" title="Visit brand website">
-                <Image
-                  src={post.brandLogo}
-                  alt="Brand logo"
-                  width={120}
-                  height={48}
-                  className="object-contain rounded-xl"
-                  unoptimized={post.brandLogo.startsWith("/api/")}
-                  style={{ maxHeight: 48 }}
-                />
+                <Image src={post.brandLogo} alt="Brand logo" width={120} height={48} className="object-contain rounded-xl" unoptimized={post.brandLogo.startsWith("/api/")} style={{ maxHeight: 48 }} />
               </a>
             ) : (
-              <Image
-                src={post.brandLogo}
-                alt="Brand logo"
-                width={120}
-                height={48}
-                className="object-contain rounded-xl"
-                unoptimized={post.brandLogo.startsWith("/api/")}
-                style={{ maxHeight: 48 }}
-              />
+              <Image src={post.brandLogo} alt="Brand logo" width={120} height={48} className="object-contain rounded-xl" unoptimized={post.brandLogo.startsWith("/api/")} style={{ maxHeight: 48 }} />
             )}
           </div>
         )}
 
-        {/* Cover image */}
         {post.coverImageUrl && (
           <div className="w-full rounded-2xl overflow-hidden mb-8" style={{ aspectRatio: "16/9", position: "relative" }}>
-            <Image
-              src={post.coverImageUrl}
-              alt={post.title}
-              fill
-              className="object-cover"
-              unoptimized={post.coverImageUrl.startsWith("/api/")}
-            />
+            <Image src={post.coverImageUrl} alt={post.title} fill className="object-cover" unoptimized={post.coverImageUrl.startsWith("/api/")} />
           </div>
         )}
 
-        {/* Tags */}
         {post.tags?.length > 0 && (
           <div className="flex flex-wrap gap-2 mb-4">
             {post.tags.map((tag) => (
@@ -151,22 +132,18 @@ export default function BlogPostPage({ params }: { params: { slug: string } }) {
           </div>
         )}
 
-        {/* Title */}
         <h1 className="text-3xl sm:text-4xl font-black leading-tight mb-4" style={{ color: "#0F172A" }}>{post.title}</h1>
 
-        {/* Meta */}
         <p className="text-sm mb-8 pb-8" style={{ color: "#94A3B8", borderBottom: "1px solid #E5EAF2" }}>
           By <span className="font-semibold" style={{ color: "#64748B" }}>{post.author}</span> · {publishDate}
         </p>
 
-        {/* Excerpt */}
         {post.excerpt && (
           <p className="text-lg leading-relaxed mb-8 italic" style={{ color: "#374151", borderLeft: "3px solid #C13A2A", paddingLeft: "1.25rem" }}>
             {post.excerpt}
           </p>
         )}
 
-        {/* Content */}
         {post.content && (
           <article
             className="prose-like text-base leading-relaxed"
@@ -175,8 +152,7 @@ export default function BlogPostPage({ params }: { params: { slug: string } }) {
           />
         )}
 
-        {/* Bottom CTA */}
-        <div className="mt-12 pt-8 rounded-2xl p-8 text-center" style={{ background: "linear-gradient(135deg,#0F172A,#1E293B)", borderTop: "none" }}>
+        <div className="mt-12 pt-8 rounded-2xl p-8 text-center" style={{ background: "linear-gradient(135deg,#0F172A,#1E293B)" }}>
           <p className="text-sm font-semibold mb-1" style={{ color: "rgba(255,255,255,0.6)" }}>Ready to automate your marketing?</p>
           <h3 className="text-xl font-black text-white mb-4">Start with WorldDigital.ai Today</h3>
           <Link href="/subscribe" className="inline-flex items-center gap-2 px-6 py-3 rounded-xl text-sm font-bold text-white hover:opacity-90 transition-opacity" style={{ background: "linear-gradient(135deg,#4285C7,#C13A2A)" }}>

@@ -19,12 +19,12 @@ const SITE_URL    = "https://worlddigital.ai";
 
 // ── Social media ───────────────────────────────────────────────────────────────
 const SOCIAL = [
-  { name: "LinkedIn",  url: "https://www.linkedin.com/company/worlddigital-ai",  color: "#0A66C2", abbr: "in" },
-  { name: "X",         url: "https://twitter.com/Worlddigitalai",                color: "#000000", abbr: "𝕏"  },
-  { name: "Instagram", url: "https://www.instagram.com/worlddigitalai",           color: "#E1306C", abbr: "IG" },
-  { name: "Facebook",  url: "https://www.facebook.com/worlddigitalai",            color: "#1877F2", abbr: "f"  },
-  { name: "YouTube",   url: "https://www.youtube.com/@worlddigitalai",            color: "#FF0000", abbr: "▶"  },
-  { name: "TikTok",    url: "https://www.tiktok.com/@worlddigitalai",             color: "#010101", abbr: "TT" },
+  { name: "LinkedIn",  url: "https://www.linkedin.com/company/worlddigital-ai",  icon: "https://worlddigital.ai/icons/linkedin.png"  },
+  { name: "X",         url: "https://twitter.com/Worlddigitalai",                icon: "https://worlddigital.ai/icons/x.png"         },
+  { name: "Instagram", url: "https://www.instagram.com/worlddigitalai",           icon: "https://worlddigital.ai/icons/instagram.webp" },
+  { name: "Facebook",  url: "https://www.facebook.com/worlddigitalai",            icon: "https://worlddigital.ai/icons/meta.png"      },
+  { name: "YouTube",   url: "https://www.youtube.com/@worlddigitalai",            icon: "https://worlddigital.ai/icons/youtube.png"   },
+  { name: "TikTok",    url: "https://www.tiktok.com/@worlddigitalai",             icon: "https://worlddigital.ai/icons/tiktok.jpeg"   },
 ];
 
 // ── Helpers ────────────────────────────────────────────────────────────────────
@@ -97,10 +97,10 @@ async function sendEmail(opts: SendOptions): Promise<void> {
  *   └──────────────────────────────────┘
  */
 function emailWrapper(body: string, recipientEmail?: string): string {
-  // Social icon pills
+  // Social icon images
   const socialIcons = SOCIAL.map(
     (s) =>
-      `<a href="${s.url}" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin:0 4px;width:32px;height:32px;border-radius:50%;background:${s.color};color:#ffffff;text-decoration:none;font-size:13px;font-weight:700;line-height:32px;text-align:center;vertical-align:middle">${s.abbr}</a>`
+      `<a href="${s.url}" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin:0 5px;vertical-align:middle;text-decoration:none"><img src="${s.icon}" alt="${s.name}" width="28" height="28" style="display:block;width:28px;height:28px;border-radius:7px;border:1px solid rgba(0,0,0,0.08)" /></a>`
   ).join("");
 
   const unsubRow = recipientEmail
@@ -257,7 +257,7 @@ export async function sendWelcomeEmail(email: string, name: string): Promise<voi
   const html = emailWrapper(`
     <tr><td style="padding:32px 40px 8px;text-align:center">
       <h1 style="margin:0 0 10px;font-size:26px;font-weight:800;color:#0F172A;letter-spacing:-0.02em">
-        Welcome, ${firstName}! 🎉
+        Welcome, ${firstName}!
       </h1>
       <p style="margin:0;font-size:16px;color:#475569;line-height:1.6">
         Your WorldDigital AI account is ready. Start automating your social media and growing your brand today.
@@ -265,13 +265,13 @@ export async function sendWelcomeEmail(email: string, name: string): Promise<voi
     </td></tr>
     <tr><td style="padding:24px 40px 8px">
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
-        ${featureRow("🤖", "AI Content Generation", "Write captions, scripts, and ad copy for every platform in seconds.")}
-        ${featureRow("📅", "Automated Publishing", "Schedule and publish to Meta, Instagram, LinkedIn, TikTok, and more.")}
-        ${featureRow("📊", "Analytics Dashboard", "Track performance and engagement across all your channels.")}
+        ${featureRow("AI Content Generation", "Write captions, scripts, and ad copy for every platform in seconds.")}
+        ${featureRow("Automated Publishing", "Schedule and publish to Meta, Instagram, LinkedIn, TikTok, and more.")}
+        ${featureRow("Analytics Dashboard", "Track performance and engagement across all your channels.")}
       </table>
     </td></tr>
     <tr><td style="padding:28px 40px 36px;text-align:center">
-      ${ctaButton("Go to Dashboard →", "https://worlddigital.ai/dashboard")}
+      ${ctaButton("Go to Dashboard", "https://worlddigital.ai/dashboard")}
       <p style="margin:18px 0 0;font-size:13px;color:#94A3B8">
         Need help? Reply to this email or visit our <a href="https://worlddigital.ai/help" style="color:${BRAND_BLUE};text-decoration:none;font-weight:600">help center</a>.
       </p>
@@ -287,9 +287,13 @@ export async function sendWelcomeEmail(email: string, name: string): Promise<voi
   }
 }
 
-function featureRow(icon: string, title: string, desc: string): string {
+function featureRow(title: string, desc: string): string {
   return `<tr>
-    <td style="padding:10px 16px 10px 0;vertical-align:top;width:44px;font-size:22px">${icon}</td>
+    <td style="padding:10px 16px 10px 0;vertical-align:top;width:28px">
+      <div style="width:20px;height:20px;border-radius:50%;background:#ECFDF5;display:flex;align-items:center;justify-content:center;margin-top:2px">
+        <svg width="11" height="11" viewBox="0 0 11 11" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1.5 5.5L4.5 8.5L9.5 2.5" stroke="#059669" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+    </td>
     <td style="padding:10px 0;vertical-align:top;border-bottom:1px solid #F1F5F9">
       <p style="margin:0 0 2px;font-size:14px;font-weight:700;color:#0F172A">${title}</p>
       <p style="margin:0;font-size:13px;color:#64748B;line-height:1.5">${desc}</p>
@@ -305,7 +309,9 @@ export async function sendForgotPasswordEmail(email: string, resetUrl: string): 
 
   const html = emailWrapper(`
     <tr><td style="padding:32px 40px 8px;text-align:center">
-      <div style="display:inline-flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:16px;background:#FEF2F2;margin-bottom:16px;font-size:28px">🔐</div>
+      <div style="display:inline-flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:16px;background:#FEF2F2;margin-bottom:16px">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 17v-2m0 0a5 5 0 100-10 5 5 0 000 10zm0 0v2m0 0h-3m3 0h3" stroke="#C13A2A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><rect x="5" y="11" width="14" height="10" rx="2" stroke="#C13A2A" stroke-width="1.8"/><path d="M8 11V7a4 4 0 018 0v4" stroke="#C13A2A" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </div>
       <h1 style="margin:0 0 10px;font-size:24px;font-weight:800;color:#0F172A;letter-spacing:-0.02em">Reset your password</h1>
       <p style="margin:0;font-size:15px;color:#475569;line-height:1.6">
         We received a request to reset the password for your WorldDigital AI account. Click the button below — this link expires in <strong>1 hour</strong>.
@@ -340,7 +346,9 @@ export async function sendSubscriptionCreatedEmail(email: string, plan: string):
 
   const html = emailWrapper(`
     <tr><td style="padding:32px 40px 8px;text-align:center">
-      <div style="font-size:42px;margin-bottom:12px">🚀</div>
+      <div style="display:inline-flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:16px;background:#ECFDF5;margin-bottom:16px">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M5 13l4 4L19 7" stroke="#059669" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
       <h1 style="margin:0 0 10px;font-size:24px;font-weight:800;color:#0F172A;letter-spacing:-0.02em">You're all set!</h1>
       <p style="margin:0;font-size:15px;color:#475569;line-height:1.6">
         Your <strong>${plan}</strong> plan is now active. You have full access to all WorldDigital AI features.
@@ -371,7 +379,9 @@ export async function sendSubscriptionPausedEmail(email: string): Promise<void> 
 
   const html = emailWrapper(`
     <tr><td style="padding:32px 40px 8px;text-align:center">
-      <div style="font-size:42px;margin-bottom:12px">⏸️</div>
+      <div style="display:inline-flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:16px;background:#FFF7ED;margin-bottom:16px">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="6" y="5" width="4" height="14" rx="1" fill="#EA580C"/><rect x="14" y="5" width="4" height="14" rx="1" fill="#EA580C"/></svg>
+      </div>
       <h1 style="margin:0 0 10px;font-size:24px;font-weight:800;color:#0F172A;letter-spacing:-0.02em">Subscription paused</h1>
       <p style="margin:0;font-size:15px;color:#475569;line-height:1.6">
         Your WorldDigital AI subscription has been paused. You won't be charged while it's paused — resume anytime from your billing settings.
@@ -397,7 +407,9 @@ export async function sendSubscriptionResumedEmail(email: string): Promise<void>
 
   const html = emailWrapper(`
     <tr><td style="padding:32px 40px 8px;text-align:center">
-      <div style="font-size:42px;margin-bottom:12px">✅</div>
+      <div style="display:inline-flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:16px;background:#ECFDF5;margin-bottom:16px">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M5 13l4 4L19 7" stroke="#059669" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
       <h1 style="margin:0 0 10px;font-size:24px;font-weight:800;color:#0F172A;letter-spacing:-0.02em">Welcome back!</h1>
       <p style="margin:0;font-size:15px;color:#475569;line-height:1.6">
         Your WorldDigital AI subscription is active again. Everything is ready to go.
@@ -423,7 +435,9 @@ export async function sendSubscriptionWillEndEmail(email: string, endDate: strin
 
   const html = emailWrapper(`
     <tr><td style="padding:32px 40px 8px;text-align:center">
-      <div style="font-size:42px;margin-bottom:12px">⏰</div>
+      <div style="display:inline-flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:16px;background:#FFFBEB;margin-bottom:16px">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 8v4l3 3" stroke="#D97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="9" stroke="#D97706" stroke-width="2"/></svg>
+      </div>
       <h1 style="margin:0 0 10px;font-size:24px;font-weight:800;color:#0F172A;letter-spacing:-0.02em">Subscription ending soon</h1>
       <p style="margin:0;font-size:15px;color:#475569;line-height:1.6">
         Your WorldDigital AI subscription will end on <strong>${endDate}</strong>. Renew now to keep uninterrupted access to all features.
@@ -431,7 +445,7 @@ export async function sendSubscriptionWillEndEmail(email: string, endDate: strin
     </td></tr>
     <tr><td style="padding:12px 40px 8px">
       <div style="background:#FFFBEB;border:1px solid #FCD34D;border-radius:12px;padding:16px 20px;text-align:center">
-        <p style="margin:0;font-size:14px;font-weight:600;color:#92400E">⚠ Access ends on ${endDate}</p>
+        <p style="margin:0;font-size:14px;font-weight:600;color:#92400E">Access ends on ${endDate}</p>
       </div>
     </td></tr>
     <tr><td style="padding:24px 40px 36px;text-align:center">
@@ -467,7 +481,9 @@ export async function sendSubscriptionCancelledByAdminEmail(
 
   const html = emailWrapper(`
     <tr><td style="padding:32px 40px 8px;text-align:center">
-      <div style="font-size:42px;margin-bottom:12px">📋</div>
+      <div style="display:inline-flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:16px;background:#FEF2F2;margin-bottom:16px">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M6 18L18 6M6 6l12 12" stroke="#C13A2A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
       <h1 style="margin:0 0 10px;font-size:24px;font-weight:800;color:#0F172A;letter-spacing:-0.02em">Subscription Cancelled</h1>
       <p style="margin:0;font-size:15px;color:#475569">Hi ${firstName},</p>
     </td></tr>
@@ -499,7 +515,9 @@ export async function sendAccountDeletedByAdminEmail(email: string, name: string
 
   const html = emailWrapper(`
     <tr><td style="padding:32px 40px 8px;text-align:center">
-      <div style="font-size:42px;margin-bottom:12px">🗑️</div>
+      <div style="display:inline-flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:16px;background:#FEF2F2;margin-bottom:16px">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6" stroke="#C13A2A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
       <h1 style="margin:0 0 10px;font-size:24px;font-weight:800;color:#0F172A;letter-spacing:-0.02em">Account Removed</h1>
       <p style="margin:0;font-size:15px;color:#475569">Hi ${firstName},</p>
     </td></tr>
@@ -528,7 +546,9 @@ export async function sendSubscriptionPausedByAdminEmail(email: string, name: st
 
   const html = emailWrapper(`
     <tr><td style="padding:32px 40px 8px;text-align:center">
-      <div style="font-size:42px;margin-bottom:12px">⏸️</div>
+      <div style="display:inline-flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:16px;background:#FFF7ED;margin-bottom:16px">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="6" y="5" width="4" height="14" rx="1" fill="#EA580C"/><rect x="14" y="5" width="4" height="14" rx="1" fill="#EA580C"/></svg>
+      </div>
       <h1 style="margin:0 0 10px;font-size:24px;font-weight:800;color:#0F172A;letter-spacing:-0.02em">Subscription Paused</h1>
       <p style="margin:0;font-size:15px;color:#475569">Hi ${firstName},</p>
     </td></tr>
@@ -669,7 +689,9 @@ export async function sendCareerConfirmationEmail(data: CareerEmailData): Promis
 
   const html = emailWrapper(`
     <tr><td style="padding:32px 40px 8px;text-align:center">
-      <div style="font-size:42px;margin-bottom:12px">📬</div>
+      <div style="display:inline-flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:16px;background:#EFF6FF;margin-bottom:16px">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" stroke="#2563EB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
       <h1 style="margin:0 0 10px;font-size:24px;font-weight:800;color:#0F172A;letter-spacing:-0.02em">Application Received!</h1>
       <p style="margin:0;font-size:15px;color:#475569">Hi ${firstName},</p>
     </td></tr>
@@ -705,7 +727,9 @@ export async function sendTestEmail(to: string): Promise<{ success: boolean; err
 
   const html = emailWrapper(`
     <tr><td style="padding:32px 40px 8px;text-align:center">
-      <div style="font-size:42px;margin-bottom:12px">✉️</div>
+      <div style="display:inline-flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:16px;background:#EFF6FF;margin-bottom:16px">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" stroke="#2563EB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
       <h1 style="margin:0 0 10px;font-size:24px;font-weight:800;color:#0F172A;letter-spacing:-0.02em">Test Email</h1>
       <p style="margin:0;font-size:15px;color:#475569;line-height:1.6">
         This is a test email from your WorldDigital AI admin panel. If you're seeing this, your email pipeline is working correctly!

@@ -1,0 +1,16 @@
+Fix and improve all of the following completely and precisely. Every single item must work 100% with no errors:
+ENTERPRISE PAGE
+	1.	Remove the ‘Start Free Trial’ and ‘Book a Demo’ buttons completely from the enterprise page. Replace with only one CTA: ‘Get a Tailored Quote’ or ‘Talk to Us’ button that sends an inquiry email to ahmad.awwad@worlddigital.ai with the visitor’s name, email, and message.
+	2.	Remove the three pricing packages (Starter $99, Growth $199, Scale $350+) completely from the enterprise page. Enterprise has no fixed pricing.
+	3.	Replace the code terminal section with a clean, premium, visual showcase — not code. Show a sleek animated or visual demo of the platform capabilities (AI content generation, multi-platform publishing, analytics) using icons, metrics, and clean UI mockup cards. No raw code visible to customers.
+	4.	Keep the ‘Need a Custom Enterprise Plan?’ section and the ‘Contact Enterprise Sales’ button. Keep the ‘Get Your Enterprise API Token’ section.
+PLATFORM ICONS — ALL SECTIONS
+5. Fix every missing icon across the entire platform page and enterprise page. Every platform card must show the real official logo/icon: Meta (Facebook blue), Instagram (gradient), Google (G logo), TikTok (black), Snapchat (yellow), LinkedIn (blue), X/Twitter (black), YouTube (red). Use SVG icons from a CDN like simpleicons.org or inline SVGs. No placeholder icons, no generic icons, no missing icons anywhere.
+6. Fix all missing icons in the ‘Every Tool You Need Built In’ section. AI Content Creation, DALL-E Image Generation, AI Reel & Video Ads, AI SEO, Multi-Platform Publishing, Analytics & Reporting — each must have a proper relevant icon.
+7. Fix all platform icons in the ‘Transparent Ad Budget Requirements’ section — each platform card must show the real platform logo next to the name and budget.
+BLOG POSTS
+8. Fix blog post pages completely. When a customer clicks on a blog post it must show the full article — title, cover image, full content, author name, published date, tags. Currently it shows ‘article not found’ or ‘coming soon’ even when the article exists. Fix the routing and rendering so published blog posts display correctly at their URL.
+EMAILS
+9. Fix all outgoing emails so every button and link is fully clickable and redirects correctly. ‘View Dashboard’ must link to https://worlddigital.ai/dashboard. ‘Get Started’ must link to https://worlddigital.ai. All CTA buttons in all emails must have proper href links.
+10. Make all emails more professional and premium. Remove any fake or placeholder social media icons. Use real platform icons (Meta, Instagram, TikTok, Snapchat, LinkedIn, X, YouTube) in email footers as clickable SVG or hosted PNG icons linking to the actual WorldDigital.ai social accounts. No emojis. Professional tone but enthusiastic. Clean layout with logo at top, content in middle, footer with real social icons and unsubscribe link.
+Fix every single item above completely. No placeholders, no broken links, no missing icons, no article not found errors, no unclickable buttons.”
