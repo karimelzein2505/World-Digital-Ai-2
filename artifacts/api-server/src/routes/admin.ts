@@ -3,6 +3,7 @@ import { ObjectId } from "mongodb";
 import jwt from "jsonwebtoken";
 import { getCollection } from "../lib/mongo.js";
 import { logger } from "../lib/logger.js";
+import { addTokens, getBalance, getMonthlyUsage } from "../services/tokenService.js";
 
 const router = Router();
 
@@ -247,17 +248,25 @@ router.get("/v1/admin/customers/:id", async (req: Request, res: Response) => {
       let oid: ObjectId;
       try { oid = new ObjectId(req.params.id); } catch { res.status(400).json({ message: "Invalid ID" }); return; }
 
-      const [user, profile, usage, content, jobs, analytics] = await Promise.all([
+      const [user, profile, content, jobs, analytics, tokenBalance, monthlyUsed] = await Promise.all([
         getCollection("users").findOne({ _id: oid }, { projection: { passwordHash: 0 } }),
         getCollection("businessProfiles").findOne({ userId: String(oid) }),
-        getCollection("usageCredits").findOne({ userId: String(oid) }),
         getCollection("generatedContent").find({ userId: String(oid) }).sort({ createdAt: -1 }).limit(20).toArray(),
         getCollection("publishingJobs").find({ userId: String(oid) }).sort({ createdAt: -1 }).limit(20).toArray(),
         getCollection("postAnalytics").find({ userId: String(oid) }).sort({ publishedAt: -1 }).limit(10).toArray(),
+        getBalance(String(oid)),
+        getMonthlyUsage(String(oid)),
       ]);
 
       if (!user) { res.status(404).json({ message: "Customer not found" }); return; }
-      res.json({ user, profile, usage, content, jobs, analytics });
+      res.json({
+        user,
+        profile,
+        usage: { tokenBalance, monthlyUsed },
+        content,
+        jobs,
+        analytics,
+      });
     } catch (err) {
       logger.error({ err }, "admin customer detail error");
       res.status(500).json({ message: "Failed to load customer" });
@@ -617,6 +626,7 @@ router.post("/v1/admin/customers/:id/refund", async (req: Request, res: Response
 
 // PATCH /v1/admin/customers/:id/credits
 // Body: { delta: number, reason?: string }
+// Updates the real token balance in the tokens collection via tokenService.
 router.patch("/v1/admin/customers/:id/credits", async (req: Request, res: Response) => {
   requireAdmin(req, res, async () => {
     try {
@@ -632,33 +642,20 @@ router.patch("/v1/admin/customers/:id/credits", async (req: Request, res: Respon
       const user = await getCollection("users").findOne({ _id: oid }) as Record<string, unknown> | null;
       if (!user) { res.status(404).json({ message: "Customer not found" }); return; }
 
-      const existing = await getCollection("usageCredits").findOne({ userId: String(oid) }) as Record<string, unknown> | null;
+      const userId = String(oid);
+      const reason = String(req.body?.reason || (delta > 0 ? "Admin credit" : "Admin deduction"));
+      const action = delta > 0 ? "admin_add" : "admin_remove";
 
-      if (existing) {
-        const currentCredits = Number(existing.credits || 0);
-        const newCredits = Math.max(0, currentCredits + delta);
-        await getCollection("usageCredits").updateOne(
-          { userId: String(oid) },
-          { $set: { credits: newCredits, updatedAt: new Date(), lastAdminAdjustment: { delta, reason: req.body?.reason || "", at: new Date() } } }
-        );
-        logger.info({ userId: String(oid), delta, newCredits }, "Admin adjusted credits");
-        res.json({ success: true, credits: newCredits, delta });
-      } else {
-        const newCredits = Math.max(0, delta);
-        await getCollection("usageCredits").insertOne({
-          userId: String(oid),
-          credits: newCredits,
-          creditsUsed: 0,
-          createdAt: new Date(),
-          updatedAt: new Date(),
-          lastAdminAdjustment: { delta, reason: req.body?.reason || "", at: new Date() },
-        });
-        logger.info({ userId: String(oid), delta, newCredits }, "Admin created credits record");
-        res.json({ success: true, credits: newCredits, delta });
-      }
+      const { balance } = await addTokens(userId, delta, action, reason);
+
+      // Console log for easy diagnostics — visible in server logs
+      console.log(`[TOKEN UPDATE] User ${userId} (${user.email}) | delta: ${delta > 0 ? "+" : ""}${delta} | new balance: ${balance} | reason: ${reason}`);
+      logger.info({ userId, delta, balance, reason }, "Admin adjusted token balance via customer profile");
+
+      res.json({ success: true, balance, delta, reason });
     } catch (err) {
       logger.error({ err }, "admin adjust credits error");
-      res.status(500).json({ message: "Failed to adjust credits" });
+      res.status(500).json({ message: "Failed to adjust tokens" });
     }
   });
 });

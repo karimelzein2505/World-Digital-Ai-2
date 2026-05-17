@@ -386,7 +386,7 @@ export default function CustomerDetail({ params }: { params: Promise<{ id: strin
         setActionResult({ label: "Refund issued", ok: true, detail: amount ? `${amount} refund — ID: ${result.refundId}` : String(result.refundId || "") });
       } else if (type === "credits") {
         result = await adminFetch("credits", "PATCH", opts);
-        setActionResult({ label: "Credits adjusted", ok: true, detail: `New balance: ${result.credits}` });
+        setActionResult({ label: "Tokens adjusted", ok: true, detail: `New token balance: ${Number(result.balance).toLocaleString()}` });
       } else if (type === "delete") {
         await adminFetch("delete", "POST", opts);
         setActionResult({ label: "Account deleted", ok: true });
@@ -606,18 +606,25 @@ export default function CustomerDetail({ params }: { params: Promise<{ id: strin
               )) : <p className="text-sm" style={{ color: "#94A3B8" }}>No business profile yet</p>}
             </div>
 
-            {/* Usage */}
+            {/* Token Balance */}
             <div className="rounded-2xl p-5 space-y-3" style={{ background: "white", border: "1px solid #E2E8F0" }}>
-              <h3 className="font-bold text-sm" style={{ color: "#0F172A" }}>Credits & Usage</h3>
-              {data.usage ? ([
-                ["Credits Remaining", String((data.usage as Record<string, unknown>).credits || 0)],
-                ["Credits Used", String((data.usage as Record<string, unknown>).creditsUsed || 0)],
+              <h3 className="font-bold text-sm" style={{ color: "#0F172A" }}>Tokens & Usage</h3>
+              {([
+                ["Token Balance", Number((data.usage as Record<string, unknown> | null)?.tokenBalance ?? 0).toLocaleString()],
+                ["Used This Month", Number((data.usage as Record<string, unknown> | null)?.monthlyUsed ?? 0).toLocaleString()],
               ] as [string, string][]).map(([k, v]) => (
                 <div key={k} className="flex justify-between text-sm border-b pb-2 last:border-0 last:pb-0" style={{ borderColor: "#F8FAFC" }}>
                   <span style={{ color: "#64748B" }}>{k}</span>
-                  <span className="font-medium" style={{ color: "#0F172A" }}>{v}</span>
+                  <span className="font-semibold" style={{ color: "#0F172A" }}>{v}</span>
                 </div>
-              )) : <p className="text-sm" style={{ color: "#94A3B8" }}>No usage data</p>}
+              ))}
+              <button
+                onClick={() => setModal("credits")}
+                className="w-full mt-1 py-1.5 rounded-lg text-xs font-bold border transition-all hover:opacity-80"
+                style={{ borderColor: "#4285C7", color: "#4285C7", background: "rgba(66,133,199,0.06)" }}
+              >
+                ⭐ Adjust Tokens
+              </button>
             </div>
 
             {/* Activity */}

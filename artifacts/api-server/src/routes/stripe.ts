@@ -177,14 +177,17 @@ router.post(
             const dollars = Number(session.metadata.dollars || "0");
             const tierLabel = session.metadata.tierLabel || "";
             if (tokens > 0) {
-              const { addTokens } = await import("../services/tokenService.js");
-              await addTokens(userId, tokens, "token_purchase", `Purchased ${tokens} tokens ($${dollars})`, { dollars, tierLabel });
+              const { addTokens, getBalance } = await import("../services/tokenService.js");
+              const balanceBefore = await getBalance(userId);
+              const { balance } = await addTokens(userId, tokens, "token_purchase", `Purchased ${tokens} tokens ($${dollars})`, { dollars, tierLabel });
+              // Console log for easy diagnostics
+              console.log(`[TOKEN UPDATE] Stripe purchase | user ${userId} | +${tokens} tokens | $${dollars} paid | before: ${balanceBefore} → after: ${balance} | tier: ${tierLabel}`);
               const user = await users.findOne({ _id: new ObjectId(userId) });
               if (user) sendTokenPurchaseEmail(user.email, tokens, dollars, tierLabel).catch(() => {});
               await logWebhookEvent("stripe", event.type, "processed", {
-                eventId: event.id, metadata: { userId, tokens, dollars, tierLabel },
+                eventId: event.id, metadata: { userId, tokens, dollars, tierLabel, balanceBefore, balance },
               }).catch(() => {});
-              logger.info({ userId, tokens, dollars }, "Token purchase credited after payment");
+              logger.info({ userId, tokens, dollars, balanceBefore, balance }, "Token purchase credited after payment");
             }
             break;
           }
