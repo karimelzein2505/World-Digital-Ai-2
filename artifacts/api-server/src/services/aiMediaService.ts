@@ -1,9 +1,10 @@
 /**
  * AI Media Service — real image generation and capability checks.
- * Uses getAIClient() (reads CHAT_BOT). Scans additional key candidates for health checks.
+ * Image generation: OPENAI_API_KEY (direct fetch, DALL-E 3).
+ * Text/caption generation: CHAT_BOT key via callAI().
  */
 
-import { getAIClient, callAI } from "../lib/ai.js";
+import { callAI } from "../lib/ai.js";
 import { logger } from "../lib/logger.js";
 
 // ── Key resolution ─────────────────────────────────────────────────────────────
@@ -15,6 +16,11 @@ export function getActiveAIKeyName(): string | null {
     if (process.env[k]) return k;
   }
   return null;
+}
+
+/** Returns the OPENAI_API_KEY for image generation (DALL-E 3). */
+function getImageKey(): string | null {
+  return process.env["OPENAI_API_KEY"] ?? null;
 }
 
 // ── Platform sizing (DALL-E 3 supported sizes only) ───────────────────────────
@@ -52,11 +58,11 @@ export type ImageGenerationOutput =
 export async function generateMarketingImage(
   input: ImageGenerationInput
 ): Promise<ImageGenerationOutput> {
-  const client = getAIClient();
-  if (!client) {
+  const key = getImageKey();
+  if (!key) {
     return {
       success: false,
-      error: "AI not configured. Set the CHAT_BOT environment variable.",
+      error: "Image generation not configured. Set the OPENAI_API_KEY environment variable.",
       code: "AI_NOT_CONFIGURED",
     };
   }
@@ -64,17 +70,41 @@ export async function generateMarketingImage(
   const size = platformSize(input.platform);
 
   try {
-    const response = await client.images.generate({
-      model: "dall-e-3",
-      prompt: input.prompt,
-      n: 1,
-      size,
-      quality: "standard",
+    // Use direct fetch with OPENAI_API_KEY — only required fields per OpenAI DALL-E 3 spec
+    const apiRes = await fetch("https://api.openai.com/v1/images/generations", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${key}`,
+      },
+      body: JSON.stringify({
+        model: "dall-e-3",
+        prompt: input.prompt,
+        n: 1,
+        size,
+      }),
     });
 
-    const imageUrl = response.data?.[0]?.url;
+    if (!apiRes.ok) {
+      const errBody = await apiRes.text().catch(() => "");
+      logger.error({ status: apiRes.status, body: errBody }, "DALL-E 3 API error");
+
+      if (apiRes.status === 401) {
+        return { success: false, error: "OPENAI_API_KEY is invalid or expired.", code: "INVALID_KEY" };
+      }
+      if (apiRes.status === 429) {
+        return { success: false, error: "OpenAI quota exceeded. Check your billing at platform.openai.com.", code: "QUOTA_EXCEEDED" };
+      }
+      if (apiRes.status === 400 && errBody.includes("safety")) {
+        return { success: false, error: "Image prompt was rejected by the safety filter. Try adjusting your prompt.", code: "CONTENT_POLICY" };
+      }
+      return { success: false, error: `Image generation failed (HTTP ${apiRes.status})`, code: "GENERATION_FAILED" };
+    }
+
+    const data = await apiRes.json() as { data?: Array<{ url?: string; revised_prompt?: string }> };
+    const imageUrl = data.data?.[0]?.url;
     if (!imageUrl) {
-      return { success: false, error: "Image generation returned no data.", code: "EMPTY_RESPONSE" };
+      return { success: false, error: "Image generation returned no URL.", code: "EMPTY_RESPONSE" };
     }
 
     // Fetch the image from OpenAI's CDN and convert to a persistent base64 data URL.
@@ -88,43 +118,20 @@ export async function generateMarketingImage(
       const contentType = imgRes.headers.get("content-type") ?? "image/png";
       persistentUrl = `data:${contentType};base64,${b64}`;
     } catch {
-      // Fall back to the raw URL if the fetch fails — it may expire but is better than nothing
+      // Fall back to the raw URL if the base64 fetch fails
       persistentUrl = imageUrl;
     }
 
     return {
       success: true,
       imageUrl: persistentUrl,
-      revisedPrompt: response.data?.[0]?.revised_prompt,
+      revisedPrompt: data.data?.[0]?.revised_prompt,
       model: "dall-e-3",
       size,
     };
   } catch (err: unknown) {
     const msg = err instanceof Error ? err.message : String(err);
     logger.error({ err }, "DALL-E 3 image generation failed");
-
-    if (msg.includes("billing") || msg.includes("quota") || msg.includes("insufficient_quota")) {
-      return {
-        success: false,
-        error: "OpenAI quota exceeded. Check your billing at platform.openai.com.",
-        code: "QUOTA_EXCEEDED",
-      };
-    }
-    if (msg.includes("content_policy") || msg.includes("safety") || msg.includes("policy")) {
-      return {
-        success: false,
-        error: "Image prompt was rejected by the safety filter. Try adjusting your prompt.",
-        code: "CONTENT_POLICY",
-      };
-    }
-    if (msg.includes("invalid_api_key") || msg.includes("Unauthorized") || msg.includes("401")) {
-      return {
-        success: false,
-        error: "AI API key is invalid or expired.",
-        code: "INVALID_KEY",
-      };
-    }
-
     return { success: false, error: `Image generation failed: ${msg}`, code: "GENERATION_FAILED" };
   }
 }
@@ -167,15 +174,19 @@ export async function checkAICapabilities(): Promise<AICapabilities> {
       .then<[boolean, string | undefined]>((r) => [!!r, r ? undefined : "Empty response"])
       .catch<[boolean, string]>((e) => [false, e instanceof Error ? e.message : String(e)]),
 
-    // Probe image model availability via model list
+    // Probe image key — just check OPENAI_API_KEY is present and models endpoint responds
     (async (): Promise<[boolean, string | undefined]> => {
-      const client = getAIClient();
-      if (!client) return [false, "Client unavailable"];
+      const imgKey = getImageKey();
+      if (!imgKey) return [false, "OPENAI_API_KEY not set — required for image generation"];
       try {
-        const models = await client.models.list();
-        const ids = models.data.map((m) => m.id);
-        const has = ids.some((id) => id.includes("dall-e") || id.includes("gpt-image"));
-        return [has, has ? undefined : "DALL-E model not found in this account"];
+        const res = await fetch("https://api.openai.com/v1/models", {
+          headers: { Authorization: `Bearer ${imgKey}` },
+        });
+        if (!res.ok) return [false, `OPENAI_API_KEY check failed (HTTP ${res.status})`];
+        const data = await res.json() as { data?: Array<{ id: string }> };
+        const ids = (data.data ?? []).map((m: { id: string }) => m.id);
+        const has = ids.some((id: string) => id.includes("dall-e") || id.includes("gpt-image"));
+        return [has, has ? undefined : "DALL-E model not available on this OPENAI_API_KEY"];
       } catch (e) {
         return [false, e instanceof Error ? e.message : String(e)];
       }

@@ -71,7 +71,8 @@ export interface VideoStartOutput {
 // ── Key helper ────────────────────────────────────────────────────────────────
 
 function runwayKey(): string | null {
-  return process.env["RUNWAY_API_KEY"] ?? null;
+  // Trim to guard against accidental whitespace copied into the secret
+  return process.env["RUNWAY_API_KEY"]?.trim() ?? null;
 }
 
 // ── Runway capability probe ───────────────────────────────────────────────────
@@ -266,7 +267,8 @@ async function runVideoGeneration(
       },
       body: JSON.stringify({
         model: "gen4_turbo",
-        prompt_text: prompt,
+        // Runway Gen-4 API expects camelCase "promptText" (not snake_case "prompt_text")
+        promptText: prompt,
         ratio,
         duration,
       }),
@@ -275,12 +277,14 @@ async function runVideoGeneration(
     if (!createRes.ok) {
       const body = await createRes.text().catch(() => "");
       logger.error({ jobId, status: createRes.status, body }, "Runway task creation failed");
+      // Surface the actual Runway error for diagnostics
+      console.error(`[RUNWAY ERROR] status=${createRes.status} body=${body}`);
 
       if (createRes.status === 401 || createRes.status === 403) {
         await updateJob(jobId, {
           status: "unsupported",
           errorCode: "VIDEO_UNSUPPORTED",
-          unsupportedReason: "Invalid or missing Runway API key. Set RUNWAY_API_KEY in your environment secrets.",
+          unsupportedReason: `Runway authentication failed (HTTP ${createRes.status}). Check RUNWAY_API_KEY is set correctly. API response: ${body.slice(0, 200)}`,
           progress: 0,
         });
         return;
