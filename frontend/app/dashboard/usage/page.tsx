@@ -4,35 +4,35 @@ import { useState, useEffect, useCallback } from "react";
 import { apiFetch } from "@/lib/api";
 
 const TOKEN_COSTS = [
-  { action: "AI Caption",         cost: 2,   icon: "M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" },
+  { action: "AI Caption",         cost: 3,   icon: "M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" },
   { action: "AI Content Post",    cost: 5,   icon: "M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" },
   { action: "AI Image",           cost: 10,  icon: "M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" },
-  { action: "8s Video",           cost: 50,  icon: "M7 4v16M17 4v16M3 8h4m10 0h4M3 12h18M3 16h4m10 0h4M4 20h16a1 1 0 001-1V5a1 1 0 00-1-1H4a1 1 0 00-1 1v14a1 1 0 001 1z" },
-  { action: "15s Video",          cost: 80,  icon: "M15 10l4.553-2.069A1 1 0 0121 8.868v6.264a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" },
-  { action: "30s Video",          cost: 150, icon: "M15 10l4.553-2.069A1 1 0 0121 8.868v6.264a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" },
+  { action: "8s Video (Runway)",  cost: 100, icon: "M7 4v16M17 4v16M3 8h4m10 0h4M3 12h18M3 16h4m10 0h4M4 20h16a1 1 0 001-1V5a1 1 0 00-1-1H4a1 1 0 00-1 1v14a1 1 0 001 1z" },
+  { action: "15s Video (Runway)", cost: 180, icon: "M15 10l4.553-2.069A1 1 0 0121 8.868v6.264a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" },
+  { action: "30s Video (Runway)", cost: 350, icon: "M15 10l4.553-2.069A1 1 0 0121 8.868v6.264a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" },
   { action: "Blog Post",          cost: 15,  icon: "M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 12h6m-6-4h6" },
-  { action: "Campaign Plan",      cost: 25,  icon: "M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" },
-  { action: "Publish / Platform", cost: 1,   icon: "M12 19l9 2-9-18-9 18 9-2zm0 0v-8" },
+  { action: "Campaign Plan",      cost: 20,  icon: "M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" },
+  { action: "Publish / Platform", cost: 0,   icon: "M12 19l9 2-9-18-9 18 9-2zm0 0v-8" },
 ];
 
 function calcTokens(dollars: number): number {
-  if (dollars < 10)  return Math.floor(dollars * 8);
-  if (dollars < 25)  return Math.floor(dollars * 10);
-  if (dollars < 50)  return Math.floor(dollars * 12);
-  if (dollars < 100) return Math.floor(dollars * 15);
-  if (dollars < 200) return Math.floor(dollars * 18);
-  if (dollars < 350) return Math.floor(dollars * 22);
-  return                    Math.floor(dollars * 25);
+  if (dollars < 10)  return Math.floor(dollars * 20);
+  if (dollars < 25)  return Math.floor(dollars * 25);
+  if (dollars < 50)  return Math.floor(dollars * 30);
+  if (dollars < 100) return Math.floor(dollars * 35);
+  if (dollars < 200) return Math.floor(dollars * 40);
+  if (dollars < 350) return Math.floor(dollars * 45);
+  return                    Math.floor(dollars * 50);
 }
 
 function getTier(dollars: number): { label: string; rate: number; color: string } {
-  if (dollars < 10)  return { label: "Starter",       rate: 8,  color: "#9CA3AF" };
-  if (dollars < 25)  return { label: "Good Value",    rate: 10, color: "#4285C7" };
-  if (dollars < 50)  return { label: "Great Value",   rate: 12, color: "#7C3AED" };
-  if (dollars < 100) return { label: "Best Value",    rate: 15, color: "#059669" };
-  if (dollars < 200) return { label: "Pro Value",     rate: 18, color: "#D97706" };
-  if (dollars < 350) return { label: "Elite Value",   rate: 22, color: "#C13A2A" };
-  return                     { label: "Maximum Value", rate: 25, color: "#C13A2A" };
+  if (dollars < 10)  return { label: "Starter",       rate: 20, color: "#9CA3AF" };
+  if (dollars < 25)  return { label: "Good Value",    rate: 25, color: "#4285C7" };
+  if (dollars < 50)  return { label: "Great Value",   rate: 30, color: "#7C3AED" };
+  if (dollars < 100) return { label: "Best Value",    rate: 35, color: "#059669" };
+  if (dollars < 200) return { label: "Pro Value",     rate: 40, color: "#D97706" };
+  if (dollars < 350) return { label: "Elite Value",   rate: 45, color: "#C13A2A" };
+  return                     { label: "Maximum Value", rate: 50, color: "#C13A2A" };
 }
 
 function SpinIcon() {
@@ -51,14 +51,14 @@ function TokenSliderModal({ onClose }: { onClose: () => void }) {
 
   const tokens = calcTokens(dollars);
   const tier   = getTier(dollars);
-  const tooLow = dollars < 5;
+  const tooLow = dollars < 1;
 
   const handleCheckout = async () => {
     setLoading(true);
     setErr(null);
     const res = await apiFetch<{ url: string }>("/v1/stripe/checkout-tokens", {
       method: "POST",
-      body: JSON.stringify({ dollars }),
+      body: { dollars },
     });
     if (res.ok && res.data?.url) {
       window.location.href = res.data.url;
@@ -68,7 +68,7 @@ function TokenSliderModal({ onClose }: { onClose: () => void }) {
     }
   };
 
-  const trackPct = `${((dollars - 5) / 494) * 100}%`;
+  const trackPct = `${((dollars - 1) / 498) * 100}%`;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ background: "rgba(0,0,0,0.55)", backdropFilter: "blur(6px)" }}>
@@ -91,7 +91,7 @@ function TokenSliderModal({ onClose }: { onClose: () => void }) {
             <div className="mt-3 inline-flex items-center gap-2 px-5 py-2 rounded-full" style={{ background: `${tier.color}18`, border: `1.5px solid ${tier.color}35` }}>
               <span className="text-xl font-black" style={{ color: tier.color }}>{tokens.toLocaleString()} tokens</span>
             </div>
-            <p className="text-xs font-bold mt-2 uppercase tracking-wider" style={{ color: tier.color }}>{tier.label}</p>
+            <p className="text-xs font-bold mt-2 uppercase tracking-wider" style={{ color: tier.color }}>{tier.label} · {tier.rate} tokens / dollar</p>
           </div>
 
           {/* Slider */}
@@ -111,14 +111,36 @@ function TokenSliderModal({ onClose }: { onClose: () => void }) {
               ${dollars}
             </div>
             <input
-              type="range" min={5} max={499} value={dollars}
+              type="range" min={1} max={499} value={dollars}
               onChange={e => setDollars(Number(e.target.value))}
               className="absolute inset-0 w-full h-3 opacity-0 cursor-pointer"
               style={{ WebkitAppearance: "none" }}
             />
           </div>
           <div className="flex justify-between text-[11px] font-bold -mt-2" style={{ color: "#9CA3AF" }}>
-            <span>$5</span><span>$50</span><span>$100</span><span>$250</span><span>$499</span>
+            <span>$1</span><span>$50</span><span>$100</span><span>$250</span><span>$499</span>
+          </div>
+
+          {/* Tier breakdown */}
+          <div className="rounded-xl p-3 space-y-1.5" style={{ background: "rgba(0,0,0,0.02)", border: "1px solid rgba(0,0,0,0.06)" }}>
+            <p className="text-[10px] font-black uppercase tracking-wider mb-2" style={{ color: "#9CA3AF" }}>Purchase Tiers</p>
+            {[
+              { range: "$1–$9",    rate: 20 },
+              { range: "$10–$24",  rate: 25 },
+              { range: "$25–$49",  rate: 30 },
+              { range: "$50–$99",  rate: 35 },
+              { range: "$100–$199",rate: 40 },
+              { range: "$200–$349",rate: 45 },
+              { range: "$350–$499",rate: 50 },
+            ].map(t => {
+              const active = tier.rate === t.rate;
+              return (
+                <div key={t.range} className="flex items-center justify-between" style={{ opacity: active ? 1 : 0.45 }}>
+                  <span className="text-[11px]" style={{ color: active ? "#111827" : "#9CA3AF", fontWeight: active ? 700 : 500 }}>{t.range}</span>
+                  <span className="text-[11px] font-bold" style={{ color: active ? tier.color : "#9CA3AF" }}>{t.rate} tokens / $</span>
+                </div>
+              );
+            })}
           </div>
 
           {/* Summary */}
@@ -137,14 +159,13 @@ function TokenSliderModal({ onClose }: { onClose: () => void }) {
             </div>
           </div>
 
-          {tooLow && <p className="text-center text-sm font-semibold" style={{ color: "#D97706" }}>Minimum purchase is $5</p>}
-          {err     && <p className="text-center text-sm"              style={{ color: "#C13A2A" }}>{err}</p>}
+          {err && <p className="text-center text-sm" style={{ color: "#C13A2A" }}>{err}</p>}
 
           <button
             onClick={handleCheckout}
             disabled={tooLow || loading}
             className="w-full py-4 rounded-2xl font-black text-white flex items-center justify-center gap-2 hover:opacity-90 disabled:opacity-50 transition-opacity"
-            style={{ background: tooLow ? "#9CA3AF" : "#C13A2A", fontSize: 15 }}
+            style={{ background: "#C13A2A", fontSize: 15 }}
           >
             {loading ? <><SpinIcon /> Processing…</> : `Get ${tokens.toLocaleString()} Tokens for $${dollars}`}
           </button>
@@ -181,6 +202,7 @@ const ACTION_LABELS: Record<string, string> = {
   publish:             "Platform Publish",
   admin_add:           "Admin Credit",
   admin_remove:        "Admin Adjustment",
+  admin_override:      "Admin Balance Override",
 };
 
 export default function UsagePage() {
@@ -331,7 +353,9 @@ export default function UsagePage() {
                 </div>
                 <div>
                   <p className="text-[10px] font-semibold leading-tight" style={{ color: "#374151" }}>{c.action}</p>
-                  <p className="text-sm font-black" style={{ color: "#C13A2A" }}>{c.cost} token{c.cost !== 1 ? "s" : ""}</p>
+                  <p className="text-sm font-black" style={{ color: c.cost === 0 ? "#16A34A" : "#C13A2A" }}>
+                    {c.cost === 0 ? "Free" : `${c.cost} token${c.cost !== 1 ? "s" : ""}`}
+                  </p>
                 </div>
               </div>
             ))}
@@ -404,7 +428,7 @@ export default function UsagePage() {
           <ul className="space-y-2 text-xs" style={{ color: "#6B7280" }}>
             <li className="flex items-start gap-2">
               <span className="mt-0.5 w-1.5 h-1.5 rounded-full flex-shrink-0" style={{ background: "#C13A2A", marginTop: 5 }} />
-              <span>Every new account gets <strong>25 free tokens</strong> as a welcome bonus — no credit card needed</span>
+              <span>Every new account gets <strong>30 free tokens</strong> as a welcome bonus — no credit card needed (enough for 3 captions or 1 image)</span>
             </li>
             <li className="flex items-start gap-2">
               <span className="mt-0.5 w-1.5 h-1.5 rounded-full flex-shrink-0" style={{ background: "#C13A2A", marginTop: 5 }} />
@@ -421,6 +445,10 @@ export default function UsagePage() {
             <li className="flex items-start gap-2">
               <span className="mt-0.5 w-1.5 h-1.5 rounded-full flex-shrink-0" style={{ background: "#C13A2A", marginTop: 5 }} />
               <span>Failed generations do not deduct tokens — you only pay for successful outputs</span>
+            </li>
+            <li className="flex items-start gap-2">
+              <span className="mt-0.5 w-1.5 h-1.5 rounded-full flex-shrink-0" style={{ background: "#C13A2A", marginTop: 5 }} />
+              <span>Publishing to platforms is always <strong>free</strong> — 0 tokens</span>
             </li>
           </ul>
         </div>

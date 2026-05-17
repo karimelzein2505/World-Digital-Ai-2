@@ -5,6 +5,7 @@ import {
   getAllBalances,
   getTransactions,
   addTokens,
+  setBalance,
   getCosts,
   setCosts,
   getAnalytics,
@@ -26,16 +27,24 @@ function adminAuth(req: Request, res: Response): boolean {
 router.get("/v1/admin/tokens/users", async (req: Request, res: Response) => {
   if (!adminAuth(req, res)) return;
   try {
+    const search = (req.query["search"] as string || "").toLowerCase().trim();
     const balances = await getAllBalances();
 
     const users = getCollection<{ _id: ObjectId; email: string; name: string }>("users");
     const userDocs = await users.find({}, { projection: { email: 1, name: 1 } }).toArray();
     const userMap = new Map(userDocs.map(u => [u._id.toHexString(), { email: u.email, name: u.name }]));
 
-    const result = balances.map(b => ({
+    let result = balances.map(b => ({
       ...b,
       ...(userMap.get(b.userId) ?? { email: "unknown", name: "unknown" }),
     }));
+
+    if (search) {
+      result = result.filter(u =>
+        u.email?.toLowerCase().includes(search) ||
+        u.name?.toLowerCase().includes(search)
+      );
+    }
 
     res.json({ users: result });
   } catch (err) {
@@ -87,6 +96,25 @@ router.post("/v1/admin/tokens/adjust", async (req: Request, res: Response) => {
   } catch (err) {
     logger.error({ err }, "POST /v1/admin/tokens/adjust error");
     res.status(500).json({ message: "Failed to adjust tokens" });
+  }
+});
+
+// ── POST /v1/admin/tokens/set-balance ────────────────────────────────────────
+
+router.post("/v1/admin/tokens/set-balance", async (req: Request, res: Response) => {
+  if (!adminAuth(req, res)) return;
+  try {
+    const { userId, balance: targetBalance, reason } = req.body ?? {};
+    if (!userId || typeof targetBalance !== "number" || targetBalance < 0) {
+      res.status(400).json({ message: "userId and non-negative balance are required" });
+      return;
+    }
+
+    const { balance } = await setBalance(userId, targetBalance, reason ?? "Admin balance override");
+    res.json({ ok: true, userId, balance, reason });
+  } catch (err) {
+    logger.error({ err }, "POST /v1/admin/tokens/set-balance error");
+    res.status(500).json({ message: "Failed to set balance" });
   }
 });
 

@@ -31,15 +31,15 @@ export interface TokenCost {
 // ── Default costs (seeded on first read) ──────────────────────────────────────
 
 export const DEFAULT_COSTS: Omit<TokenCost, "updatedAt">[] = [
-  { action: "caption",     cost: 2,   label: "AI Caption Generation (1 caption)" },
+  { action: "caption",     cost: 3,   label: "AI Caption Generation (1 caption)" },
   { action: "content",     cost: 5,   label: "AI Content Generation (full post)" },
   { action: "image",       cost: 10,  label: "AI Image Generation (1 image)" },
-  { action: "video_8s",    cost: 50,  label: "AI Video Generation (8 seconds)" },
-  { action: "video_15s",   cost: 80,  label: "AI Video Generation (15 seconds)" },
-  { action: "video_30s",   cost: 150, label: "AI Video Generation (30 seconds)" },
+  { action: "video_8s",    cost: 100, label: "AI Video Generation (8 seconds)" },
+  { action: "video_15s",   cost: 180, label: "AI Video Generation (15 seconds)" },
+  { action: "video_30s",   cost: 350, label: "AI Video Generation (30 seconds)" },
   { action: "blog",        cost: 15,  label: "AI Blog Post Generation" },
-  { action: "campaign",    cost: 25,  label: "Full Campaign Plan" },
-  { action: "publish",     cost: 1,   label: "Publishing to Platform (per platform)" },
+  { action: "campaign",    cost: 20,  label: "Full Campaign Plan" },
+  { action: "publish",     cost: 0,   label: "Publishing to Platform (per platform)" },
 ];
 
 // Subscription plan → monthly token grant
@@ -77,21 +77,22 @@ export const SUBSCRIPTION_TOKENS: Record<string, number> = {
   "ai-content-pack": 500,
 };
 
-export const SIGNUP_BONUS = 25;
+export const SIGNUP_BONUS = 30;
 
 // ── Slider token calculation ───────────────────────────────────────────────────
+// $1 = 20 tokens base rate, increasing tiers reward larger purchases
 
 export function calculateSliderTokens(dollars: number): number {
   if (dollars <= 0) return 0;
 
   const tiers: Array<{ max: number; rate: number }> = [
-    { max: 9,   rate: 8  },
-    { max: 24,  rate: 10 },
-    { max: 49,  rate: 12 },
-    { max: 99,  rate: 15 },
-    { max: 199, rate: 18 },
-    { max: 349, rate: 22 },
-    { max: 499, rate: 25 },
+    { max: 9,   rate: 20 },
+    { max: 24,  rate: 25 },
+    { max: 49,  rate: 30 },
+    { max: 99,  rate: 35 },
+    { max: 199, rate: 40 },
+    { max: 349, rate: 45 },
+    { max: 499, rate: 50 },
   ];
 
   const tier = tiers.find(t => dollars <= t.max) ?? tiers[tiers.length - 1]!;
@@ -99,13 +100,13 @@ export function calculateSliderTokens(dollars: number): number {
 }
 
 export function getSliderTierLabel(dollars: number): { label: string; rate: number } {
-  if (dollars < 10)  return { label: "Starter",       rate: 8  };
-  if (dollars < 25)  return { label: "Good Value",    rate: 10 };
-  if (dollars < 50)  return { label: "Great Value",   rate: 12 };
-  if (dollars < 100) return { label: "Best Value",    rate: 15 };
-  if (dollars < 200) return { label: "Pro Value",     rate: 18 };
-  if (dollars < 350) return { label: "Elite Value",   rate: 22 };
-  return                     { label: "Maximum Value", rate: 25 };
+  if (dollars < 10)  return { label: "Starter",       rate: 20 };
+  if (dollars < 25)  return { label: "Good Value",    rate: 25 };
+  if (dollars < 50)  return { label: "Great Value",   rate: 30 };
+  if (dollars < 100) return { label: "Best Value",    rate: 35 };
+  if (dollars < 200) return { label: "Pro Value",     rate: 40 };
+  if (dollars < 350) return { label: "Elite Value",   rate: 45 };
+  return                     { label: "Maximum Value", rate: 50 };
 }
 
 // ── Core service functions ────────────────────────────────────────────────────
@@ -182,6 +183,39 @@ export async function addTokens(
   });
 
   logger.info({ userId, action, amount, after }, "Tokens updated");
+  return { balance: after };
+}
+
+export async function setBalance(
+  userId: string,
+  targetBalance: number,
+  reason: string
+): Promise<{ balance: number }> {
+  const col = getCollection<TokenBalance>("tokens");
+  const txCol = getCollection<TokenTransaction>("tokenTransactions");
+
+  const now = new Date();
+  const before = (await col.findOne({ userId }))?.balance ?? 0;
+  const after = Math.max(0, targetBalance);
+  const change = after - before;
+
+  await col.updateOne(
+    { userId },
+    { $set: { balance: after, updatedAt: now } },
+    { upsert: true }
+  );
+
+  await txCol.insertOne({
+    userId,
+    action: "admin_override",
+    tokensChange: change,
+    balanceBefore: before,
+    balanceAfter: after,
+    note: reason || "Admin balance override",
+    timestamp: now,
+  });
+
+  logger.info({ userId, before, after, change }, "Token balance overridden by admin");
   return { balance: after };
 }
 
@@ -264,6 +298,7 @@ export async function getAllBalances(): Promise<Array<{ userId: string; balance:
 export async function getAnalytics(period: "day" | "week" | "month" = "month"): Promise<{
   totalConsumed: number;
   totalAdded: number;
+  totalRevenue: number;
   byAction: Array<{ action: string; total: number; count: number }>;
   dailyBreakdown: Array<{ date: string; consumed: number; added: number }>;
 }> {
@@ -280,6 +315,7 @@ export async function getAnalytics(period: "day" | "week" | "month" = "month"): 
   const byAction: Record<string, { total: number; count: number }> = {};
   let totalConsumed = 0;
   let totalAdded = 0;
+  let totalRevenue = 0;
 
   for (const t of txs) {
     if (t.tokensChange < 0) {
@@ -289,6 +325,10 @@ export async function getAnalytics(period: "day" | "week" | "month" = "month"): 
       byAction[t.action]!.count += 1;
     } else {
       totalAdded += t.tokensChange;
+      // Revenue: token_purchase transactions have dollars in metadata
+      if (t.action === "token_purchase" && t.metadata?.["dollars"]) {
+        totalRevenue += Number(t.metadata["dollars"]);
+      }
     }
   }
 
@@ -303,6 +343,7 @@ export async function getAnalytics(period: "day" | "week" | "month" = "month"): 
   return {
     totalConsumed,
     totalAdded,
+    totalRevenue,
     byAction: Object.entries(byAction)
       .map(([action, v]) => ({ action, ...v }))
       .sort((a, b) => b.total - a.total),
