@@ -296,6 +296,7 @@ export default function ContentStudioPage() {
     const res = await apiFetch<GeneratedContent>("/v1/dashboard/content/generate", {
       method: "POST",
       body: { contentType, platforms, campaignGoal, offer, tone, audience, extraInstructions },
+      timeoutMs: 90000,
     });
 
     if (res.ok) {
@@ -320,7 +321,7 @@ export default function ContentStudioPage() {
     const platform = platforms[0] || "instagram";
     const res = await apiFetch<{ imageUrl: string; cached: boolean; revisedPrompt?: string }>(
       `/v1/dashboard/content/${result.id}/generate-image`,
-      { method: "POST", body: { platform, forceRegenerate } }
+      { method: "POST", body: { platform, forceRegenerate }, timeoutMs: 120000 }
     );
 
     if (res.ok && res.data) {
@@ -1152,7 +1153,7 @@ export default function ContentStudioPage() {
                       <div className="flex flex-col items-center justify-center py-10 gap-3">
                         <Spinner size={8} color="#4285C7" />
                         <p className="text-sm font-semibold" style={{ color: "#111827" }}>Generating image with DALL-E 3…</p>
-                        <p className="text-xs" style={{ color: "#9CA3AF" }}>This takes 10–20 seconds</p>
+                        <p className="text-xs" style={{ color: "#9CA3AF" }}>This takes 15–45 seconds</p>
                       </div>
                     )}
 
@@ -1175,7 +1176,7 @@ export default function ContentStudioPage() {
                         </div>
                         <div>
                           <p className="text-sm font-bold" style={{ color: "#111827" }}>Generate your image</p>
-                          <p className="text-xs mt-0.5" style={{ color: "#9CA3AF" }}>Uses 1 image credit — generated with DALL-E 3</p>
+                          <p className="text-xs mt-0.5" style={{ color: "#9CA3AF" }}>Generated with DALL-E 3 · takes 15–45 seconds</p>
                         </div>
                         <button onClick={() => void handleGenerateImage(false)} disabled={imageGenerating}
                           className="px-6 py-2.5 rounded-xl text-sm font-bold text-white transition-all hover:opacity-90 disabled:opacity-50"

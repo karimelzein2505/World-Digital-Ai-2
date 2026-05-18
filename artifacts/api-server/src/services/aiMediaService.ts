@@ -116,6 +116,22 @@ export async function generateMarketingImage(
       if (apiRes.status === 429) {
         return { success: false, error: `OpenAI quota exceeded. Check your billing at platform.openai.com. Details: ${openaiMessage}`, code: "QUOTA_EXCEEDED" };
       }
+      if (apiRes.status === 400) {
+        // Detect model-access errors from Project API keys (sk-proj-) that haven't enabled DALL-E 3
+        const isModelAccess =
+          openaiMessage.toLowerCase().includes("does not exist") ||
+          openaiMessage.toLowerCase().includes("do not have access") ||
+          openaiMessage.toLowerCase().includes("model_not_found") ||
+          openaiMessage.toLowerCase().includes("unsupported_value");
+        if (isModelAccess) {
+          return {
+            success: false,
+            error: `Your OPENAI_API_KEY does not have DALL-E 3 access. If you are using a Project API key (sk-proj-...), go to platform.openai.com → Your Project → Permissions and enable the 'dall-e-3' model. Or use a standard API key (sk-...) instead. OpenAI says: ${openaiMessage}`,
+            code: "MODEL_ACCESS_DENIED",
+          };
+        }
+        return { success: false, error: `Image generation request rejected by OpenAI (400): ${openaiMessage}`, code: "BAD_REQUEST" };
+      }
       return { success: false, error: `Image generation failed (HTTP ${apiRes.status}): ${openaiMessage}`, code: "GENERATION_FAILED" };
     }
 
