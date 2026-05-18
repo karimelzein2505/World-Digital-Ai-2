@@ -96,8 +96,11 @@ router.get("/v1/auth/google/callback", async (req: Request, res: Response) => {
   const frontend = frontendOrigin(req);
 
   if (oauthError) {
-    logger.warn({ oauthError }, "Google OAuth denied by user");
-    res.redirect(`${frontend}/login?error=${encodeURIComponent("Google sign-in was cancelled")}`);
+    logger.warn({ oauthError }, "Google OAuth error or denied by user");
+    const msg = oauthError === "access_denied"
+      ? "Google sign-in is currently restricted to approved users. Please sign in with your email and password, or contact support@worlddigital.ai for access."
+      : "Google sign-in was cancelled or failed. Please try again.";
+    res.redirect(`${frontend}/login?error=${encodeURIComponent(msg)}`);
     return;
   }
 

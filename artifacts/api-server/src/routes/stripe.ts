@@ -46,8 +46,14 @@ router.post("/v1/stripe/checkout", requireAuth, async (req: AuthRequest, res: Re
     res.json({ url: session.url });
   } catch (err: unknown) {
     // createCheckoutSession already logs full diagnostic details (mode, priceId, plan, error).
-    // Expose only a safe generic message to the client — never the raw Stripe error.
-    res.status(500).json({ message: "Payment setup issue. Please contact support." });
+    const errMsg = err instanceof Error ? err.message : String(err);
+    // "No such price" = price ID is from wrong Stripe mode (test vs live) or deleted
+    if (errMsg.includes("No such price") || errMsg.includes("does not exist")) {
+      logger.error({ plan, errMsg }, "Stripe price mode mismatch — plan temporarily unavailable");
+      res.status(503).json({ message: "This plan is temporarily unavailable. Please choose a different plan or contact support@worlddigital.ai to complete your subscription." });
+    } else {
+      res.status(500).json({ message: "Payment setup issue. Please contact support@worlddigital.ai." });
+    }
   }
 });
 
