@@ -134,7 +134,7 @@ export default function SignupPage() {
                 type="button"
                 className="w-full flex items-center justify-center gap-3 py-3 rounded-xl text-sm font-medium transition-all hover:shadow-sm active:scale-[0.98]"
                 style={{ background: "#111827", border: "1px solid #111827", color: "white" }}
-                onClick={() => { window.location.href = "/api/v1/auth/apple"; }}
+                onClick={() => { (window.top ?? window).location.href = "/api/v1/auth/apple"; }}
               >
                 <AppleIcon />
                 Sign up with Apple
@@ -144,7 +144,7 @@ export default function SignupPage() {
               type="button"
               className="w-full flex items-center justify-center gap-3 py-3 rounded-xl text-sm font-medium transition-all hover:shadow-sm active:scale-[0.98]"
               style={{ background: "white", border: "1px solid #e5e7eb", color: "#374151" }}
-              onClick={() => { ga.signupStart(); window.location.href = "/api/v1/auth/google"; }}
+              onClick={() => { ga.signupStart(); (window.top ?? window).location.href = "/api/v1/auth/google"; }}
             >
               <GoogleIcon />
               Sign up with Google
