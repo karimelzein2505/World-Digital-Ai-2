@@ -96,19 +96,27 @@ export async function generateMarketingImage(
     console.log("[DALLE3] Response body:", rawBody.slice(0, 500));
 
     if (!apiRes.ok) {
-      const errBody = rawBody;
-      logger.error({ status: apiRes.status, body: errBody }, "DALL-E 3 API error");
+      logger.error({ status: apiRes.status, body: rawBody }, "DALL-E 3 API error");
+      // Always log the full raw error so we can see exactly what OpenAI returned
+      console.error(`[DALLE3] FULL ERROR RESPONSE (HTTP ${apiRes.status}):`, rawBody);
+
+      // Try to extract OpenAI's human-readable error message
+      let openaiMessage = rawBody;
+      try {
+        const parsed = JSON.parse(rawBody) as { error?: { message?: string; type?: string; code?: string } };
+        if (parsed.error?.message) {
+          openaiMessage = parsed.error.message;
+          console.error(`[DALLE3] OpenAI error type=${parsed.error.type} code=${parsed.error.code} message=${parsed.error.message}`);
+        }
+      } catch { /* use raw body */ }
 
       if (apiRes.status === 401) {
-        return { success: false, error: "OPENAI_API_KEY is invalid or expired.", code: "INVALID_KEY" };
+        return { success: false, error: `OPENAI_API_KEY is invalid or expired. OpenAI says: ${openaiMessage}`, code: "INVALID_KEY" };
       }
       if (apiRes.status === 429) {
-        return { success: false, error: "OpenAI quota exceeded. Check your billing at platform.openai.com.", code: "QUOTA_EXCEEDED" };
+        return { success: false, error: `OpenAI quota exceeded. Check your billing at platform.openai.com. Details: ${openaiMessage}`, code: "QUOTA_EXCEEDED" };
       }
-      if (apiRes.status === 400 && errBody.includes("safety")) {
-        return { success: false, error: "Image prompt was rejected by the safety filter. Try adjusting your prompt.", code: "CONTENT_POLICY" };
-      }
-      return { success: false, error: `Image generation failed (HTTP ${apiRes.status})`, code: "GENERATION_FAILED" };
+      return { success: false, error: `Image generation failed (HTTP ${apiRes.status}): ${openaiMessage}`, code: "GENERATION_FAILED" };
     }
 
     const data = JSON.parse(rawBody) as { data?: Array<{ url?: string; revised_prompt?: string }> };
