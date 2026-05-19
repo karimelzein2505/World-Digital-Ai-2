@@ -174,24 +174,21 @@ export async function generateMarketingImage(
       const msg = extractOpenAIError(rawBody);
       console.warn(`[image-gen] chatgpt-image-latest failed (${status}): ${msg.slice(0, 200)}`);
 
-      // 401 = bad key — no point retrying
+      // 401 = bad key — dall-e-3 uses the same key, no point trying
       if (status === 401) {
         return { success: false, error: `Image API key is invalid or expired. OpenAI says: ${msg}`, code: "INVALID_KEY" };
       }
-      // 429 = quota — no point retrying
+      // 429 = quota exhausted — dall-e-3 would hit the same quota
       if (status === 429) {
         return { success: false, error: `OpenAI quota exceeded. Check billing at platform.openai.com. Details: ${msg}`, code: "QUOTA_EXCEEDED" };
       }
 
-      // 403 or model-access error → fall through to dall-e-3
-      if (!isModelAccessError(msg, status)) {
-        return { success: false, error: `Image generation failed (HTTP ${status}): ${msg}`, code: "GENERATION_FAILED" };
-      }
-
-      console.log("[image-gen] chatgpt-image-latest not accessible — falling back to dall-e-3");
+      // Any other failure (403, 5xx, model-not-found, transient errors, etc.)
+      // → fall through to dall-e-3 silently rather than returning an error to the user
+      console.log(`[image-gen] chatgpt-image-latest returned ${status} — falling back to dall-e-3`);
     }
   } catch (err) {
-    console.warn("[image-gen] chatgpt-image-latest request threw, falling back to dall-e-3:", err);
+    console.warn("[image-gen] chatgpt-image-latest request threw — falling back to dall-e-3:", err);
   }
 
   // ── Attempt 2: dall-e-3 fallback ───────────────────────────────────────────
