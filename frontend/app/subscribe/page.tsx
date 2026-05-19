@@ -284,6 +284,7 @@ export default function SubscribePage() {
   const [customLoading, setCustomLoading] = useState(false);
   const [customError, setCustomError] = useState<string | null>(null);
   const [mobileCartOpen, setMobileCartOpen] = useState(false);
+  const [autoSeoQty, setAutoSeoQty] = useState(1);
   const builderRef = useRef<HTMLDivElement>(null);
 
   const selectedServices = SERVICES.filter((s) => selected.has(s.id));
@@ -350,7 +351,8 @@ export default function SubscribePage() {
     if (!user) { window.location.href = `/signup?next=/subscribe?plan=auto-seo-monthly`; return; }
     setCustomLoading(true);
     setCustomError(null);
-    const res = await api.stripe.customCheckout([{ id: "auto-seo", name: "Auto SEO", price: 199.99, quantity: 1 }]);
+    const qty = Math.max(1, Math.min(10, autoSeoQty));
+    const res = await api.stripe.customCheckout([{ id: "auto-seo", name: "Auto SEO", price: 199.99, quantity: qty }]);
     if (res.ok && res.data.url) {
       window.location.href = res.data.url;
     } else {
@@ -655,9 +657,37 @@ export default function SubscribePage() {
                 <p className="text-sm leading-relaxed mb-6" style={{ color: "#4B5563" }}>
                   Dominate organic search across Google, ChatGPT, Perplexity, and AI-powered search engines. AI-generated SEO content, keyword optimization, and visibility tracking — all automated.
                 </p>
-                <div className="mb-6">
-                  <span className="text-3xl font-black" style={{ color: "#111827" }}>${isYearly ? "2,160" : "199.99"}</span>
+                <div className="mb-4">
+                  <span className="text-3xl font-black" style={{ color: "#111827" }}>
+                    ${isYearly ? (2160 * autoSeoQty).toLocaleString() : (199.99 * autoSeoQty).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                  </span>
                   <span className="text-sm ml-1" style={{ color: "#9CA3AF" }}>/{isYearly ? "year" : "month"}</span>
+                  {autoSeoQty > 1 && (
+                    <span className="text-xs ml-2" style={{ color: "#6B7280" }}>
+                      (${isYearly ? "2,160" : "199.99"} × {autoSeoQty})
+                    </span>
+                  )}
+                </div>
+                <div className="flex items-center gap-3 mb-5">
+                  <span className="text-xs font-semibold" style={{ color: "#4B5563" }}>Quantity</span>
+                  <div className="flex items-center gap-2 rounded-xl px-3 py-1.5" style={{ background: "rgba(16,185,129,0.08)", border: "1px solid rgba(16,185,129,0.2)" }}>
+                    <button
+                      type="button"
+                      onClick={() => setAutoSeoQty((q) => Math.max(1, q - 1))}
+                      className="w-6 h-6 rounded-full flex items-center justify-center text-sm font-bold transition-colors hover:bg-emerald-100"
+                      style={{ color: "#10B981" }}
+                    >−</button>
+                    <span className="text-sm font-black min-w-[20px] text-center" style={{ color: "#111827" }}>{autoSeoQty}</span>
+                    <button
+                      type="button"
+                      onClick={() => setAutoSeoQty((q) => Math.min(10, q + 1))}
+                      className="w-6 h-6 rounded-full flex items-center justify-center text-sm font-bold transition-colors hover:bg-emerald-100"
+                      style={{ color: "#10B981" }}
+                    >+</button>
+                  </div>
+                  {autoSeoQty > 1 && (
+                    <span className="text-xs" style={{ color: "#6B7280" }}>locations / brands</span>
+                  )}
                 </div>
                 <button
                   onClick={() => void handleAutoSeoCheckout()}
@@ -665,7 +695,7 @@ export default function SubscribePage() {
                   className="py-3.5 px-8 rounded-xl text-sm font-bold text-white transition-all hover:opacity-90 disabled:opacity-60"
                   style={{ background: "linear-gradient(to right, #10B981, #059669)" }}
                 >
-                  {customLoading ? "Loading…" : "Add Auto SEO →"}
+                  {customLoading ? "Loading…" : autoSeoQty > 1 ? `Add ${autoSeoQty}× Auto SEO →` : "Add Auto SEO →"}
                 </button>
               </div>
               <div className="p-6 flex flex-col justify-center" style={{ background: "#0F172A" }}>

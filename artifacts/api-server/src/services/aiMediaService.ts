@@ -74,21 +74,35 @@ export type ImageGenerationOutput =
   | { success: true; imageUrl: string; revisedPrompt?: string; model: string; size: string }
   | { success: false; error: string; code: string };
 
-/** Call OpenAI images API with a specific model. Returns raw response. */
+/** Call OpenAI images API with a specific model. Returns raw response.
+ *  Timeout: 150 s — chatgpt-image-latest can take 60–120 s for complex prompts.
+ */
 async function callImagesApi(
   key: string,
   body: Record<string, unknown>
 ): Promise<{ status: number; rawBody: string }> {
-  const apiRes = await fetch("https://api.openai.com/v1/images/generations", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "Authorization": `Bearer ${key}`,
-    },
-    body: JSON.stringify(body),
-  });
-  const rawBody = await apiRes.text();
-  return { status: apiRes.status, rawBody };
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 150_000);
+  try {
+    const apiRes = await fetch("https://api.openai.com/v1/images/generations", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${key}`,
+      },
+      body: JSON.stringify(body),
+      signal: controller.signal,
+    });
+    const rawBody = await apiRes.text();
+    return { status: apiRes.status, rawBody };
+  } catch (err) {
+    if (err instanceof Error && err.name === "AbortError") {
+      return { status: 504, rawBody: JSON.stringify({ error: { message: "Image generation timed out after 150 seconds. Please try again." } }) };
+    }
+    throw err;
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 /** Extract error message from OpenAI JSON error body. */
