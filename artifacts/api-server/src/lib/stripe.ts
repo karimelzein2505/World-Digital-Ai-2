@@ -95,7 +95,7 @@ export async function createCheckoutSession(opts: {
 export async function createCustomCheckoutSession(opts: {
   userId: string;
   email: string;
-  services: Array<{ id: string; name: string; price: number }>;
+  services: Array<{ id: string; name: string; price: number; quantity?: number }>;
   successUrl: string;
   cancelUrl: string;
 }): Promise<Stripe.Checkout.Session> {
@@ -112,7 +112,7 @@ export async function createCustomCheckoutSession(opts: {
         description: `WorldDigital.ai — ${s.name}`,
       },
     },
-    quantity: 1,
+    quantity: Math.max(1, Math.min(10, s.quantity ?? 1)),
   }));
 
   try {

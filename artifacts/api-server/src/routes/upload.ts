@@ -42,7 +42,50 @@ function buildUploadHandler(folder: S3Folder) {
   ] as const;
 }
 
-router.post("/v1/upload/logo", ...buildUploadHandler("logos"));
+// Logo upload — uses S3 when configured, falls back to base64 data URL when not
+router.post(
+  "/v1/upload/logo",
+  requireAuth,
+  uploadLimiter,
+  upload.single("file"),
+  async (req: AuthRequest, res: Response) => {
+    if (!req.file) {
+      res.status(400).json({ message: "No file provided" });
+      return;
+    }
+
+    const { valid, error } = validateFile("logos", req.file.mimetype, req.file.size);
+    if (!valid) {
+      res.status(400).json({ message: error });
+      return;
+    }
+
+    const s3Ready = !!(
+      process.env["AWS_ACCESS_KEY_ID"] &&
+      process.env["AWS_SECRET_ACCESS_KEY"] &&
+      process.env["S3_BUCKET_NAME"]
+    );
+
+    try {
+      if (s3Ready) {
+        const result = await uploadToS3("logos", req.file.buffer, req.file.mimetype, req.file.originalname);
+        logger.info({ userId: req.user!.userId, key: result.key }, "Logo uploaded to S3");
+        res.json({ url: result.url, key: result.key });
+      } else {
+        // S3 not configured — store as base64 data URL directly in MongoDB
+        const b64 = req.file.buffer.toString("base64");
+        const url = `data:${req.file.mimetype};base64,${b64}`;
+        logger.info({ userId: req.user!.userId }, "Logo stored as base64 (S3 not configured)");
+        res.json({ url, key: "base64" });
+      }
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : "Upload failed";
+      logger.error({ err }, "Logo upload error");
+      res.status(500).json({ message });
+    }
+  }
+);
+
 router.post("/v1/upload/resume", ...buildUploadHandler("resumes"));
 router.post("/v1/upload/cover-letter", ...buildUploadHandler("cover-letters"));
 

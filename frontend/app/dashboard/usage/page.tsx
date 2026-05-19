@@ -71,20 +71,36 @@ function TokenSliderModal({ onClose }: { onClose: () => void }) {
   const trackPct = `${((dollars - 1) / 498) * 100}%`;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ background: "rgba(0,0,0,0.55)", backdropFilter: "blur(6px)" }}>
-      <div className="w-full max-w-lg rounded-3xl overflow-hidden" style={{ background: "white", boxShadow: "0 30px 90px rgba(0,0,0,0.28)" }}>
+    <div
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4"
+      style={{ background: "rgba(0,0,0,0.55)", backdropFilter: "blur(6px)" }}
+      onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
+    >
+      <div
+        className="w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl overflow-y-auto"
+        style={{ background: "white", boxShadow: "0 30px 90px rgba(0,0,0,0.28)", maxHeight: "92dvh" }}
+      >
+        {/* Mobile drag handle */}
+        <div className="flex justify-center pt-3 pb-1 sm:hidden">
+          <div className="w-10 h-1 rounded-full" style={{ background: "rgba(0,0,0,0.15)" }} />
+        </div>
+
         {/* Header */}
-        <div className="px-7 pt-6 pb-4 flex items-center justify-between border-b" style={{ borderColor: "rgba(0,0,0,0.06)" }}>
+        <div className="px-6 pt-4 sm:pt-6 pb-4 flex items-center justify-between border-b" style={{ borderColor: "rgba(0,0,0,0.06)" }}>
           <div>
             <h2 className="text-xl font-black" style={{ color: "#111827" }}>Buy Tokens</h2>
             <p className="text-xs mt-0.5" style={{ color: "#6B7280" }}>Drag the slider — more tokens per dollar as you spend more</p>
           </div>
-          <button onClick={onClose} className="w-8 h-8 rounded-full flex items-center justify-center hover:bg-gray-100 transition-colors">
+          <button
+            onClick={onClose}
+            className="w-9 h-9 rounded-full flex items-center justify-center hover:bg-gray-100 transition-colors shrink-0"
+            aria-label="Close"
+          >
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}><path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
           </button>
         </div>
 
-        <div className="px-7 py-6 space-y-5">
+        <div className="px-6 py-5 space-y-5">
           {/* Dollar + tokens display */}
           <div className="text-center py-2">
             <p className="text-6xl font-black leading-tight" style={{ color: "#111827" }}>${dollars}</p>
@@ -174,6 +190,7 @@ function TokenSliderModal({ onClose }: { onClose: () => void }) {
       </div>
     </div>
   );
+
 }
 
 interface Transaction {

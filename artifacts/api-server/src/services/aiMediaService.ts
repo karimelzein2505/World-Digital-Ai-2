@@ -1,6 +1,6 @@
 /**
  * AI Media Service — real image generation and capability checks.
- * Image generation: OPENAI_API_KEY (direct fetch, DALL-E 3).
+ * Image generation: OPENAI_API_KEY (direct fetch, gpt-image-1).
  * Text/caption generation: CHAT_BOT key via callAI().
  */
 
@@ -18,28 +18,28 @@ export function getActiveAIKeyName(): string | null {
   return null;
 }
 
-/** Returns the OPENAI_API_KEY for image generation (DALL-E 3). */
+/** Returns the OPENAI_API_KEY for image generation (gpt-image-1). */
 function getImageKey(): string | null {
   return process.env["OPENAI_API_KEY"] ?? null;
 }
 
-// ── Platform sizing (DALL-E 3 supported sizes only) ───────────────────────────
+// ── Platform sizing (gpt-image-1 supported sizes) ─────────────────────────────
 
-type DalleSize = "1024x1024" | "1792x1024" | "1024x1792";
+type ImageSize = "1024x1024" | "1536x1024" | "1024x1536";
 
-const PLATFORM_SIZE: Record<string, DalleSize> = {
+const PLATFORM_SIZE: Record<string, ImageSize> = {
   instagram:       "1024x1024",
-  instagram_reel:  "1024x1792",
-  instagram_story: "1024x1792",
+  instagram_reel:  "1024x1536",
+  instagram_story: "1024x1536",
   facebook:        "1024x1024",
-  tiktok:          "1024x1792",
-  youtube_shorts:  "1024x1792",
-  snapchat:        "1024x1792",
-  linkedin:        "1792x1024",
-  google:          "1792x1024",
+  tiktok:          "1024x1536",
+  youtube_shorts:  "1024x1536",
+  snapchat:        "1024x1536",
+  linkedin:        "1536x1024",
+  google:          "1536x1024",
 };
 
-function platformSize(platform?: string): DalleSize {
+function platformSize(platform?: string): ImageSize {
   if (!platform) return "1024x1024";
   return PLATFORM_SIZE[platform] ?? "1024x1024";
 }
@@ -71,16 +71,14 @@ export async function generateMarketingImage(
 
   try {
     const requestBody = {
-      model: "dall-e-3",
+      model: "gpt-image-1",
       prompt: input.prompt,
       n: 1,
       size,
     };
 
-    // Deep diagnostics — log exact request to OpenAI
-    console.log("[DALLE3] OPENAI_API_KEY present:", !!key, "| key length:", key.length, "| key prefix:", key.slice(0, 8));
-    console.log("[DALLE3] Request URL: https://api.openai.com/v1/images/generations");
-    console.log("[DALLE3] Request body:", JSON.stringify(requestBody));
+    console.log("[gpt-image-1] OPENAI_API_KEY present:", !!key, "| key prefix:", key.slice(0, 8));
+    console.log("[gpt-image-1] Request body:", JSON.stringify(requestBody));
 
     const apiRes = await fetch("https://api.openai.com/v1/images/generations", {
       method: "POST",
@@ -92,21 +90,19 @@ export async function generateMarketingImage(
     });
 
     const rawBody = await apiRes.text();
-    console.log(`[DALLE3] Response status: ${apiRes.status}`);
-    console.log("[DALLE3] Response body:", rawBody.slice(0, 500));
+    console.log(`[gpt-image-1] Response status: ${apiRes.status}`);
+    console.log("[gpt-image-1] Response body:", rawBody.slice(0, 500));
 
     if (!apiRes.ok) {
-      logger.error({ status: apiRes.status, body: rawBody }, "DALL-E 3 API error");
-      // Always log the full raw error so we can see exactly what OpenAI returned
-      console.error(`[DALLE3] FULL ERROR RESPONSE (HTTP ${apiRes.status}):`, rawBody);
+      logger.error({ status: apiRes.status, body: rawBody }, "gpt-image-1 API error");
+      console.error(`[gpt-image-1] FULL ERROR (HTTP ${apiRes.status}):`, rawBody);
 
-      // Try to extract OpenAI's human-readable error message
       let openaiMessage = rawBody;
       try {
         const parsed = JSON.parse(rawBody) as { error?: { message?: string; type?: string; code?: string } };
         if (parsed.error?.message) {
           openaiMessage = parsed.error.message;
-          console.error(`[DALLE3] OpenAI error type=${parsed.error.type} code=${parsed.error.code} message=${parsed.error.message}`);
+          console.error(`[gpt-image-1] error type=${parsed.error.type} code=${parsed.error.code} message=${parsed.error.message}`);
         }
       } catch { /* use raw body */ }
 
@@ -117,7 +113,6 @@ export async function generateMarketingImage(
         return { success: false, error: `OpenAI quota exceeded. Check your billing at platform.openai.com. Details: ${openaiMessage}`, code: "QUOTA_EXCEEDED" };
       }
       if (apiRes.status === 400) {
-        // Detect model-access errors from Project API keys (sk-proj-) that haven't enabled DALL-E 3
         const isModelAccess =
           openaiMessage.toLowerCase().includes("does not exist") ||
           openaiMessage.toLowerCase().includes("do not have access") ||
@@ -126,7 +121,7 @@ export async function generateMarketingImage(
         if (isModelAccess) {
           return {
             success: false,
-            error: `Your OPENAI_API_KEY does not have DALL-E 3 access. If you are using a Project API key (sk-proj-...), go to platform.openai.com → Your Project → Permissions and enable the 'dall-e-3' model. Or use a standard API key (sk-...) instead. OpenAI says: ${openaiMessage}`,
+            error: `Your OPENAI_API_KEY does not have gpt-image-1 access. Go to platform.openai.com → Your Project → Permissions and enable the 'gpt-image-1' model. OpenAI says: ${openaiMessage}`,
             code: "MODEL_ACCESS_DENIED",
           };
         }
@@ -135,37 +130,25 @@ export async function generateMarketingImage(
       return { success: false, error: `Image generation failed (HTTP ${apiRes.status}): ${openaiMessage}`, code: "GENERATION_FAILED" };
     }
 
-    const data = JSON.parse(rawBody) as { data?: Array<{ url?: string; revised_prompt?: string }> };
-    const imageUrl = data.data?.[0]?.url;
-    if (!imageUrl) {
-      return { success: false, error: "Image generation returned no URL.", code: "EMPTY_RESPONSE" };
+    // gpt-image-1 always returns b64_json — no separate URL download needed
+    const data = JSON.parse(rawBody) as { data?: Array<{ b64_json?: string; url?: string; revised_prompt?: string }> };
+    const b64 = data.data?.[0]?.b64_json;
+    if (!b64) {
+      return { success: false, error: "Image generation returned no image data.", code: "EMPTY_RESPONSE" };
     }
 
-    // Fetch the image from OpenAI's CDN and convert to a persistent base64 data URL.
-    // OpenAI CDN URLs expire after ~1 hour, so we store the data directly in MongoDB.
-    let persistentUrl: string;
-    try {
-      const imgRes = await fetch(imageUrl);
-      if (!imgRes.ok) throw new Error(`Failed to fetch image: ${imgRes.status}`);
-      const buffer = await imgRes.arrayBuffer();
-      const b64 = Buffer.from(buffer).toString("base64");
-      const contentType = imgRes.headers.get("content-type") ?? "image/png";
-      persistentUrl = `data:${contentType};base64,${b64}`;
-    } catch {
-      // Fall back to the raw URL if the base64 fetch fails
-      persistentUrl = imageUrl;
-    }
+    const persistentUrl = `data:image/png;base64,${b64}`;
 
     return {
       success: true,
       imageUrl: persistentUrl,
       revisedPrompt: data.data?.[0]?.revised_prompt,
-      model: "dall-e-3",
+      model: "gpt-image-1",
       size,
     };
   } catch (err: unknown) {
     const msg = err instanceof Error ? err.message : String(err);
-    logger.error({ err }, "DALL-E 3 image generation failed");
+    logger.error({ err }, "gpt-image-1 image generation failed");
     return { success: false, error: `Image generation failed: ${msg}`, code: "GENERATION_FAILED" };
   }
 }
@@ -219,8 +202,8 @@ export async function checkAICapabilities(): Promise<AICapabilities> {
         if (!res.ok) return [false, `OPENAI_API_KEY check failed (HTTP ${res.status})`];
         const data = await res.json() as { data?: Array<{ id: string }> };
         const ids = (data.data ?? []).map((m: { id: string }) => m.id);
-        const has = ids.some((id: string) => id.includes("dall-e") || id.includes("gpt-image"));
-        return [has, has ? undefined : "DALL-E model not available on this OPENAI_API_KEY"];
+        const has = ids.some((id: string) => id.includes("gpt-image") || id.includes("dall-e"));
+        return [has, has ? undefined : "gpt-image-1 model not available on this OPENAI_API_KEY"];
       } catch (e) {
         return [false, e instanceof Error ? e.message : String(e)];
       }

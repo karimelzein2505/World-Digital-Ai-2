@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import Image from "next/image";
 import { useAuth } from "@/context/AuthContext";
 import { api } from "@/lib/api";
@@ -144,7 +144,11 @@ function ServiceIcon({ svc, size = 40 }: { svc: ServiceItem; size?: number }) {
   );
 }
 
-function ServiceCard({ svc, selected, onToggle }: { svc: ServiceItem; selected: boolean; onToggle: () => void }) {
+function ServiceCard({ svc, selected, onToggle, quantity, onAdjustQty }: {
+  svc: ServiceItem; selected: boolean; onToggle: () => void;
+  quantity?: number; onAdjustQty?: (delta: number) => void;
+}) {
+  const qty = quantity ?? 1;
   return (
     <button
       onClick={onToggle}
@@ -173,31 +177,88 @@ function ServiceCard({ svc, selected, onToggle }: { svc: ServiceItem; selected: 
       <div className="mb-3"><ServiceIcon svc={svc} size={40} /></div>
       <h3 className="font-black text-xs mb-1 pr-5" style={{ color: "#111827" }}>{svc.name}</h3>
       <p className="text-[11px] leading-relaxed mb-3" style={{ color: "#6B7280" }}>{svc.desc}</p>
-      <p className="flex items-baseline gap-0.5">
+      <p className="flex items-baseline gap-0.5 mb-2">
         <span className="text-sm font-black" style={{ color: selected ? "#C13A2A" : "#111827" }}>${svc.price}</span>
         <span className="text-[11px] font-normal" style={{ color: "#9CA3AF" }}>{svc.billing === "pack" ? "/pack" : "/mo"}</span>
       </p>
+      {selected && onAdjustQty && (
+        <div
+          className="flex items-center gap-2 pt-2 border-t"
+          style={{ borderColor: "rgba(193,58,42,0.15)" }}
+          onClick={(e) => e.stopPropagation()}
+        >
+          <button
+            type="button"
+            onClick={(e) => { e.stopPropagation(); onAdjustQty(-1); }}
+            className="w-6 h-6 rounded-full flex items-center justify-center text-sm font-bold leading-none hover:bg-red-50 transition-colors"
+            style={{ border: "1px solid rgba(193,58,42,0.3)", color: "#C13A2A" }}
+          >−</button>
+          <span className="text-xs font-black min-w-[18px] text-center" style={{ color: "#111827" }}>{qty}</span>
+          <button
+            type="button"
+            onClick={(e) => { e.stopPropagation(); onAdjustQty(1); }}
+            className="w-6 h-6 rounded-full flex items-center justify-center text-sm font-bold leading-none hover:bg-red-50 transition-colors"
+            style={{ border: "1px solid rgba(193,58,42,0.3)", color: "#C13A2A" }}
+          >+</button>
+          {qty > 1 && (
+            <span className="text-[10px] font-bold ml-auto" style={{ color: "#C13A2A" }}>
+              ${(svc.price * qty).toLocaleString()}
+            </span>
+          )}
+        </div>
+      )}
     </button>
   );
 }
 
-function CartItem({ svc, onRemove }: { svc: ServiceItem; onRemove: () => void }) {
+function CartItem({ svc, onRemove, quantity, onAdjustQty }: {
+  svc: ServiceItem; onRemove: () => void;
+  quantity?: number; onAdjustQty?: (delta: number) => void;
+}) {
+  const qty = quantity ?? 1;
   return (
-    <div className="flex items-center gap-3 py-2.5 border-b last:border-0" style={{ borderColor: "rgba(0,0,0,0.06)" }}>
-      <ServiceIcon svc={svc} size={30} />
-      <div className="flex-1 min-w-0">
-        <p className="text-xs font-bold truncate" style={{ color: "#111827" }}>{svc.name}</p>
-        <p className="text-[11px]" style={{ color: "#9CA3AF" }}>${svc.price}{svc.billing === "pack" ? "/pack" : "/mo"}</p>
+    <div className="py-2.5 border-b last:border-0" style={{ borderColor: "rgba(0,0,0,0.06)" }}>
+      <div className="flex items-center gap-3">
+        <ServiceIcon svc={svc} size={30} />
+        <div className="flex-1 min-w-0">
+          <p className="text-xs font-bold truncate" style={{ color: "#111827" }}>{svc.name}</p>
+          <p className="text-[11px]" style={{ color: "#9CA3AF" }}>
+            ${svc.price}{svc.billing === "pack" ? "/pack" : "/mo"}
+            {qty > 1 && <span className="ml-1 font-bold" style={{ color: "#C13A2A" }}>×{qty}</span>}
+          </p>
+        </div>
+        <button
+          onClick={onRemove}
+          className="w-6 h-6 flex items-center justify-center rounded-full hover:bg-gray-100 transition-colors shrink-0"
+          aria-label={`Remove ${svc.name}`}
+        >
+          <svg className="w-3 h-3" fill="none" viewBox="0 0 12 12" stroke="currentColor" strokeWidth={2}>
+            <path strokeLinecap="round" strokeLinejoin="round" d="M2 2l8 8M10 2l-8 8" />
+          </svg>
+        </button>
       </div>
-      <button
-        onClick={onRemove}
-        className="w-6 h-6 flex items-center justify-center rounded-full hover:bg-gray-100 transition-colors shrink-0"
-        aria-label={`Remove ${svc.name}`}
-      >
-        <svg className="w-3 h-3" fill="none" viewBox="0 0 12 12" stroke="currentColor" strokeWidth={2}>
-          <path strokeLinecap="round" strokeLinejoin="round" d="M2 2l8 8M10 2l-8 8" />
-        </svg>
-      </button>
+      {onAdjustQty && (
+        <div className="flex items-center gap-2 mt-1.5 pl-[42px]">
+          <button
+            type="button"
+            onClick={() => onAdjustQty(-1)}
+            className="w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold hover:bg-red-50 transition-colors"
+            style={{ border: "1px solid rgba(193,58,42,0.25)", color: "#C13A2A" }}
+          >−</button>
+          <span className="text-xs font-bold min-w-[16px] text-center" style={{ color: "#111827" }}>{qty}</span>
+          <button
+            type="button"
+            onClick={() => onAdjustQty(1)}
+            className="w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold hover:bg-red-50 transition-colors"
+            style={{ border: "1px solid rgba(193,58,42,0.25)", color: "#C13A2A" }}
+          >+</button>
+          {qty > 1 && (
+            <span className="text-[10px] font-semibold ml-auto" style={{ color: "#6B7280" }}>
+              ${(svc.price * qty).toLocaleString()}/mo
+            </span>
+          )}
+        </div>
+      )}
     </div>
   );
 }
@@ -219,20 +280,33 @@ export default function SubscribePage() {
 
   const [builderOpen, setBuilderOpen] = useState(false);
   const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [quantities, setQuantities] = useState<Record<string, number>>({});
   const [customLoading, setCustomLoading] = useState(false);
   const [customError, setCustomError] = useState<string | null>(null);
   const [mobileCartOpen, setMobileCartOpen] = useState(false);
   const builderRef = useRef<HTMLDivElement>(null);
 
   const selectedServices = SERVICES.filter((s) => selected.has(s.id));
-  const customTotal = selectedServices.reduce((sum, s) => sum + s.price, 0);
+  const customTotal = selectedServices.reduce((sum, s) => sum + s.price * (quantities[s.id] ?? 1), 0);
 
   const toggle = (id: string) => {
     setSelected((prev) => {
       const next = new Set(prev);
-      if (next.has(id)) next.delete(id); else next.add(id);
+      if (next.has(id)) {
+        next.delete(id);
+      } else {
+        next.add(id);
+        setQuantities((q) => (q[id] ? q : { ...q, [id]: 1 }));
+      }
       return next;
     });
+  };
+
+  const adjustQty = (id: string, delta: number) => {
+    setQuantities((q) => ({
+      ...q,
+      [id]: Math.max(1, Math.min(10, (q[id] ?? 1) + delta)),
+    }));
   };
 
   const handleChoosePlan = async (monthlyPlanId: string) => {
@@ -255,7 +329,7 @@ export default function SubscribePage() {
     setCustomLoading(true);
     setCustomError(null);
     const res = await api.stripe.customCheckout(
-      selectedServices.map((s) => ({ id: s.id, name: s.name, price: s.price }))
+      selectedServices.map((s) => ({ id: s.id, name: s.name, price: s.price, quantity: quantities[s.id] ?? 1 }))
     );
     if (res.ok && res.data.url) {
       window.location.href = res.data.url;
@@ -271,6 +345,29 @@ export default function SubscribePage() {
       builderRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
     }, 80);
   };
+
+  const handleAutoSeoCheckout = async () => {
+    if (!user) { window.location.href = `/signup?next=/subscribe?plan=auto-seo-monthly`; return; }
+    setCustomLoading(true);
+    setCustomError(null);
+    const res = await api.stripe.customCheckout([{ id: "auto-seo", name: "Auto SEO", price: 199.99, quantity: 1 }]);
+    if (res.ok && res.data.url) {
+      window.location.href = res.data.url;
+    } else {
+      setCustomError(res.error || "Checkout failed. Please try again.");
+      setCustomLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("plan") === "auto-seo-monthly") {
+      setBuilderOpen(true);
+      setSelected((prev) => { const next = new Set(prev); next.add("auto-seo"); return next; });
+      setQuantities((q) => ({ ...q, "auto-seo": 1 }));
+      setTimeout(() => builderRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 250);
+    }
+  }, []);
 
   const handleEnterpriseSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -465,7 +562,7 @@ export default function SubscribePage() {
                   </div>
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                     {AD_SERVICES.map((svc) => (
-                      <ServiceCard key={svc.id} svc={svc} selected={selected.has(svc.id)} onToggle={() => toggle(svc.id)} />
+                      <ServiceCard key={svc.id} svc={svc} selected={selected.has(svc.id)} onToggle={() => toggle(svc.id)} quantity={quantities[svc.id]} onAdjustQty={(d) => adjustQty(svc.id, d)} />
                     ))}
                   </div>
                 </div>
@@ -477,7 +574,7 @@ export default function SubscribePage() {
                   </div>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                     {AI_SERVICES.map((svc) => (
-                      <ServiceCard key={svc.id} svc={svc} selected={selected.has(svc.id)} onToggle={() => toggle(svc.id)} />
+                      <ServiceCard key={svc.id} svc={svc} selected={selected.has(svc.id)} onToggle={() => toggle(svc.id)} quantity={quantities[svc.id]} onAdjustQty={(d) => adjustQty(svc.id, d)} />
                     ))}
                   </div>
                 </div>
@@ -503,7 +600,7 @@ export default function SubscribePage() {
                     ) : (
                       <div>
                         {selectedServices.map((svc) => (
-                          <CartItem key={svc.id} svc={svc} onRemove={() => toggle(svc.id)} />
+                          <CartItem key={svc.id} svc={svc} onRemove={() => toggle(svc.id)} quantity={quantities[svc.id]} onAdjustQty={(d) => adjustQty(svc.id, d)} />
                         ))}
                       </div>
                     )}
@@ -563,12 +660,12 @@ export default function SubscribePage() {
                   <span className="text-sm ml-1" style={{ color: "#9CA3AF" }}>/{isYearly ? "year" : "month"}</span>
                 </div>
                 <button
-                  onClick={() => void handleChoosePlan("auto-seo-monthly")}
-                  disabled={!!loadingPlan}
+                  onClick={() => void handleAutoSeoCheckout()}
+                  disabled={customLoading}
                   className="py-3.5 px-8 rounded-xl text-sm font-bold text-white transition-all hover:opacity-90 disabled:opacity-60"
                   style={{ background: "linear-gradient(to right, #10B981, #059669)" }}
                 >
-                  {loadingPlan === "auto-seo-monthly" ? "Loading…" : "Add Auto SEO →"}
+                  {customLoading ? "Loading…" : "Add Auto SEO →"}
                 </button>
               </div>
               <div className="p-6 flex flex-col justify-center" style={{ background: "#0F172A" }}>
@@ -685,7 +782,7 @@ export default function SubscribePage() {
           {mobileCartOpen && selectedServices.length > 0 && (
             <div className="px-4 pt-4 pb-2 max-h-56 overflow-y-auto">
               {selectedServices.map((svc) => (
-                <CartItem key={svc.id} svc={svc} onRemove={() => toggle(svc.id)} />
+                <CartItem key={svc.id} svc={svc} onRemove={() => toggle(svc.id)} quantity={quantities[svc.id]} onAdjustQty={(d) => adjustQty(svc.id, d)} />
               ))}
             </div>
           )}
