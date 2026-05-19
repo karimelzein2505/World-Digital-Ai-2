@@ -4,7 +4,6 @@ import { useState, useEffect, use } from "react";
 import Link from "next/link";
 import { apiFetch } from "@/lib/api";
 import { getModule } from "@/lib/modules";
-import { getServicePricing } from "@/lib/servicePricing";
 
 // ─── Tool definitions ─────────────────────────────────────────────────────────
 
@@ -305,36 +304,45 @@ const TOOL_META: Record<string, {
   },
 };
 
+// Token cost per tool — mirrors TOOL_TOKEN_ACTION costs on the server
+const TOOL_TOKEN_COST: Record<string, number> = {
+  "image-generator":   10,
+  "reels-generator":   5,
+  "keyword-research":  20,
+  "ai-seo":            20,
+  "content-marketing": 5,
+};
+
 // ─── Component ────────────────────────────────────────────────────────────────
 
 export default function ToolPage({ params }: { params: Promise<{ tool: string }> }) {
   const { tool } = use(params);
   const meta = TOOL_META[tool];
   const module = getModule(tool);
-  const pricing = getServicePricing(tool);
 
-  const [credits, setCredits] = useState<number | null>(null);
+  const [tokenBalance, setTokenBalance] = useState<number | null>(null);
   const [form, setForm] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<Record<string, unknown> | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [buyingPack, setBuyingPack] = useState(false);
+
+  const tokenCost = TOOL_TOKEN_COST[tool] ?? 5;
 
   useEffect(() => {
-    apiFetch<{ credits: Record<string, { credits: number; used: number }> }>("/v1/dashboard/tools/credits")
+    apiFetch<{ balance: number }>("/v1/tokens/balance")
       .then((res) => {
-        if (res.ok) setCredits(res.data.credits[tool]?.credits ?? 0);
+        if (res.ok) setTokenBalance(res.data.balance);
       });
   }, [tool]);
 
   const handleGenerate = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (credits !== null && credits <= 0) return;
+    if (tokenBalance !== null && tokenBalance < tokenCost) return;
     setLoading(true);
     setError(null);
     setResult(null);
 
-    const res = await apiFetch<{ result: Record<string, unknown>; creditsRemaining: number }>(
+    const res = await apiFetch<{ result: Record<string, unknown>; tokensRemaining: number }>(
       `/v1/dashboard/tools/${tool}/use`,
       { method: "POST", body: { input: form } }
     );
@@ -342,25 +350,13 @@ export default function ToolPage({ params }: { params: Promise<{ tool: string }>
     setLoading(false);
     if (res.ok) {
       setResult(res.data.result);
-      setCredits(res.data.creditsRemaining);
+      setTokenBalance(res.data.tokensRemaining);
     } else if (res.status === 402) {
-      setError("You're out of credits. Buy a pack to continue generating.");
+      const errData = res.data as { message?: string; balance?: number; cost?: number };
+      if (errData.balance !== undefined) setTokenBalance(errData.balance);
+      setError(errData.message || "Not enough tokens. Buy more to continue generating.");
     } else {
       setError((res.data as { message?: string })?.message || "Generation failed. Please try again.");
-    }
-  };
-
-  const handleBuyPack = async () => {
-    setBuyingPack(true);
-    const res = await apiFetch<{ url: string }>("/v1/stripe/checkout-tool-pack", {
-      method: "POST",
-      body: { tool },
-    });
-    if (res.ok && res.data.url) {
-      window.location.href = res.data.url;
-    } else {
-      setBuyingPack(false);
-      setError("Could not start checkout. Please try again.");
     }
   };
 
@@ -373,7 +369,7 @@ export default function ToolPage({ params }: { params: Promise<{ tool: string }>
     );
   }
 
-  const isMonthly = pricing?.pricingModel === "monthly";
+  const canGenerate = tokenBalance === null || tokenBalance >= tokenCost;
 
   return (
     <div className="max-w-3xl mx-auto">
@@ -397,120 +393,102 @@ export default function ToolPage({ params }: { params: Promise<{ tool: string }>
         </div>
       </div>
 
-      {/* Credits card */}
+      {/* Token balance card */}
       <div
         className="rounded-2xl p-5 mb-6 flex items-center gap-4"
         style={{ background: "white", border: "1px solid rgba(0,0,0,0.07)", boxShadow: "0 2px 12px rgba(0,0,0,0.04)" }}
       >
         <div className="flex-1">
-          <p className="text-xs font-bold uppercase mb-1" style={{ color: "#9CA3AF" }}>
-            {isMonthly ? "Subscription Status" : "Credits Remaining"}
-          </p>
-          {credits === null ? (
+          <p className="text-xs font-bold uppercase mb-1" style={{ color: "#9CA3AF" }}>Token Balance</p>
+          {tokenBalance === null ? (
             <div className="h-6 w-24 rounded-lg animate-pulse" style={{ background: "#F3F4F6" }} />
-          ) : isMonthly ? (
-            <p className="text-lg font-black" style={{ color: credits > 0 ? "#10B981" : "#9CA3AF" }}>
-              {credits > 0 ? "Active" : "Not subscribed"}
-            </p>
           ) : (
-            <p className="text-3xl font-black" style={{ color: credits > 0 ? meta.color : "#9CA3AF" }}>
-              {credits} <span className="text-sm font-normal" style={{ color: "#9CA3AF" }}>{meta.packUnit}</span>
+            <p className="text-3xl font-black" style={{ color: tokenBalance >= tokenCost ? meta.color : "#EF4444" }}>
+              {tokenBalance} <span className="text-sm font-normal" style={{ color: "#9CA3AF" }}>tokens</span>
             </p>
           )}
+          <p className="text-[11px] mt-1" style={{ color: "#9CA3AF" }}>Costs {tokenCost} tokens per use</p>
         </div>
         <div className="text-right">
-          {isMonthly ? (
-            <Link
-              href="/subscribe"
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold text-white"
-              style={{ background: "linear-gradient(to right, #4285C7, #C13A2A)" }}
-            >
-              {credits && credits > 0 ? "Manage Plan" : `Subscribe — ${meta.packPrice}`}
-            </Link>
-          ) : (
-            <button
-              onClick={handleBuyPack}
-              disabled={buyingPack}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold text-white disabled:opacity-60"
-              style={{ background: "linear-gradient(to right, #4285C7, #C13A2A)" }}
-            >
-              {buyingPack ? "Loading…" : `Buy Pack — ${meta.packPrice}`}
-            </button>
-          )}
-          <p className="text-[10px] mt-1" style={{ color: "#9CA3AF" }}>{meta.packLabel}</p>
+          <Link
+            href="/dashboard/tokens"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold text-white"
+            style={{ background: "linear-gradient(to right, #4285C7, #C13A2A)" }}
+          >
+            Buy Tokens
+          </Link>
+          <p className="text-[10px] mt-1" style={{ color: "#9CA3AF" }}>Add more tokens anytime</p>
         </div>
       </div>
 
       {/* Generator form */}
-      {(!isMonthly || (credits !== null && credits > 0)) && (
-        <div
-          className="rounded-2xl p-6 mb-6"
-          style={{ background: "white", border: "1px solid rgba(0,0,0,0.07)", boxShadow: "0 2px 12px rgba(0,0,0,0.04)" }}
-        >
-          <h2 className="font-black text-base mb-5" style={{ color: "#111827" }}>
-            {isMonthly ? "Generate Content" : `Generate ${meta.packUnit.charAt(0).toUpperCase() + meta.packUnit.slice(1)}`}
-          </h2>
-          <form onSubmit={handleGenerate} className="space-y-4">
-            {meta.inputFields.map(({ key, label, placeholder, type, options }) => (
-              <div key={key}>
-                <label className="block text-xs font-bold mb-1.5" style={{ color: "#374151" }}>{label}</label>
-                {type === "select" ? (
-                  <select
-                    className="w-full px-4 py-3 rounded-xl text-sm outline-none"
-                    style={{ border: "1.5px solid rgba(0,0,0,0.1)", background: "#F9FAFB", color: "#111827" }}
-                    value={form[key] || ""}
-                    onChange={(e) => setForm((f) => ({ ...f, [key]: e.target.value }))}
-                  >
-                    <option value="">Select {label}</option>
-                    {options?.map((o) => <option key={o} value={o}>{o}</option>)}
-                  </select>
-                ) : (
-                  <input
-                    type="text"
-                    placeholder={placeholder}
-                    className="w-full px-4 py-3 rounded-xl text-sm outline-none"
-                    style={{ border: "1.5px solid rgba(0,0,0,0.1)", background: "#F9FAFB", color: "#111827" }}
-                    value={form[key] || ""}
-                    onChange={(e) => setForm((f) => ({ ...f, [key]: e.target.value }))}
-                    onFocus={(e) => (e.currentTarget.style.borderColor = meta.color)}
-                    onBlur={(e) => (e.currentTarget.style.borderColor = "rgba(0,0,0,0.1)")}
-                  />
-                )}
-              </div>
-            ))}
-
-            {error && (
-              <div className="px-4 py-3 rounded-xl text-sm" style={{ background: "rgba(239,68,68,0.06)", border: "1px solid rgba(239,68,68,0.15)", color: "#DC2626" }}>
-                {error}
-              </div>
-            )}
-
-            <button
-              type="submit"
-              disabled={loading || (credits !== null && credits <= 0 && !isMonthly)}
-              className="w-full py-3.5 rounded-xl font-bold text-white text-sm transition-all hover:opacity-90 disabled:opacity-50"
-              style={{ background: `linear-gradient(to right, ${meta.color}, ${meta.color}dd)` }}
-            >
-              {loading ? (
-                <span className="flex items-center justify-center gap-2">
-                  <svg className="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
-                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="white" strokeWidth="4"/>
-                    <path className="opacity-75" fill="white" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
-                  </svg>
-                  Generating…
-                </span>
-              ) : credits !== null && credits <= 0 && !isMonthly ? (
-                "No Credits — Buy a Pack"
+      <div
+        className="rounded-2xl p-6 mb-6"
+        style={{ background: "white", border: "1px solid rgba(0,0,0,0.07)", boxShadow: "0 2px 12px rgba(0,0,0,0.04)" }}
+      >
+        <h2 className="font-black text-base mb-5" style={{ color: "#111827" }}>
+          Generate {meta.packUnit.charAt(0).toUpperCase() + meta.packUnit.slice(1)}
+        </h2>
+        <form onSubmit={handleGenerate} className="space-y-4">
+          {meta.inputFields.map(({ key, label, placeholder, type, options }) => (
+            <div key={key}>
+              <label className="block text-xs font-bold mb-1.5" style={{ color: "#374151" }}>{label}</label>
+              {type === "select" ? (
+                <select
+                  className="w-full px-4 py-3 rounded-xl text-sm outline-none"
+                  style={{ border: "1.5px solid rgba(0,0,0,0.1)", background: "#F9FAFB", color: "#111827" }}
+                  value={form[key] || ""}
+                  onChange={(e) => setForm((f) => ({ ...f, [key]: e.target.value }))}
+                >
+                  <option value="">Select {label}</option>
+                  {options?.map((o) => <option key={o} value={o}>{o}</option>)}
+                </select>
               ) : (
-                `Generate ${isMonthly ? "Content" : meta.packUnit.charAt(0).toUpperCase() + meta.packUnit.slice(1).slice(0,-1)}`
+                <input
+                  type="text"
+                  placeholder={placeholder}
+                  className="w-full px-4 py-3 rounded-xl text-sm outline-none"
+                  style={{ border: "1.5px solid rgba(0,0,0,0.1)", background: "#F9FAFB", color: "#111827" }}
+                  value={form[key] || ""}
+                  onChange={(e) => setForm((f) => ({ ...f, [key]: e.target.value }))}
+                  onFocus={(e) => (e.currentTarget.style.borderColor = meta.color)}
+                  onBlur={(e) => (e.currentTarget.style.borderColor = "rgba(0,0,0,0.1)")}
+                />
               )}
-            </button>
-          </form>
-        </div>
-      )}
+            </div>
+          ))}
 
-      {/* Subscription CTA for monthly tools */}
-      {isMonthly && credits !== null && credits <= 0 && (
+          {error && (
+            <div className="px-4 py-3 rounded-xl text-sm" style={{ background: "rgba(239,68,68,0.06)", border: "1px solid rgba(239,68,68,0.15)", color: "#DC2626" }}>
+              {error}
+            </div>
+          )}
+
+          <button
+            type="submit"
+            disabled={loading || !canGenerate}
+            className="w-full py-3.5 rounded-xl font-bold text-white text-sm transition-all hover:opacity-90 disabled:opacity-50"
+            style={{ background: `linear-gradient(to right, ${meta.color}, ${meta.color}dd)` }}
+          >
+            {loading ? (
+              <span className="flex items-center justify-center gap-2">
+                <svg className="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
+                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="white" strokeWidth="4"/>
+                  <path className="opacity-75" fill="white" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
+                </svg>
+                Generating…
+              </span>
+            ) : !canGenerate ? (
+              `Not Enough Tokens — Buy More`
+            ) : (
+              `Generate ${meta.packUnit.charAt(0).toUpperCase() + meta.packUnit.slice(1, -1)}`
+            )}
+          </button>
+        </form>
+      </div>
+
+      {/* Low token CTA */}
+      {tokenBalance !== null && !canGenerate && (
         <div
           className="rounded-2xl p-6 mb-6 text-center"
           style={{ background: "white", border: `2px solid ${meta.color}30`, boxShadow: "0 2px 12px rgba(0,0,0,0.04)" }}
@@ -520,14 +498,16 @@ export default function ToolPage({ params }: { params: Promise<{ tool: string }>
               <path strokeLinecap="round" strokeLinejoin="round" d={meta.icon} />
             </svg>
           </div>
-          <h3 className="font-black text-lg mb-2" style={{ color: "#111827" }}>Subscribe to {meta.label}</h3>
-          <p className="text-sm mb-5" style={{ color: "#6B7280" }}>Get full access to {meta.label} for {meta.packPrice}</p>
+          <h3 className="font-black text-lg mb-2" style={{ color: "#111827" }}>Not Enough Tokens</h3>
+          <p className="text-sm mb-5" style={{ color: "#6B7280" }}>
+            You need {tokenCost} tokens to use {meta.label}. You have {tokenBalance}.
+          </p>
           <Link
-            href="/subscribe"
+            href="/dashboard/tokens"
             className="inline-flex items-center gap-2 px-6 py-3 rounded-xl font-bold text-white text-sm"
             style={{ background: "linear-gradient(to right, #4285C7, #C13A2A)" }}
           >
-            View Plans & Subscribe
+            Buy More Tokens
           </Link>
         </div>
       )}
@@ -542,8 +522,8 @@ export default function ToolPage({ params }: { params: Promise<{ tool: string }>
               </svg>
             </div>
             <h2 className="font-bold text-sm" style={{ color: "#111827" }}>Generated Result</h2>
-            {credits !== null && !isMonthly && (
-              <span className="ml-auto text-xs" style={{ color: "#9CA3AF" }}>{credits} credits remaining</span>
+            {tokenBalance !== null && (
+              <span className="ml-auto text-xs" style={{ color: "#9CA3AF" }}>{tokenBalance} tokens remaining</span>
             )}
           </div>
           {meta.resultRenderer(result)}

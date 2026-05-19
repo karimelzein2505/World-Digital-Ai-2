@@ -24,6 +24,9 @@ import { ensureUserCredits } from "../lib/credits.js";
 
 const router: IRouter = Router();
 
+// Always redirect to the live production domain — never to localhost or env vars.
+const PROD_URL = "https://worlddigital.ai";
+
 router.post("/v1/stripe/checkout", requireAuth, async (req: AuthRequest, res: Response) => {
   const { plan } = req.body ?? {};
 
@@ -32,7 +35,7 @@ router.post("/v1/stripe/checkout", requireAuth, async (req: AuthRequest, res: Re
     return;
   }
 
-  const frontendUrl = process.env["FRONTEND_URL"] || process.env["CLIENT_URL"] || "https://worlddigital.ai";
+  const frontendUrl = PROD_URL;
 
   try {
     const session = await createCheckoutSession({
@@ -95,7 +98,7 @@ router.post("/v1/stripe/checkout-custom", requireAuth, async (req: AuthRequest, 
     }
   }
 
-  const frontendUrl = process.env["FRONTEND_URL"] || process.env["CLIENT_URL"] || "https://worlddigital.ai";
+  const frontendUrl = PROD_URL;
 
   try {
     const session = await createCustomCheckoutSession({
@@ -103,7 +106,7 @@ router.post("/v1/stripe/checkout-custom", requireAuth, async (req: AuthRequest, 
       email: req.user!.email,
       services,
       successUrl: `${frontendUrl}/dashboard?subscription=success`,
-      cancelUrl: `${frontendUrl}/build?cancelled=1`,
+      cancelUrl: `${frontendUrl}/subscribe?cancelled=1`,
     });
     res.json({ url: session.url });
   } catch (err: unknown) {
@@ -113,7 +116,7 @@ router.post("/v1/stripe/checkout-custom", requireAuth, async (req: AuthRequest, 
 });
 
 router.post("/v1/stripe/portal", requireAuth, async (req: AuthRequest, res: Response) => {
-  const frontendUrl = process.env["FRONTEND_URL"] || process.env["CLIENT_URL"] || "https://worlddigital.ai";
+  const frontendUrl = PROD_URL;
 
   try {
     const users = getCollection<{ _id: ObjectId; stripeCustomerId?: string }>("users");
@@ -238,10 +241,27 @@ router.post(
             // Seed usage credits for new subscriber
             await ensureUserCredits(userId, planId).catch((e) => logger.warn({ e }, "Credit seed failed"));
             // Grant subscription token allocation
-            const { addTokens, SUBSCRIPTION_TOKENS } = await import("../services/tokenService.js");
+            const { addTokens, SUBSCRIPTION_TOKENS, calculateSliderTokens } = await import("../services/tokenService.js");
             const subTokens = SUBSCRIPTION_TOKENS[planId] ?? 0;
             if (subTokens > 0) {
               await addTokens(userId, subTokens, "subscription_grant", `${planId} monthly token allocation`, { plan: planId }).catch(() => {});
+            }
+
+            // $350 package bonus — grant $150 worth of tokens immediately on purchase
+            const AD_PLANS_350 = new Set([
+              "meta-monthly", "meta-yearly",
+              "google-monthly", "google-yearly",
+              "snapchat-monthly", "snapchat-yearly",
+              "tiktok-monthly", "tiktok-yearly",
+              "linkedin-monthly", "linkedin-yearly",
+              "x-monthly", "x-yearly",
+              "all-monthly", "all-yearly",
+            ]);
+            const isCustom350 = !plan && (session.amount_total ?? 0) >= 35000;
+            if (AD_PLANS_350.has(planId) || isCustom350) {
+              const bonusTokens = calculateSliderTokens(150);
+              await addTokens(userId, bonusTokens, "promo_bonus", "$150 launch bonus — included with your plan", { plan: planId }).catch(() => {});
+              logger.info({ userId, plan: planId, bonusTokens }, "$350-plan launch bonus granted");
             }
 
             const user = await users.findOne({ _id: new ObjectId(userId) });

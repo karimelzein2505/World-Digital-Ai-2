@@ -3,12 +3,22 @@ import { requireAuth, type AuthRequest } from "../middlewares/auth.js";
 import { getCollection } from "../lib/mongo.js";
 import { callAI } from "../lib/ai.js";
 import { logger } from "../lib/logger.js";
+import { getBalance, getCost, deductTokens } from "../services/tokenService.js";
 
 const router: IRouter = Router();
 
 const ALL_TOOLS = [
   "image-generator", "reels-generator", "keyword-research", "ai-seo", "content-marketing",
 ];
+
+// Map each tool to its token-cost action key (matches DEFAULT_COSTS in tokenService)
+const TOOL_TOKEN_ACTION: Record<string, string> = {
+  "image-generator":   "image",
+  "reels-generator":   "content",
+  "keyword-research":  "campaign",
+  "ai-seo":            "campaign",
+  "content-marketing": "content",
+};
 
 // ─── GET /v1/dashboard/tools/credits ─────────────────────────────────────────
 router.get("/v1/dashboard/tools/credits", requireAuth, async (req: AuthRequest, res: Response) => {
@@ -28,17 +38,24 @@ router.get("/v1/dashboard/tools/credits", requireAuth, async (req: AuthRequest, 
 
 // ─── POST /v1/dashboard/tools/:tool/use ──────────────────────────────────────
 router.post("/v1/dashboard/tools/:tool/use", requireAuth, async (req: AuthRequest, res: Response) => {
-  const { tool } = req.params;
+  const tool = req.params["tool"] as string;
   if (!ALL_TOOLS.includes(tool)) {
     res.status(400).json({ message: "Unknown tool" });
     return;
   }
 
-  const col = getCollection<Record<string, unknown>>("toolCredits");
-  const record = await col.findOne({ userId: req.user!.userId, tool });
+  // ── Token balance gate ────────────────────────────────────────────────────
+  const userId = req.user!.userId;
+  const tokenAction = TOOL_TOKEN_ACTION[tool] ?? "content";
+  const [balance, cost] = await Promise.all([getBalance(userId), getCost(tokenAction)]);
 
-  if (!record || Number(record.credits) <= 0) {
-    res.status(402).json({ message: "No credits remaining. Purchase a pack to continue.", needsPurchase: true });
+  if (balance < cost) {
+    res.status(402).json({
+      message: `Not enough tokens. This tool costs ${cost} tokens and you have ${balance}. Buy more tokens to continue.`,
+      needsTokens: true,
+      balance,
+      cost,
+    });
     return;
   }
 
@@ -114,15 +131,9 @@ Create high-quality marketing content. Respond ONLY with valid JSON (no markdown
       result = { raw: aiResponse };
     }
 
-    await col.updateOne(
-      { userId: req.user!.userId, tool } as Record<string, unknown>,
-      {
-        $inc: { credits: -1, used: 1 } as Record<string, unknown>,
-        $set: { lastUsedAt: new Date() } as Record<string, unknown>,
-      }
-    );
+    const deductResult = await deductTokens(userId, tokenAction, `Used ${tool} tool`, { tool });
 
-    res.json({ result, tool, creditsRemaining: Number(record.credits) - 1 });
+    res.json({ result, tool, tokensRemaining: deductResult.balance });
   } catch (err) {
     logger.error({ err }, `Tool generation failed for ${tool}`);
     res.status(500).json({ message: "Generation failed. Please try again." });

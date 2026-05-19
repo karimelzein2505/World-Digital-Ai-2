@@ -13,6 +13,7 @@ import { getCollection } from "../lib/mongo.js";
 import { signToken } from "../lib/jwt.js";
 import { logger } from "../lib/logger.js";
 import { addTokens, SIGNUP_BONUS } from "../services/tokenService.js";
+import { sendWelcomeEmail } from "../lib/email.js";
 
 const router = Router();
 
@@ -186,6 +187,7 @@ router.get("/v1/auth/google/callback", async (req: Request, res: Response) => {
       });
       user = await users.findOne({ _id: result.insertedId });
       addTokens(result.insertedId.toHexString(), SIGNUP_BONUS, "signup_bonus", "Welcome bonus — 25 free tokens on registration").catch(() => {});
+      sendWelcomeEmail(email.toLowerCase(), name ?? email.split("@")[0] ?? "there").catch(() => {});
       logger.info({ userId: result.insertedId.toHexString(), email }, "Google OAuth — new user created");
     }
 
