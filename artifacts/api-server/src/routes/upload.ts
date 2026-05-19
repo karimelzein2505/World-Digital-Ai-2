@@ -68,16 +68,20 @@ router.post(
 
     try {
       if (s3Ready) {
-        const result = await uploadToS3("logos", req.file.buffer, req.file.mimetype, req.file.originalname);
-        logger.info({ userId: req.user!.userId, key: result.key }, "Logo uploaded to S3");
-        res.json({ url: result.url, key: result.key });
-      } else {
-        // S3 not configured — store as base64 data URL directly in MongoDB
-        const b64 = req.file.buffer.toString("base64");
-        const url = `data:${req.file.mimetype};base64,${b64}`;
-        logger.info({ userId: req.user!.userId }, "Logo stored as base64 (S3 not configured)");
-        res.json({ url, key: "base64" });
+        try {
+          const result = await uploadToS3("logos", req.file.buffer, req.file.mimetype, req.file.originalname);
+          logger.info({ userId: req.user!.userId, key: result.key }, "Logo uploaded to S3");
+          res.json({ url: result.url, key: result.key });
+          return;
+        } catch (s3Err: unknown) {
+          logger.warn({ s3Err }, "S3 upload failed — falling back to base64");
+        }
       }
+      // S3 not configured or failed — store as base64 data URL directly in MongoDB
+      const b64 = req.file.buffer.toString("base64");
+      const url = `data:${req.file.mimetype};base64,${b64}`;
+      logger.info({ userId: req.user!.userId }, "Logo stored as base64");
+      res.json({ url, key: "base64" });
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : "Upload failed";
       logger.error({ err }, "Logo upload error");

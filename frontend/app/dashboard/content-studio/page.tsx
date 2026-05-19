@@ -60,29 +60,21 @@ const CONTENT_TYPES = [
   { value: "caption",          label: "Caption Only",        d: "M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" },
   { value: "image_post",       label: "Image Post",          d: "M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" },
   { value: "full_social_post", label: "Full Social Post",    d: "M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" },
-  { value: "reel_script",      label: "Reel Script",         d: "M7 4v16M17 4v16M3 8h4m10 0h4M3 12h18M3 16h4m10 0h4M4 20h16a1 1 0 001-1V5a1 1 0 00-1-1H4a1 1 0 00-1 1v14a1 1 0 001 1z" },
   { value: "ad_creative",      label: "Ad Creative Pack",    d: "M13 10V3L4 14h7v7l9-11h-7z" },
   { value: "campaign_pack",    label: "Full Campaign Pack",  d: "M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" },
+  { value: "video",            label: "Video Script",        d: "M15 10l4.553-2.069A1 1 0 0121 8.87v6.26a1 1 0 01-1.447.894L15 14M3 8a2 2 0 012-2h10a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V8z" },
 ];
 
 const PLATFORMS = [
-  { value: "instagram",      label: "Instagram",       color: "#E1306C" },
-  { value: "facebook",       label: "Facebook",        color: "#1877F2" },
-  { value: "tiktok",         label: "TikTok",          color: "#000000" },
-  { value: "linkedin",       label: "LinkedIn",        color: "#0A66C2" },
-  { value: "x",              label: "X / Twitter",     color: "#000000" },
-  { value: "youtube_shorts", label: "YouTube Shorts",  color: "#FF0000" },
-  { value: "snapchat",       label: "Snapchat",        color: "#FFFC00" },
+  { value: "facebook", label: "Meta (Facebook)", color: "#1877F2" },
+  { value: "tiktok",   label: "TikTok",          color: "#000000" },
+  { value: "snapchat", label: "Snapchat",         color: "#FFFC00" },
 ];
 
 const PLATFORM_NOT_READY_REASONS: Record<string, string> = {
-  facebook:       "Meta OAuth not connected — set META_APP_ID / META_APP_SECRET",
-  instagram:      "Meta OAuth not connected — set META_APP_ID / META_APP_SECRET",
-  x:              "X API keys not configured — set X_API_KEY / X_API_SECRET",
-  linkedin:       "LinkedIn OAuth not connected",
-  youtube_shorts: "YouTube OAuth not connected",
-  tiktok:         "TikTok Content Posting API approval required",
-  snapchat:       "Snapchat Marketing API not configured",
+  facebook: "Meta OAuth not connected — set META_APP_ID / META_APP_SECRET",
+  tiktok:   "TikTok Content Posting API approval required",
+  snapchat: "Snapchat Marketing API not configured",
 };
 
 const TONES = ["Professional", "Friendly", "Energetic", "Playful", "Luxurious", "Bold", "Casual", "Inspirational"];
@@ -124,7 +116,12 @@ const AD_PLATFORMS = [
   { value: "meta",     label: "Meta (Facebook + Instagram)", icon: "/icons/meta.png" },
   { value: "tiktok",  label: "TikTok",                      icon: "/icons/tiktok.jpeg" },
   { value: "snapchat",label: "Snapchat",                    icon: "/icons/snapchat.svg" },
+  { value: "youtube", label: "YouTube",                     icon: "/icons/youtube.png" },
 ];
+
+const AD_MIN_BUDGETS: Record<string, number> = {
+  youtube: 50,
+};
 
 const AD_STATUS_STYLE: Record<string, { label: string; color: string; bg: string }> = {
   running: { label: "Running",      color: "#16A34A", bg: "rgba(22,163,74,0.1)" },
@@ -157,7 +154,8 @@ export default function ContentStudioPage() {
   const [profile, setProfile] = useState<BusinessProfile | null>(null);
   const [profileLoading, setProfileLoading] = useState(true);
   const [contentType, setContentType] = useState("full_social_post");
-  const [platforms, setPlatforms] = useState<string[]>(["instagram", "facebook"]);
+  const [platforms, setPlatforms] = useState<string[]>(["facebook", "tiktok"]);
+  const [generatedWithType, setGeneratedWithType] = useState<string | null>(null);
   const [campaignGoal, setCampaignGoal] = useState("");
   const [offer, setOffer] = useState("");
   const [tone, setTone] = useState("Friendly");
@@ -302,7 +300,11 @@ export default function ContentStudioPage() {
     if (res.ok) {
       ga.contentGenerate(contentType);
       setResult(res.data);
-      setActiveTab("caption");
+      setGeneratedWithType(contentType);
+      // Default to the most relevant tab for the content type chosen
+      if (contentType === "image_post") setActiveTab("image");
+      else if (contentType === "video") setActiveTab("reel");
+      else setActiveTab("caption");
     } else if (res.status === 400) {
       setError("Please complete your business profile before generating content.");
     } else if (res.status === 403) {
@@ -368,11 +370,11 @@ export default function ContentStudioPage() {
 
   const handleLaunchAd = async () => {
     if (!result || !isAd) return;
-    const hasLinkedIn = adSettings.platforms.includes("linkedin");
-    const minBudget = hasLinkedIn ? 30 : 10;
+    const hasYouTube = adSettings.platforms.includes("youtube");
+    const minBudget = hasYouTube ? 50 : 10;
     if (adSettings.budget < minBudget) {
-      setError(hasLinkedIn
-        ? "LinkedIn requires a minimum daily budget of $30/day."
+      setError(hasYouTube
+        ? "YouTube requires a minimum daily budget of $50/day."
         : "Minimum daily budget is $10/day.");
       return;
     }
@@ -588,6 +590,18 @@ export default function ContentStudioPage() {
   const hasReelScript = !!result?.reelScript?.trim();
   const videoInProgress = video.status === "queued" || video.status === "generating" || video.status === "rendering";
 
+  // Only show tabs relevant to the content type that was generated
+  const visibleTabs = ((): Array<"caption" | "platforms" | "reel" | "image" | "video"> => {
+    const t = generatedWithType;
+    if (t === "caption")          return ["caption"];
+    if (t === "image_post")       return ["image", "caption"];
+    if (t === "full_social_post") return ["caption", "platforms", "image"];
+    if (t === "ad_creative")      return ["caption", "image"];
+    if (t === "campaign_pack")    return ["caption", "platforms", "reel", "image", "video"];
+    if (t === "video")            return ["reel", "video", "caption"];
+    return ["caption", "platforms", "reel", "image", ...(hasReelScript ? ["video" as const] : [])];
+  })();
+
   const selectedReadyPlatforms = platforms.filter(p => socialReady[p]);
   const selectedBlockedPlatforms = platforms.filter(p => !socialReady[p]);
   const destinationUrl = result?.destinationUrl || profile?.destinationUrl || profile?.websiteUrl || "";
@@ -785,14 +799,14 @@ export default function ContentStudioPage() {
                   <label className="block text-xs font-bold mb-1.5" style={{ color: "#374151" }}>Daily Budget (USD) <span className="text-red-500">*</span></label>
                   <div className="relative">
                     <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm font-bold" style={{ color: "#94A3B8" }}>$</span>
-                    <input type="number" min={adSettings.platforms.includes("linkedin") ? 30 : 10} step={1} className={inputClass} style={{ ...inputStyle, paddingLeft: "1.5rem" }}
-                      placeholder={adSettings.platforms.includes("linkedin") ? "30" : "10"} value={adSettings.budget || ""}
+                    <input type="number" min={adSettings.platforms.includes("youtube") ? 50 : 10} step={1} className={inputClass} style={{ ...inputStyle, paddingLeft: "1.5rem" }}
+                      placeholder={adSettings.platforms.includes("youtube") ? "50" : "10"} value={adSettings.budget || ""}
                       onChange={e => setAdSettings(prev => ({ ...prev, budget: Number(e.target.value) }))} />
                   </div>
-                  {adSettings.platforms.includes("linkedin") && (
-                    <p className="text-[10px] mt-1" style={{ color: "#D97706" }}>LinkedIn minimum: $30/day</p>
+                  {adSettings.platforms.includes("youtube") && (
+                    <p className="text-[10px] mt-1" style={{ color: "#D97706" }}>YouTube minimum: $50/day</p>
                   )}
-                  {!adSettings.platforms.includes("linkedin") && (
+                  {!adSettings.platforms.includes("youtube") && (
                     <p className="text-[10px] mt-1" style={{ color: "#9CA3AF" }}>Minimum: $10/day</p>
                   )}
                 </div>
@@ -935,7 +949,7 @@ export default function ContentStudioPage() {
 
               {/* Tab bar */}
               <div className="flex border-b overflow-x-auto" style={{ borderColor: "rgba(0,0,0,0.06)" }}>
-                {(["caption", "platforms", "reel", "image", ...(hasReelScript ? ["video"] : [])] as const).map((tab) => (
+                {visibleTabs.map((tab) => (
                   <button
                     key={tab}
                     onClick={() => setActiveTab(tab as typeof activeTab)}
@@ -1056,7 +1070,7 @@ export default function ContentStudioPage() {
                       {[
                         ["Estimated Duration", "8 seconds"],
                         ["Format", "Vertical 9:16"],
-                        ["Target Platforms", "Instagram Reels, TikTok, YouTube Shorts, Snapchat"],
+                        ["Target Platforms", "TikTok, Meta Reels, Snapchat"],
                         ["CTA Link", result.destinationUrl || profile?.destinationUrl || "—"],
                       ].map(([k, v]) => (
                         <div key={k} className="flex gap-2 text-[10px]">
@@ -1221,7 +1235,7 @@ export default function ContentStudioPage() {
                           <p className="text-[10px] font-bold" style={{ color: "#4285C7" }}>Generation details</p>
                           <div className="text-[10px] space-y-0.5" style={{ color: "#6B7280" }}>
                             <p>Format: Vertical 9:16 · 8 seconds · MP4</p>
-                            <p>Platform: Instagram Reels, TikTok, YouTube Shorts, Snapchat</p>
+                            <p>Platform: TikTok, Meta Reels, Snapchat</p>
                             <p>Based on: Your approved reel script + shot list</p>
                           </div>
                         </div>

@@ -251,8 +251,16 @@ router.post("/v1/dashboard/content/generate", requireAuth, aiGenerationLimiter, 
       return;
     }
 
+    // Map content type to correct token action
+    const tokenActionMap: Record<string, string> = {
+      caption:       "caption",   // 3 tokens
+      image_post:    "image",     // 10 tokens
+      campaign_pack: "campaign",  // 20 tokens
+    };
+    const tokenAction = tokenActionMap[contentType as string] ?? "content"; // default 5 tokens
+
     // Token balance check — the only gate for content generation
-    const [balance, cost] = await Promise.all([getBalance(userId), getCost("content")]);
+    const [balance, cost] = await Promise.all([getBalance(userId), getCost(tokenAction)]);
     if (balance < cost) {
       res.status(403).json({ message: "Not enough tokens. Buy more to continue.", code: "INSUFFICIENT_TOKENS", balance, required: cost });
       return;
@@ -279,8 +287,8 @@ router.post("/v1/dashboard/content/generate", requireAuth, aiGenerationLimiter, 
       },
     });
 
-    // Deduct tokens after successful generation
-    await deductTokens(userId, "content", "AI Content Generation").catch(() => {});
+    // Deduct tokens after successful generation — use the content-type-specific action
+    await deductTokens(userId, tokenAction, `AI Content Generation (${contentType})`).catch(() => {});
 
     const now = new Date();
     const contentDoc: GeneratedContentDoc = {
