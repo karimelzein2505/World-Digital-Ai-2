@@ -32,11 +32,14 @@ function getImageKeyName(): string {
   return "none";
 }
 
-// ── Platform sizing (gpt-image-1 supported sizes) ─────────────────────────────
+// ── Platform sizing ────────────────────────────────────────────────────────────
 
-type ImageSize = "1024x1024" | "1536x1024" | "1024x1536";
+// gpt-image-1 sizes
+type GptImageSize = "1024x1024" | "1536x1024" | "1024x1536";
+// dall-e-3 sizes (different naming)
+type DallE3Size   = "1024x1024" | "1792x1024" | "1024x1792";
 
-const PLATFORM_SIZE: Record<string, ImageSize> = {
+const PLATFORM_SIZE: Record<string, GptImageSize> = {
   instagram:       "1024x1024",
   instagram_reel:  "1024x1536",
   instagram_story: "1024x1536",
@@ -48,9 +51,16 @@ const PLATFORM_SIZE: Record<string, ImageSize> = {
   google:          "1536x1024",
 };
 
-function platformSize(platform?: string): ImageSize {
+function platformSize(platform?: string): GptImageSize {
   if (!platform) return "1024x1024";
   return PLATFORM_SIZE[platform] ?? "1024x1024";
+}
+
+/** Convert gpt-image-1 size string to the nearest dall-e-3 equivalent. */
+function toDallE3Size(gptSize: GptImageSize): DallE3Size {
+  if (gptSize === "1536x1024") return "1792x1024";
+  if (gptSize === "1024x1536") return "1024x1792";
+  return "1024x1024";
 }
 
 // ── Image generation ──────────────────────────────────────────────────────────
@@ -63,6 +73,46 @@ export interface ImageGenerationInput {
 export type ImageGenerationOutput =
   | { success: true; imageUrl: string; revisedPrompt?: string; model: string; size: string }
   | { success: false; error: string; code: string };
+
+/** Call OpenAI images API with a specific model. Returns raw response. */
+async function callImagesApi(
+  key: string,
+  body: Record<string, unknown>
+): Promise<{ status: number; rawBody: string }> {
+  const apiRes = await fetch("https://api.openai.com/v1/images/generations", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": `Bearer ${key}`,
+    },
+    body: JSON.stringify(body),
+  });
+  const rawBody = await apiRes.text();
+  return { status: apiRes.status, rawBody };
+}
+
+/** Extract error message from OpenAI JSON error body. */
+function extractOpenAIError(rawBody: string): string {
+  try {
+    const parsed = JSON.parse(rawBody) as { error?: { message?: string } };
+    return parsed.error?.message ?? rawBody;
+  } catch {
+    return rawBody;
+  }
+}
+
+/** Returns true if the error indicates the model is not accessible on this key/project. */
+function isModelAccessError(msg: string, status: number): boolean {
+  if (status === 403) return true;
+  const m = msg.toLowerCase();
+  return (
+    m.includes("does not have access") ||
+    m.includes("does not exist") ||
+    m.includes("model_not_found") ||
+    m.includes("unsupported_value") ||
+    m.includes("permission")
+  );
+}
 
 export async function generateMarketingImage(
   input: ImageGenerationInput
@@ -77,88 +127,113 @@ export async function generateMarketingImage(
     };
   }
 
-  const size = platformSize(input.platform);
+  const gptSize = platformSize(input.platform);
 
+  console.log(`[image-gen] key=${keyName} | platform=${input.platform ?? "default"} | size=${gptSize}`);
+
+  // ── Attempt 1: gpt-image-1 ─────────────────────────────────────────────────
   try {
-    const requestBody = {
+    const { status, rawBody } = await callImagesApi(key, {
       model: "gpt-image-1",
       prompt: input.prompt,
       n: 1,
-      size,
-    };
-
-    console.log("[gpt-image-1] image key:", keyName, "| present:", !!key, "| key prefix:", key.slice(0, 8));
-    console.log("[gpt-image-1] Request body:", JSON.stringify(requestBody));
-
-    const apiRes = await fetch("https://api.openai.com/v1/images/generations", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Authorization": `Bearer ${key}`,
-      },
-      body: JSON.stringify(requestBody),
+      size: gptSize,
     });
 
-    const rawBody = await apiRes.text();
-    console.log(`[gpt-image-1] Response status: ${apiRes.status}`);
-    console.log("[gpt-image-1] Response body:", rawBody.slice(0, 500));
+    console.log(`[image-gen] gpt-image-1 → HTTP ${status}`);
 
-    if (!apiRes.ok) {
-      logger.error({ status: apiRes.status, body: rawBody }, "gpt-image-1 API error");
-      console.error(`[gpt-image-1] FULL ERROR (HTTP ${apiRes.status}):`, rawBody);
-
-      let openaiMessage = rawBody;
-      try {
-        const parsed = JSON.parse(rawBody) as { error?: { message?: string; type?: string; code?: string } };
-        if (parsed.error?.message) {
-          openaiMessage = parsed.error.message;
-          console.error(`[gpt-image-1] error type=${parsed.error.type} code=${parsed.error.code} message=${parsed.error.message}`);
-        }
-      } catch { /* use raw body */ }
-
-      if (apiRes.status === 401) {
-        return { success: false, error: `OPENAI_API_KEY is invalid or expired. OpenAI says: ${openaiMessage}`, code: "INVALID_KEY" };
+    if (status === 200) {
+      const data = JSON.parse(rawBody) as { data?: Array<{ b64_json?: string; revised_prompt?: string }> };
+      const b64 = data.data?.[0]?.b64_json;
+      if (b64) {
+        return {
+          success: true,
+          imageUrl: `data:image/png;base64,${b64}`,
+          revisedPrompt: data.data?.[0]?.revised_prompt,
+          model: "gpt-image-1",
+          size: gptSize,
+        };
       }
-      if (apiRes.status === 429) {
-        return { success: false, error: `OpenAI quota exceeded. Check your billing at platform.openai.com. Details: ${openaiMessage}`, code: "QUOTA_EXCEEDED" };
-      }
-      if (apiRes.status === 400) {
-        const isModelAccess =
-          openaiMessage.toLowerCase().includes("does not exist") ||
-          openaiMessage.toLowerCase().includes("do not have access") ||
-          openaiMessage.toLowerCase().includes("model_not_found") ||
-          openaiMessage.toLowerCase().includes("unsupported_value");
-        if (isModelAccess) {
-          return {
-            success: false,
-            error: `Your OPENAI_API_KEY does not have gpt-image-1 access. Go to platform.openai.com → Your Project → Permissions and enable the 'gpt-image-1' model. OpenAI says: ${openaiMessage}`,
-            code: "MODEL_ACCESS_DENIED",
-          };
-        }
-        return { success: false, error: `Image generation request rejected by OpenAI (400): ${openaiMessage}`, code: "BAD_REQUEST" };
-      }
-      return { success: false, error: `Image generation failed (HTTP ${apiRes.status}): ${openaiMessage}`, code: "GENERATION_FAILED" };
     }
 
-    // gpt-image-1 always returns b64_json — no separate URL download needed
-    const data = JSON.parse(rawBody) as { data?: Array<{ b64_json?: string; url?: string; revised_prompt?: string }> };
-    const b64 = data.data?.[0]?.b64_json;
-    if (!b64) {
-      return { success: false, error: "Image generation returned no image data.", code: "EMPTY_RESPONSE" };
+    if (status !== 200) {
+      const msg = extractOpenAIError(rawBody);
+      console.warn(`[image-gen] gpt-image-1 failed (${status}): ${msg.slice(0, 200)}`);
+
+      // 401 = bad key — no point retrying
+      if (status === 401) {
+        return { success: false, error: `Image API key is invalid or expired. OpenAI says: ${msg}`, code: "INVALID_KEY" };
+      }
+      // 429 = quota — no point retrying
+      if (status === 429) {
+        return { success: false, error: `OpenAI quota exceeded. Check billing at platform.openai.com. Details: ${msg}`, code: "QUOTA_EXCEEDED" };
+      }
+
+      // 403 or model-access error → fall through to dall-e-3
+      if (!isModelAccessError(msg, status)) {
+        return { success: false, error: `Image generation failed (HTTP ${status}): ${msg}`, code: "GENERATION_FAILED" };
+      }
+
+      console.log("[image-gen] gpt-image-1 not accessible — falling back to dall-e-3");
+    }
+  } catch (err) {
+    console.warn("[image-gen] gpt-image-1 request threw, falling back to dall-e-3:", err);
+  }
+
+  // ── Attempt 2: dall-e-3 fallback ───────────────────────────────────────────
+  const d3Size = toDallE3Size(gptSize);
+  console.log(`[image-gen] dall-e-3 attempt | size=${d3Size}`);
+
+  try {
+    const { status, rawBody } = await callImagesApi(key, {
+      model: "dall-e-3",
+      prompt: input.prompt,
+      n: 1,
+      size: d3Size,
+      response_format: "b64_json",
+    });
+
+    console.log(`[image-gen] dall-e-3 → HTTP ${status}`);
+
+    if (status === 200) {
+      const data = JSON.parse(rawBody) as { data?: Array<{ b64_json?: string; url?: string; revised_prompt?: string }> };
+      const item = data.data?.[0];
+      const b64 = item?.b64_json;
+      if (b64) {
+        return {
+          success: true,
+          imageUrl: `data:image/png;base64,${b64}`,
+          revisedPrompt: item?.revised_prompt,
+          model: "dall-e-3",
+          size: d3Size,
+        };
+      }
+      // dall-e-3 may return a URL instead
+      const url = item?.url;
+      if (url) {
+        return {
+          success: true,
+          imageUrl: url,
+          revisedPrompt: item?.revised_prompt,
+          model: "dall-e-3",
+          size: d3Size,
+        };
+      }
     }
 
-    const persistentUrl = `data:image/png;base64,${b64}`;
+    const msg = extractOpenAIError(rawBody);
+    logger.error({ status, body: rawBody }, "dall-e-3 fallback failed");
 
-    return {
-      success: true,
-      imageUrl: persistentUrl,
-      revisedPrompt: data.data?.[0]?.revised_prompt,
-      model: "gpt-image-1",
-      size,
-    };
+    if (status === 401) {
+      return { success: false, error: `Image API key is invalid or expired. OpenAI says: ${msg}`, code: "INVALID_KEY" };
+    }
+    if (status === 429) {
+      return { success: false, error: `OpenAI quota exceeded. Check billing at platform.openai.com. Details: ${msg}`, code: "QUOTA_EXCEEDED" };
+    }
+    return { success: false, error: `Image generation failed (HTTP ${status}): ${msg}`, code: "GENERATION_FAILED" };
   } catch (err: unknown) {
     const msg = err instanceof Error ? err.message : String(err);
-    logger.error({ err }, "gpt-image-1 image generation failed");
+    logger.error({ err }, "dall-e-3 fallback request failed");
     return { success: false, error: `Image generation failed: ${msg}`, code: "GENERATION_FAILED" };
   }
 }

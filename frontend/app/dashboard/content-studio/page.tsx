@@ -593,7 +593,7 @@ export default function ContentStudioPage() {
   const destinationUrl = result?.destinationUrl || profile?.destinationUrl || profile?.websiteUrl || "";
 
   return (
-    <div className="max-w-5xl mx-auto">
+    <div className="max-w-5xl mx-auto pb-16">
       <div className="mb-6 flex items-start justify-between">
         <div>
           <h1 className="text-2xl font-black" style={{ color: "#111827" }}>AI Content Studio</h1>

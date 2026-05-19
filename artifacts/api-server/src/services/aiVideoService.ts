@@ -144,10 +144,10 @@ function buildVideoPrompt(input: VideoStartInput): string {
 // ── Runway ratio helper ───────────────────────────────────────────────────────
 
 function runwayRatio(aspectRatio: string): string {
-  if (aspectRatio === "16:9") return "1280:768";
-  if (aspectRatio === "1:1")  return "1280:1280";
-  // Default: vertical 9:16 for reels
-  return "768:1280";
+  // Runway gen4.5 only accepts "1280:720" (landscape) or "720:1280" (portrait)
+  if (aspectRatio === "16:9") return "1280:720";
+  // 9:16, 1:1, or anything else → portrait (default for Reels/Shorts/TikTok)
+  return "720:1280";
 }
 
 // ── Update job helper ─────────────────────────────────────────────────────────
