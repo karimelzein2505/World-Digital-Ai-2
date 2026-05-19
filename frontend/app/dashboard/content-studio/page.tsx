@@ -450,6 +450,9 @@ export default function ContentStudioPage() {
         unsupportedReason: res.data!.unsupportedReason ?? null,
       }));
       setActiveTab("video");
+    } else if (res.status === 403) {
+      setError(res.error || "Not enough tokens to generate a video. Buy more to continue.");
+      setVideo(prev => ({ ...prev, status: "idle", progress: 0, error: null }));
     } else {
       setVideo(prev => ({
         ...prev,
@@ -478,6 +481,9 @@ export default function ContentStudioPage() {
         progress: 10,
         unsupportedReason: res.data!.unsupportedReason ?? null,
       }));
+    } else if (res.status === 403) {
+      setError(res.error || "Not enough tokens to regenerate a video. Buy more to continue.");
+      setVideo(prev => ({ ...prev, status: "failed", error: null, progress: 0 }));
     } else {
       setVideo(prev => ({ ...prev, status: "failed", error: res.error || "Regeneration failed." }));
     }
@@ -1091,7 +1097,7 @@ export default function ContentStudioPage() {
                         </div>
                         <div>
                           <p className="text-xs font-bold" style={{ color: "#111827" }}>Ready to generate video from this reel script</p>
-                          <p className="text-[10px] mt-0.5" style={{ color: "#9CA3AF" }}>Uses 1 Video Credit · 8 seconds · 9:16 vertical · MP4</p>
+                          <p className="text-[10px] mt-0.5" style={{ color: "#9CA3AF" }}>Uses 100 tokens · 8 seconds · 9:16 vertical · MP4</p>
                         </div>
                         <button
                           onClick={handleStartVideoGeneration}
@@ -1390,7 +1396,7 @@ export default function ContentStudioPage() {
                           {videoStarting ? <Spinner size={4} color="white" /> : null}
                           Proceed to Video Generation
                         </button>
-                        <p className="text-[10px]" style={{ color: "#9CA3AF" }}>1 video credit · Only deducted if generation succeeds</p>
+                        <p className="text-[10px]" style={{ color: "#9CA3AF" }}>100 tokens · Deducted when generation starts</p>
                       </div>
                     )}
                   </div>

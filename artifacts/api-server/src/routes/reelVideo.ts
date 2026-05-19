@@ -16,9 +16,17 @@ import {
   getVideoJobsByContent,
   checkVideoCapability,
 } from "../services/aiVideoService.js";
+import { deductTokens, getBalance, getCost } from "../services/tokenService.js";
 import { logger } from "../lib/logger.js";
 
 const router = Router();
+
+/** Map requested duration to the matching token action key */
+function videoTokenAction(durationSeconds: number): string {
+  if (durationSeconds >= 30) return "video_30s";
+  if (durationSeconds >= 15) return "video_15s";
+  return "video_8s"; // default — 100 tokens
+}
 
 // ── POST /v1/ai/reel-video/start ──────────────────────────────────────────────
 
@@ -57,6 +65,21 @@ router.post(
         return res.status(400).json({ success: false, error: "script is required" });
       }
 
+      const dur = durationSeconds ?? 8;
+      const tokenAction = videoTokenAction(dur);
+
+      // ── Token balance check (before touching Runway) ─────────────────────────
+      const [balance, cost] = await Promise.all([getBalance(userId), getCost(tokenAction)]);
+      if (balance < cost) {
+        return res.status(403).json({
+          success: false,
+          error: `Not enough tokens. Video generation costs ${cost} tokens. You have ${balance}.`,
+          code: "INSUFFICIENT_TOKENS",
+          balance,
+          required: cost,
+        });
+      }
+
       const result = await startVideoGeneration({
         contentId,
         userId,
@@ -64,7 +87,7 @@ router.post(
         shotList: Array.isArray(shotList) ? shotList : [],
         businessName: businessProfile?.businessName,
         platform,
-        durationSeconds: durationSeconds ?? 8,
+        durationSeconds: dur,
         aspectRatio: aspectRatio ?? "9:16",
         style: style ?? "professional",
         ctaUrl: ctaUrl ?? "",
@@ -72,11 +95,22 @@ router.post(
 
       logger.info({ userId, contentId, jobId: result.jobId, status: result.status }, "Reel video job started");
 
+      // Deduct tokens only if the job was actually queued — not if unsupported (Runway key missing)
+      if (result.status !== "unsupported") {
+        await deductTokens(
+          userId,
+          tokenAction,
+          `AI Video Generation (${dur}s) — job ${result.jobId}`
+        ).catch((e) => logger.error({ e }, "Video token deduction failed"));
+        logger.info({ userId, jobId: result.jobId, tokenAction, cost }, "Video tokens deducted");
+      }
+
       return res.status(202).json({
         success: true,
         jobId: result.jobId,
         status: result.status,
         unsupportedReason: result.unsupportedReason ?? null,
+        tokenCost: result.status !== "unsupported" ? cost : 0,
       });
     } catch (err) {
       logger.error({ err }, "POST /v1/ai/reel-video/start error");
@@ -141,7 +175,7 @@ router.get(
 );
 
 // ── POST /v1/ai/reel-video/regenerate ─────────────────────────────────────────
-// Restarts from the same script — creates a new job (does not mutate the old one)
+// Restarts from the same script — creates a new job and deducts tokens again
 
 router.post(
   "/v1/ai/reel-video/regenerate",
@@ -160,11 +194,26 @@ router.post(
         return res.status(404).json({ success: false, error: "Original video job not found" });
       }
 
-      // Only allow regeneration for failed, unsupported, or completed jobs
+      // Only allow regeneration for finished jobs
       if (existingJob.status === "queued" || existingJob.status === "generating" || existingJob.status === "rendering") {
         return res.status(409).json({
           success: false,
           error: "Cannot regenerate — video is still processing. Wait for it to finish first.",
+        });
+      }
+
+      const dur = existingJob.durationSeconds ?? 8;
+      const tokenAction = videoTokenAction(dur);
+
+      // ── Token balance check ──────────────────────────────────────────────────
+      const [balance, cost] = await Promise.all([getBalance(userId), getCost(tokenAction)]);
+      if (balance < cost) {
+        return res.status(403).json({
+          success: false,
+          error: `Not enough tokens. Video regeneration costs ${cost} tokens. You have ${balance}.`,
+          code: "INSUFFICIENT_TOKENS",
+          balance,
+          required: cost,
         });
       }
 
@@ -175,7 +224,7 @@ router.post(
         shotList: existingJob.shotList,
         businessName: existingJob.businessName,
         platform: existingJob.platform,
-        durationSeconds: existingJob.durationSeconds,
+        durationSeconds: dur,
         aspectRatio: existingJob.aspectRatio,
         style: existingJob.style,
         ctaUrl: existingJob.ctaUrl,
@@ -186,11 +235,22 @@ router.post(
         "Reel video regeneration started"
       );
 
+      // Deduct tokens for the new job (regeneration costs the same as a fresh generation)
+      if (result.status !== "unsupported") {
+        await deductTokens(
+          userId,
+          tokenAction,
+          `AI Video Regeneration (${dur}s) — job ${result.jobId}`
+        ).catch((e) => logger.error({ e }, "Video regeneration token deduction failed"));
+        logger.info({ userId, jobId: result.jobId, tokenAction, cost }, "Video regeneration tokens deducted");
+      }
+
       return res.status(202).json({
         success: true,
         jobId: result.jobId,
         status: result.status,
         unsupportedReason: result.unsupportedReason ?? null,
+        tokenCost: result.status !== "unsupported" ? cost : 0,
       });
     } catch (err) {
       logger.error({ err }, "POST /v1/ai/reel-video/regenerate error");
