@@ -53,19 +53,19 @@ export function SEOCtaButton({ label, price, planId, dashboardPath = "/dashboard
     return () => { cancelled = true; };
   }, []);
 
-  // Logged-in users (with or without subscription) go to the tool dashboard page
+  // Route based on auth + subscription state
   const href =
     ctaState === "logged-out"
       ? `/subscribe?plan=${planId}`
+      : ctaState === "subscribed"
+      ? "/dashboard"
       : dashboardPath;
 
   const buttonLabel =
     ctaState === "subscribed"
-      ? "Go to Dashboard →"
+      ? "Open Dashboard →"
       : ctaState === "logged-in"
-      ? "Access in Dashboard →"
-      : ctaState === "loading"
-      ? `${label} — ${price}`
+      ? "Try in Dashboard →"
       : `${label} — ${price}`;
 
   if (ctaState === "loading") {

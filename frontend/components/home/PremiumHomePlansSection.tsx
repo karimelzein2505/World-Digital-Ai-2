@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { PlatformIcon } from "@/components/PlatformIcon";
 
 const plans = [
@@ -60,8 +60,39 @@ const plans = [
   },
 ];
 
+type AuthState = "loading" | "logged-out" | "logged-in" | "subscribed";
+
 export function PremiumHomePlansSection() {
   const [yearly, setYearly] = useState(false);
+  const [authState, setAuthState] = useState<AuthState>("loading");
+
+  useEffect(() => {
+    let cancelled = false;
+    async function resolve() {
+      try {
+        const token = localStorage.getItem("wdai_token");
+        if (!token) { if (!cancelled) setAuthState("logged-out"); return; }
+        const res = await fetch("/api/v1/auth/me", { headers: { Authorization: `Bearer ${token}` } });
+        if (!res.ok) { if (!cancelled) setAuthState("logged-out"); return; }
+        const data = await res.json() as { subscriptionStatus?: string };
+        if (!cancelled) setAuthState(data.subscriptionStatus === "active" ? "subscribed" : "logged-in");
+      } catch { if (!cancelled) setAuthState("logged-out"); }
+    }
+    void resolve();
+    return () => { cancelled = true; };
+  }, []);
+
+  function seoHref(): string {
+    if (authState === "subscribed") return "/dashboard";
+    if (authState === "logged-in") return "/dashboard/tools/ai-seo";
+    return "/subscribe?plan=auto-seo-monthly";
+  }
+
+  function seoCta(): string {
+    if (authState === "subscribed") return "Open Dashboard →";
+    if (authState === "logged-in") return "Try AI SEO →";
+    return "Add Auto SEO";
+  }
 
   return (
     <section className="py-24 lg:py-32 px-6" style={{ background: "white" }}>
@@ -180,7 +211,7 @@ export function PremiumHomePlansSection() {
                 </ul>
 
                 <Link
-                  href={href}
+                  href={id === "seo" ? seoHref() : href}
                   className="block text-center w-full py-3 rounded-full text-sm font-bold transition-all hover:opacity-90 active:scale-[0.98]"
                   style={
                     isEnterprise
@@ -190,7 +221,7 @@ export function PremiumHomePlansSection() {
                       : { background: "linear-gradient(90deg,#1D7FE8,#C93434)", color: "white", boxShadow: "0 6px 20px rgba(29,127,232,0.25)" }
                   }
                 >
-                  {cta}
+                  {id === "seo" ? seoCta() : cta}
                 </Link>
               </div>
             );
