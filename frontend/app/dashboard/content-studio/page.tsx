@@ -1097,7 +1097,7 @@ export default function ContentStudioPage() {
                         </div>
                         <div>
                           <p className="text-xs font-bold" style={{ color: "#111827" }}>Ready to generate video from this reel script</p>
-                          <p className="text-[10px] mt-0.5" style={{ color: "#9CA3AF" }}>Uses 100 tokens · 8 seconds · 9:16 vertical · MP4</p>
+                          <p className="text-[10px] mt-0.5" style={{ color: "#9CA3AF" }}>Uses 200 tokens · 8 seconds · 9:16 vertical · MP4</p>
                         </div>
                         <button
                           onClick={handleStartVideoGeneration}
@@ -1396,7 +1396,7 @@ export default function ContentStudioPage() {
                           {videoStarting ? <Spinner size={4} color="white" /> : null}
                           Proceed to Video Generation
                         </button>
-                        <p className="text-[10px]" style={{ color: "#9CA3AF" }}>100 tokens · Deducted when generation starts</p>
+                        <p className="text-[10px]" style={{ color: "#9CA3AF" }}>200 tokens · Deducted when generation starts</p>
                       </div>
                     )}
                   </div>

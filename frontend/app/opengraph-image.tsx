@@ -9,7 +9,7 @@ export default function Image() {
     (
       <div
         style={{
-          background: "linear-gradient(135deg, #0F172A 0%, #1E3A5F 60%, #C13A2A 100%)",
+          background: "linear-gradient(135deg, #0b1929 0%, #112240 35%, #2a0f0a 70%, #C13A2A 100%)",
           width: "100%",
           height: "100%",
           display: "flex",
@@ -17,77 +17,130 @@ export default function Image() {
           alignItems: "center",
           justifyContent: "center",
           padding: "60px",
-          fontFamily: "sans-serif",
+          fontFamily: "system-ui, -apple-system, sans-serif",
+          position: "relative",
+          overflow: "hidden",
         }}
       >
-        {/* Logo area */}
+        {/* Radial glow — top left */}
         <div
           style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            marginBottom: "40px",
+            position: "absolute",
+            top: -140,
+            left: -100,
+            width: 520,
+            height: 520,
+            borderRadius: "50%",
+            background: "radial-gradient(circle, rgba(66,133,199,0.2) 0%, transparent 70%)",
           }}
-        >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="https://worlddigital.ai/icons/wdlogo.jpeg"
-            alt="WorldDigital AI"
-            width={100}
-            height={100}
-            style={{ borderRadius: "20px", marginRight: "24px" }}
-          />
+        />
+        {/* Radial glow — bottom right */}
+        <div
+          style={{
+            position: "absolute",
+            bottom: -100,
+            right: -80,
+            width: 440,
+            height: 440,
+            borderRadius: "50%",
+            background: "radial-gradient(circle, rgba(193,58,42,0.25) 0%, transparent 70%)",
+          }}
+        />
+
+        {/* Logo + brand name */}
+        <div style={{ display: "flex", alignItems: "center", gap: 22, marginBottom: 36 }}>
+          {/* White box with inline SVG "W" */}
           <div
             style={{
-              fontSize: "52px",
-              fontWeight: "900",
+              width: 80,
+              height: 80,
+              borderRadius: 18,
+              background: "white",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              boxShadow: "0 8px 32px rgba(0,0,0,0.5)",
+              flexShrink: 0,
+            }}
+          >
+            <svg width={50} height={44} viewBox="0 0 100 88" fill="none">
+              {/* Red left stroke */}
+              <polyline
+                points="4,8 24,80 50,24 76,80 96,8"
+                stroke="#C13A2A"
+                strokeWidth="13"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                fill="none"
+              />
+              {/* Blue inner accent */}
+              <polyline
+                points="24,80 50,24 76,80"
+                stroke="#4285C7"
+                strokeWidth="7"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                fill="none"
+                opacity="0.75"
+              />
+            </svg>
+          </div>
+
+          {/* Brand wordmark */}
+          <span
+            style={{
+              fontSize: 44,
+              fontWeight: 800,
               color: "white",
-              letterSpacing: "-1px",
+              letterSpacing: -1.5,
+              lineHeight: 1,
             }}
           >
             worlddigital.ai
-          </div>
+          </span>
         </div>
 
-        {/* Tagline */}
+        {/* Headline */}
         <div
           style={{
-            fontSize: "32px",
-            fontWeight: "600",
-            color: "rgba(255,255,255,0.85)",
+            fontSize: 52,
+            fontWeight: 900,
+            color: "white",
             textAlign: "center",
-            maxWidth: "900px",
-            lineHeight: 1.3,
-            marginBottom: "32px",
+            lineHeight: 1.18,
+            maxWidth: 900,
+            marginBottom: 30,
+            letterSpacing: -1.2,
           }}
         >
           AI-Powered Digital Marketing for Growing Businesses
         </div>
 
-        {/* Sub-tagline */}
+        {/* Platform list */}
         <div
           style={{
-            fontSize: "20px",
-            color: "rgba(255,255,255,0.55)",
-            textAlign: "center",
-            maxWidth: "700px",
+            fontSize: 16,
+            color: "rgba(255,255,255,0.5)",
+            letterSpacing: 2,
+            textTransform: "uppercase",
+            fontWeight: 600,
+            marginBottom: 42,
           }}
         >
           Google Ads · Meta Ads · Snapchat · TikTok · LinkedIn · AI Content
         </div>
 
-        {/* Bottom badge */}
+        {/* CTA pill */}
         <div
           style={{
-            position: "absolute",
-            bottom: "40px",
-            right: "60px",
             background: "#C13A2A",
             color: "white",
-            borderRadius: "50px",
-            padding: "10px 28px",
-            fontSize: "18px",
-            fontWeight: "700",
+            fontSize: 21,
+            fontWeight: 800,
+            padding: "14px 40px",
+            borderRadius: 100,
+            letterSpacing: 0.2,
+            boxShadow: "0 8px 28px rgba(193,58,42,0.55)",
           }}
         >
           From $350/mo

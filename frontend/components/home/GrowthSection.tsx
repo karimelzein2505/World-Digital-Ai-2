@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { SmartCtaLink } from "@/components/home/SmartCtaLink";
 
 function GrowthRobot() {
   return (
@@ -48,13 +48,14 @@ export function GrowthSection() {
             <p className="text-gray-500 text-lg leading-relaxed mb-8 max-w-lg">
               Let our AI handle the complexity of digital advertising while you focus on what you do best — running your business. From creative generation to campaign optimization, we&apos;ve got every step covered.
             </p>
-            <Link
-              href="/subscribe"
+            <SmartCtaLink
+              guestHref="/subscribe"
+              authedHref="/dashboard"
               className="inline-flex items-center gap-2 py-4 px-8 rounded-full font-bold text-base text-white transition-all hover:opacity-90 shadow-lg"
               style={{ background: "#C13A2A", boxShadow: "0 6px 24px rgba(193,58,42,0.3)" }}
             >
               Subscribe Now
-            </Link>
+            </SmartCtaLink>
           </div>
           <div className="flex items-center justify-center">
             <GrowthRobot />

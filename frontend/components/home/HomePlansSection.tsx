@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
+import { SmartCtaLink } from "@/components/home/SmartCtaLink";
 import { PlatformIcon } from "@/components/PlatformIcon";
 
 const plans = [
@@ -97,13 +97,14 @@ export function HomePlansSection() {
                     </li>
                   ))}
                 </ul>
-                <Link
-                  href="/subscribe"
+                <SmartCtaLink
+                  guestHref="/subscribe"
+                  authedHref="/dashboard"
                   className="block w-full py-3.5 rounded-xl text-sm font-bold text-white text-center transition-all hover:opacity-90"
                   style={{ background: "linear-gradient(to right, #4285C7, #C13A2A)" }}
                 >
                   Choose Plan
-                </Link>
+                </SmartCtaLink>
               </div>
             );
           })}

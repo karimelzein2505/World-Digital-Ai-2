@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { SmartCtaLink } from "@/components/home/SmartCtaLink";
 
 export function FinalCtaSection() {
   return (
@@ -37,8 +37,9 @@ export function FinalCtaSection() {
         </p>
 
         <div className="flex flex-wrap items-center justify-center gap-4 mb-8">
-          <Link
-            href="/subscribe"
+          <SmartCtaLink
+            guestHref="/subscribe"
+            authedHref="/dashboard"
             className="inline-flex items-center gap-2 px-8 py-4 rounded-full text-sm font-bold text-white transition-all hover:opacity-90 hover:-translate-y-0.5"
             style={{ background: "#C93434", boxShadow: "0 8px 28px rgba(201,52,52,0.3)" }}
           >
@@ -46,14 +47,15 @@ export function FinalCtaSection() {
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
             </svg>
-          </Link>
-          <Link
-            href="/subscribe"
+          </SmartCtaLink>
+          <SmartCtaLink
+            guestHref="/subscribe"
+            authedHref="/dashboard"
             className="inline-flex items-center gap-2 px-8 py-4 rounded-full text-sm font-bold transition-all hover:bg-white"
             style={{ color: "#374151", border: "1.5px solid #D1D5DB", background: "white" }}
           >
             View Plans
-          </Link>
+          </SmartCtaLink>
         </div>
 
         <p className="text-sm" style={{ color: "#9CA3AF" }}>

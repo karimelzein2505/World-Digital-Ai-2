@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { SmartCtaLink } from "@/components/home/SmartCtaLink";
 
 const inputFields = [
   { label: "Business Name", value: "Sunrise Dental Studio" },
@@ -219,13 +219,14 @@ export function ProductShowcaseSection() {
             </div>
 
             <div className="mt-5 space-y-2.5">
-              <Link
-                href="/subscribe"
+              <SmartCtaLink
+                guestHref="/subscribe"
+                authedHref="/dashboard"
                 className="flex items-center justify-center w-full py-3 rounded-2xl text-sm font-bold text-white transition-all hover:opacity-90"
                 style={{ background: "linear-gradient(90deg,#1D7FE8,#C93434)", boxShadow: "0 4px 20px rgba(29,127,232,0.25)" }}
               >
                 Add to Cart — $350/month
-              </Link>
+              </SmartCtaLink>
               <p className="text-center text-[11px]" style={{ color: "#9CA3AF" }}>No contracts. Cancel anytime.</p>
             </div>
           </div>

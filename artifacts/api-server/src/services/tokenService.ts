@@ -31,14 +31,14 @@ export interface TokenCost {
 // ── Default costs (seeded on first read) ──────────────────────────────────────
 
 export const DEFAULT_COSTS: Omit<TokenCost, "updatedAt">[] = [
-  { action: "caption",     cost: 3,   label: "AI Caption Generation (1 caption)" },
-  { action: "content",     cost: 5,   label: "AI Content Generation (full post)" },
-  { action: "image",       cost: 10,  label: "AI Image Generation (1 image)" },
-  { action: "video_8s",    cost: 100, label: "AI Video Generation (8 seconds)" },
-  { action: "video_15s",   cost: 180, label: "AI Video Generation (15 seconds)" },
-  { action: "video_30s",   cost: 350, label: "AI Video Generation (30 seconds)" },
-  { action: "blog",        cost: 15,  label: "AI Blog Post Generation" },
-  { action: "campaign",    cost: 20,  label: "Full Campaign Plan" },
+  { action: "caption",     cost: 10,  label: "AI Caption Generation (1 caption)" },
+  { action: "content",     cost: 15,  label: "AI Content Generation (full post)" },
+  { action: "image",       cost: 85,  label: "AI Image Generation (1 image)" },
+  { action: "video_8s",    cost: 200, label: "AI Video Generation (8 seconds)" },
+  { action: "video_15s",   cost: 350, label: "AI Video Generation (15 seconds)" },
+  { action: "video_30s",   cost: 500, label: "AI Video Generation (30 seconds)" },
+  { action: "blog",        cost: 50,  label: "AI Blog Post Generation" },
+  { action: "campaign",    cost: 125, label: "Full Campaign Plan" },
   { action: "publish",     cost: 0,   label: "Publishing to Platform (per platform)" },
 ];
 
@@ -116,7 +116,7 @@ async function ensureDefaultCosts(): Promise<void> {
   for (const d of DEFAULT_COSTS) {
     await col.updateOne(
       { action: d.action },
-      { $setOnInsert: { ...d, updatedAt: new Date() } },
+      { $set: { cost: d.cost, label: d.label, updatedAt: new Date() } },
       { upsert: true }
     );
   }

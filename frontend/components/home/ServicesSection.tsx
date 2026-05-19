@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { PlatformIcon } from "@/components/PlatformIcon";
+import { SmartCtaLink } from "@/components/home/SmartCtaLink";
 
 const platforms = [
   {
@@ -114,14 +114,15 @@ export function ServicesSection() {
 
                 <div className="flex items-center justify-between pt-5" style={{ borderTop: `1px solid ${accent}15` }}>
                   <span className="text-2xl font-black text-white">{price}</span>
-                  <Link
-                    href={href}
+                  <SmartCtaLink
+                    guestHref={href}
+                    authedHref="/dashboard"
                     className="flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-bold transition-all hover:scale-[1.03]"
                     style={{ background: `${accent}18`, color: accent, border: `1px solid ${accent}30` }}
                   >
                     Start Now
                     <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}><path strokeLinecap="round" strokeLinejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" /></svg>
-                  </Link>
+                  </SmartCtaLink>
                 </div>
               </div>
             </div>
