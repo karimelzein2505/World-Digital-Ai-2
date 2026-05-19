@@ -131,16 +131,16 @@ export async function generateMarketingImage(
 
   console.log(`[image-gen] key=${keyName} | platform=${input.platform ?? "default"} | size=${gptSize}`);
 
-  // ── Attempt 1: gpt-image-1 ─────────────────────────────────────────────────
+  // ── Attempt 1: chatgpt-image-latest ──────────────────────────────────────────
   try {
     const { status, rawBody } = await callImagesApi(key, {
-      model: "gpt-image-1",
+      model: "chatgpt-image-latest",
       prompt: input.prompt,
       n: 1,
       size: gptSize,
     });
 
-    console.log(`[image-gen] gpt-image-1 → HTTP ${status}`);
+    console.log(`[image-gen] chatgpt-image-latest → HTTP ${status}`);
 
     if (status === 200) {
       const data = JSON.parse(rawBody) as { data?: Array<{ b64_json?: string; revised_prompt?: string }> };
@@ -150,7 +150,7 @@ export async function generateMarketingImage(
           success: true,
           imageUrl: `data:image/png;base64,${b64}`,
           revisedPrompt: data.data?.[0]?.revised_prompt,
-          model: "gpt-image-1",
+          model: "chatgpt-image-latest",
           size: gptSize,
         };
       }
@@ -158,7 +158,7 @@ export async function generateMarketingImage(
 
     if (status !== 200) {
       const msg = extractOpenAIError(rawBody);
-      console.warn(`[image-gen] gpt-image-1 failed (${status}): ${msg.slice(0, 200)}`);
+      console.warn(`[image-gen] chatgpt-image-latest failed (${status}): ${msg.slice(0, 200)}`);
 
       // 401 = bad key — no point retrying
       if (status === 401) {
@@ -174,10 +174,10 @@ export async function generateMarketingImage(
         return { success: false, error: `Image generation failed (HTTP ${status}): ${msg}`, code: "GENERATION_FAILED" };
       }
 
-      console.log("[image-gen] gpt-image-1 not accessible — falling back to dall-e-3");
+      console.log("[image-gen] chatgpt-image-latest not accessible — falling back to dall-e-3");
     }
   } catch (err) {
-    console.warn("[image-gen] gpt-image-1 request threw, falling back to dall-e-3:", err);
+    console.warn("[image-gen] chatgpt-image-latest request threw, falling back to dall-e-3:", err);
   }
 
   // ── Attempt 2: dall-e-3 fallback ───────────────────────────────────────────
