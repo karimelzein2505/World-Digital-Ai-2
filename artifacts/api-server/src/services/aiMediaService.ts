@@ -1,6 +1,6 @@
 /**
  * AI Media Service — real image generation and capability checks.
- * Image generation: OPENAI_API_KEY (direct fetch, gpt-image-1).
+ * Image generation: CHATGPT_IMAGE_LATEST or OPENAI_API_KEY (direct fetch, gpt-image-1).
  * Text/caption generation: CHAT_BOT key via callAI().
  */
 
@@ -18,9 +18,18 @@ export function getActiveAIKeyName(): string | null {
   return null;
 }
 
-/** Returns the OPENAI_API_KEY for image generation (gpt-image-1). */
+/** Returns the image generation API key.
+ *  Preference: CHATGPT_IMAGE_LATEST → OPENAI_API_KEY
+ */
 function getImageKey(): string | null {
-  return process.env["OPENAI_API_KEY"] ?? null;
+  return process.env["CHATGPT_IMAGE_LATEST"] ?? process.env["OPENAI_API_KEY"] ?? null;
+}
+
+/** Returns the name of whichever image key is active (for diagnostics). */
+function getImageKeyName(): string {
+  if (process.env["CHATGPT_IMAGE_LATEST"]) return "CHATGPT_IMAGE_LATEST";
+  if (process.env["OPENAI_API_KEY"]) return "OPENAI_API_KEY";
+  return "none";
 }
 
 // ── Platform sizing (gpt-image-1 supported sizes) ─────────────────────────────
@@ -59,10 +68,11 @@ export async function generateMarketingImage(
   input: ImageGenerationInput
 ): Promise<ImageGenerationOutput> {
   const key = getImageKey();
+  const keyName = getImageKeyName();
   if (!key) {
     return {
       success: false,
-      error: "Image generation not configured. Set the OPENAI_API_KEY environment variable.",
+      error: "Image generation not configured. Set the CHATGPT_IMAGE_LATEST or OPENAI_API_KEY environment variable.",
       code: "AI_NOT_CONFIGURED",
     };
   }
@@ -77,7 +87,7 @@ export async function generateMarketingImage(
       size,
     };
 
-    console.log("[gpt-image-1] OPENAI_API_KEY present:", !!key, "| key prefix:", key.slice(0, 8));
+    console.log("[gpt-image-1] image key:", keyName, "| present:", !!key, "| key prefix:", key.slice(0, 8));
     console.log("[gpt-image-1] Request body:", JSON.stringify(requestBody));
 
     const apiRes = await fetch("https://api.openai.com/v1/images/generations", {
@@ -191,15 +201,16 @@ export async function checkAICapabilities(): Promise<AICapabilities> {
       .then<[boolean, string | undefined]>((r) => [!!r, r ? undefined : "Empty response"])
       .catch<[boolean, string]>((e) => [false, e instanceof Error ? e.message : String(e)]),
 
-    // Probe image key — just check OPENAI_API_KEY is present and models endpoint responds
+    // Probe image key — check CHATGPT_IMAGE_LATEST / OPENAI_API_KEY and models endpoint
     (async (): Promise<[boolean, string | undefined]> => {
       const imgKey = getImageKey();
-      if (!imgKey) return [false, "OPENAI_API_KEY not set — required for image generation"];
+      const imgKeyName = getImageKeyName();
+      if (!imgKey) return [false, "CHATGPT_IMAGE_LATEST (or OPENAI_API_KEY) not set — required for image generation"];
       try {
         const res = await fetch("https://api.openai.com/v1/models", {
           headers: { Authorization: `Bearer ${imgKey}` },
         });
-        if (!res.ok) return [false, `OPENAI_API_KEY check failed (HTTP ${res.status})`];
+        if (!res.ok) return [false, `${imgKeyName} check failed (HTTP ${res.status})`];
         const data = await res.json() as { data?: Array<{ id: string }> };
         const ids = (data.data ?? []).map((m: { id: string }) => m.id);
         const has = ids.some((id: string) => id.includes("gpt-image") || id.includes("dall-e"));

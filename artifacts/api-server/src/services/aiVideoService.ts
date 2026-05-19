@@ -89,7 +89,7 @@ export async function probeVideoCapability(): Promise<{
       reason: "No Runway API key configured. Set the RUNWAY_API_KEY environment variable.",
     };
   }
-  return { available: true, reason: "Runway Gen-4 is ready.", model: "gen4_turbo" };
+  return { available: true, reason: "Runway Gen-4.5 is ready.", model: "gen4.5" };
 }
 
 // ── Job helpers ───────────────────────────────────────────────────────────────
@@ -222,7 +222,7 @@ export async function startVideoGeneration(
     updatedAt: now,
   };
   await col().insertOne(job);
-  logger.info({ jobId, contentId: input.contentId }, "Reel video job queued — Runway Gen-4");
+  logger.info({ jobId, contentId: input.contentId }, "Reel video job queued — Runway Gen-4.5");
 
   void runVideoGeneration(jobId, input).catch((e) => {
     logger.error({ jobId, err: e }, "Video generation background job crashed");
@@ -266,8 +266,7 @@ async function runVideoGeneration(
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        model: "gen4_turbo",
-        // Runway Gen-4 API expects camelCase "promptText" (not snake_case "prompt_text")
+        model: "gen4.5",
         promptText: prompt,
         ratio,
         duration,
@@ -411,9 +410,9 @@ export async function checkVideoCapability(): Promise<VideoCapabilityResult> {
     keyPresent: runwayPresent,
     activeKeyName: runwayPresent ? "RUNWAY_API_KEY" : null,
     reason: runwayPresent
-      ? "Runway Gen-4 video generation is configured and ready."
-      : "Set RUNWAY_API_KEY to enable Runway Gen-4 video generation.",
-    videoModels: runwayPresent ? ["gen4_turbo"] : [],
+      ? "Runway Gen-4.5 video generation is configured and ready."
+      : "Set RUNWAY_API_KEY to enable Runway Gen-4.5 video generation.",
+    videoModels: runwayPresent ? ["gen4.5"] : [],
     checkedAt,
   };
 }
