@@ -7,7 +7,6 @@ const FROM_NAME  = "WorldDigital AI";
 const FROM       = `${FROM_NAME} <${FROM_EMAIL}>`;
 
 // ── CAN-SPAM / RFC 2369 compliance constants ───────────────────────────────────
-const PHYSICAL_ADDRESS = "WorldDigital AI · 536 Haviture Way · Murfreesboro, TN";
 const UNSUBSCRIBE_BASE  = "https://worlddigital.ai/api/v1/unsubscribe";
 const UNSUBSCRIBE_MAILTO = "mailto:unsubscribe@worlddigital.ai?subject=unsubscribe";
 
@@ -17,14 +16,44 @@ const BRAND_RED   = "#C13A2A";
 const BRAND_BLUE  = "#4285C7";
 const SITE_URL    = "https://worlddigital.ai";
 
-// ── Social media ───────────────────────────────────────────────────────────────
-const SOCIAL = [
-  { name: "LinkedIn",  url: "https://www.linkedin.com/company/worlddigital-ai",  icon: "https://worlddigital.ai/icons/linkedin.png"  },
-  { name: "X",         url: "https://twitter.com/Worlddigitalai",                icon: "https://worlddigital.ai/icons/x.png"         },
-  { name: "Instagram", url: "https://www.instagram.com/worlddigitalai",           icon: "https://worlddigital.ai/icons/instagram.webp" },
-  { name: "Facebook",  url: "https://www.facebook.com/worlddigitalai",            icon: "https://worlddigital.ai/icons/meta.png"      },
-  { name: "YouTube",   url: "https://www.youtube.com/@worlddigitalai",            icon: "https://worlddigital.ai/icons/youtube.png"   },
-  { name: "TikTok",    url: "https://www.tiktok.com/@worlddigitalai",             icon: "https://worlddigital.ai/icons/tiktok.jpeg"   },
+// ── Social media — inline SVG icons (no external image deps, works in all email clients) ──
+const SOCIAL: { name: string; url: string; bg: string; svg: string }[] = [
+  {
+    name: "LinkedIn",
+    url:  "https://www.linkedin.com/company/worlddigital-ai",
+    bg:   "#0A66C2",
+    svg:  `<svg width="16" height="16" viewBox="0 0 24 24" fill="white" xmlns="http://www.w3.org/2000/svg"><path d="M20.447 20.452H16.893V14.883C16.893 13.555 16.866 11.846 15.041 11.846C13.188 11.846 12.905 13.291 12.905 14.785V20.452H9.351V9H12.765V10.561H12.811C13.288 9.661 14.448 8.711 16.181 8.711C19.782 8.711 20.448 11.081 20.448 14.166V20.452H20.447ZM5.337 7.433C4.193 7.433 3.274 6.507 3.274 5.368C3.274 4.23 4.194 3.305 5.337 3.305C6.477 3.305 7.401 4.23 7.401 5.368C7.401 6.507 6.476 7.433 5.337 7.433ZM7.119 20.452H3.555V9H7.119V20.452Z"/></svg>`,
+  },
+  {
+    name: "X",
+    url:  "https://twitter.com/Worlddigitalai",
+    bg:   "#000000",
+    svg:  `<svg width="15" height="15" viewBox="0 0 24 24" fill="white" xmlns="http://www.w3.org/2000/svg"><path d="M18.244 2.25H21.552L14.325 10.51L22.827 21.75H16.17L10.956 14.933L4.99 21.75H1.68L9.41 12.915L1.254 2.25H8.08L12.793 8.481L18.244 2.25ZM17.083 19.77H18.916L7.084 4.126H5.117L17.083 19.77Z"/></svg>`,
+  },
+  {
+    name: "Instagram",
+    url:  "https://www.instagram.com/worlddigitalai",
+    bg:   "#E1306C",
+    svg:  `<svg width="15" height="15" viewBox="0 0 24 24" fill="white" xmlns="http://www.w3.org/2000/svg"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162S8.597 18.163 12 18.163s6.162-2.759 6.162-6.162S15.403 5.838 12 5.838zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>`,
+  },
+  {
+    name: "Facebook",
+    url:  "https://www.facebook.com/worlddigitalai",
+    bg:   "#1877F2",
+    svg:  `<svg width="15" height="15" viewBox="0 0 24 24" fill="white" xmlns="http://www.w3.org/2000/svg"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>`,
+  },
+  {
+    name: "YouTube",
+    url:  "https://www.youtube.com/@worlddigitalai",
+    bg:   "#FF0000",
+    svg:  `<svg width="17" height="13" viewBox="0 0 24 17" fill="white" xmlns="http://www.w3.org/2000/svg"><path d="M23.495 2.205a3.02 3.02 0 0 0-2.128-2.137C19.505 0 12 0 12 0S4.505 0 2.633.068a3.02 3.02 0 0 0-2.128 2.137C0 4.066 0 7.927 0 7.927s0 3.861.505 5.722a3.02 3.02 0 0 0 2.128 2.137C4.505 15.854 12 15.854 12 15.854s7.495 0 9.367-.068a3.02 3.02 0 0 0 2.128-2.137C24 11.788 24 7.927 24 7.927s0-3.861-.505-5.722zM9.546 11.127V4.727l6.273 3.2-6.273 3.2z"/></svg>`,
+  },
+  {
+    name: "TikTok",
+    url:  "https://www.tiktok.com/@worlddigitalai",
+    bg:   "#010101",
+    svg:  `<svg width="14" height="16" viewBox="0 0 24 28" fill="white" xmlns="http://www.w3.org/2000/svg"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.32 6.32 0 0 0-.79-.05 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.33-6.34V8.69a8.18 8.18 0 0 0 4.78 1.52V6.78a4.85 4.85 0 0 1-1.01-.09z"/></svg>`,
+  },
 ];
 
 // ── Helpers ────────────────────────────────────────────────────────────────────
@@ -97,10 +126,10 @@ async function sendEmail(opts: SendOptions): Promise<void> {
  *   └──────────────────────────────────┘
  */
 function emailWrapper(body: string, recipientEmail?: string): string {
-  // Social icon images
+  // Social icons — inline SVG in branded circles, no external image deps
   const socialIcons = SOCIAL.map(
     (s) =>
-      `<a href="${s.url}" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin:0 5px;vertical-align:middle;text-decoration:none"><img src="${s.icon}" alt="${s.name}" width="28" height="28" style="display:block;width:28px;height:28px;border-radius:7px;border:1px solid rgba(0,0,0,0.08)" /></a>`
+      `<a href="${s.url}" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin:0 4px;vertical-align:middle;text-decoration:none"><span style="display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:8px;background:${s.bg}">${s.svg}</span></a>`
   ).join("");
 
   const unsubRow = recipientEmail
@@ -177,11 +206,10 @@ function emailWrapper(body: string, recipientEmail?: string): string {
             <!-- Social icons -->
             <div style="margin-bottom:18px">${socialIcons}</div>
 
-            <!-- Address + copyright -->
+            <!-- Copyright -->
             <p style="margin:0;font-size:12px;color:#94A3B8;line-height:1.6">
               © ${new Date().getFullYear()} WorldDigital AI. All rights reserved.
             </p>
-            <p style="margin:6px 0 0;font-size:11px;color:#9CA3AF">${PHYSICAL_ADDRESS}</p>
 
             ${unsubRow}
           </td>
@@ -211,7 +239,6 @@ function textFooter(email?: string): string {
     "",
     "---",
     "WorldDigital AI — worlddigital.ai",
-    PHYSICAL_ADDRESS,
     "LinkedIn: https://www.linkedin.com/company/worlddigital-ai",
     "X/Twitter: https://twitter.com/Worlddigitalai",
     "Instagram: https://www.instagram.com/worlddigitalai",
