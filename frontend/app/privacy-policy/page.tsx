@@ -125,11 +125,16 @@ export default function PrivacyPolicyPage() {
 
             <section>
               <h2 className="text-lg font-bold text-gray-900 mb-3">9. Contact Us</h2>
-              <p>
+              <p className="mb-2">
                 For privacy-related inquiries, contact us at:{" "}
                 <a href="mailto:privacy@worlddigital.ai" className="text-primary hover:underline">
                   privacy@worlddigital.ai
                 </a>
+              </p>
+              <p>
+                WorldDigital AI<br />
+                3343 Memorial Blvd<br />
+                Murfreesboro, TN
               </p>
             </section>
           </div>

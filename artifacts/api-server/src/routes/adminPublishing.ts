@@ -252,6 +252,51 @@ router.post("/v1/admin/publishing/:id/manual-complete", async (req: Request, res
   });
 });
 
+// ── POST /v1/admin/publishing/queue-caption ──────────────────────────────────
+// Accepts a generated caption and saves it as a pending publishing job.
+
+router.post("/v1/admin/publishing/queue-caption", async (req: Request, res: Response) => {
+  requireAdmin(req, res, async () => {
+    try {
+      const { platform, caption, hashtags, cta, landingUrl, source } = req.body as {
+        platform?: string;
+        caption?: string;
+        hashtags?: string[];
+        cta?: string;
+        landingUrl?: string;
+        source?: string;
+      };
+
+      if (!platform || !caption) {
+        res.status(400).json({ message: "platform and caption are required" });
+        return;
+      }
+
+      const now = new Date();
+      const doc = {
+        platform,
+        caption,
+        hashtags: (hashtags ?? []).slice(0, 5),
+        cta: cta ?? "",
+        landingUrl: landingUrl ?? "https://worlddigital.ai",
+        source: source ?? "admin-caption-generator",
+        status: "pending_review",
+        type: "admin-caption",
+        userId: "admin",
+        createdAt: now,
+        updatedAt: now,
+      };
+
+      const result = await getCollection("publishingJobs").insertOne(doc);
+      logger.info({ id: result.insertedId, platform }, "Admin caption queued for publishing");
+      res.json({ message: "Caption added to publishing queue", id: result.insertedId });
+    } catch (err) {
+      logger.error({ err }, "admin queue caption error");
+      res.status(500).json({ message: "Failed to queue caption" });
+    }
+  });
+});
+
 // ── GET /v1/admin/publishing/stats ────────────────────────────────────────────
 
 router.get("/v1/admin/publishing/stats", async (req: Request, res: Response) => {

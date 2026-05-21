@@ -7,6 +7,7 @@ const FROM_NAME  = "WorldDigital AI";
 const FROM       = `${FROM_NAME} <${FROM_EMAIL}>`;
 
 // ── CAN-SPAM / RFC 2369 compliance constants ───────────────────────────────────
+const PHYSICAL_ADDRESS  = "WorldDigital AI · 3343 Memorial Blvd · Murfreesboro, TN";
 const UNSUBSCRIBE_BASE  = "https://worlddigital.ai/api/v1/unsubscribe";
 const UNSUBSCRIBE_MAILTO = "mailto:unsubscribe@worlddigital.ai?subject=unsubscribe";
 
@@ -206,10 +207,11 @@ function emailWrapper(body: string, recipientEmail?: string): string {
             <!-- Social icons -->
             <div style="margin-bottom:18px">${socialIcons}</div>
 
-            <!-- Copyright -->
+            <!-- Copyright + address -->
             <p style="margin:0;font-size:12px;color:#94A3B8;line-height:1.6">
               © ${new Date().getFullYear()} WorldDigital AI. All rights reserved.
             </p>
+            <p style="margin:5px 0 0;font-size:11px;color:#9CA3AF">${PHYSICAL_ADDRESS}</p>
 
             ${unsubRow}
           </td>
@@ -239,6 +241,7 @@ function textFooter(email?: string): string {
     "",
     "---",
     "WorldDigital AI — worlddigital.ai",
+    PHYSICAL_ADDRESS,
     "LinkedIn: https://www.linkedin.com/company/worlddigital-ai",
     "X/Twitter: https://twitter.com/Worlddigitalai",
     "Instagram: https://www.instagram.com/worlddigitalai",

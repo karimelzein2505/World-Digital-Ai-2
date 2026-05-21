@@ -200,9 +200,15 @@ export function Footer() {
           className="flex flex-col md:flex-row items-center justify-between gap-3 pt-8"
           style={{ borderTop: "1px solid #E5EAF2" }}
         >
-          <p className="text-sm" style={{ color: "#9CA3AF" }}>
-            &copy; {CURRENT_YEAR} worlddigital.ai. All rights reserved.
-          </p>
+          <div className="flex flex-col md:flex-row items-center gap-2 md:gap-4">
+            <p className="text-sm" style={{ color: "#9CA3AF" }}>
+              &copy; {CURRENT_YEAR} worlddigital.ai. All rights reserved.
+            </p>
+            <span className="hidden md:inline text-xs" style={{ color: "#CBD5E1" }}>·</span>
+            <p className="text-sm" style={{ color: "#9CA3AF" }}>
+              3343 Memorial Blvd, Murfreesboro, TN
+            </p>
+          </div>
           <div className="flex items-center gap-4">
             {[
               { href: "/privacy-policy", label: "Privacy" },

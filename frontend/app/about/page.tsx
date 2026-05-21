@@ -113,10 +113,10 @@ export default function AboutPage() {
                 smarter and faster.
               </p>
               <p className="text-sm leading-relaxed" style={{ color: "#4B5563" }}>
-                Based in the United States, our mission is to empower local and global enterprises with
-                smart, affordable, and results-driven digital marketing solutions. At WorldDigital.ai,
-                marketing isn't a challenge—it's an opportunity powered by innovation, automation, and
-                measurable success.
+                Headquartered at 3343 Memorial Blvd, Murfreesboro, TN, our mission is to empower local
+                and global enterprises with smart, affordable, and results-driven digital marketing
+                solutions. At WorldDigital.ai, marketing isn't a challenge—it's an opportunity powered
+                by innovation, automation, and measurable success.
               </p>
 
               {/* Stat strip */}
