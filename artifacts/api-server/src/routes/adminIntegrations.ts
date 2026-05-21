@@ -7,9 +7,10 @@ import { Router, type Request, type Response } from "express";
 import jwt from "jsonwebtoken";
 import { testMetaConnection } from "../services/social/meta.js";
 import { testXConnection } from "../services/social/x.js";
-import { testLinkedInConnection } from "../services/social/linkedin.js";
+import { testLinkedInConnection, refreshLinkedInToken } from "../services/social/linkedin.js";
 import { testSnapchatConnection } from "../services/social/snapchat.js";
 import { testYouTubeConnection } from "../services/social/youtube.js";
+import { testTikTokSocialConnection } from "../services/social/tiktok.js";
 import { logger } from "../lib/logger.js";
 import { getCollection } from "../lib/mongo.js";
 import { scanAllSecrets, clearResolverCache } from "../lib/secretResolver.js";
@@ -634,6 +635,385 @@ router.post("/v1/admin/secret-resolver/invalidate", (req: Request, res: Response
     clearResolverCache();
     logger.info("Secret resolver cache cleared by admin");
     res.json({ cleared: true, message: "Resolver cache cleared — next scan will re-read all env vars." });
+  });
+});
+
+// ── POST /v1/admin/integrations/refresh-linkedin ──────────────────────────────
+
+router.post("/v1/admin/integrations/refresh-linkedin", async (req: Request, res: Response) => {
+  requireAdmin(req, res, async () => {
+    noCacheHeaders(res);
+    const result = await refreshLinkedInToken();
+    logger.info({ success: result.success }, "Admin LinkedIn token refresh");
+    res.json(result);
+  });
+});
+
+// ── GET /v1/admin/integrations/full-test ─────────────────────────────────────
+// Runs a live API call against EVERY integration and reports WORKING / BROKEN.
+// Tests read-only endpoints only — never posts, charges, or modifies data.
+
+router.get("/v1/admin/integrations/full-test", async (req: Request, res: Response) => {
+  requireAdmin(req, res, async () => {
+    noCacheHeaders(res);
+    const testedAt = new Date().toISOString();
+
+    type TestResult = {
+      status:     "WORKING" | "BROKEN" | "NOT_CONFIGURED";
+      keyPresent: boolean;
+      keyName:    string | null;
+      detail:     string;
+      apiCall:    string;
+    };
+
+    function env(...keys: string[]): string | undefined {
+      for (const k of keys) {
+        const v = process.env[k];
+        if (v?.trim()) return v.trim();
+      }
+      return undefined;
+    }
+
+    function notConfigured(label: string, ...keys: string[]): TestResult {
+      return {
+        status: "NOT_CONFIGURED",
+        keyPresent: false,
+        keyName: keys[0] ?? label,
+        detail: `Not set — add ${keys.join(" or ")} to Replit Secrets`,
+        apiCall: "skipped",
+      };
+    }
+
+    async function liveCheck(
+      apiCall: string,
+      keyName: string,
+      fn: () => Promise<string>
+    ): Promise<TestResult> {
+      try {
+        const detail = await fn();
+        return { status: "WORKING", keyPresent: true, keyName, detail, apiCall };
+      } catch (e) {
+        return {
+          status: "BROKEN",
+          keyPresent: true,
+          keyName,
+          detail: e instanceof Error ? e.message : String(e),
+          apiCall,
+        };
+      }
+    }
+
+    // ── Run all checks in parallel ────────────────────────────────────────
+
+    const [
+      stripeResult,
+      resendResult,
+      openaiResult,
+      metaResult,
+      instagramResult,
+      youtubeResult,
+      linkedinResult,
+      xResult,
+      snapchatResult,
+      tiktokResult,
+      mongoResult,
+    ] = await Promise.all([
+
+      // Stripe
+      (() => {
+        const key = env("STRIPE_SECRET_KEY");
+        if (!key) return Promise.resolve(notConfigured("Stripe", "STRIPE_SECRET_KEY"));
+        return liveCheck("GET https://api.stripe.com/v1/balance", "STRIPE_SECRET_KEY", async () => {
+          const r = await fetch("https://api.stripe.com/v1/balance", {
+            headers: { Authorization: `Basic ${Buffer.from(`${key}:`).toString("base64")}` },
+            signal: AbortSignal.timeout(10000),
+          });
+          const d = (await r.json()) as { object?: string; available?: unknown[]; error?: { message: string } };
+          if (!r.ok) throw new Error(d.error?.message ?? `HTTP ${r.status}`);
+          const mode = key.startsWith("sk_live") ? "LIVE mode" : "TEST mode";
+          return `Balance object: ${d.object ?? "ok"} (${mode})`;
+        });
+      })(),
+
+      // Resend
+      (() => {
+        const key = env("RESEND_API_KEY");
+        if (!key) return Promise.resolve(notConfigured("Resend", "RESEND_API_KEY"));
+        return liveCheck("GET https://api.resend.com/domains", "RESEND_API_KEY", async () => {
+          const r = await fetch("https://api.resend.com/domains", {
+            headers: { Authorization: `Bearer ${key}` },
+            signal: AbortSignal.timeout(8000),
+          });
+          const d = (await r.json()) as { data?: Array<{ name: string; status: string }>; name?: string; message?: string };
+          if (!r.ok) throw new Error(d.message ?? `HTTP ${r.status}`);
+          const domains = (d.data ?? []).map((x) => x.name);
+          return domains.length > 0 ? `Verified domains: ${domains.join(", ")}` : "API key valid — no domains configured yet";
+        });
+      })(),
+
+      // OpenAI / CHAT_BOT
+      (() => {
+        const key = env("CHAT_BOT", "OPENAI_API_KEY");
+        const keyName = env("CHAT_BOT") ? "CHAT_BOT" : "OPENAI_API_KEY";
+        if (!key) return Promise.resolve(notConfigured("OpenAI", "CHAT_BOT", "OPENAI_API_KEY"));
+        return liveCheck("GET https://api.openai.com/v1/models", keyName, async () => {
+          const r = await fetch("https://api.openai.com/v1/models", {
+            headers: { Authorization: `Bearer ${key}` },
+            signal: AbortSignal.timeout(10000),
+          });
+          const d = (await r.json()) as { data?: Array<{ id: string }>; error?: { message: string } };
+          if (!r.ok) throw new Error(d.error?.message ?? `HTTP ${r.status}`);
+          const models = (d.data ?? []).map((m) => m.id).filter((id) => id.includes("gpt")).slice(0, 3);
+          return `Key valid — GPT models available: ${models.join(", ")}`;
+        });
+      })(),
+
+      // Meta / Facebook
+      (() => {
+        const token = env("META_ACCESS_TOKEN", "FB_ACCESS_TOKEN", "FACEBOOK_ACCESS_TOKEN");
+        const keyName = env("META_ACCESS_TOKEN") ? "META_ACCESS_TOKEN" : "FB_ACCESS_TOKEN";
+        if (!token) return Promise.resolve(notConfigured("Meta", "META_ACCESS_TOKEN", "FB_ACCESS_TOKEN"));
+        return liveCheck("GET https://graph.facebook.com/v19.0/me", keyName, async () => {
+          const r = await fetch(`https://graph.facebook.com/v19.0/me?access_token=${token}&fields=id,name`, {
+            signal: AbortSignal.timeout(8000),
+          });
+          const d = (await r.json()) as { id?: string; name?: string; error?: { message: string } };
+          if (!r.ok || !d.id) throw new Error(d.error?.message ?? "Invalid token");
+          return `Token valid — Account: ${d.name ?? d.id}`;
+        });
+      })(),
+
+      // Instagram
+      (() => {
+        const token = env("META_ACCESS_TOKEN", "FB_ACCESS_TOKEN");
+        const igId  = env("INSTAGRAM_BUSINESS_ACCOUNT_ID", "IG_BUSINESS_ACCOUNT_ID");
+        if (!token || !igId) return Promise.resolve(notConfigured("Instagram", "INSTAGRAM_BUSINESS_ACCOUNT_ID"));
+        return liveCheck(`GET https://graph.facebook.com/v19.0/${igId.slice(0,8)}...`, "INSTAGRAM_BUSINESS_ACCOUNT_ID", async () => {
+          const r = await fetch(`https://graph.facebook.com/v19.0/${igId}?access_token=${token}&fields=id,username`, {
+            signal: AbortSignal.timeout(8000),
+          });
+          const d = (await r.json()) as { id?: string; username?: string; error?: { message: string } };
+          if (!r.ok || !d.id) throw new Error(d.error?.message ?? "IG account not accessible");
+          return `IG Business Account valid — @${d.username ?? d.id}`;
+        });
+      })(),
+
+      // YouTube
+      (() => {
+        const apiKey = env("YOUTUBE_API_KEY", "GOOGLE_YOUTUBE_API_KEY");
+        if (!apiKey) return Promise.resolve(notConfigured("YouTube", "YOUTUBE_API_KEY"));
+        return liveCheck("GET https://www.googleapis.com/youtube/v3/videos", "YOUTUBE_API_KEY", async () => {
+          const r = await fetch(
+            `https://www.googleapis.com/youtube/v3/videos?part=snippet&chart=mostPopular&maxResults=1&key=${apiKey}`,
+            { signal: AbortSignal.timeout(8000) }
+          );
+          const d = (await r.json()) as { items?: unknown[]; error?: { message: string } };
+          if (!r.ok) throw new Error(d.error?.message ?? `HTTP ${r.status}`);
+          const hasOAuth = !!(env("YOUTUBE_REFRESH_TOKEN") && env("YOUTUBE_CLIENT_ID") && env("YOUTUBE_CLIENT_SECRET") && env("YOUTUBE_CHANNEL_ID"));
+          return `API key valid. Uploads ${hasOAuth ? "✓ OAuth configured (upload ready)" : "✗ OAuth not set (YOUTUBE_REFRESH_TOKEN + YOUTUBE_CLIENT_ID + YOUTUBE_CLIENT_SECRET + YOUTUBE_CHANNEL_ID needed)"}`;
+        });
+      })(),
+
+      // LinkedIn
+      (() => {
+        const token = env("LINKEDIN_ACCESS_TOKEN", "LINKEDIN_TOKEN");
+        if (!token) return Promise.resolve(notConfigured("LinkedIn", "LINKEDIN_ACCESS_TOKEN"));
+        return liveCheck("GET https://api.linkedin.com/v2/me", "LINKEDIN_ACCESS_TOKEN", async () => {
+          const r = await fetch("https://api.linkedin.com/v2/me", {
+            headers: { Authorization: `Bearer ${token}`, "X-Restli-Protocol-Version": "2.0.0" },
+            signal: AbortSignal.timeout(8000),
+          });
+          const d = (await r.json()) as { id?: string; localizedFirstName?: string; localizedLastName?: string; message?: string };
+          if (!r.ok) {
+            if (r.status === 401) throw new Error("Access token expired — run the OAuth flow again or set LINKEDIN_REFRESH_TOKEN for auto-refresh");
+            throw new Error(d.message ?? `HTTP ${r.status}`);
+          }
+          const name = [d.localizedFirstName, d.localizedLastName].filter(Boolean).join(" ") || d.id;
+          const orgId = env("LINKEDIN_ORGANIZATION_ID");
+          const expiresAt = process.env["LINKEDIN_TOKEN_EXPIRES_AT"];
+          const daysLeft = expiresAt ? Math.ceil((parseInt(expiresAt) - Date.now() / 1000) / 86400) : null;
+          return `Token valid — ${name}. Org: ${orgId ? `✓ ${orgId}` : "✗ LINKEDIN_ORGANIZATION_ID not set"}. Token expires: ${daysLeft !== null ? `in ${daysLeft} days` : "unknown (set LINKEDIN_TOKEN_EXPIRES_AT)"}`;
+        });
+      })(),
+
+      // X / Twitter
+      (() => {
+        const apiKey = env("X_API_KEY", "TWITTER_API_KEY");
+        const apiSecret = env("X_API_SECRET", "TWITTER_API_SECRET");
+        const token = env("X_ACCESS_TOKEN", "TWITTER_ACCESS_TOKEN");
+        const tokenSecret = env("X_ACCESS_TOKEN_SECRET", "TWITTER_ACCESS_TOKEN_SECRET");
+        if (!apiKey || !apiSecret || !token || !tokenSecret) {
+          const missing = [!apiKey && "X_API_KEY", !apiSecret && "X_API_SECRET", !token && "X_ACCESS_TOKEN", !tokenSecret && "X_ACCESS_TOKEN_SECRET"].filter(Boolean);
+          return Promise.resolve({ status: "NOT_CONFIGURED" as const, keyPresent: false, keyName: "X_API_KEY", detail: `Missing: ${missing.join(", ")}`, apiCall: "skipped" });
+        }
+        return liveCheck("GET https://api.twitter.com/2/users/me", "X_API_KEY", async () => {
+          // OAuth 1.0a signing
+          const { createHmac } = await import("crypto");
+          const pct = (s: string) => encodeURIComponent(s);
+          const nonce = Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2);
+          const ts = Math.floor(Date.now() / 1000).toString();
+          const oauthParams: Record<string, string> = {
+            oauth_consumer_key: apiKey,
+            oauth_nonce: nonce,
+            oauth_signature_method: "HMAC-SHA1",
+            oauth_timestamp: ts,
+            oauth_token: token,
+            oauth_version: "1.0",
+          };
+          const url = "https://api.twitter.com/2/users/me";
+          const paramStr = Object.entries(oauthParams).sort(([a],[b])=>a.localeCompare(b)).map(([k,v])=>`${pct(k)}=${pct(v)}`).join("&");
+          const baseStr = `GET&${pct(url)}&${pct(paramStr)}`;
+          const sigKey = `${pct(apiSecret)}&${pct(tokenSecret)}`;
+          const sig = createHmac("sha1", sigKey).update(baseStr).digest("base64");
+          oauthParams["oauth_signature"] = sig;
+          const headerParts = Object.entries(oauthParams).sort(([a],[b])=>a.localeCompare(b)).map(([k,v])=>`${pct(k)}="${pct(v)}"`).join(", ");
+          const authHeader = `OAuth ${headerParts}`;
+          const r = await fetch(url, { headers: { Authorization: authHeader }, signal: AbortSignal.timeout(10000) });
+          const d = (await r.json()) as { data?: { username?: string; name?: string }; errors?: Array<{ message: string }>; title?: string };
+          if (!r.ok || !d.data) throw new Error(d.errors?.[0]?.message ?? d.title ?? `HTTP ${r.status} — check Read+Write permissions on your X app`);
+          return `Credentials valid — @${d.data.username} (${d.data.name})`;
+        });
+      })(),
+
+      // Snapchat
+      (() => {
+        const clientId = env("SNAPCHAT_CLIENT_ID", "SNAP_CLIENT_ID");
+        const token = env("SNAP_ACCESS_TOKEN", "SNAPCHAT_ACCESS_TOKEN");
+        if (!clientId) return Promise.resolve(notConfigured("Snapchat", "SNAPCHAT_CLIENT_ID", "SNAP_CLIENT_ID"));
+        if (!token) return Promise.resolve({ status: "NOT_CONFIGURED" as const, keyPresent: true, keyName: "SNAP_ACCESS_TOKEN", detail: "Client ID set but SNAP_ACCESS_TOKEN not set — complete OAuth flow via Admin → Integrations → Snapchat", apiCall: "skipped" });
+        return liveCheck("GET https://adsapi.snapchat.com/v1/me/organizations", "SNAP_ACCESS_TOKEN", async () => {
+          const r = await fetch("https://adsapi.snapchat.com/v1/me/organizations", {
+            headers: { Authorization: `Bearer ${token}` },
+            signal: AbortSignal.timeout(8000),
+          });
+          const d = (await r.json()) as { organizations?: Array<{ organization: { name: string } }>; request_status?: string };
+          if (!r.ok) {
+            if (r.status === 401) throw new Error("Access token expired — use Refresh Token in Admin → Integrations → Snapchat. NOTE: Snapchat has no organic posting API — only paid Ads Marketing API.");
+            throw new Error(`HTTP ${r.status}. NOTE: Snapchat has no organic posting API — only paid Ads Marketing API.`);
+          }
+          const orgs = (d.organizations ?? []).map((o) => o.organization.name);
+          return `Marketing API valid (paid ads only — no organic posting API). Organizations: ${orgs.join(", ") || "none found"}`;
+        });
+      })(),
+
+      // TikTok
+      (() => {
+        const key = env("TIKTOK_CLIENT_KEY");
+        const token = env("TIKTOK_ACCESS_TOKEN");
+        if (!key) return Promise.resolve(notConfigured("TikTok", "TIKTOK_CLIENT_KEY"));
+        if (!token) return Promise.resolve({ status: "NOT_CONFIGURED" as const, keyPresent: true, keyName: "TIKTOK_ACCESS_TOKEN", detail: "Client key set but TIKTOK_ACCESS_TOKEN not set — connect via Admin → Integrations → TikTok", apiCall: "skipped" });
+        return liveCheck("GET https://open.tiktokapis.com/v2/user/info/", "TIKTOK_ACCESS_TOKEN", async () => {
+          const r = await fetch("https://open.tiktokapis.com/v2/user/info/?fields=open_id,display_name", {
+            headers: { Authorization: `Bearer ${token}` },
+            signal: AbortSignal.timeout(8000),
+          });
+          const d = (await r.json()) as { data?: { user?: { open_id?: string; display_name?: string } }; error?: { code?: number; message?: string } };
+          if (!r.ok || d.error?.code) {
+            if (r.status === 401 || d.error?.code === 10010) throw new Error("Access token expired — reconnect via Admin → Integrations → TikTok");
+            if (d.error?.code === 10004 || d.error?.code === 10005) throw new Error(`API not approved yet: ${d.error.message} — apply at developers.tiktok.com for video.publish scope`);
+            throw new Error(d.error?.message ?? `HTTP ${r.status}`);
+          }
+          const user = d.data?.user;
+          const openId = env("TIKTOK_OPEN_ID");
+          return `Token valid — display: ${user?.display_name ?? "unknown"}. TIKTOK_OPEN_ID: ${openId ? "✓ set" : "✗ not set (needed for posting)"}`;
+        });
+      })(),
+
+      // MongoDB
+      (async () => {
+        const uri = process.env["MONGODB_URI"];
+        if (!uri) return notConfigured("MongoDB", "MONGODB_URI");
+        return liveCheck("mongodb admin ping", "MONGODB_URI", async () => {
+          const { pingMongo } = await import("../lib/mongo.js");
+          const ok = await pingMongo();
+          if (!ok) throw new Error("MongoDB ping returned false");
+          return "Ping successful — database is reachable";
+        });
+      })(),
+    ]);
+
+    // ── Additional credential-only checks (no live API calls needed) ──────
+
+    function credCheck(label: string, apiCall: string, ...keys: string[]): TestResult {
+      const found = keys.find((k) => process.env[k]?.trim());
+      if (!found) return notConfigured(label, ...keys);
+      return { status: "WORKING", keyPresent: true, keyName: found, detail: `Key present (${found}) — no live endpoint needed`, apiCall };
+    }
+
+    // Google OAuth
+    const gClientId     = env("GOOGLE_CLIENT_ID");
+    const gClientSecret = env("GOOGLE_CLIENT_SECRET");
+    const gRedirectUri  = env("GOOGLE_REDIRECT_URI");
+    const googleOAuth: TestResult = (!gClientId || !gClientSecret)
+      ? { status: "NOT_CONFIGURED", keyPresent: false, keyName: "GOOGLE_CLIENT_ID", detail: `Missing: ${[!gClientId && "GOOGLE_CLIENT_ID", !gClientSecret && "GOOGLE_CLIENT_SECRET"].filter(Boolean).join(", ")}`, apiCall: "skipped" }
+      : { status: "WORKING", keyPresent: true, keyName: "GOOGLE_CLIENT_ID", detail: `Client ID + Secret present. Redirect URI: ${gRedirectUri ?? "⚠ GOOGLE_REDIRECT_URI not set — sign-in will fail"}`, apiCall: "credential check" };
+
+    // Google Ads
+    const gDevToken   = env("GOOGLE_DEVELOPER_TOKEN");
+    const mccToken    = env("MCC_REFRESH_TOKEN");
+    const mccId       = env("MCC_CUSTOMER_ID");
+    const googleAds: TestResult = (!gDevToken || !mccToken || !mccId)
+      ? { status: "NOT_CONFIGURED", keyPresent: !!gDevToken, keyName: "GOOGLE_DEVELOPER_TOKEN", detail: `Missing: ${[!gDevToken && "GOOGLE_DEVELOPER_TOKEN", !mccToken && "MCC_REFRESH_TOKEN", !mccId && "MCC_CUSTOMER_ID"].filter(Boolean).join(", ")}`, apiCall: "skipped" }
+      : { status: "WORKING", keyPresent: true, keyName: "GOOGLE_DEVELOPER_TOKEN", detail: "Developer token + MCC refresh token + MCC customer ID all present", apiCall: "credential check" };
+
+    // Apple Sign In
+    const appleTeam    = env("APPLE_TEAM_ID");
+    const appleClient  = env("APPLE_CLIENT_ID");
+    const appleKeyId   = env("APPLE_KEY_ID");
+    const appleKey     = env("APPLE_PRIVATE_KEY");
+    const appleSignIn: TestResult = (!appleTeam || !appleClient || !appleKeyId || !appleKey)
+      ? { status: "NOT_CONFIGURED", keyPresent: !!(appleTeam || appleClient), keyName: "APPLE_TEAM_ID", detail: `Missing: ${[!appleTeam && "APPLE_TEAM_ID", !appleClient && "APPLE_CLIENT_ID", !appleKeyId && "APPLE_KEY_ID", !appleKey && "APPLE_PRIVATE_KEY"].filter(Boolean).join(", ")}`, apiCall: "skipped" }
+      : { status: "WORKING", keyPresent: true, keyName: "APPLE_TEAM_ID", detail: "All 4 Apple credentials present", apiCall: "credential check" };
+
+    // AWS S3
+    const awsKey    = env("AWS_ACCESS_KEY_ID");
+    const awsSecret = env("AWS_SECRET_ACCESS_KEY");
+    const s3Bucket  = env("S3_BUCKET_NAME");
+    const awsS3: TestResult = (!awsKey || !s3Bucket)
+      ? { status: "NOT_CONFIGURED", keyPresent: false, keyName: "AWS_ACCESS_KEY_ID", detail: `Missing: ${[!awsKey && "AWS_ACCESS_KEY_ID", !awsSecret && "AWS_SECRET_ACCESS_KEY", !s3Bucket && "S3_BUCKET_NAME"].filter(Boolean).join(", ")}`, apiCall: "skipped" }
+      : { status: "WORKING", keyPresent: true, keyName: "AWS_ACCESS_KEY_ID", detail: `Credentials present. Bucket: ${s3Bucket}`, apiCall: "credential check" };
+
+    // Runway
+    const runwayKey = env("RUNWAY_API_KEY", "RUNWAY_API_SECRET");
+    const runway: TestResult = !runwayKey
+      ? notConfigured("Runway", "RUNWAY_API_KEY")
+      : { status: "WORKING", keyPresent: true, keyName: "RUNWAY_API_KEY", detail: "API key present", apiCall: "credential check" };
+
+    // Google Search Console
+    const siteVerification = env("GOOGLE_SITE_VERIFICATION", "NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION");
+    const searchConsoleKey = env("GOOGLE_SEARCH_CONSOLE_KEY");
+    const googleSearchConsole: TestResult = !siteVerification
+      ? notConfigured("Google Search Console", "GOOGLE_SITE_VERIFICATION")
+      : { status: "WORKING", keyPresent: true, keyName: "GOOGLE_SITE_VERIFICATION", detail: `Site verification present. Search Console API: ${searchConsoleKey ? "✓ key set" : "✗ GOOGLE_SEARCH_CONSOLE_KEY not set (optional — for keyword data)"}`, apiCall: "credential check" };
+
+    res.json({
+      testedAt,
+      note: "Live API calls use read-only endpoints. No posts, charges, or data modifications are made.",
+      results: {
+        stripe:              stripeResult,
+        resend:              resendResult,
+        openai:              openaiResult,
+        meta_facebook:       metaResult,
+        instagram:           instagramResult,
+        youtube:             youtubeResult,
+        linkedin:            linkedinResult,
+        x_twitter:           xResult,
+        snapchat:            snapchatResult,
+        tiktok:              tiktokResult,
+        mongodb:             mongoResult,
+        google_oauth:        googleOAuth,
+        google_ads:          googleAds,
+        apple_sign_in:       appleSignIn,
+        aws_s3:              awsS3,
+        runway:              runway,
+        google_search_console: googleSearchConsole,
+      },
+      summary: {
+        working:        Object.values({ stripeResult, resendResult, openaiResult, metaResult, instagramResult, youtubeResult, linkedinResult, xResult, snapchatResult, tiktokResult, mongoResult }).filter((r) => r.status === "WORKING").length,
+        broken:         Object.values({ stripeResult, resendResult, openaiResult, metaResult, instagramResult, youtubeResult, linkedinResult, xResult, snapchatResult, tiktokResult, mongoResult }).filter((r) => r.status === "BROKEN").length,
+        not_configured: Object.values({ stripeResult, resendResult, openaiResult, metaResult, instagramResult, youtubeResult, linkedinResult, xResult, snapchatResult, tiktokResult, mongoResult }).filter((r) => r.status === "NOT_CONFIGURED").length,
+      },
+    });
   });
 });
 

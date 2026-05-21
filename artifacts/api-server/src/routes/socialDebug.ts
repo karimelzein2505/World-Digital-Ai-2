@@ -6,37 +6,20 @@
 
 import { Router } from "express";
 import type { Request, Response } from "express";
-import { testMetaConnection } from "../services/social/meta.js";
-import { testYouTubeConnection } from "../services/social/youtube.js";
-import { testLinkedInConnection } from "../services/social/linkedin.js";
-import { testXConnection } from "../services/social/x.js";
-import { testSnapchatConnection } from "../services/social/snapchat.js";
-import { logger } from "../lib/logger.js";
+import { testMetaConnection }        from "../services/social/meta.js";
+import { testYouTubeConnection }     from "../services/social/youtube.js";
+import { testLinkedInConnection }    from "../services/social/linkedin.js";
+import { testXConnection }           from "../services/social/x.js";
+import { testSnapchatConnection }    from "../services/social/snapchat.js";
+import { testTikTokSocialConnection} from "../services/social/tiktok.js";
+import { logger }                    from "../lib/logger.js";
 
 const router = Router();
 
 router.get("/social/debug", async (_req: Request, res: Response) => {
   logger.info("Social integration debug check requested");
 
-  // TikTok — only site verification for now (no organic posting API)
-  const tiktokToken = process.env["TIKTOK_SITE_VERIFICATION"];
-  const tiktokContent = tiktokToken?.includes("=")
-    ? tiktokToken.split("=").slice(1).join("=")
-    : tiktokToken ?? "";
-
-  const tiktokStatus = {
-    siteVerificationConfigured: !!tiktokToken,
-    verificationCode: tiktokContent ? `${tiktokContent.slice(0, 6)}...` : null,
-    verificationMetaTag: !!tiktokToken,
-    verificationRouteLive: true,
-    postingReady: false,
-    issues: tiktokToken
-      ? ["TikTok site verification is set. Organic posting via TikTok Content Posting API requires separate OAuth app approval from TikTok."]
-      : ["TIKTOK_SITE_VERIFICATION is not set"],
-  };
-
-  // Run all platform checks in parallel
-  const [metaStatus, youtubeStatus, linkedinStatus, xStatus, snapchatStatus] =
+  const [metaStatus, youtubeStatus, linkedinStatus, xStatus, snapchatStatus, tiktokStatus] =
     await Promise.all([
       testMetaConnection().catch((e): ReturnType<typeof testMetaConnection> =>
         Promise.resolve({
@@ -57,6 +40,8 @@ router.get("/social/debug", async (_req: Request, res: Response) => {
         Promise.resolve({
           clientConfigured: false, accessTokenConfigured: false, accessTokenMasked: null,
           organizationConfigured: false, postingReady: false,
+          tokenExpiresAt: null, daysUntilExpiry: null, tokenExpiringSoon: false,
+          tokenRefreshAvailable: false, tokenRefreshFailed: false, autoRefreshed: false,
           issues: [e instanceof Error ? e.message : "LinkedIn check failed"],
         })
       ),
@@ -69,32 +54,47 @@ router.get("/social/debug", async (_req: Request, res: Response) => {
       ),
       testSnapchatConnection().catch((e): ReturnType<typeof testSnapchatConnection> =>
         Promise.resolve({
-          clientConfigured: false, accessTokenConfigured: false, accessTokenMasked: null,
-          marketingApiReady: false,
+          clientIdSet: false, clientSecretSet: false, accessTokenSet: false,
+          refreshTokenSet: false, adAccountIdSet: false,
+          accessTokenMasked: null, refreshTokenMasked: null,
+          clientConfigured: false, marketingApiReady: false,
+          tokenExpired: false, canRefresh: false,
           issues: [e instanceof Error ? e.message : "Snapchat check failed"],
+        })
+      ),
+      testTikTokSocialConnection().catch((e): ReturnType<typeof testTikTokSocialConnection> =>
+        Promise.resolve({
+          clientKeySet: false, accessTokenSet: false, openIdSet: false,
+          accessTokenMasked: null, postingReady: false, awaitingApproval: false,
+          issues: [e instanceof Error ? e.message : "TikTok check failed"],
         })
       ),
     ]);
 
   const summary = {
     readyToPost: [
-      metaStatus.canPostFacebook && "facebook",
-      metaStatus.canPostInstagram && "instagram",
-      xStatus.postingReady && "x",
-      linkedinStatus.postingReady && "linkedin",
-      snapchatStatus.marketingApiReady && "snapchat",
+      metaStatus.canPostFacebook   && "facebook",
+      metaStatus.canPostInstagram  && "instagram",
+      xStatus.postingReady         && "x",
+      linkedinStatus.postingReady  && "linkedin",
+      snapchatStatus.marketingApiReady && "snapchat_ads",
+      tiktokStatus.postingReady    && "tiktok",
     ].filter(Boolean),
     needsOAuth: [
       !linkedinStatus.accessTokenConfigured && linkedinStatus.clientConfigured && "linkedin",
       !youtubeStatus.oauthConfigured && youtubeStatus.apiKeyValid && "youtube",
       !xStatus.configured && "x",
+      !tiktokStatus.accessTokenSet && tiktokStatus.clientKeySet && "tiktok",
     ].filter(Boolean),
     needsAppApproval: [
-      tiktokToken && !tiktokStatus.postingReady && "tiktok",
+      tiktokStatus.awaitingApproval && "tiktok",
     ].filter(Boolean),
     notConfigured: [
-      !metaStatus.configured && "meta",
+      !metaStatus.configured          && "meta",
       !snapchatStatus.clientConfigured && "snapchat",
+    ].filter(Boolean),
+    tokenExpiringSoon: [
+      linkedinStatus.tokenExpiringSoon && `linkedin (${linkedinStatus.daysUntilExpiry ?? "?"} days)`,
     ].filter(Boolean),
   };
 
@@ -105,55 +105,73 @@ router.get("/social/debug", async (_req: Request, res: Response) => {
     dry_run_mode: dryRunEnabled,
     summary,
     meta: {
-      configured: metaStatus.configured,
-      tokenValid: metaStatus.tokenValid,
-      tokenMasked: metaStatus.tokenMasked,
-      pagesFound: metaStatus.pagesFound,
-      pageName: metaStatus.pageName,
-      instagramBusinessFound: metaStatus.instagramBusinessFound,
-      canPostFacebook: metaStatus.canPostFacebook,
-      canPostInstagram: metaStatus.canPostInstagram,
-      issues: metaStatus.issues,
+      configured:              metaStatus.configured,
+      tokenValid:              metaStatus.tokenValid,
+      tokenMasked:             metaStatus.tokenMasked,
+      pagesFound:              metaStatus.pagesFound,
+      pageName:                metaStatus.pageName,
+      instagramBusinessFound:  metaStatus.instagramBusinessFound,
+      canPostFacebook:         metaStatus.canPostFacebook,
+      canPostInstagram:        metaStatus.canPostInstagram,
+      issues:                  metaStatus.issues,
     },
-    tiktok: tiktokStatus,
+    tiktok: {
+      clientKeySet:       tiktokStatus.clientKeySet,
+      accessTokenSet:     tiktokStatus.accessTokenSet,
+      openIdSet:          tiktokStatus.openIdSet,
+      accessTokenMasked:  tiktokStatus.accessTokenMasked,
+      postingReady:       tiktokStatus.postingReady,
+      awaitingApproval:   tiktokStatus.awaitingApproval,
+      issues:             tiktokStatus.issues,
+      note:               "TikTok requires Content Posting API approval from TikTok before video.publish scope is active.",
+    },
     youtube: {
       apiKeyConfigured: youtubeStatus.apiKeyConfigured,
-      apiKeyValid: youtubeStatus.apiKeyValid,
-      apiKeyMasked: youtubeStatus.apiKeyMasked,
-      oauthConfigured: youtubeStatus.oauthConfigured,
-      uploadReady: youtubeStatus.uploadReady,
-      issues: youtubeStatus.issues,
+      apiKeyValid:      youtubeStatus.apiKeyValid,
+      apiKeyMasked:     youtubeStatus.apiKeyMasked,
+      oauthConfigured:  youtubeStatus.oauthConfigured,
+      uploadReady:      youtubeStatus.uploadReady,
+      issues:           youtubeStatus.issues,
     },
     linkedin: {
-      clientConfigured: linkedinStatus.clientConfigured,
+      clientConfigured:      linkedinStatus.clientConfigured,
       accessTokenConfigured: linkedinStatus.accessTokenConfigured,
-      accessTokenMasked: linkedinStatus.accessTokenMasked,
+      accessTokenMasked:     linkedinStatus.accessTokenMasked,
       organizationConfigured: linkedinStatus.organizationConfigured,
-      postingReady: linkedinStatus.postingReady,
-      issues: linkedinStatus.issues,
+      postingReady:          linkedinStatus.postingReady,
+      tokenExpiresAt:        linkedinStatus.tokenExpiresAt,
+      daysUntilExpiry:       linkedinStatus.daysUntilExpiry,
+      tokenExpiringSoon:     linkedinStatus.tokenExpiringSoon,
+      tokenRefreshAvailable: linkedinStatus.tokenRefreshAvailable,
+      tokenRefreshFailed:    linkedinStatus.tokenRefreshFailed,
+      autoRefreshed:         linkedinStatus.autoRefreshed,
+      issues:                linkedinStatus.issues,
     },
     x: {
-      configured: xStatus.configured,
+      configured:     xStatus.configured,
       credentialsValid: xStatus.credentialsValid,
-      userHandle: xStatus.userHandle,
+      userHandle:     xStatus.userHandle,
       readWriteAccess: xStatus.readWriteAccess,
-      postingReady: xStatus.postingReady,
-      issues: xStatus.issues,
+      postingReady:   xStatus.postingReady,
+      issues:         xStatus.issues,
     },
     snapchat: {
-      clientIdSet: snapchatStatus.clientIdSet,
-      clientSecretSet: snapchatStatus.clientSecretSet,
-      accessTokenSet: snapchatStatus.accessTokenSet,
-      refreshTokenSet: snapchatStatus.refreshTokenSet,
-      adAccountIdSet: snapchatStatus.adAccountIdSet,
-      accessTokenMasked: snapchatStatus.accessTokenMasked,
-      refreshTokenMasked: snapchatStatus.refreshTokenMasked,
-      clientConfigured: snapchatStatus.clientConfigured,
-      marketingApiReady: snapchatStatus.marketingApiReady,
-      tokenExpired: snapchatStatus.tokenExpired,
-      canRefresh: snapchatStatus.canRefresh,
-      issues: snapchatStatus.issues,
-      oauthSetupUrl: "/admin/integrations/snapchat",
+      note:            "Snapchat does not offer an organic content posting API. This integration covers the Snapchat Marketing API for paid ad campaigns only.",
+      adsSupported:    true,
+      organicPosting:  false,
+      clientIdSet:         snapchatStatus.clientIdSet,
+      clientSecretSet:     snapchatStatus.clientSecretSet,
+      accessTokenSet:      snapchatStatus.accessTokenSet,
+      refreshTokenSet:     snapchatStatus.refreshTokenSet,
+      adAccountIdSet:      snapchatStatus.adAccountIdSet,
+      accessTokenMasked:   snapchatStatus.accessTokenMasked,
+      refreshTokenMasked:  snapchatStatus.refreshTokenMasked,
+      clientConfigured:    snapchatStatus.clientConfigured,
+      marketingApiReady:   snapchatStatus.marketingApiReady,
+      tokenExpired:        snapchatStatus.tokenExpired,
+      canRefresh:          snapchatStatus.canRefresh,
+      issues:              snapchatStatus.issues,
+      oauthSetupUrl:       "/admin/integrations/snapchat",
     },
   });
 });

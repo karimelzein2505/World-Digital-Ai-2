@@ -129,13 +129,13 @@ interface TikTokOAuthResult {
 interface SocialDebugResult {
   checked_at: string;
   dry_run_mode: boolean;
-  summary: { readyToPost: string[]; needsOAuth: string[]; needsAppApproval: string[]; notConfigured: string[] };
+  summary: { readyToPost: string[]; needsOAuth: string[]; needsAppApproval: string[]; notConfigured: string[]; tokenExpiringSoon?: string[] };
   meta: { configured: boolean; tokenValid: boolean; tokenMasked: string | null; pagesFound: boolean; pageName: string | null; instagramBusinessFound: boolean; canPostFacebook: boolean; canPostInstagram: boolean; issues: string[] };
-  tiktok: { siteVerificationConfigured: boolean; verificationCode: string | null; verificationMetaTag: boolean; verificationRouteLive: boolean; postingReady: boolean; issues: string[] };
+  tiktok: { clientKeySet: boolean; accessTokenSet: boolean; openIdSet: boolean; accessTokenMasked: string | null; postingReady: boolean; awaitingApproval: boolean; issues: string[]; note?: string };
   youtube: { apiKeyConfigured: boolean; apiKeyValid: boolean; apiKeyMasked: string | null; oauthConfigured: boolean; uploadReady: boolean; issues: string[] };
-  linkedin: { clientConfigured: boolean; accessTokenConfigured: boolean; accessTokenMasked: string | null; organizationConfigured: boolean; postingReady: boolean; issues: string[] };
+  linkedin: { clientConfigured: boolean; accessTokenConfigured: boolean; accessTokenMasked: string | null; organizationConfigured: boolean; postingReady: boolean; tokenExpiresAt: string | null; daysUntilExpiry: number | null; tokenExpiringSoon: boolean; tokenRefreshAvailable: boolean; tokenRefreshFailed: boolean; autoRefreshed: boolean; issues: string[] };
   x: { configured: boolean; credentialsValid: boolean; userHandle: string | null; readWriteAccess: boolean; postingReady: boolean; issues: string[] };
-  snapchat: { clientIdSet: boolean; clientSecretSet: boolean; accessTokenSet: boolean; refreshTokenSet: boolean; adAccountIdSet: boolean; accessTokenMasked: string | null; refreshTokenMasked: string | null; clientConfigured: boolean; marketingApiReady: boolean; tokenExpired: boolean; canRefresh: boolean; issues: string[]; oauthSetupUrl: string };
+  snapchat: { note?: string; adsSupported?: boolean; organicPosting?: boolean; clientIdSet: boolean; clientSecretSet: boolean; accessTokenSet: boolean; refreshTokenSet: boolean; adAccountIdSet: boolean; accessTokenMasked: string | null; refreshTokenMasked: string | null; clientConfigured: boolean; marketingApiReady: boolean; tokenExpired: boolean; canRefresh: boolean; issues: string[]; oauthSetupUrl: string };
 }
 
 interface IntegrationEvent {
@@ -1086,14 +1086,25 @@ export default function AdminIntegrations() {
               )}
             </p>
           </div>
-          <button
-            onClick={() => { fetchSocial(); showToast("Social platform check running…", true); }}
-            disabled={socialLoading}
-            className="px-4 py-2 rounded-xl text-sm font-bold text-white transition-all hover:opacity-90 disabled:opacity-50"
-            style={{ background: "linear-gradient(135deg, #4285C7, #C13A2A)" }}
-          >
-            {socialLoading ? "Checking…" : "Test Social"}
-          </button>
+          <div className="flex gap-2">
+            <button
+              onClick={() => { fetchSocial(); showToast("Social platform check running…", true); }}
+              disabled={socialLoading}
+              className="px-4 py-2 rounded-xl text-sm font-bold text-white transition-all hover:opacity-90 disabled:opacity-50"
+              style={{ background: "linear-gradient(135deg, #4285C7, #C13A2A)" }}
+            >
+              {socialLoading ? "Checking…" : "Test Social"}
+            </button>
+            <a
+              href="/api/v1/admin/integrations/full-test"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="px-4 py-2 rounded-xl text-sm font-bold transition-all hover:opacity-90"
+              style={{ background: "rgba(66,133,199,0.1)", color: "#4285C7", border: "1px solid rgba(66,133,199,0.2)", textDecoration: "none" }}
+            >
+              Full Test ↗
+            </a>
+          </div>
         </div>
 
         {social && (
@@ -1139,7 +1150,7 @@ export default function AdminIntegrations() {
                     <span className="font-bold text-sm" style={{ color: "#0F172A" }}>TikTok</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <LevelBadge level={tiktokStatus?.postingReady ? "ready" : tiktokStatus?.oauthReady ? "oauth" : socialLevel("tiktok", social)} />
+                    <LevelBadge level={social.tiktok.awaitingApproval ? "approval" : tiktokStatus?.postingReady || social.tiktok.postingReady ? "ready" : tiktokStatus?.oauthReady ? "oauth" : socialLevel("tiktok", social)} />
                     {tiktokStatus?.oauthReady && !tiktokStatus.accessTokenSet && (
                       <button
                         onClick={() => {
@@ -1171,11 +1182,11 @@ export default function AdminIntegrations() {
 
                 <div className="grid grid-cols-2 gap-x-4 gap-y-1 mb-2">
                   {[
-                    { label: "Client Key",         value: tiktokStatus?.clientKeySet    ?? false },
+                    { label: "Client Key",         value: tiktokStatus?.clientKeySet    ?? social.tiktok.clientKeySet },
                     { label: "Client Secret",      value: tiktokStatus?.clientSecretSet ?? false },
-                    { label: "Access Token",       value: tiktokStatus?.accessTokenSet ? (tiktokStatus.accessTokenMasked ?? true) : false },
-                    { label: "Site verification",  value: social.tiktok.siteVerificationConfigured },
-                    { label: "Meta tag in HTML",   value: social.tiktok.verificationMetaTag },
+                    { label: "Access Token",       value: tiktokStatus?.accessTokenMasked ?? social.tiktok.accessTokenMasked ?? (social.tiktok.accessTokenSet ? true : false) },
+                    { label: "Open ID",            value: social.tiktok.openIdSet },
+                    { label: "API Approved",       value: !social.tiktok.awaitingApproval && social.tiktok.accessTokenSet ? true : social.tiktok.awaitingApproval ? false : null },
                     { label: "Posting ready",      value: tiktokStatus?.postingReady ?? social.tiktok.postingReady },
                   ].map(({ label, value }) => (
                     <div key={label} className="flex items-center justify-between text-xs">
@@ -1186,6 +1197,14 @@ export default function AdminIntegrations() {
                     </div>
                   ))}
                 </div>
+
+                {/* Awaiting API approval banner */}
+                {social.tiktok.awaitingApproval && (
+                  <div className="mt-2 px-3 py-2 rounded-xl text-xs" style={{ background: "rgba(124,58,237,0.08)", color: "#7C3AED", border: "1px solid rgba(124,58,237,0.15)" }}>
+                    ⏳ <strong>Awaiting TikTok API approval.</strong> Token is connected but <code>video.publish</code> scope requires manual approval from TikTok.{" "}
+                    <a href="https://developers.tiktok.com" target="_blank" rel="noopener noreferrer" className="underline font-bold">Apply at developers.tiktok.com →</a>
+                  </div>
+                )}
 
                 {/* One-time token display after successful OAuth */}
                 {tiktokOAuthResult && (
@@ -1250,17 +1269,60 @@ export default function AdminIntegrations() {
                 ]}
                 issues={social.youtube.issues}
               />
-              <PlatformCard
-                platform="linkedin" name="LinkedIn"
-                level={socialLevel("linkedin", social)}
-                details={[
-                  { label: "App credentials",    value: social.linkedin.clientConfigured },
-                  { label: "Access token",       value: social.linkedin.accessTokenMasked },
-                  { label: "Organization set",   value: social.linkedin.organizationConfigured },
-                  { label: "Posting ready",      value: social.linkedin.postingReady },
-                ]}
-                issues={social.linkedin.issues}
-              />
+              {/* LinkedIn — custom card with token expiry info */}
+              <div className="rounded-2xl p-5" style={{ background: "white", border: "1px solid #E2E8F0" }}>
+                <div className="flex items-center justify-between mb-3">
+                  <div className="flex items-center gap-2">
+                    <PlatformIcon platform="linkedin" size={22} />
+                    <span className="font-bold text-sm" style={{ color: "#0F172A" }}>LinkedIn</span>
+                  </div>
+                  <LevelBadge level={social.linkedin.tokenRefreshFailed ? "partial" : socialLevel("linkedin", social)} />
+                </div>
+                <div className="grid grid-cols-2 gap-x-4 gap-y-1 mb-2">
+                  {[
+                    { label: "App credentials",    value: social.linkedin.clientConfigured },
+                    { label: "Access token",       value: social.linkedin.accessTokenMasked ?? social.linkedin.accessTokenConfigured },
+                    { label: "Organization set",   value: social.linkedin.organizationConfigured },
+                    { label: "Auto-refresh",       value: social.linkedin.tokenRefreshAvailable },
+                    { label: "Posting ready",      value: social.linkedin.postingReady },
+                    { label: "Token expires",      value: social.linkedin.daysUntilExpiry !== null ? `${social.linkedin.daysUntilExpiry}d` : "unknown" },
+                  ].map(({ label, value }) => (
+                    <div key={label} className="flex items-center justify-between text-xs">
+                      <span style={{ color: "#94A3B8" }}>{label}</span>
+                      <span className="font-medium" style={{ color: value === true ? "#16A34A" : value === false ? "#DC2626" : typeof value === "string" && value.includes("d") && social.linkedin.tokenExpiringSoon ? "#D97706" : "#374151" }}>
+                        {value === true ? "✓ Yes" : value === false ? "✗ No" : (value ?? "—")}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+                {social.linkedin.autoRefreshed && (
+                  <div className="mt-2 px-3 py-1.5 rounded-xl text-xs" style={{ background: "#F0FDF4", color: "#16A34A" }}>
+                    ✓ Token auto-refreshed. Update LINKEDIN_ACCESS_TOKEN in Replit Secrets.
+                  </div>
+                )}
+                {social.linkedin.tokenRefreshFailed && (
+                  <div className="mt-2 px-3 py-1.5 rounded-xl text-xs" style={{ background: "rgba(239,68,68,0.05)", color: "#DC2626" }}>
+                    ✗ Token refresh failed — update LINKEDIN_ACCESS_TOKEN manually.
+                  </div>
+                )}
+                {social.linkedin.tokenExpiringSoon && !social.linkedin.autoRefreshed && !social.linkedin.tokenRefreshFailed && (
+                  <div className="mt-2 px-3 py-1.5 rounded-xl text-xs" style={{ background: "#FEF3C7", color: "#92400E" }}>
+                    ⚠ Token expires in {social.linkedin.daysUntilExpiry} days. {social.linkedin.tokenRefreshAvailable ? "Auto-refresh will run on next health check." : "Set LINKEDIN_REFRESH_TOKEN to enable auto-refresh."}
+                  </div>
+                )}
+                {social.linkedin.issues.filter((i) => !i.includes("auto-refresh") && !i.includes("refresh")).map((iss, i) => (
+                  <div key={i} className="mt-1 px-3 py-1.5 rounded-xl text-xs" style={{ background: "#FEF3C7", color: "#92400E" }}>⚠ {iss}</div>
+                ))}
+                <div className="flex flex-wrap gap-1.5 mt-3 pt-3" style={{ borderTop: "1px solid #F1F5F9" }}>
+                  {(PLATFORM_MANAGE_LINKS["linkedin"] ?? []).map((link) => (
+                    <a key={link.url} href={link.url} target="_blank" rel="noopener noreferrer"
+                      className="text-[10px] font-semibold px-2.5 py-1.5 rounded-lg hover:opacity-80"
+                      style={{ background: "#F1F5F9", color: "#4285C7", textDecoration: "none" }}>
+                      {link.label} ↗
+                    </a>
+                  ))}
+                </div>
+              </div>
               <PlatformCard
                 platform="x" name="X (Twitter)"
                 level={socialLevel("x", social)}
@@ -1277,7 +1339,10 @@ export default function AdminIntegrations() {
                 <div className="flex items-center justify-between mb-3">
                   <div className="flex items-center gap-2">
                     <PlatformIcon platform="snapchat" size={22} />
-                    <span className="font-bold text-sm" style={{ color: "#0F172A" }}>Snapchat Marketing</span>
+                    <div>
+                      <span className="font-bold text-sm" style={{ color: "#0F172A" }}>Snapchat Marketing</span>
+                      <span className="ml-2 px-2 py-0.5 rounded-full text-[10px] font-bold" style={{ background: "rgba(234,179,8,0.12)", color: "#92400E" }}>Ads Only</span>
+                    </div>
                   </div>
                   <div className="flex items-center gap-2">
                     <LevelBadge level={socialLevel("snapchat", social)} />
@@ -1302,6 +1367,9 @@ export default function AdminIntegrations() {
                       </span>
                     </div>
                   ))}
+                </div>
+                <div className="mt-2 px-3 py-2 rounded-xl text-xs" style={{ background: "rgba(234,179,8,0.07)", color: "#78350F", border: "1px solid rgba(234,179,8,0.2)" }}>
+                  ℹ️ Snapchat does not offer an organic content posting API. This integration manages <strong>paid ad campaigns</strong> only via the Snapchat Marketing API.
                 </div>
                 {social.snapchat.tokenExpired && social.snapchat.canRefresh && (
                   <div className="mt-2 px-3 py-1.5 rounded-xl text-xs" style={{ background: "#FEF3C7", color: "#92400E" }}>
