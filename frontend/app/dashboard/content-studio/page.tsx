@@ -167,6 +167,8 @@ export default function ContentStudioPage() {
   const [savedMsg, setSavedMsg] = useState("");
   const [activeTab, setActiveTab] = useState<"caption" | "platforms" | "reel" | "image" | "video">("caption");
   const [approving, setApproving] = useState(false);
+  const [showSaveModal, setShowSaveModal] = useState(false);
+  const [editedCaption, setEditedCaption] = useState("");
   const [imageGenerating, setImageGenerating] = useState(false);
   const [imageError, setImageError] = useState<string | null>(null);
   const [socialReady, setSocialReady] = useState<Record<string, boolean>>({});
@@ -300,6 +302,7 @@ export default function ContentStudioPage() {
     if (res.ok) {
       ga.contentGenerate(contentType);
       setResult(res.data);
+      setEditedCaption(res.data.caption ?? "");
       setGeneratedWithType(contentType);
       // Default to the most relevant tab for the content type chosen
       if (contentType === "image_post") setActiveTab("image");
@@ -347,12 +350,18 @@ export default function ContentStudioPage() {
   const handleApprove = async () => {
     if (!result) return;
     setApproving(true);
+    const body: Record<string, unknown> = {
+      status: "approved",
+      generatedCaption: editedCaption || result.caption,
+    };
+    if (video.videoUrl) body["videoUrl"] = video.videoUrl;
     const res = await apiFetch(`/v1/dashboard/content/${result.id}`, {
       method: "PUT",
-      body: { status: "approved" },
+      body,
     });
     if (res.ok) {
-      setSavedMsg("Content approved and saved to library");
+      setShowSaveModal(false);
+      setSavedMsg("Saved to library!");
       setTimeout(() => setSavedMsg(""), 4000);
     }
     setApproving(false);
@@ -988,12 +997,21 @@ export default function ContentStudioPage() {
                   <>
                     <div>
                       <div className="flex items-center justify-between mb-1.5">
-                        <p className="text-[10px] font-bold uppercase tracking-wider" style={{ color: "#9CA3AF" }}>Main Caption</p>
-                        <button onClick={() => copyToClipboard(result.caption, "caption")} className="text-[10px] px-2 py-0.5 rounded-lg font-semibold transition-all" style={{ background: copied === "caption" ? "rgba(22,163,74,0.1)" : "rgba(0,0,0,0.05)", color: copied === "caption" ? "#16A34A" : "#6B7280" }}>
+                        <div>
+                          <p className="text-[10px] font-bold uppercase tracking-wider" style={{ color: "#9CA3AF" }}>Main Caption</p>
+                          <p className="text-[9px] mt-0.5" style={{ color: "#C3C9D4" }}>Edit before saving — only captions can be changed here</p>
+                        </div>
+                        <button onClick={() => copyToClipboard(editedCaption, "caption")} className="text-[10px] px-2 py-0.5 rounded-lg font-semibold transition-all" style={{ background: copied === "caption" ? "rgba(22,163,74,0.1)" : "rgba(0,0,0,0.05)", color: copied === "caption" ? "#16A34A" : "#6B7280" }}>
                           {copied === "caption" ? "✓ Copied" : "Copy"}
                         </button>
                       </div>
-                      <p className="text-sm leading-relaxed p-3 rounded-xl" style={{ background: "#F8FBFE", color: "#374151" }}>{result.caption}</p>
+                      <textarea
+                        value={editedCaption}
+                        onChange={e => setEditedCaption(e.target.value)}
+                        rows={5}
+                        className="w-full px-3 py-2.5 rounded-xl text-sm border focus:outline-none focus:ring-2 focus:ring-blue-200 transition-all resize-none"
+                        style={{ background: "#F8FBFE", border: "1px solid rgba(0,0,0,0.1)", color: "#374151", lineHeight: "1.6" }}
+                      />
                     </div>
                     <div>
                       <div className="flex items-center justify-between mb-1.5">
@@ -1276,7 +1294,7 @@ export default function ContentStudioPage() {
                             Download MP4
                           </button>
                           <button
-                            onClick={handleApprove}
+                            onClick={() => setShowSaveModal(true)}
                             className="py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5"
                             style={{ background: "rgba(66,133,199,0.1)", color: "#4285C7", border: "1px solid rgba(66,133,199,0.2)" }}
                           >
@@ -1568,12 +1586,11 @@ export default function ContentStudioPage() {
                     ) : (
                       <>
                         <button
-                          onClick={handleApprove}
-                          disabled={approving}
-                          className="flex-1 py-2.5 rounded-xl text-sm font-bold text-white transition-all hover:opacity-90 disabled:opacity-60"
+                          onClick={() => setShowSaveModal(true)}
+                          className="flex-1 py-2.5 rounded-xl text-sm font-bold text-white transition-all hover:opacity-90"
                           style={{ background: "#16A34A" }}
                         >
-                          {approving ? "Saving…" : "✓ Approve & Save"}
+                          💾 Save to Library
                         </button>
 
                         <button
@@ -1619,6 +1636,146 @@ export default function ContentStudioPage() {
           )}
         </div>
       </div>
+
+      {/* ── Save to Library Modal ──────────────────────────────────────────── */}
+      {showSaveModal && result && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4"
+          style={{ background: "rgba(0,0,0,0.45)" }}
+          onClick={e => { if (e.target === e.currentTarget) setShowSaveModal(false); }}
+        >
+          <div className="w-full max-w-md rounded-2xl overflow-hidden" style={{ background: "white", boxShadow: "0 24px 64px rgba(0,0,0,0.18)", maxHeight: "90vh", display: "flex", flexDirection: "column" }}>
+
+            {/* Modal header */}
+            <div className="px-6 py-4 border-b flex items-center justify-between" style={{ borderColor: "rgba(0,0,0,0.07)" }}>
+              <div>
+                <p className="text-base font-black" style={{ color: "#111827" }}>Save to Library</p>
+                <p className="text-xs mt-0.5" style={{ color: "#9CA3AF" }}>Review what you're saving</p>
+              </div>
+              <button onClick={() => setShowSaveModal(false)} className="w-7 h-7 rounded-full flex items-center justify-center hover:bg-gray-100 transition-all" style={{ color: "#9CA3AF" }}>
+                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+
+            {/* Modal body */}
+            <div className="px-6 py-5 space-y-4 overflow-y-auto">
+
+              {/* Title */}
+              <div>
+                <p className="text-[10px] font-black uppercase tracking-wider mb-1" style={{ color: "#9CA3AF" }}>Title</p>
+                <p className="text-sm font-semibold" style={{ color: "#111827" }}>{result.title}</p>
+              </div>
+
+              {/* Goal + Offer row */}
+              <div className="grid grid-cols-2 gap-3">
+                {campaignGoal && (
+                  <div>
+                    <p className="text-[10px] font-black uppercase tracking-wider mb-1" style={{ color: "#9CA3AF" }}>Goal</p>
+                    <p className="text-xs leading-relaxed" style={{ color: "#374151" }}>{campaignGoal}</p>
+                  </div>
+                )}
+                {offer && (
+                  <div>
+                    <p className="text-[10px] font-black uppercase tracking-wider mb-1" style={{ color: "#9CA3AF" }}>Offer / Product</p>
+                    <p className="text-xs leading-relaxed" style={{ color: "#374151" }}>{offer}</p>
+                  </div>
+                )}
+              </div>
+
+              {/* Date */}
+              <div>
+                <p className="text-[10px] font-black uppercase tracking-wider mb-1" style={{ color: "#9CA3AF" }}>Date Created</p>
+                <p className="text-xs" style={{ color: "#374151" }}>{new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })}</p>
+              </div>
+
+              {/* Media preview — image takes priority over video */}
+              {result.imageUrl && (
+                <div>
+                  <p className="text-[10px] font-black uppercase tracking-wider mb-2" style={{ color: "#9CA3AF" }}>Generated Image</p>
+                  <img
+                    src={result.imageUrl}
+                    alt="Generated"
+                    className="w-full rounded-xl object-contain"
+                    style={{ maxHeight: 220, background: "#F8FBFE", border: "1px solid rgba(0,0,0,0.07)" }}
+                  />
+                </div>
+              )}
+              {!result.imageUrl && video.status === "completed" && video.videoUrl && (
+                <div>
+                  <p className="text-[10px] font-black uppercase tracking-wider mb-2" style={{ color: "#9CA3AF" }}>Generated Video</p>
+                  <video
+                    src={video.videoUrl}
+                    controls
+                    playsInline
+                    className="w-full rounded-xl"
+                    style={{ maxHeight: 200, background: "#000", border: "1px solid rgba(0,0,0,0.07)" }}
+                    poster={video.thumbnailUrl ?? undefined}
+                  />
+                </div>
+              )}
+
+              {/* Editable caption */}
+              <div>
+                <div className="flex items-center justify-between mb-1.5">
+                  <p className="text-[10px] font-black uppercase tracking-wider" style={{ color: "#9CA3AF" }}>Caption</p>
+                  <p className="text-[9px]" style={{ color: "#C3C9D4" }}>You can edit this before saving</p>
+                </div>
+                <textarea
+                  value={editedCaption}
+                  onChange={e => setEditedCaption(e.target.value)}
+                  rows={4}
+                  className="w-full px-3 py-2.5 rounded-xl text-xs border focus:outline-none focus:ring-2 focus:ring-blue-200 transition-all resize-none"
+                  style={{ background: "#F8FBFE", border: "1px solid rgba(0,0,0,0.1)", color: "#374151", lineHeight: "1.6" }}
+                />
+              </div>
+
+              {/* Platforms */}
+              {platforms.length > 0 && (
+                <div>
+                  <p className="text-[10px] font-black uppercase tracking-wider mb-1.5" style={{ color: "#9CA3AF" }}>Platforms</p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {platforms.map(p => (
+                      <span key={p} className="text-[10px] px-2 py-0.5 rounded-full capitalize font-semibold" style={{ background: "rgba(66,133,199,0.08)", color: "#1D4ED8" }}>
+                        {p.replace("_", " ")}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Modal footer */}
+            <div className="px-6 py-4 border-t flex gap-3" style={{ borderColor: "rgba(0,0,0,0.07)" }}>
+              <button
+                onClick={() => setShowSaveModal(false)}
+                className="flex-1 py-2.5 rounded-xl text-sm font-semibold border hover:bg-gray-50 transition-all"
+                style={{ border: "1px solid rgba(0,0,0,0.12)", color: "#6B7280" }}
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleApprove}
+                disabled={approving}
+                className="flex-1 py-2.5 rounded-xl text-sm font-black text-white transition-all hover:opacity-90 disabled:opacity-60 flex items-center justify-center gap-1.5"
+                style={{ background: "#16A34A" }}
+              >
+                {approving ? (
+                  <><Spinner size={4} color="white" /> Saving…</>
+                ) : (
+                  <>
+                    <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                    </svg>
+                    Confirm & Save
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -53,12 +53,15 @@ export function SEOCtaButton({ label, price, planId, dashboardPath = "/dashboard
     return () => { cancelled = true; };
   }, []);
 
-  // Route based on auth + subscription state
-  // Both subscribed and logged-in-without-sub go to dashboardPath so the user lands
-  // directly on the tool they came from (e.g. /dashboard/tools/ai-seo).
+  // Route based on auth + subscription state:
+  //   logged-out  → /subscribe (drive sign-up)
+  //   logged-in   → dashboardPath (e.g. /dashboard/tools/ai-seo — let them try the tool)
+  //   subscribed  → /dashboard (they already own it, take them to their hub)
   const href =
     ctaState === "logged-out"
       ? `/subscribe?plan=${planId}`
+      : ctaState === "subscribed"
+      ? "/dashboard"
       : dashboardPath;
 
   const buttonLabel =

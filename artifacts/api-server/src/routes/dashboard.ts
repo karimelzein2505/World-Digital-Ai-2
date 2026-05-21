@@ -376,7 +376,7 @@ router.get("/v1/dashboard/content/:id", requireAuth, async (req: AuthRequest, re
 
 router.put("/v1/dashboard/content/:id", requireAuth, async (req: AuthRequest, res: Response) => {
   try {
-    const { status, generatedCaption, shortCaption, longCaption, hashtags, cta, imageUrl } = req.body ?? {};
+    const { status, generatedCaption, shortCaption, longCaption, hashtags, cta, imageUrl, videoUrl } = req.body ?? {};
     const col = getCollection<GeneratedContentDoc>("generatedContent");
 
     const updates: Record<string, unknown> = { updatedAt: new Date() };
@@ -387,6 +387,7 @@ router.put("/v1/dashboard/content/:id", requireAuth, async (req: AuthRequest, re
     if (hashtags !== undefined) updates["hashtags"] = hashtags;
     if (cta !== undefined) updates["cta"] = cta;
     if (imageUrl !== undefined) updates["imageUrl"] = imageUrl;
+    if (videoUrl !== undefined) updates["videoUrl"] = videoUrl;
 
     const result = await col.updateOne(
       { _id: new ObjectId(req.params["id"]), userId: req.user!.userId } as Parameters<typeof col.updateOne>[0],
