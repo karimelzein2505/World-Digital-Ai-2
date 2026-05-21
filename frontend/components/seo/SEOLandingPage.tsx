@@ -322,11 +322,11 @@ export function SEOLandingPage({ config }: { config: SEOPageConfig }) {
               dashboardPath={config.dashboardPath ?? "/dashboard"}
             />
             <Link
-              href="/packages"
+              href="/subscribe"
               className="inline-flex items-center gap-2 px-8 py-4 rounded-full font-bold transition-all hover:opacity-80"
               style={{ background: "white", color: "#111827", border: "1.5px solid #E5EAF2", boxShadow: "0 2px 12px rgba(0,0,0,0.06)" }}
             >
-              View All Packages
+              View All Plans
             </Link>
           </div>
         </div>

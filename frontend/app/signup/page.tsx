@@ -5,7 +5,9 @@ import Link from "next/link";
 import { useAuth } from "@/context/AuthContext";
 import { ga } from "@/lib/gtag";
 
-const APPLE_ENABLED = true;
+// Apple Sign In requires APPLE_CLIENT_ID, APPLE_TEAM_ID, APPLE_KEY_ID and
+// APPLE_CLIENT_SECRET — none are configured yet, so the button is hidden.
+const APPLE_ENABLED = false;
 
 function WDLogo() {
   return (
@@ -113,7 +115,7 @@ export default function SignupPage() {
             ))}
           </div>
         </div>
-        <p className="text-gray-600 text-xs relative z-10">© 2025 WorldDigital.ai. All rights reserved.</p>
+        <p className="text-gray-600 text-xs relative z-10">© {new Date().getFullYear()} WorldDigital.ai. All rights reserved.</p>
       </div>
 
       {/* Right panel — form */}

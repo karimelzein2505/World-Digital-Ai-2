@@ -135,7 +135,7 @@ interface UserDoc {
 
 router.get("/v1/auth/apple", (req: Request, res: Response) => {
   if (!isAppleConfigured()) {
-    res.status(503).json({ error: "Apple Sign In is not configured" });
+    res.redirect(`${PRODUCTION_ORIGIN}/login?error=${encodeURIComponent("Apple Sign In is not available. Please use email or Google to sign in.")}`);
     return;
   }
 

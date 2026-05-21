@@ -10,7 +10,7 @@ import { ga } from "@/lib/gtag";
 
 // Apple Sign In requires APPLE_CLIENT_ID, APPLE_TEAM_ID, APPLE_KEY_ID and
 // APPLE_CLIENT_SECRET — none are configured yet, so the button is hidden.
-const APPLE_ENABLED = true;
+const APPLE_ENABLED = false;
 
 function WDLogo() {
   return (
@@ -96,7 +96,7 @@ function LoginContent() {
             ))}
           </div>
         </div>
-        <p className="text-gray-600 text-xs relative z-10">© 2025 WorldDigital.ai. All rights reserved.</p>
+        <p className="text-gray-600 text-xs relative z-10">© {new Date().getFullYear()} WorldDigital.ai. All rights reserved.</p>
       </div>
 
       {/* Right panel — form */}
