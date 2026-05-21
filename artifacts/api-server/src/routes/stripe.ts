@@ -165,6 +165,19 @@ router.post(
     // Log every webhook event received
     await logWebhookEvent("stripe", event.type, "received", { eventId: event.id }).catch(() => {});
 
+    // ── Idempotency guard — skip events already processed ─────────────────────
+    const processedEvents = getCollection<{ eventId: string; processedAt: Date }>("processedWebhookEvents");
+    const alreadySeen = await processedEvents.findOneAndUpdate(
+      { eventId: event.id },
+      { $setOnInsert: { eventId: event.id, processedAt: new Date() } },
+      { upsert: true, returnDocument: "before" }
+    );
+    if (alreadySeen) {
+      logger.info({ eventId: event.id, eventType: event.type }, "Duplicate Stripe webhook skipped");
+      res.json({ received: true });
+      return;
+    }
+
     try {
       switch (event.type) {
 
