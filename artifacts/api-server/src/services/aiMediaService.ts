@@ -74,15 +74,18 @@ export type ImageGenerationOutput =
   | { success: true; imageUrl: string; revisedPrompt?: string; model: string; size: string }
   | { success: false; error: string; code: string };
 
-/** Call OpenAI images API with a specific model. Returns raw response.
- *  Timeout: 150 s — chatgpt-image-latest can take 60–120 s for complex prompts.
+/**
+ * Call OpenAI images API with a specific model. Returns raw response.
+ * Timeout: 55 s — keeps requests well under Replit's proxy timeout (~60 s).
+ * chatgpt-image-latest occasionally takes longer; we fall back to dall-e-3 on timeout.
  */
 async function callImagesApi(
   key: string,
-  body: Record<string, unknown>
+  body: Record<string, unknown>,
+  timeoutMs = 55_000
 ): Promise<{ status: number; rawBody: string }> {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 150_000);
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
     const apiRes = await fetch("https://api.openai.com/v1/images/generations", {
       method: "POST",
@@ -97,12 +100,16 @@ async function callImagesApi(
     return { status: apiRes.status, rawBody };
   } catch (err) {
     if (err instanceof Error && err.name === "AbortError") {
-      return { status: 504, rawBody: JSON.stringify({ error: { message: "Image generation timed out after 150 seconds. Please try again." } }) };
+      return { status: 504, rawBody: JSON.stringify({ error: { message: "Image generation timed out — falling back to next model." } }) };
     }
     throw err;
   } finally {
     clearTimeout(timer);
   }
+}
+
+function imageSleep(ms: number): Promise<void> {
+  return new Promise((r) => setTimeout(r, ms));
 }
 
 /** Extract error message from OpenAI JSON error body. */
@@ -142,17 +149,18 @@ export async function generateMarketingImage(
   }
 
   const gptSize = platformSize(input.platform);
+  const d3Size  = toDallE3Size(gptSize);
 
   console.log(`[image-gen] key=${keyName} | platform=${input.platform ?? "default"} | size=${gptSize}`);
 
-  // ── Attempt 1: chatgpt-image-latest ──────────────────────────────────────────
+  // ── Attempt 1: chatgpt-image-latest (55 s timeout — under Replit's proxy limit) ─
   try {
     const { status, rawBody } = await callImagesApi(key, {
       model: "chatgpt-image-latest",
       prompt: input.prompt,
       n: 1,
       size: gptSize,
-    });
+    }, 55_000);
 
     console.log(`[image-gen] chatgpt-image-latest → HTTP ${status}`);
 
@@ -173,80 +181,79 @@ export async function generateMarketingImage(
     if (status !== 200) {
       const msg = extractOpenAIError(rawBody);
       console.warn(`[image-gen] chatgpt-image-latest failed (${status}): ${msg.slice(0, 200)}`);
-
-      // 401 = bad key — dall-e-3 uses the same key, no point trying
-      if (status === 401) {
-        return { success: false, error: `Image API key is invalid or expired. OpenAI says: ${msg}`, code: "INVALID_KEY" };
-      }
-      // 429 = quota exhausted — dall-e-3 would hit the same quota
-      if (status === 429) {
-        return { success: false, error: `OpenAI quota exceeded. Check billing at platform.openai.com. Details: ${msg}`, code: "QUOTA_EXCEEDED" };
-      }
-
-      // Any other failure (403, 5xx, model-not-found, transient errors, etc.)
-      // → fall through to dall-e-3 silently rather than returning an error to the user
+      // Hard stop on auth / quota — same key used for dall-e-3
+      if (status === 401) return { success: false, error: `Image API key is invalid or expired: ${msg}`, code: "INVALID_KEY" };
+      if (status === 429) return { success: false, error: `OpenAI quota exceeded. Check billing at platform.openai.com.`, code: "QUOTA_EXCEEDED" };
       console.log(`[image-gen] chatgpt-image-latest returned ${status} — falling back to dall-e-3`);
     }
   } catch (err) {
-    console.warn("[image-gen] chatgpt-image-latest request threw — falling back to dall-e-3:", err);
+    console.warn("[image-gen] chatgpt-image-latest threw — falling back to dall-e-3:", err);
   }
 
-  // ── Attempt 2: dall-e-3 fallback ───────────────────────────────────────────
-  const d3Size = toDallE3Size(gptSize);
-  console.log(`[image-gen] dall-e-3 attempt | size=${d3Size}`);
+  // ── Attempts 2 & 3: dall-e-3 with one auto-retry on transient failure ────────
+  const IMAGE_RETRIES = 2;
+  for (let attempt = 1; attempt <= IMAGE_RETRIES; attempt++) {
+    if (attempt > 1) {
+      console.log(`[image-gen] dall-e-3 retry attempt ${attempt}`);
+      await imageSleep(1500);
+    } else {
+      console.log(`[image-gen] dall-e-3 attempt | size=${d3Size}`);
+    }
 
-  try {
-    const { status, rawBody } = await callImagesApi(key, {
-      model: "dall-e-3",
-      prompt: input.prompt,
-      n: 1,
-      size: d3Size,
-      response_format: "b64_json",
-    });
+    try {
+      const { status, rawBody } = await callImagesApi(key, {
+        model: "dall-e-3",
+        prompt: input.prompt,
+        n: 1,
+        size: d3Size,
+        response_format: "b64_json",
+      }, 55_000);
 
-    console.log(`[image-gen] dall-e-3 → HTTP ${status}`);
+      console.log(`[image-gen] dall-e-3 → HTTP ${status} (attempt ${attempt})`);
 
-    if (status === 200) {
-      const data = JSON.parse(rawBody) as { data?: Array<{ b64_json?: string; url?: string; revised_prompt?: string }> };
-      const item = data.data?.[0];
-      const b64 = item?.b64_json;
-      if (b64) {
-        return {
-          success: true,
-          imageUrl: `data:image/png;base64,${b64}`,
-          revisedPrompt: item?.revised_prompt,
-          model: "dall-e-3",
-          size: d3Size,
-        };
+      if (status === 200) {
+        const data = JSON.parse(rawBody) as { data?: Array<{ b64_json?: string; url?: string; revised_prompt?: string }> };
+        const item = data.data?.[0];
+        const b64 = item?.b64_json;
+        if (b64) {
+          return {
+            success: true,
+            imageUrl: `data:image/png;base64,${b64}`,
+            revisedPrompt: item?.revised_prompt,
+            model: "dall-e-3",
+            size: d3Size,
+          };
+        }
+        const url = item?.url;
+        if (url) {
+          return {
+            success: true,
+            imageUrl: url,
+            revisedPrompt: item?.revised_prompt,
+            model: "dall-e-3",
+            size: d3Size,
+          };
+        }
       }
-      // dall-e-3 may return a URL instead
-      const url = item?.url;
-      if (url) {
-        return {
-          success: true,
-          imageUrl: url,
-          revisedPrompt: item?.revised_prompt,
-          model: "dall-e-3",
-          size: d3Size,
-        };
+
+      const msg = extractOpenAIError(rawBody);
+      if (status === 401) return { success: false, error: `Image API key is invalid or expired: ${msg}`, code: "INVALID_KEY" };
+      if (status === 429) return { success: false, error: `OpenAI quota exceeded. Check billing at platform.openai.com.`, code: "QUOTA_EXCEEDED" };
+
+      logger.warn({ status, attempt }, "dall-e-3 attempt failed — will retry if attempts remain");
+      if (attempt === IMAGE_RETRIES) {
+        return { success: false, error: `Image generation failed after ${IMAGE_RETRIES} attempts (HTTP ${status}): ${msg}`, code: "GENERATION_FAILED" };
+      }
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      logger.warn({ err, attempt }, "dall-e-3 attempt threw");
+      if (attempt === IMAGE_RETRIES) {
+        return { success: false, error: `Image generation failed: ${msg}`, code: "GENERATION_FAILED" };
       }
     }
-
-    const msg = extractOpenAIError(rawBody);
-    logger.error({ status, body: rawBody }, "dall-e-3 fallback failed");
-
-    if (status === 401) {
-      return { success: false, error: `Image API key is invalid or expired. OpenAI says: ${msg}`, code: "INVALID_KEY" };
-    }
-    if (status === 429) {
-      return { success: false, error: `OpenAI quota exceeded. Check billing at platform.openai.com. Details: ${msg}`, code: "QUOTA_EXCEEDED" };
-    }
-    return { success: false, error: `Image generation failed (HTTP ${status}): ${msg}`, code: "GENERATION_FAILED" };
-  } catch (err: unknown) {
-    const msg = err instanceof Error ? err.message : String(err);
-    logger.error({ err }, "dall-e-3 fallback request failed");
-    return { success: false, error: `Image generation failed: ${msg}`, code: "GENERATION_FAILED" };
   }
+
+  return { success: false, error: "Image generation failed after all attempts.", code: "GENERATION_FAILED" };
 }
 
 // ── Capability check ──────────────────────────────────────────────────────────

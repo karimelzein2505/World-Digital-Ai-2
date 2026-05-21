@@ -113,10 +113,11 @@ Create high-quality marketing content. Respond ONLY with valid JSON (no markdown
 {"title":"Compelling headline","metaDescription":"SEO meta description under 155 chars","outline":["Introduction","Section 1","Section 2","Section 3","Conclusion"],"content":"Full content here — write 400-600 words with natural paragraph breaks. Include subheadings using markdown ##.","emailSubject":"Subject line version","socialCaption":"Short social caption with emojis","keyTakeaways":["takeaway1","takeaway2","takeaway3"],"cta":"Strong call to action"}`;
     }
 
+    const isReels = tool === "reels-generator";
     const aiResponse = await callAI([
       { role: "system", content: "You are a professional marketing AI. Respond only with valid JSON, no markdown code fences." },
       { role: "user", content: prompt },
-    ], { maxTokens: 2000 });
+    ], { maxTokens: isReels ? 3500 : 2000, jsonMode: true });
 
     if (!aiResponse) {
       res.status(500).json({ message: "AI generation failed. Please try again." });
