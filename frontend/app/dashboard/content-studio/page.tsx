@@ -1381,13 +1381,10 @@ export default function ContentStudioPage() {
                           </div>
                         </div>
                         <div className="rounded-xl p-3" style={{ background: "rgba(66,133,199,0.04)", border: "1px solid rgba(66,133,199,0.12)" }}>
-                          <p className="text-[10px] font-bold mb-1" style={{ color: "#4285C7" }}>Admin: Enable Video Generation</p>
+                          <p className="text-[10px] font-bold mb-1" style={{ color: "#4285C7" }}>Video Generation Coming Soon</p>
                           <p className="text-[10px]" style={{ color: "#6B7280" }}>
-                            Sign up at <a href="https://runwayml.com" target="_blank" rel="noopener noreferrer" className="underline" style={{ color: "#4285C7" }}>runwayml.com</a> and add your <strong>RUNWAY_API_KEY</strong> in environment secrets.
+                            AI video generation is being rolled out. Check back soon or contact support to get early access.
                           </p>
-                          <a href="/admin/integrations" className="inline-block mt-2 text-[10px] font-bold px-3 py-1 rounded-lg" style={{ background: "rgba(66,133,199,0.1)", color: "#4285C7" }}>
-                            View AI Media Status →
-                          </a>
                         </div>
                       </div>
                     )}

@@ -70,15 +70,15 @@ function PendingState({ platform, configured }: { platform: string; configured: 
         <>
           <p className="text-sm font-bold mb-1" style={{ color: "#111827" }}>Not connected</p>
           <p className="text-xs" style={{ color: "#6B7280" }}>
-            Connect your {PLATFORM_META[platform]?.label ?? platform} account in the admin integrations panel to see platform-specific analytics here.
+            Your {PLATFORM_META[platform]?.label ?? platform} account isn't connected yet. Once connected, platform-specific analytics will appear here automatically.
           </p>
-          <Link
-            href="/admin/integrations"
+          <a
+            href="mailto:support@worlddigital.ai"
             className="mt-4 inline-block px-4 py-2 rounded-xl text-xs font-bold text-white"
             style={{ background: "linear-gradient(to right,#4285C7,#C13A2A)" }}
           >
-            Connect {PLATFORM_META[platform]?.label ?? platform}
-          </Link>
+            Contact Support to Connect
+          </a>
         </>
       )}
     </div>
@@ -361,7 +361,7 @@ export default function AnalyticsOverviewPage() {
           </div>
           <PendingState platform="google" configured={googleConfigured} />
           <div className="rounded-xl px-4 py-3 text-xs" style={{ background: "rgba(66,133,199,0.04)", border: "1px solid rgba(66,133,199,0.12)", color: "#374151" }}>
-            Requires Google Ads Developer Token, MCC Customer ID, and OAuth refresh token. Configure in the admin integrations panel.
+            Google Ads analytics will appear here automatically once your account is connected. Contact support to get set up.
           </div>
         </div>
       )}
@@ -393,7 +393,7 @@ export default function AnalyticsOverviewPage() {
             <PendingState platform="snapchat" configured={snapchatConfigured} />
           )}
           <div className="rounded-xl px-4 py-3 text-xs" style={{ background: "rgba(255,202,40,0.06)", border: "1px solid rgba(255,202,40,0.25)", color: "#374151" }}>
-            Full Snapchat Ads analytics require OAuth access token and ad account ID. Use the Snapchat OAuth setup in the admin integrations panel.
+            Full Snapchat Ads analytics will appear here once your account is connected. Contact support to get set up.
           </div>
         </div>
       )}

@@ -217,9 +217,9 @@ const ACTION_LABELS: Record<string, string> = {
   blog:                "Blog Post",
   campaign:            "Campaign Plan",
   publish:             "Platform Publish",
-  admin_add:           "Admin Credit",
-  admin_remove:        "Admin Adjustment",
-  admin_override:      "Admin Balance Override",
+  admin_add:           "Bonus Credit",
+  admin_remove:        "Credit Adjustment",
+  admin_override:      "Balance Update",
 };
 
 export default function UsagePage() {

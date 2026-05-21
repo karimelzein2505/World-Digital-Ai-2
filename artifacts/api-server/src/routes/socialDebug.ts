@@ -82,6 +82,7 @@ router.get("/social/debug", async (_req: Request, res: Response) => {
       metaStatus.canPostInstagram && "instagram",
       xStatus.postingReady && "x",
       linkedinStatus.postingReady && "linkedin",
+      snapchatStatus.marketingApiReady && "snapchat",
     ].filter(Boolean),
     needsOAuth: [
       !linkedinStatus.accessTokenConfigured && linkedinStatus.clientConfigured && "linkedin",

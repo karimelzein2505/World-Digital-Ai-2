@@ -46,19 +46,37 @@ interface GoogleSearchHealth {
   secrets: Record<string, SecretInfo>;
 }
 
+interface XLive {
+  configured: boolean; credentialsValid: boolean; userHandle: string | null;
+  readWriteAccess: boolean; postingReady: boolean; issues: string[];
+}
+interface LinkedInLive {
+  clientConfigured: boolean; accessTokenConfigured: boolean; accessTokenMasked: string | null;
+  organizationConfigured: boolean; postingReady: boolean; issues: string[];
+}
+interface SnapchatLive {
+  clientConfigured: boolean; marketingApiReady: boolean;
+  accessTokenMasked?: string | null; tokenExpired?: boolean; canRefresh?: boolean;
+  issues: string[];
+}
+interface YouTubeLive {
+  apiKeyConfigured: boolean; apiKeyValid: boolean; apiKeyMasked: string | null;
+  oauthConfigured: boolean; uploadReady: boolean; issues: string[];
+}
+
 interface HealthData {
   checkedAt: string;
   envNote: string;
   meta: { live: MetaLive; secrets: Record<string, SecretInfo> };
   resend: { live: ResendLive; secrets: Record<string, SecretInfo> };
   stripe: { mode: string; secrets: Record<string, SecretInfo> };
-  snapchat: { secrets: Record<string, SecretInfo> };
+  snapchat: { live?: SnapchatLive; secrets: Record<string, SecretInfo> };
   google: { secrets: Record<string, SecretInfo> };
   googleOAuth: GoogleOAuthHealth;
   googleSearch: GoogleSearchHealth;
-  linkedin: { secrets: Record<string, SecretInfo> };
-  youtube: { secrets: Record<string, SecretInfo> };
-  x: { secrets: Record<string, SecretInfo> };
+  linkedin: { live?: LinkedInLive; secrets: Record<string, SecretInfo> };
+  youtube: { live?: YouTubeLive; secrets: Record<string, SecretInfo> };
+  x: { live?: XLive; secrets: Record<string, SecretInfo> };
   tiktok: { secrets: Record<string, SecretInfo> };
   ai: { secrets: Record<string, SecretInfo> };
   aws: { secrets: Record<string, SecretInfo> };

@@ -54,7 +54,7 @@ export default function PublishingPage() {
   const submitForReview = async (id: string) => {
     setActionLoading(id + "review");
     const res = await apiFetch(`/v1/dashboard/publishing/${id}/submit-review`, { method: "POST" });
-    if (res.ok) { flash("Submitted for admin review. You'll be notified when approved.", true); load(); }
+    if (res.ok) { flash("Submitted for review. You'll be notified when it's approved.", true); load(); }
     else flash((res as { error?: string }).error || "Could not submit", false);
     setActionLoading(null);
   };
@@ -114,8 +114,8 @@ export default function PublishingPage() {
 
       {/* Info banner */}
       <div className="rounded-xl px-4 py-3 text-xs" style={{ background: "rgba(66,133,199,0.06)", border: "1px solid rgba(66,133,199,0.2)", color: "#1E40AF" }}>
-        <strong>How publishing works:</strong> Submit your content for admin review →
-        Admin approves → Content is published to WorldDigital.ai's social accounts →
+        <strong>How publishing works:</strong> Submit your content for review →
+        Our team approves → Content is published to your connected social accounts →
         Traffic flows to your destination URL.
       </div>
 
@@ -178,7 +178,7 @@ export default function PublishingPage() {
                 {/* Status-specific info */}
                 {job.status === "pending_review" && (
                   <div className="mb-3 px-3 py-2 rounded-lg text-xs" style={{ background: "rgba(124,58,237,0.06)", border: "1px solid rgba(124,58,237,0.2)", color: "#7C3AED" }}>
-                    Under admin review — you'll be notified once it's approved or if changes are needed.
+                    Under review — you'll be notified once it's approved or if changes are needed.
                   </div>
                 )}
                 {job.status === "approved" && (

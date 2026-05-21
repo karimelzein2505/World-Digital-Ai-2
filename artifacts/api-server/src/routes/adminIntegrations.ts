@@ -6,6 +6,10 @@
 import { Router, type Request, type Response } from "express";
 import jwt from "jsonwebtoken";
 import { testMetaConnection } from "../services/social/meta.js";
+import { testXConnection } from "../services/social/x.js";
+import { testLinkedInConnection } from "../services/social/linkedin.js";
+import { testSnapchatConnection } from "../services/social/snapchat.js";
+import { testYouTubeConnection } from "../services/social/youtube.js";
 import { logger } from "../lib/logger.js";
 import { getCollection } from "../lib/mongo.js";
 import { scanAllSecrets, clearResolverCache } from "../lib/secretResolver.js";
@@ -153,7 +157,7 @@ router.get("/v1/admin/integrations/health", async (req: Request, res: Response) 
     noCacheHeaders(res);
     const checkedAt = new Date().toISOString();
 
-    const [metaLive, resendLive] = await Promise.all([
+    const [metaLive, resendLive, xLive, linkedinLive, snapchatLive, youtubeLive] = await Promise.all([
       testMetaConnection().catch((e) => ({
         configured: false,
         tokenValid: false,
@@ -166,6 +170,37 @@ router.get("/v1/admin/integrations/health", async (req: Request, res: Response) 
         issues: [e instanceof Error ? e.message : "Meta check failed"],
       })),
       checkResend(),
+      testXConnection().catch((e) => ({
+        configured: false,
+        credentialsValid: false,
+        userHandle: null as string | null,
+        readWriteAccess: false,
+        postingReady: false,
+        issues: [e instanceof Error ? e.message : "X check failed"],
+      })),
+      testLinkedInConnection().catch((e) => ({
+        clientConfigured: false,
+        accessTokenConfigured: false,
+        accessTokenMasked: null as string | null,
+        organizationConfigured: false,
+        postingReady: false,
+        issues: [e instanceof Error ? e.message : "LinkedIn check failed"],
+      })),
+      testSnapchatConnection().catch((e) => ({
+        clientConfigured: false,
+        accessTokenConfigured: false,
+        accessTokenMasked: null as string | null,
+        marketingApiReady: false,
+        issues: [e instanceof Error ? e.message : "Snapchat check failed"],
+      })),
+      testYouTubeConnection().catch((e) => ({
+        apiKeyConfigured: false,
+        apiKeyValid: false,
+        apiKeyMasked: null as string | null,
+        oauthConfigured: false,
+        uploadReady: false,
+        issues: [e instanceof Error ? e.message : "YouTube check failed"],
+      })),
     ]);
 
     // Log the test event
@@ -179,6 +214,10 @@ router.get("/v1/admin/integrations/health", async (req: Request, res: Response) 
           instagramFound: metaLive.instagramBusinessFound,
           facebookPageFound: metaLive.pagesFound,
           resendKeyValid: resendLive.apiKeyValid,
+          xPostingReady: xLive.postingReady,
+          linkedinPostingReady: linkedinLive.postingReady,
+          snapchatMarketingReady: snapchatLive.marketingApiReady,
+          youtubeUploadReady: youtubeLive.uploadReady,
         },
         receivedAt: new Date(),
       } as Record<string, unknown>);
@@ -214,6 +253,7 @@ router.get("/v1/admin/integrations/health", async (req: Request, res: Response) 
         },
       },
       snapchat: {
+        live: snapchatLive,
         secrets: {
           SNAPCHAT_CLIENT_ID: secret("SNAPCHAT_CLIENT_ID"),
           SNAP_CLIENT_ID: secret("SNAP_CLIENT_ID"),
@@ -284,20 +324,31 @@ router.get("/v1/admin/integrations/health", async (req: Request, res: Response) 
         };
       })(),
       linkedin: {
+        live: linkedinLive,
         secrets: {
-          LINKEDIN_ACCESS_TOKEN: secret("LINKEDIN_ACCESS_TOKEN"),
+          LINKEDIN_CLIENT_ID:       secret("LINKEDIN_CLIENT_ID"),
+          LINKEDIN_CLIENT_SECRET:   secret("LINKEDIN_CLIENT_SECRET"),
+          LINKEDIN_ACCESS_TOKEN:    secret("LINKEDIN_ACCESS_TOKEN"),
           LINKEDIN_ORGANIZATION_ID: secret("LINKEDIN_ORGANIZATION_ID"),
         },
       },
       youtube: {
+        live: youtubeLive,
         secrets: {
+          YOUTUBE_API_KEY:       secret("YOUTUBE_API_KEY"),
+          YOUTUBE_CLIENT_ID:     secret("YOUTUBE_CLIENT_ID"),
+          YOUTUBE_CLIENT_SECRET: secret("YOUTUBE_CLIENT_SECRET"),
           YOUTUBE_REFRESH_TOKEN: secret("YOUTUBE_REFRESH_TOKEN"),
+          YOUTUBE_CHANNEL_ID:    secret("YOUTUBE_CHANNEL_ID"),
         },
       },
       x: {
+        live: xLive,
         secrets: {
-          X_API_KEY: secret("X_API_KEY"),
-          X_ACCESS_TOKEN: secret("X_ACCESS_TOKEN"),
+          X_API_KEY:              secret("X_API_KEY"),
+          X_API_SECRET:           secret("X_API_SECRET"),
+          X_ACCESS_TOKEN:         secret("X_ACCESS_TOKEN"),
+          X_ACCESS_TOKEN_SECRET:  secret("X_ACCESS_TOKEN_SECRET"),
         },
       },
       tiktok: {
