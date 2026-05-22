@@ -198,10 +198,11 @@ router.get("/v1/auth/google/callback", async (req: Request, res: Response) => {
 
     // 4. Issue JWT and redirect to frontend ───────────────────────────────
     const token = signToken({ userId: user._id.toHexString(), email: user.email, role: user.role });
-    const isNew = !user.subscriptionStatus || user.subscriptionStatus === "none";
 
+    // Always send to /dashboard — new users are nudged to subscribe from within
+    // the dashboard rather than being blocked at a paywall on first login.
     res.redirect(
-      `${frontend}/auth/callback?token=${encodeURIComponent(token)}&redirect=${isNew ? "/subscribe" : "/dashboard"}`
+      `${frontend}/auth/callback?token=${encodeURIComponent(token)}&redirect=/dashboard`
     );
   } catch (err) {
     logger.error({ err }, "Google OAuth callback error");

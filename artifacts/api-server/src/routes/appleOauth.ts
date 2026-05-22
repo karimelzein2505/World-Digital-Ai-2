@@ -329,11 +329,11 @@ router.post("/v1/auth/apple/callback", async (req: Request, res: Response) => {
 
     // 5. Issue our JWT and return redirect URL to the Next.js proxy ───────────
     const token  = signToken({ userId: user._id.toHexString(), email: user.email, role: user.role });
-    const isNew  = !user.subscriptionStatus || user.subscriptionStatus === "none";
-
-    logger.info({ userId: user._id.toHexString(), isNew }, "Apple OAuth — success, issuing token");
+    // Always send to /dashboard — new users are nudged to subscribe from within
+    // the dashboard rather than being blocked at a paywall on first login.
+    logger.info({ userId: user._id.toHexString() }, "Apple OAuth — success, issuing token");
     jsonRedirect(
-      `${frontend}/auth/callback?token=${encodeURIComponent(token)}&redirect=${isNew ? "/subscribe" : "/dashboard"}`
+      `${frontend}/auth/callback?token=${encodeURIComponent(token)}&redirect=/dashboard`
     );
   } catch (err) {
     logger.error({ err }, "Apple OAuth callback error");

@@ -175,6 +175,12 @@ export async function callAI(
           { model, hasContent: result !== null, len: result?.length ?? 0, finish: choice?.finish_reason, hasReasoning: !!reasoning },
           "AI call response"
         );
+        if (!result) {
+          // Model responded with 200 but empty content and no reasoning —
+          // treat as soft failure and try the next model in the chain.
+          logger.warn({ model, finish: choice?.finish_reason }, "AI model returned empty response — trying next model");
+          break;
+        }
         return result;
       } catch (err) {
         logger.error({ err, attempt, model }, "AI call threw — network error or timeout");
