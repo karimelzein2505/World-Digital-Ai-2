@@ -105,34 +105,15 @@ router.post("/v1/admin/content/generate-caption", (req: Request, res: Response) 
     const landingUrl  = PLATFORM_URLS[platformKey] ?? "https://worlddigital.ai";
     const platformLabel = PLATFORM_LABELS[platformKey] ?? platform;
 
-    const prompt = `You are a senior social media copywriter for WorldDigital.ai, an AI marketing agency for small businesses.
+    const prompt = `Write a ${platformLabel} marketing caption for WorldDigital.ai (AI marketing agency for SMBs).
+Topic: ${topic || `${platformLabel} advertising for small businesses`}
+Goal: ${goal || "Drive sign-ups"}
+Tone: ${tone || "Professional"}
+CTA URL: ${landingUrl}
+Rules: promote WorldDigital.ai only, max 5 hashtags, end with CTA URL on its own line, no fake stats.
 
-Create a compelling ${platformLabel} marketing caption that promotes WorldDigital.ai's services.
-
-DETAILS:
-- Platform: ${platformLabel}
-- Service landing page: ${landingUrl}
-- Topic/Angle: ${topic || `Benefits of ${platformLabel} advertising for small businesses`}
-- Campaign goal: ${goal || "Drive sign-ups and awareness"}
-- Tone: ${tone || "Professional yet approachable"}
-
-STRICT RULES:
-- This caption promotes WorldDigital.ai, NOT a customer's business
-- The CTA link MUST be exactly: ${landingUrl}
-- Maximum 5 hashtags — no more
-- No fake claims, testimonials, or invented statistics
-- Platform-appropriate length and style (LinkedIn: longer/professional, Instagram/TikTok: punchy/visual, X: concise, YouTube: hook-first)
-- End with the CTA link on its own line
-
-Respond ONLY with valid JSON:
-{
-  "caption": "the full caption text including the CTA link on the last line",
-  "hashtags": ["hashtag1", "hashtag2", "hashtag3"],
-  "cta": "short CTA text e.g. Learn More, Get Started Free, Book a Call",
-  "landingUrl": "${landingUrl}",
-  "platform": "${platformLabel}",
-  "charCount": 0
-}`;
+Reply with ONLY this JSON (no markdown):
+{"caption":"<full caption with CTA URL on last line>","hashtags":["tag1","tag2"],"cta":"<short CTA text>","landingUrl":"${landingUrl}","platform":"${platformLabel}","charCount":0}`;
 
     try {
       const result = await callAIJson<{

@@ -411,9 +411,9 @@ export const SECRET_ALIASES: IntegrationAliases[] = [
     groups: [
       {
         label: "API Key",
-        candidates: ["CHAT_BOT", "OPENAI_API_KEY", "AI_API_KEY"],
+        candidates: ["CHATGPT_IMAGE_LATEST", "CHAT_BOT", "OPENAI_API_KEY", "AI_API_KEY"],
         required: true,
-        hint: "OpenAI API key. Store as CHAT_BOT — this project always reads CHAT_BOT first",
+        hint: "OpenAI API key. CHATGPT_IMAGE_LATEST is the primary key — used for all AI features including chat, captions, images, and content generation.",
       },
     ],
   },

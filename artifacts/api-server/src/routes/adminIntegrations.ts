@@ -362,7 +362,9 @@ router.get("/v1/admin/integrations/health", async (req: Request, res: Response) 
       },
       ai: {
         secrets: {
-          CHAT_BOT: secret("CHAT_BOT"),
+          CHAT_BOT:              secret("CHAT_BOT"),
+          CHATGPT_IMAGE_LATEST:  secret("CHATGPT_IMAGE_LATEST"),
+          OPENAI_API_KEY:        secret("OPENAI_API_KEY"),
         },
       },
       aws: {
@@ -372,6 +374,44 @@ router.get("/v1/admin/integrations/health", async (req: Request, res: Response) 
         },
       },
     });
+  });
+});
+
+// ── GET /v1/admin/ai/models ───────────────────────────────────────────────────
+// Lists all OpenAI models accessible to the current API key.
+// Tries each of the configured AI key env vars in order.
+
+router.get("/v1/admin/ai/models", async (req: Request, res: Response) => {
+  requireAdmin(req, res, async () => {
+    noCacheHeaders(res);
+    const keyNames = ["CHATGPT_IMAGE_LATEST", "CHAT_BOT", "OPENAI_API_KEY", "AI_API_KEY"];
+    const results: Array<{ keyName: string; status: number; modelCount?: number; chatModels?: string[]; error?: string }> = [];
+
+    for (const keyName of keyNames) {
+      const apiKey = process.env[keyName];
+      if (!apiKey) continue;
+      try {
+        const r = await fetch("https://api.openai.com/v1/models", {
+          headers: { Authorization: `Bearer ${apiKey}` },
+          signal: AbortSignal.timeout(10_000),
+        });
+        if (!r.ok) {
+          const errText = await r.text();
+          results.push({ keyName, status: r.status, error: errText.slice(0, 200) });
+          continue;
+        }
+        const data = await r.json() as { data: Array<{ id: string }> };
+        const allModels = data.data.map((m) => m.id).sort();
+        const chatModels = allModels.filter((id) =>
+          id.includes("gpt") || id.includes("chatgpt") || id.includes("o1") || id.includes("o3")
+        );
+        results.push({ keyName, status: 200, modelCount: allModels.length, chatModels });
+      } catch (err) {
+        results.push({ keyName, status: 0, error: String(err) });
+      }
+    }
+
+    res.json({ results });
   });
 });
 

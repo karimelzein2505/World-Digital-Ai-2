@@ -16,7 +16,7 @@ const SYSTEM_PROMPT =
 // Calls OpenAI directly using the CHAT_BOT key.
 // Accepts { message: "..." } or { messages: [{role, content}] } formats.
 router.post("/chat", async (req: Request, res: Response) => {
-  const apiKey = resolveEnv("CHAT_BOT", "OPENAI_API_KEY", "AI_API_KEY");
+  const apiKey = resolveEnv("CHATGPT_IMAGE_LATEST", "CHAT_BOT", "OPENAI_API_KEY", "AI_API_KEY");
 
   if (!apiKey) {
     logger.warn("Chat endpoint: CHAT_BOT key not configured");
@@ -38,7 +38,7 @@ router.post("/chat", async (req: Request, res: Response) => {
     return res.status(400).json({ error: "No message provided" });
   }
 
-  const MODEL_CHAIN = ["gpt-4o-mini", "gpt-3.5-turbo", "gpt-4o", "gpt-4"];
+  const MODEL_CHAIN = ["gpt-5.5", "chatgpt-4o-latest", "gpt-4o-mini", "gpt-4o", "gpt-3.5-turbo", "gpt-4"];
 
   async function tryChat(models: string[]): Promise<Response | null> {
     for (const model of models) {
@@ -48,8 +48,9 @@ router.post("/chat", async (req: Request, res: Response) => {
         body: JSON.stringify({
           model,
           messages: [{ role: "system", content: SYSTEM_PROMPT }, ...userMessages],
-          max_tokens: 300,
-          temperature: 0.7,
+          ...(model.startsWith("gpt-5") || model.startsWith("o1") || model.startsWith("o3")
+            ? { max_completion_tokens: 300 }
+            : { max_tokens: 300, temperature: 0.7 }),
         }),
         signal: AbortSignal.timeout(25_000),
       });
