@@ -98,15 +98,18 @@ export async function createCustomCheckoutSession(opts: {
   services: Array<{ id: string; name: string; price: number; quantity?: number }>;
   successUrl: string;
   cancelUrl: string;
+  plan?: string;
+  billingInterval?: "month" | "year";
 }): Promise<Stripe.Checkout.Session> {
   const stripe = getStripe();
   const mode = getStripeMode();
+  const interval: "month" | "year" = opts.billingInterval ?? "month";
 
   const lineItems: Stripe.Checkout.SessionCreateParams.LineItem[] = opts.services.map((s) => ({
     price_data: {
       currency: "usd",
       unit_amount: Math.round(s.price * 100),
-      recurring: { interval: "month" },
+      recurring: { interval },
       product_data: {
         name: s.name,
         description: `WorldDigital.ai — ${s.name}`,
@@ -124,6 +127,7 @@ export async function createCustomCheckoutSession(opts: {
       cancel_url: opts.cancelUrl,
       metadata: {
         userId: opts.userId,
+        ...(opts.plan ? { plan: opts.plan } : {}),
         services: opts.services.map((s) => s.id).join(","),
       },
     });

@@ -352,7 +352,14 @@ export default function SubscribePage() {
     setCustomLoading(true);
     setCustomError(null);
     const qty = Math.max(1, Math.min(10, autoSeoQty));
-    const res = await api.stripe.customCheckout([{ id: "auto-seo", name: "Auto SEO", price: 199.99, quantity: qty }]);
+    // Yearly: charge $2160/year per seat billed annually. Monthly: $199.99/mo.
+    const unitPrice = isYearly ? 2160 : 199.99;
+    const planId = isYearly ? "auto-seo-yearly" : "auto-seo-monthly";
+    const interval = isYearly ? "year" : "month";
+    const res = await api.stripe.customCheckout(
+      [{ id: "auto-seo", name: "Auto SEO", price: unitPrice, quantity: qty }],
+      { plan: planId, billingInterval: interval }
+    );
     if (res.ok && res.data.url) {
       window.location.href = res.data.url;
     } else {

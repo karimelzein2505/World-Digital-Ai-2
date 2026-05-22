@@ -131,8 +131,14 @@ export const api = {
   stripe: {
     checkout: (plan: string) =>
       apiFetch<{ url: string }>("/v1/stripe/checkout", { method: "POST", body: { plan } }),
-    customCheckout: (services: Array<{ id: string; name: string; price: number; quantity?: number }>) =>
-      apiFetch<{ url: string }>("/v1/stripe/checkout-custom", { method: "POST", body: { services } }),
+    customCheckout: (
+      services: Array<{ id: string; name: string; price: number; quantity?: number }>,
+      opts?: { plan?: string; billingInterval?: "month" | "year" }
+    ) =>
+      apiFetch<{ url: string }>("/v1/stripe/checkout-custom", {
+        method: "POST",
+        body: { services, ...(opts?.plan && { plan: opts.plan }), ...(opts?.billingInterval && { billingInterval: opts.billingInterval }) },
+      }),
     portal: () => apiFetch<{ url: string }>("/v1/stripe/portal", { method: "POST" }),
   },
   ads: {

@@ -80,7 +80,7 @@ const VALID_SERVICE_IDS = new Set([
 ]);
 
 router.post("/v1/stripe/checkout-custom", requireAuth, async (req: AuthRequest, res: Response) => {
-  const { services } = req.body ?? {};
+  const { services, plan, billingInterval } = req.body ?? {};
 
   if (!Array.isArray(services) || services.length === 0) {
     res.status(400).json({ message: "At least one service must be selected" });
@@ -98,6 +98,18 @@ router.post("/v1/stripe/checkout-custom", requireAuth, async (req: AuthRequest, 
     }
   }
 
+  // Resolve the plan identifier — frontend can pass it explicitly, or we infer
+  // from the services list so the webhook can activate the right subscription tier.
+  const serviceIds: string[] = services.map((s: { id: string }) => s.id);
+  const resolvedPlan: string | undefined =
+    (typeof plan === "string" && plan.length > 0) ? plan
+    : serviceIds.length === 1 && serviceIds[0] === "auto-seo"
+      ? `auto-seo-${billingInterval === "year" ? "yearly" : "monthly"}`
+      : undefined;
+
+  const resolvedInterval: "month" | "year" =
+    billingInterval === "year" ? "year" : "month";
+
   const frontendUrl = PROD_URL;
 
   try {
@@ -107,6 +119,8 @@ router.post("/v1/stripe/checkout-custom", requireAuth, async (req: AuthRequest, 
       services,
       successUrl: `${frontendUrl}/dashboard?subscription=success`,
       cancelUrl: `${frontendUrl}/subscribe?cancelled=1`,
+      plan: resolvedPlan,
+      billingInterval: resolvedInterval,
     });
     res.json({ url: session.url });
   } catch (err: unknown) {
