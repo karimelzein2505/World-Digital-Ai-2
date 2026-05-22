@@ -35,6 +35,7 @@ import leadsRouter from "./leads.js";
 import unsubscribeRouter from "./unsubscribe.js";
 import tokensRouter from "./tokens.js";
 import adminTokensRouter from "./adminTokens.js";
+import adminGiftServicesRouter from "./adminGiftServices.js";
 
 const router: IRouter = Router();
 
@@ -74,5 +75,6 @@ router.use(leadsRouter);
 router.use(unsubscribeRouter);
 router.use(tokensRouter);
 router.use(adminTokensRouter);
+router.use(adminGiftServicesRouter);
 
 export default router;

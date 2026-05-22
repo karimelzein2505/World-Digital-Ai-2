@@ -850,3 +850,66 @@ export async function sendTokenPurchaseEmail(
 
   await sendEmail({ resend, to, subject, html, text, recipientEmail: to });
 }
+
+// ── sendGiftedServiceEmail ─────────────────────────────────────────────────────
+
+export async function sendGiftedServiceEmail(
+  to: string,
+  recipientName: string,
+  serviceName: string,
+  tokens: number,
+  permanent: boolean,
+  months?: number
+): Promise<void> {
+  const resend = getResend();
+  if (!resend) return;
+
+  const firstName   = recipientName.split(" ")[0] || "there";
+  const durationStr = permanent ? "permanently" : `for ${months ?? 1} month${(months ?? 1) !== 1 ? "s" : ""}`;
+  const subject     = `🎁 You've been gifted ${serviceName} — WorldDigital AI`;
+
+  const body = `
+    <tr><td style="padding:32px 40px 8px;text-align:center">
+      <div style="display:inline-flex;align-items:center;justify-content:center;width:64px;height:64px;border-radius:20px;background:linear-gradient(135deg,#C13A2A,#4285C7);margin-bottom:16px;font-size:32px">🎁</div>
+      <h1 style="margin:0 0 10px;font-size:26px;font-weight:900;color:#0F172A;letter-spacing:-0.02em">You've received a gift!</h1>
+      <p style="margin:0;font-size:15px;color:#475569;line-height:1.6">
+        Hi ${firstName} — the WorldDigital.ai team has gifted you access to <strong>${serviceName}</strong> ${durationStr}.
+      </p>
+    </td></tr>
+    <tr><td style="padding:16px 40px">
+      <div style="background:#F0FDF4;border:1px solid #86EFAC;border-radius:16px;padding:20px 24px">
+        <p style="margin:0 0 6px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#15803D">What's been activated</p>
+        <p style="margin:0 0 10px;font-size:20px;font-weight:900;color:#0F172A">${serviceName}</p>
+        <div style="display:flex;gap:16px;flex-wrap:wrap">
+          <div style="background:white;border-radius:10px;padding:10px 16px;border:1px solid rgba(0,0,0,0.06)">
+            <p style="margin:0 0 2px;font-size:10px;color:#6B7280;font-weight:700;text-transform:uppercase">Duration</p>
+            <p style="margin:0;font-size:14px;font-weight:800;color:#0F172A">${permanent ? "Permanent" : `${months ?? 1} Month${(months ?? 1) !== 1 ? "s" : ""}`}</p>
+          </div>
+          <div style="background:white;border-radius:10px;padding:10px 16px;border:1px solid rgba(0,0,0,0.06)">
+            <p style="margin:0 0 2px;font-size:10px;color:#6B7280;font-weight:700;text-transform:uppercase">Tokens Added</p>
+            <p style="margin:0;font-size:14px;font-weight:800;color:#C13A2A">${tokens.toLocaleString()} tokens</p>
+          </div>
+          <div style="background:white;border-radius:10px;padding:10px 16px;border:1px solid rgba(0,0,0,0.06)">
+            <p style="margin:0 0 2px;font-size:10px;color:#6B7280;font-weight:700;text-transform:uppercase">Status</p>
+            <p style="margin:0;font-size:14px;font-weight:800;color:#16A34A">Active Now</p>
+          </div>
+        </div>
+      </div>
+    </td></tr>
+    <tr><td style="padding:8px 40px 32px;text-align:center">
+      <p style="margin:0 0 20px;font-size:14px;color:#475569;line-height:1.7">
+        Your subscription is now active. Head to your dashboard to start using all features immediately.
+      </p>
+      ${ctaButton("Go to Your Dashboard →", `${SITE_URL}/dashboard`)}
+    </td></tr>`;
+
+  const html = emailWrapper(body, to);
+  const text = `You've been gifted ${serviceName} — WorldDigital AI\n\nHi ${firstName}! The WorldDigital.ai team has gifted you ${serviceName} ${durationStr}.\n\nTokens added: ${tokens.toLocaleString()}\nStatus: Active immediately\n\nGo to your dashboard: ${SITE_URL}/dashboard${textFooter(to)}`;
+
+  try {
+    await sendEmail({ resend, to, subject, html, text, recipientEmail: to });
+    logger.info({ to, serviceName, tokens }, "Gifted service email sent");
+  } catch (err) {
+    logger.error({ err, to }, "Failed to send gifted service email");
+  }
+}

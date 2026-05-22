@@ -43,7 +43,7 @@ const plans = [
       "Swipe-Up CTA Optimization",
       "Performance Analytics",
       "24/7 Campaign Monitoring",
-      "300 AI tokens / month included",
+      "6,000 AI tokens / month included",
     ],
   },
   {
@@ -60,7 +60,7 @@ const plans = [
       "A/B Testing Automation",
       "Performance Analytics",
       "24/7 Campaign Monitoring",
-      "300 AI tokens / month included",
+      "6,000 AI tokens / month included",
     ],
   },
   {
@@ -77,7 +77,7 @@ const plans = [
       "Ad Copy Generation",
       "Performance Analytics",
       "24/7 Campaign Monitoring",
-      "300 AI tokens / month included",
+      "6,000 AI tokens / month included",
     ],
   },
 ];
@@ -85,12 +85,12 @@ const plans = [
 // ── Custom builder services ───────────────────────────────────────────────────
 
 const SERVICES: ServiceItem[] = [
-  { id: "google-ads",      name: "Google Ads",            price: 350,   category: "Ad Management", iconType: "img", iconSrc: "/icons/google.webp",  contain: true,  desc: "Search & Display campaigns with smart AI bidding" },
-  { id: "meta-ads",        name: "Meta Ads",              price: 350,   category: "Ad Management", iconType: "img", iconSrc: "/icons/meta.png",      contain: true,  desc: "Facebook & Instagram with AI creative & targeting" },
-  { id: "snapchat-ads",    name: "Snapchat Ads",          price: 350,   category: "Ad Management", iconType: "img", iconSrc: "/icons/snapchat.jpeg",                 desc: "Gen Z-focused Stories and Snap Ad campaigns" },
-  { id: "tiktok-ads",      name: "TikTok Ads",            price: 350,   category: "Ad Management", iconType: "img", iconSrc: "/icons/tiktok.jpeg",                   desc: "Short-form video ads optimized by AI" },
-  { id: "linkedin-ads",    name: "LinkedIn Ads",          price: 350,   category: "Ad Management", iconType: "img", iconSrc: "/icons/linkedin.png",                  desc: "B2B lead generation and professional targeting" },
-  { id: "x-ads",           name: "X Ads",                 price: 350,   category: "Ad Management", iconType: "img", iconSrc: "/icons/x.png",                         desc: "Real-time trend targeting on X (Twitter)" },
+  { id: "google-ads",      name: "Google Ads",            price: 350,   category: "Ad Management", iconType: "img", iconSrc: "/icons/google.webp",  contain: true,  desc: "Search & Display campaigns with smart AI bidding — 6,000 tokens/mo" },
+  { id: "meta-ads",        name: "Meta Ads",              price: 350,   category: "Ad Management", iconType: "img", iconSrc: "/icons/meta.png",      contain: true,  desc: "Facebook & Instagram with AI creative & targeting — 6,000 tokens/mo" },
+  { id: "snapchat-ads",    name: "Snapchat Ads",          price: 350,   category: "Ad Management", iconType: "img", iconSrc: "/icons/snapchat.jpeg",                 desc: "Gen Z-focused Stories and Snap Ad campaigns — 6,000 tokens/mo" },
+  { id: "tiktok-ads",      name: "TikTok Ads",            price: 350,   category: "Ad Management", iconType: "img", iconSrc: "/icons/tiktok.jpeg",                   desc: "Short-form video ads optimized by AI — 6,000 tokens/mo" },
+  { id: "linkedin-ads",    name: "LinkedIn Ads",          price: 350,   category: "Ad Management", iconType: "img", iconSrc: "/icons/linkedin.png",                  desc: "B2B lead generation and professional targeting — 6,000 tokens/mo" },
+  { id: "x-ads",           name: "X Ads",                 price: 350,   category: "Ad Management", iconType: "img", iconSrc: "/icons/x.png",                         desc: "Real-time trend targeting on X (Twitter) — 6,000 tokens/mo" },
   { id: "auto-seo", name: "Auto SEO", price: 199.99, category: "AI Tools", iconType: "svg", iconSvgD: "M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z", iconBg: "rgba(16,185,129,0.12)", iconStroke: "#10B981", desc: "AI-powered SEO for Google, ChatGPT & AI Search — 200 tokens/mo included" },
 ];
 

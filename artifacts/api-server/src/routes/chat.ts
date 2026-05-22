@@ -1,6 +1,7 @@
 import { Router } from "express";
 import type { Request, Response } from "express";
 import { logger } from "../lib/logger.js";
+import { resolveEnv } from "../lib/secretResolver.js";
 
 const router = Router();
 
@@ -15,7 +16,7 @@ const SYSTEM_PROMPT =
 // Calls OpenAI directly using the CHAT_BOT key.
 // Accepts { message: "..." } or { messages: [{role, content}] } formats.
 router.post("/chat", async (req: Request, res: Response) => {
-  const apiKey = process.env["CHAT_BOT"];
+  const apiKey = resolveEnv("CHAT_BOT", "OPENAI_API_KEY", "AI_API_KEY");
 
   if (!apiKey) {
     logger.warn("Chat endpoint: CHAT_BOT key not configured");
@@ -37,25 +38,38 @@ router.post("/chat", async (req: Request, res: Response) => {
     return res.status(400).json({ error: "No message provided" });
   }
 
-  try {
-    const response = await fetch("https://api.openai.com/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${apiKey}`,
-      },
-      body: JSON.stringify({
-        model: "gpt-4o-mini",
-        messages: [{ role: "system", content: SYSTEM_PROMPT }, ...userMessages],
-        max_tokens: 300,
-        temperature: 0.7,
-      }),
-      signal: AbortSignal.timeout(25_000),
-    });
+  const MODEL_CHAIN = ["gpt-4o-mini", "gpt-3.5-turbo", "gpt-4o", "gpt-4"];
 
-    if (!response.ok) {
-      const errData = await response.json().catch(() => ({})) as { error?: { message?: string } };
-      logger.error({ status: response.status, errData }, "OpenAI API error in chat");
+  async function tryChat(models: string[]): Promise<Response | null> {
+    for (const model of models) {
+      const resp = await fetch("https://api.openai.com/v1/chat/completions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
+        body: JSON.stringify({
+          model,
+          messages: [{ role: "system", content: SYSTEM_PROMPT }, ...userMessages],
+          max_tokens: 300,
+          temperature: 0.7,
+        }),
+        signal: AbortSignal.timeout(25_000),
+      });
+      if (resp.ok) return resp;
+      const errBody = await resp.json().catch(() => ({})) as { error?: { code?: string; message?: string } };
+      const code    = errBody.error?.code ?? "";
+      if (code === "model_not_found" || resp.status === 404 || resp.status === 403) {
+        logger.warn({ model, status: resp.status, code }, "Chat model unavailable — trying next");
+        continue;
+      }
+      logger.error({ model, status: resp.status, errBody }, "OpenAI API error in chat");
+      return resp;
+    }
+    return null;
+  }
+
+  try {
+    const response = await tryChat(MODEL_CHAIN);
+
+    if (!response || !response.ok) {
       return res.status(502).json({
         error: "AI Operator is reconnecting. Please try again in a moment.",
       });

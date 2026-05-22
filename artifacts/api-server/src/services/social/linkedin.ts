@@ -220,6 +220,83 @@ export async function testLinkedInConnection(): Promise<LinkedInStatus> {
   };
 }
 
+// ── Image upload helper ────────────────────────────────────────────────────────
+
+const WD_LOGO_URL = "https://worlddigital.ai/logo-email.png";
+
+async function uploadImageToLinkedIn(
+  imageUrl: string,
+  accessToken: string,
+  orgId: string
+): Promise<string | null> {
+  try {
+    const registerResp = await fetch(`${LINKEDIN_API}/assets?action=registerUpload`, {
+      method:  "POST",
+      headers: {
+        "Content-Type":              "application/json",
+        Authorization:               `Bearer ${accessToken}`,
+        "X-Restli-Protocol-Version": "2.0.0",
+      },
+      body: JSON.stringify({
+        registerUploadRequest: {
+          recipes:              ["urn:li:digitalmediaRecipe:feedshare-image"],
+          owner:                `urn:li:organization:${orgId}`,
+          serviceRelationships: [{ relationshipType: "OWNER", identifier: "urn:li:userGeneratedContent" }],
+        },
+      }),
+    });
+
+    if (!registerResp.ok) {
+      logger.warn({ status: registerResp.status }, "LinkedIn registerUpload failed");
+      return null;
+    }
+
+    const regData = await registerResp.json() as {
+      value?: {
+        uploadMechanism?: {
+          "com.linkedin.digitalmedia.uploading.MediaUploadHttpRequest"?: { uploadUrl?: string };
+        };
+        asset?: string;
+      };
+    };
+
+    const uploadUrl = regData.value?.uploadMechanism?.[
+      "com.linkedin.digitalmedia.uploading.MediaUploadHttpRequest"
+    ]?.uploadUrl;
+    const assetUrn  = regData.value?.asset;
+
+    if (!uploadUrl || !assetUrn) {
+      logger.warn("LinkedIn registerUpload: missing uploadUrl or asset URN");
+      return null;
+    }
+
+    const imgResp = await fetch(imageUrl, { signal: AbortSignal.timeout(15_000) });
+    if (!imgResp.ok) {
+      logger.warn({ imageUrl, status: imgResp.status }, "LinkedIn image fetch failed");
+      return null;
+    }
+
+    const imgBytes  = await imgResp.arrayBuffer();
+    const mimeType  = imgResp.headers.get("content-type") ?? "image/jpeg";
+
+    const putResp = await fetch(uploadUrl, {
+      method:  "PUT",
+      headers: { Authorization: `Bearer ${accessToken}`, "Content-Type": mimeType },
+      body:    imgBytes,
+    });
+
+    if (!putResp.ok) {
+      logger.warn({ status: putResp.status }, "LinkedIn image PUT failed");
+      return null;
+    }
+
+    return assetUrn;
+  } catch (err) {
+    logger.warn({ err }, "LinkedIn image upload error — will post text-only");
+    return null;
+  }
+}
+
 // ── Publish ───────────────────────────────────────────────────────────────────
 
 export async function publishToLinkedIn(input: PostInput): Promise<PublishResult> {
@@ -235,16 +312,30 @@ export async function publishToLinkedIn(input: PostInput): Promise<PublishResult
 
   const text = input.link ? `${input.caption}\n\n${input.link}` : input.caption;
 
-  const body: Record<string, unknown> = {
-    author: `urn:li:organization:${orgId}`,
-    lifecycleState: "PUBLISHED",
-    specificContent: {
-      "com.linkedin.ugc.ShareContent": {
-        shareCommentary: { text },
+  const imageSource = input.mediaUrl ?? WD_LOGO_URL;
+  const assetUrn    = await uploadImageToLinkedIn(imageSource, accessToken, orgId);
+
+  const shareContent: Record<string, unknown> = assetUrn
+    ? {
+        shareCommentary:   { text },
+        shareMediaCategory: "IMAGE",
+        media: [{
+          status:      "READY",
+          media:       assetUrn,
+          description: { text: "WorldDigital.ai" },
+          title:       { text: "WorldDigital.ai" },
+        }],
+      }
+    : {
+        shareCommentary:   { text },
         shareMediaCategory: "NONE",
-      },
-    },
-    visibility: { "com.linkedin.ugc.MemberNetworkVisibility": "PUBLIC" },
+      };
+
+  const body: Record<string, unknown> = {
+    author:          `urn:li:organization:${orgId}`,
+    lifecycleState:  "PUBLISHED",
+    specificContent: { "com.linkedin.ugc.ShareContent": shareContent },
+    visibility:      { "com.linkedin.ugc.MemberNetworkVisibility": "PUBLIC" },
   };
 
   try {

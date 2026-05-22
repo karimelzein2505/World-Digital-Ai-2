@@ -9,8 +9,10 @@ import { logger } from "./logger.js";
 
 // ── Single key source ─────────────────────────────────────────────────────────
 
+import { resolveEnv } from "./secretResolver.js";
+
 function getApiKey(): string | undefined {
-  return process.env["CHAT_BOT"];
+  return resolveEnv("CHAT_BOT", "OPENAI_API_KEY", "AI_API_KEY");
 }
 
 function createClient(): OpenAI | null {
