@@ -26,7 +26,6 @@ const yearlyPlanMap: Record<string, string> = {
   "snapchat-monthly": "snapchat-yearly",
   "meta-monthly":     "meta-yearly",
   "google-monthly":   "google-yearly",
-  "auto-seo-monthly": "auto-seo-yearly",
 };
 
 const plans = [
@@ -352,13 +351,9 @@ export default function SubscribePage() {
     setCustomLoading(true);
     setCustomError(null);
     const qty = Math.max(1, Math.min(10, autoSeoQty));
-    // Yearly: charge $2160/year per seat billed annually. Monthly: $199.99/mo.
-    const unitPrice = isYearly ? 2160 : 199.99;
-    const planId = isYearly ? "auto-seo-yearly" : "auto-seo-monthly";
-    const interval = isYearly ? "year" : "month";
     const res = await api.stripe.customCheckout(
-      [{ id: "auto-seo", name: "Auto SEO", price: unitPrice, quantity: qty }],
-      { plan: planId, billingInterval: interval }
+      [{ id: "auto-seo", name: "Auto SEO", price: 199.99, quantity: qty }],
+      { plan: "auto-seo-monthly", billingInterval: "month" }
     );
     if (res.ok && res.data.url) {
       window.location.href = res.data.url;
@@ -666,12 +661,12 @@ export default function SubscribePage() {
                 </p>
                 <div className="mb-4">
                   <span className="text-3xl font-black" style={{ color: "#111827" }}>
-                    ${isYearly ? (2160 * autoSeoQty).toLocaleString() : (199.99 * autoSeoQty).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                    ${(199.99 * autoSeoQty).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                   </span>
-                  <span className="text-sm ml-1" style={{ color: "#9CA3AF" }}>/{isYearly ? "year" : "month"}</span>
+                  <span className="text-sm ml-1" style={{ color: "#9CA3AF" }}>/month</span>
                   {autoSeoQty > 1 && (
                     <span className="text-xs ml-2" style={{ color: "#6B7280" }}>
-                      (${isYearly ? "2,160" : "199.99"} × {autoSeoQty})
+                      ($199.99 × {autoSeoQty})
                     </span>
                   )}
                 </div>
