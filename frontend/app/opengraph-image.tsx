@@ -49,42 +49,20 @@ export default function Image() {
 
         {/* Logo + brand name */}
         <div style={{ display: "flex", alignItems: "center", gap: 22, marginBottom: 36 }}>
-          {/* White box with inline SVG "W" */}
-          <div
+          {/* Real company logo */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="https://worlddigital.ai/logo-email.png"
+            width={80}
+            height={80}
+            alt="WorldDigital.ai"
             style={{
-              width: 80,
-              height: 80,
               borderRadius: 18,
-              background: "white",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
               boxShadow: "0 8px 32px rgba(0,0,0,0.5)",
-              flexShrink: 0,
+              background: "white",
+              objectFit: "contain",
             }}
-          >
-            <svg width={50} height={44} viewBox="0 0 100 88" fill="none">
-              {/* Red left stroke */}
-              <polyline
-                points="4,8 24,80 50,24 76,80 96,8"
-                stroke="#C13A2A"
-                strokeWidth="13"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                fill="none"
-              />
-              {/* Blue inner accent */}
-              <polyline
-                points="24,80 50,24 76,80"
-                stroke="#4285C7"
-                strokeWidth="7"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                fill="none"
-                opacity="0.75"
-              />
-            </svg>
-          </div>
+          />
 
           {/* Brand wordmark */}
           <span

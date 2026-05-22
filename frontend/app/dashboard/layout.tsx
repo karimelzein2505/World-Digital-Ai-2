@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
@@ -201,7 +202,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             </svg>
           </button>
           <div className="flex items-center gap-2">
-            <div className="w-6 h-6 rounded-lg flex items-center justify-center text-white text-[10px] font-black" style={{ background: "linear-gradient(135deg,#4285C7,#C13A2A)" }}>W</div>
+            <Image src="/logo.jpeg" alt="WorldDigital.ai" width={24} height={24} className="rounded-lg object-contain" />
             <span className="text-sm font-black text-gray-900">Dashboard</span>
           </div>
           <div className="ml-auto flex items-center gap-2">

@@ -129,7 +129,7 @@ export default function YouTubeShortsMarketingGuidePage() {
             YouTube Shorts generates 70 billion daily views and is one of the most cost-effective ad placements available to businesses today. Here&apos;s everything you need to know to advertise effectively on the platform.
           </p>
           <div className="flex items-center gap-4 mt-6 pt-6" style={{ borderTop: "1px solid #E5EAF2" }}>
-            <div className="w-10 h-10 rounded-full flex items-center justify-center font-bold text-white text-sm" style={{ background: "linear-gradient(135deg,#4285C7,#C13A2A)" }}>WD</div>
+            <img src="/logo.jpeg" alt="WorldDigital.ai" width={40} height={40} style={{ borderRadius: "50%", objectFit: "contain", background: "white", padding: "2px" }} />
             <div>
               <p className="text-sm font-semibold" style={{ color: "#111827" }}>WorldDigital.ai Team</p>
               <p className="text-xs" style={{ color: "#9CA3AF" }}>May 7, 2026 · 10 min read</p>

@@ -134,7 +134,7 @@ export default function BestGoogleAdsAutomationToolPage() {
             Google Ads automation tools promise to save time and improve performance — but the right solution depends entirely on your team&apos;s expertise and what &quot;automation&quot; you actually need. Here&apos;s the honest breakdown.
           </p>
           <div className="flex items-center gap-4 mt-6 pt-6" style={{ borderTop: "1px solid #E5EAF2" }}>
-            <div className="w-10 h-10 rounded-full flex items-center justify-center font-bold text-white text-sm" style={{ background: "linear-gradient(135deg,#4285C7,#C13A2A)" }}>WD</div>
+            <img src="/logo.jpeg" alt="WorldDigital.ai" width={40} height={40} style={{ borderRadius: "50%", objectFit: "contain", background: "white", padding: "2px" }} />
             <div>
               <p className="text-sm font-semibold" style={{ color: "#111827" }}>WorldDigital.ai Team</p>
               <p className="text-xs" style={{ color: "#9CA3AF" }}>April 20, 2026 · 11 min read</p>

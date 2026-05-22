@@ -112,7 +112,7 @@ export function ProductShowcaseSection() {
               </div>
               <div>
                 <p className="text-xs font-bold" style={{ color: "#065F46" }}>Logo Uploaded</p>
-                <p className="text-[10px]" style={{ color: "#059669" }}>sunrise-dental-logo.png</p>
+                <p className="text-[10px]" style={{ color: "#059669" }}>worlddigital-logo.png</p>
               </div>
               <svg className="w-4 h-4 ml-auto shrink-0" fill="none" viewBox="0 0 16 16" stroke="#059669" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M3 8l3 3 7-7" />
