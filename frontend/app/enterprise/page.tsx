@@ -68,11 +68,16 @@ function PIcon({ src, alt, size = 32 }: { src: string; alt: string; size?: numbe
 }
 
 const PARTNER_LOGOS = [
-  { src: "/icons/google.webp",  alt: "Google" },
-  { src: "/icons/meta.png",     alt: "Meta" },
-  { src: "/icons/tiktok.jpeg",  alt: "TikTok" },
-  { src: "/icons/snapchat.jpeg",alt: "Snapchat" },
-  { src: "/icons/linkedin.png", alt: "LinkedIn" },
+  { src: "/icons/google.webp",      alt: "Google" },
+  { src: "/icons/meta.png",         alt: "Meta" },
+  { src: "/icons/facebook.png",     alt: "Facebook" },
+  { src: "/icons/instagram.jpeg",   alt: "Instagram" },
+  { src: "/icons/tiktok.jpeg",      alt: "TikTok" },
+  { src: "/icons/snapchat.jpeg",    alt: "Snapchat" },
+  { src: "/icons/linkedin.png",     alt: "LinkedIn" },
+  { src: "/icons/x.png",            alt: "X" },
+  { src: "/icons/youtube.png",      alt: "YouTube" },
+  { src: "/icons/youtube-shorts.png", alt: "YouTube Shorts" },
 ];
 
 // ── Section 1: Hero Ticker ────────────────────────────────────────────────
