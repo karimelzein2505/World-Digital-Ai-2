@@ -459,36 +459,158 @@ export async function sendSubscriptionCancelledEmail(
   }
 }
 
-export async function sendSubscriptionCreatedEmail(email: string, plan: string): Promise<void> {
+// ── Plan mapping helpers (icons + display names) ─────────────────────────────
+
+function getPlanIconUrl(planId: string): string {
+  const id = planId.toLowerCase();
+  const base = "https://worlddigital.ai/icons";
+  if (id.includes("meta")) return `${base}/meta.png`;
+  if (id.includes("google")) return `${base}/google.webp`;
+  if (id.includes("snapchat")) return `${base}/snapchat.svg`;
+  if (id.includes("tiktok")) return `${base}/tiktok.jpeg`;
+  if (id.includes("linkedin")) return `${base}/linkedin.png`;
+  if (id.includes("x-") || id.includes("twitter")) return `${base}/x.png`;
+  if (id.includes("youtube")) return `${base}/youtube.png`;
+  if (id.includes("facebook")) return `${base}/facebook.png`;
+  if (id.includes("auto-seo")) return `${base}/icon-search-gear.png`;
+  if (id.includes("ai-content")) return `${base}/icon-content.png`;
+  if (id.includes("image-generator")) return `${base}/icon-lightbulb.png`;
+  if (id.includes("reels-generator")) return `${base}/icon-sparkle.png`;
+  if (id.includes("ai-captions")) return `${base}/icon-megaphone.png`;
+  return `${base}/wdlogo.jpeg`;
+}
+
+function getPlanDisplayName(planId: string): string {
+  const id = planId.toLowerCase();
+  if (id.includes("meta-monthly")) return "Meta Ads Management — Monthly";
+  if (id.includes("meta-yearly")) return "Meta Ads Management — Yearly";
+  if (id.includes("google-monthly")) return "Google Ads Management — Monthly";
+  if (id.includes("google-yearly")) return "Google Ads Management — Yearly";
+  if (id.includes("snapchat-monthly")) return "Snapchat Ads Management — Monthly";
+  if (id.includes("snapchat-yearly")) return "Snapchat Ads Management — Yearly";
+  if (id.includes("tiktok-monthly")) return "TikTok Ads Management — Monthly";
+  if (id.includes("tiktok-yearly")) return "TikTok Ads Management — Yearly";
+  if (id.includes("linkedin-monthly")) return "LinkedIn Ads Management — Monthly";
+  if (id.includes("linkedin-yearly")) return "LinkedIn Ads Management — Yearly";
+  if (id.includes("x-monthly")) return "X Ads Management — Monthly";
+  if (id.includes("x-yearly")) return "X Ads Management — Yearly";
+  if (id.includes("youtube-monthly")) return "YouTube Ads Management — Monthly";
+  if (id.includes("youtube-yearly")) return "YouTube Ads Management — Yearly";
+  if (id.includes("all-monthly")) return "All Platforms Package — Monthly";
+  if (id.includes("all-yearly")) return "All Platforms Package — Yearly";
+  if (id.includes("auto-seo")) return "Auto SEO Package";
+  if (id.includes("ai-content")) return "AI Content Package";
+  if (id.includes("meta-ads")) return "Meta Ads Management";
+  if (id.includes("google-ads")) return "Google Ads Management";
+  if (id.includes("snapchat-ads")) return "Snapchat Ads Management";
+  if (id.includes("tiktok-ads")) return "TikTok Ads Management";
+  if (id.includes("linkedin-ads")) return "LinkedIn Ads Management";
+  if (id.includes("x-ads")) return "X Ads Management";
+  if (id.includes("image-generator")) return "AI Image Generator";
+  if (id.includes("reels-generator")) return "AI Reels Generator";
+  if (id.includes("ai-captions")) return "AI Captions Tool";
+  return planId;
+}
+
+function getPlanInterval(planId: string): string {
+  const id = planId.toLowerCase();
+  if (id.includes("yearly")) return "Yearly";
+  if (id.includes("monthly")) return "Monthly";
+  return "";
+}
+
+function tokenUsageRows(tokenCount: number): string {
+  const imagesCount   = Math.floor(tokenCount / 10);
+  const postsCount    = Math.floor(tokenCount / 5);
+  const captionsCount = Math.floor(tokenCount / 2);
+  const videosCount   = Math.floor(tokenCount / 50);
+  const rows = [
+    imagesCount  > 0 ? `<tr><td style="padding:3px 0;color:${BRAND_RED};font-weight:700">•</td><td style="padding:3px 8px;font-size:13px;color:#374151"><strong>${imagesCount}</strong> AI-generated images (10 tokens each)</td></tr>` : "",
+    postsCount   > 0 ? `<tr><td style="padding:3px 0;color:${BRAND_RED};font-weight:700">•</td><td style="padding:3px 8px;font-size:13px;color:#374151"><strong>${postsCount}</strong> AI content posts (5 tokens each)</td></tr>` : "",
+    captionsCount > 0 ? `<tr><td style="padding:3px 0;color:${BRAND_RED};font-weight:700">•</td><td style="padding:3px 8px;font-size:13px;color:#374151"><strong>${captionsCount}</strong> AI captions (2 tokens each)</td></tr>` : "",
+    videosCount  > 0 ? `<tr><td style="padding:3px 0;color:${BRAND_RED};font-weight:700">•</td><td style="padding:3px 8px;font-size:13px;color:#374151"><strong>${videosCount}</strong> short video ads (50 tokens each)</td></tr>` : "",
+  ].filter(Boolean).join("");
+  return rows;
+}
+
+// ── sendSubscriptionCreatedEmail (rich receipt with icon) ──────────────────────
+
+export async function sendSubscriptionCreatedEmail(
+  email: string,
+  plan: string,
+  tokens?: number,
+  priceDollars?: number,
+  stripeSubscriptionId?: string
+): Promise<void> {
   const resend = getResend();
   if (!resend) return;
 
-  const html = emailWrapper(`
+  const displayName = getPlanDisplayName(plan);
+  const iconUrl     = getPlanIconUrl(plan);
+  const interval    = getPlanInterval(plan);
+  const tokenCount  = tokens ?? 0;
+  const priceStr    = priceDollars !== undefined ? `$${priceDollars.toFixed(2)}` : "";
+  const usageRows   = tokenUsageRows(tokenCount);
+
+  const priceRow = priceStr
+    ? `<div style="margin-left:auto;text-align:right"><p style="margin:0;font-size:20px;font-weight:900;color:#0F172A">${priceStr}</p></div>`
+    : "";
+
+  const body = `
     <tr><td style="padding:32px 40px 8px;text-align:center">
-      <div style="display:inline-flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:16px;background:#ECFDF5;margin-bottom:16px">
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M5 13l4 4L19 7" stroke="#059669" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div style="display:inline-flex;align-items:center;justify-content:center;width:72px;height:72px;border-radius:18px;background:#ffffff;border:2px solid #E2E8F0;box-shadow:0 4px 12px rgba(0,0,0,0.08);margin-bottom:16px;padding:10px">
+        <img src="${iconUrl}" width="48" height="48" alt="${displayName}" style="display:block;object-fit:contain;border-radius:6px" />
       </div>
-      <h1 style="margin:0 0 10px;font-size:24px;font-weight:800;color:#0F172A;letter-spacing:-0.02em">You're all set!</h1>
-      <p style="margin:0;font-size:15px;color:#475569;line-height:1.6">
-        Your <strong>${plan}</strong> plan is now active. You have full access to all WorldDigital AI features.
+      <h1 style="margin:0 0 8px;font-size:26px;font-weight:900;color:#0F172A;letter-spacing:-0.02em">Payment Confirmed!</h1>
+      <p style="margin:0;font-size:16px;color:#475569;line-height:1.6">
+        Your <strong>${displayName}</strong> is now active.
       </p>
     </td></tr>
-    <tr><td style="padding:12px 40px 8px">
-      <div style="background:#F0FDF4;border:1px solid #86EFAC;border-radius:12px;padding:16px 20px;text-align:center">
-        <p style="margin:0;font-size:14px;font-weight:600;color:#15803D">✓ Subscription active — ${plan}</p>
+    <tr><td style="padding:16px 40px">
+      <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:16px;padding:24px">
+        <p style="margin:0 0 16px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#64748B">Your Purchase</p>
+        <div style="display:flex;align-items:center;gap:16px;margin-bottom:20px">
+          <img src="${iconUrl}" width="40" height="40" style="border-radius:8px;display:block;object-fit:contain" />
+          <div>
+            <p style="margin:0;font-size:18px;font-weight:800;color:#0F172A">${displayName}</p>
+            ${interval ? `<p style="margin:4px 0 0;font-size:14px;color:#64748B">${interval}</p>` : ""}
+          </div>
+          ${priceRow}
+        </div>
+        <div style="height:1px;background:#E2E8F0;margin-bottom:16px"></div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap">
+          <div style="flex:1;min-width:140px;background:#ffffff;border-radius:10px;padding:14px;border:1px solid #E2E8F0;text-align:center">
+            <p style="margin:0 0 4px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#64748B">Tokens Granted</p>
+            <p style="margin:0;font-size:22px;font-weight:900;color:${BRAND_RED}">${tokenCount.toLocaleString()}</p>
+          </div>
+          <div style="flex:1;min-width:140px;background:#ffffff;border-radius:10px;padding:14px;border:1px solid #E2E8F0;text-align:center">
+            <p style="margin:0 0 4px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#64748B">Duration</p>
+            <p style="margin:0;font-size:18px;font-weight:800;color:#0F172A">${interval || "One-time"}</p>
+          </div>
+          <div style="flex:1;min-width:140px;background:#ffffff;border-radius:10px;padding:14px;border:1px solid #E2E8F0;text-align:center">
+            <p style="margin:0 0 4px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#64748B">Status</p>
+            <p style="margin:0;font-size:16px;font-weight:800;color:#16A34A">Active</p>
+          </div>
+        </div>
       </div>
     </td></tr>
+    ${usageRows ? `<tr><td style="padding:8px 40px">
+      <div style="background:rgba(22,163,74,0.04);border-radius:14px;padding:20px;border:1px solid rgba(22,163,74,0.12)">
+        <p style="margin:0 0 12px;font-size:13px;font-weight:700;color:#15803D">What you can do with ${tokenCount.toLocaleString()} tokens:</p>
+        <table cellpadding="0" cellspacing="0">${usageRows}</table>
+      </div>
+    </td></tr>` : ""}
     <tr><td style="padding:24px 40px 36px;text-align:center">
-      ${ctaButton("Go to Dashboard →", "https://worlddigital.ai/dashboard")}
-    </td></tr>`, email);
+      ${ctaButton("Go to Dashboard", `${SITE_URL}/dashboard`)}
+    </td></tr>`;
 
-  const text = `Your ${plan} subscription is active — WorldDigital AI\n\nYour ${plan} plan is now active. You have full access to all features.\n\nDashboard: https://worlddigital.ai/dashboard${textFooter(email)}`;
+  const text = `Payment Confirmed — WorldDigital AI\n\nYour ${displayName} is now active.\n\n${interval ? `Duration: ${interval}\n` : ""}Tokens granted: ${tokenCount.toLocaleString()}\nStatus: Active\n\nDashboard: ${SITE_URL}/dashboard${textFooter(email)}`;
 
   try {
-    await sendEmail({ resend, to: email, subject: `Your ${plan} subscription is active — WorldDigital AI`, html, text, recipientEmail: email });
-    logger.info({ to: email, plan }, "Subscription created email sent");
+    await sendEmail({ resend, to: email, subject: `Payment Confirmed — ${displayName}`, html: emailWrapper(body, email), text, recipientEmail: email });
+    logger.info({ to: email, plan, tokens: tokenCount, price: priceDollars, subId: stripeSubscriptionId }, "Subscription confirmation email sent");
   } catch (err) {
-    logger.error({ err, to: email }, "Resend subscription created email failed");
+    logger.error({ err, to: email }, "Resend subscription confirmation email failed");
   }
 }
 
@@ -954,51 +1076,69 @@ export async function sendGiftedServiceEmail(
   if (!resend) return;
 
   const firstName   = recipientName.split(" ")[0] || "there";
-  const durationStr = permanent ? "permanently" : `for ${months ?? 1} month${(months ?? 1) !== 1 ? "s" : ""}`;
-  const subject     = `🎁 You've been gifted ${serviceName} — WorldDigital AI`;
+  const iconUrl     = getPlanIconUrl(serviceName);
+  const displayName = getPlanDisplayName(serviceName);
+  const interval    = getPlanInterval(serviceName);
+  const durationStr = permanent ? "Permanent" : `${months ?? 1} Month${(months ?? 1) !== 1 ? "s" : ""}`;
+  const usageRows   = tokenUsageRows(tokens);
+  const subject     = `You've been gifted ${displayName} — WorldDigital AI`;
 
   const body = `
     <tr><td style="padding:32px 40px 8px;text-align:center">
-      <div style="display:inline-flex;align-items:center;justify-content:center;width:64px;height:64px;border-radius:20px;background:linear-gradient(135deg,#C13A2A,#4285C7);margin-bottom:16px;font-size:32px">🎁</div>
-      <h1 style="margin:0 0 10px;font-size:26px;font-weight:900;color:#0F172A;letter-spacing:-0.02em">You've received a gift!</h1>
-      <p style="margin:0;font-size:15px;color:#475569;line-height:1.6">
-        Hi ${firstName} — the WorldDigital.ai team has gifted you access to <strong>${serviceName}</strong> ${durationStr}.
+      <div style="display:inline-flex;align-items:center;justify-content:center;width:80px;height:80px;border-radius:24px;background:linear-gradient(135deg,#C13A2A,#4285C7);box-shadow:0 6px 20px rgba(193,58,42,0.25);margin-bottom:16px;padding:16px">
+        <img src="${iconUrl}" width="48" height="48" alt="${displayName}" style="display:block;object-fit:contain;border-radius:6px;filter:brightness(0) invert(1)" />
+      </div>
+      <h1 style="margin:0 0 8px;font-size:26px;font-weight:900;color:#0F172A;letter-spacing:-0.02em">You've received a gift!</h1>
+      <p style="margin:0;font-size:16px;color:#475569;line-height:1.6">
+        Hi ${firstName} — the WorldDigital.ai team has gifted you <strong>${displayName}</strong>.
       </p>
     </td></tr>
     <tr><td style="padding:16px 40px">
-      <div style="background:#F0FDF4;border:1px solid #86EFAC;border-radius:16px;padding:20px 24px">
-        <p style="margin:0 0 6px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#15803D">What's been activated</p>
-        <p style="margin:0 0 10px;font-size:20px;font-weight:900;color:#0F172A">${serviceName}</p>
-        <div style="display:flex;gap:16px;flex-wrap:wrap">
-          <div style="background:white;border-radius:10px;padding:10px 16px;border:1px solid rgba(0,0,0,0.06)">
-            <p style="margin:0 0 2px;font-size:10px;color:#6B7280;font-weight:700;text-transform:uppercase">Duration</p>
-            <p style="margin:0;font-size:14px;font-weight:800;color:#0F172A">${permanent ? "Permanent" : `${months ?? 1} Month${(months ?? 1) !== 1 ? "s" : ""}`}</p>
+      <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:16px;padding:24px">
+        <div style="display:flex;align-items:center;gap:16px;margin-bottom:20px">
+          <img src="${iconUrl}" width="40" height="40" style="border-radius:8px;display:block;object-fit:contain" />
+          <div>
+            <p style="margin:0;font-size:18px;font-weight:800;color:#0F172A">${displayName}</p>
+            ${interval ? `<p style="margin:4px 0 0;font-size:14px;color:#64748B">${interval}</p>` : ""}
           </div>
-          <div style="background:white;border-radius:10px;padding:10px 16px;border:1px solid rgba(0,0,0,0.06)">
-            <p style="margin:0 0 2px;font-size:10px;color:#6B7280;font-weight:700;text-transform:uppercase">Tokens Added</p>
-            <p style="margin:0;font-size:14px;font-weight:800;color:#C13A2A">${tokens.toLocaleString()} tokens</p>
+          <div style="margin-left:auto;background:linear-gradient(135deg,#C13A2A,#4285C7);color:#fff;border-radius:20px;padding:4px 14px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em">Gifted</div>
+        </div>
+        <div style="height:1px;background:#E2E8F0;margin-bottom:16px"></div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap">
+          <div style="flex:1;min-width:140px;background:#ffffff;border-radius:10px;padding:14px;border:1px solid #E2E8F0;text-align:center">
+            <p style="margin:0 0 4px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#64748B">Duration</p>
+            <p style="margin:0;font-size:18px;font-weight:800;color:#0F172A">${durationStr}</p>
           </div>
-          <div style="background:white;border-radius:10px;padding:10px 16px;border:1px solid rgba(0,0,0,0.06)">
-            <p style="margin:0 0 2px;font-size:10px;color:#6B7280;font-weight:700;text-transform:uppercase">Status</p>
-            <p style="margin:0;font-size:14px;font-weight:800;color:#16A34A">Active Now</p>
+          <div style="flex:1;min-width:140px;background:#ffffff;border-radius:10px;padding:14px;border:1px solid #E2E8F0;text-align:center">
+            <p style="margin:0 0 4px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#64748B">Tokens Added</p>
+            <p style="margin:0;font-size:22px;font-weight:900;color:${BRAND_RED}">${tokens.toLocaleString()}</p>
+          </div>
+          <div style="flex:1;min-width:140px;background:#ffffff;border-radius:10px;padding:14px;border:1px solid #E2E8F0;text-align:center">
+            <p style="margin:0 0 4px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#64748B">Status</p>
+            <p style="margin:0;font-size:16px;font-weight:800;color:#16A34A">Active Now</p>
           </div>
         </div>
       </div>
     </td></tr>
-    <tr><td style="padding:8px 40px 32px;text-align:center">
+    ${usageRows ? `<tr><td style="padding:8px 40px">
+      <div style="background:rgba(22,163,74,0.04);border-radius:14px;padding:20px;border:1px solid rgba(22,163,74,0.12)">
+        <p style="margin:0 0 12px;font-size:13px;font-weight:700;color:#15803D">What you can do with ${tokens.toLocaleString()} tokens:</p>
+        <table cellpadding="0" cellspacing="0">${usageRows}</table>
+      </div>
+    </td></tr>` : ""}
+    <tr><td style="padding:24px 40px 36px;text-align:center">
       <p style="margin:0 0 20px;font-size:14px;color:#475569;line-height:1.7">
-        Your subscription is now active. Head to your dashboard to start using all features immediately.
+        Your access is active immediately. Head to your dashboard to start using all features right away.
       </p>
-      ${ctaButton("Go to Your Dashboard →", `${SITE_URL}/dashboard`)}
+      ${ctaButton("Go to Your Dashboard", `${SITE_URL}/dashboard`)}
     </td></tr>`;
 
-  const html = emailWrapper(body, to);
-  const text = `You've been gifted ${serviceName} — WorldDigital AI\n\nHi ${firstName}! The WorldDigital.ai team has gifted you ${serviceName} ${durationStr}.\n\nTokens added: ${tokens.toLocaleString()}\nStatus: Active immediately\n\nGo to your dashboard: ${SITE_URL}/dashboard${textFooter(to)}`;
+  const text = `You've been gifted ${displayName} — WorldDigital AI\n\nHi ${firstName}! The WorldDigital.ai team has gifted you ${displayName}.\n\nDuration: ${durationStr}\nTokens added: ${tokens.toLocaleString()}\nStatus: Active immediately\n\nDashboard: ${SITE_URL}/dashboard${textFooter(to)}`;
 
   try {
-    await sendEmail({ resend, to, subject, html, text, recipientEmail: to });
-    logger.info({ to, serviceName, tokens }, "Gifted service email sent");
+    await sendEmail({ resend, to, subject, html: emailWrapper(body, to), text, recipientEmail: to });
+    logger.info({ to, serviceName, tokens, permanent, months }, "Gifted service confirmation email sent");
   } catch (err) {
-    logger.error({ err, to }, "Failed to send gifted service email");
+    logger.error({ err, to }, "Failed to send gifted service confirmation email");
   }
 }

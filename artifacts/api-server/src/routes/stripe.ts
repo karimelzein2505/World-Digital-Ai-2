@@ -302,7 +302,17 @@ router.post(
             }
 
             const user = await users.findOne({ _id: new ObjectId(userId) });
-            if (user) sendSubscriptionCreatedEmail(user.email, planId).catch(() => {});
+            if (user) {
+              const priceDollars = (session.amount_total ?? 0) / 100;
+              const totalTokens  = subTokens + (AD_PLANS_350.has(planId) ? 6000 : 0);
+              sendSubscriptionCreatedEmail(
+                user.email,
+                planId,
+                totalTokens,
+                priceDollars,
+                session.subscription ?? undefined
+              ).catch(() => {});
+            }
 
             await logWebhookEvent("stripe", event.type, "processed", {
               eventId: event.id,
