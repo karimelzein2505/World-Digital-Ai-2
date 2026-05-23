@@ -44,8 +44,9 @@ export default function YouTubeShortsDashboard() {
             <StatCard label="Clicks" value="—" subtext="Connecting..." icon="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5M7.188 2.239l.777 2.897M5.136 7.965l-2.898-.777M13.95 4.05l-2.122 2.122m-5.657 5.656l-2.12 2.122" />
             <StatCard label="View-Through Rate" value="—" subtext="Connecting..." icon="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
           </div>
-          <div className="rounded-xl p-3" style={{ background: "rgba(66,133,199,0.06)", border: "1px solid rgba(66,133,199,0.15)" }}>
-            <p className="text-xs font-semibold" style={{ color: "#4285C7" }}>YouTube Shorts ads are 8-60 second vertical videos shown before or during Shorts content</p>
+          <div className="rounded-xl p-3 flex items-center gap-3" style={{ background: "rgba(66,133,199,0.06)", border: "1px solid rgba(66,133,199,0.15)" }}>
+            <span className="shrink-0 text-xs font-black px-2 py-0.5 rounded" style={{ background: "rgba(220,38,38,0.12)", color: "#CC0000" }}>$50/day min</span>
+            <p className="text-xs font-semibold" style={{ color: "#4285C7" }}>YouTube Shorts require a minimum daily budget of $50/day — Google platform policy. Ads are 8–60 second vertical videos shown before or during Shorts.</p>
           </div>
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <SetupChecklist items={checklist} title="Setup Checklist" />

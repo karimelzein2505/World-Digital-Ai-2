@@ -99,12 +99,13 @@ const AI_SERVICES = SERVICES.filter((s) => s.category === "AI Tools");
 // ── Ad budget minimums ────────────────────────────────────────────────────────
 
 const AD_BUDGET_MINIMUMS = [
-  { platform: "Google Ads",   min: "$10/day", note: "Search & Display campaigns" },
-  { platform: "Meta Ads",     min: "$10/day", note: "Facebook & Instagram" },
-  { platform: "Snapchat Ads", min: "$10/day", note: "Story & Snap ad formats" },
-  { platform: "TikTok Ads",   min: "$10/day", note: "In-Feed & TopView" },
-  { platform: "LinkedIn Ads", min: "$30/day", note: "Sponsored Content & InMail" },
-  { platform: "X Ads",        min: "$10/day", note: "Promoted posts & trends" },
+  { platform: "Google Ads",   min: "$10/day",  note: "Search & Display campaigns" },
+  { platform: "Meta Ads",     min: "$10/day",  note: "Facebook & Instagram" },
+  { platform: "Snapchat Ads", min: "$10/day",  note: "Story & Snap ad formats" },
+  { platform: "TikTok Ads",   min: "$10/day",  note: "In-Feed & TopView" },
+  { platform: "LinkedIn Ads", min: "$30/day",  note: "Sponsored Content & InMail" },
+  { platform: "X Ads",        min: "$10/day",  note: "Promoted posts & trends" },
+  { platform: "YouTube Ads",  min: "$50/day",  note: "Pre-roll & display campaigns" },
 ];
 
 // ── Sub-components ────────────────────────────────────────────────────────────

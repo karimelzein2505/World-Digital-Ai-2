@@ -219,9 +219,9 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
   const pageTitle = navGroups.flatMap((g) => g.items).find((i) => isActive(i.href))?.label || "Dashboard";
 
   return (
-    <div className="flex min-h-screen" style={{ background: "#F1F5F9" }}>
-      {/* Desktop sidebar */}
-      <aside className="hidden lg:flex shrink-0 flex-col" style={{ width: 248, position: "sticky", top: 0, height: "100vh" }}>
+    <div className="flex" style={{ height: "100dvh", overflow: "hidden", background: "#F1F5F9" }}>
+      {/* Desktop sidebar — fixed height, its own scroll */}
+      <aside className="hidden lg:flex shrink-0 flex-col" style={{ width: 248, height: "100dvh", overflow: "hidden" }}>
         <SidebarContent />
       </aside>
 
@@ -235,10 +235,10 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
         </div>
       )}
 
-      {/* Main */}
-      <div className="flex-1 min-w-0 flex flex-col">
-        {/* Header */}
-        <header className="sticky top-0 z-40 flex items-center justify-between px-4 sm:px-6 py-3 border-b" style={{ background: "white", borderColor: "rgba(0,0,0,0.06)" }}>
+      {/* Main column — fills remaining width, scrolls independently */}
+      <div className="flex-1 min-w-0 flex flex-col" style={{ height: "100dvh", overflow: "hidden" }}>
+        {/* Header — always visible, never scrolls away */}
+        <header className="shrink-0 z-40 flex items-center justify-between px-4 sm:px-6 py-3 border-b" style={{ background: "white", borderColor: "rgba(0,0,0,0.06)" }}>
           <div className="flex items-center gap-3">
             <button onClick={() => setSidebarOpen(true)} className="lg:hidden p-2 rounded-lg hover:bg-gray-100">
               <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="#374151" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" /></svg>
@@ -256,8 +256,8 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
           </div>
         </header>
 
-        {/* Content */}
-        <main className="flex-1 p-4 sm:p-6">
+        {/* Scrollable content area only */}
+        <main className="flex-1 overflow-y-auto p-4 sm:p-6">
           <ErrorBoundary>{children}</ErrorBoundary>
         </main>
       </div>

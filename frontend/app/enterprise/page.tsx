@@ -126,7 +126,7 @@ function HeroSection({ onOpenQuote }: { onOpenQuote: () => void }) {
               See Your Business Live in 15 Minutes
               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}><path strokeLinecap="round" strokeLinejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" /></svg>
             </button>
-            <Link href="/subscribe" className="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full text-sm font-bold transition-all hover:bg-white/10 active:scale-[0.97]" style={{ color: C.text, border: `1px solid ${C.border}` }}>
+            <Link href="/dashboard/platforms" className="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full text-sm font-bold transition-all hover:bg-white/10 active:scale-[0.97]" style={{ color: C.text, border: `1px solid ${C.border}` }}>
               Explore the Platform
             </Link>
           </div>
@@ -181,9 +181,11 @@ function RoiCalculator({ onOpenQuote }: { onOpenQuote: () => void }) {
   const [platforms, setPlatforms] = useState(2);
   const [agencyCost, setAgencyCost] = useState(2500);
 
-  const savings = Math.max(0, agencyCost * 12 - 1500 * 12);
+  // Enterprise logic: AI management fee scales with ad spend (not flat $1,500)
+  const aiFeeMonthly = Math.max(1500, Math.round(spend * 0.12));
+  const savings = Math.max(0, agencyCost * 12 - aiFeeMonthly * 12);
   const roasUplift = Math.round(spend * 0.42);
-  const creatives = platforms * 200 * 12;
+  const creatives = Math.round(platforms * spend * 0.04);
   const hoursSaved = platforms * 40;
 
   return (
@@ -229,10 +231,10 @@ function RoiCalculator({ onOpenQuote }: { onOpenQuote: () => void }) {
           {/* Outputs */}
           <div className="lg:col-span-3 grid grid-cols-1 sm:grid-cols-2 gap-4">
             {[
-              { label: "Annual Savings vs Agency",   value: `$${savings.toLocaleString()}`,   color: C.green,  sub: "Based on $1,500/mo plan" },
-              { label: "Projected ROAS Improvement",   value: `+$${roasUplift.toLocaleString()}`, color: C.blue,   sub: "42% uplift on ad spend" },
-              { label: "Creative Assets / Year",     value: creatives.toLocaleString(),        color: C.accent, sub: "AI-generated automatically" },
-              { label: "Hours Saved / Month",          value: `${hoursSaved}h`,                   color: "#FBBF24", sub: "Reclaim 40h per platform" },
+              { label: "Annual Savings vs Agency",   value: savings > 0 ? `$${savings.toLocaleString()}` : "Break-even",   color: savings > 0 ? C.green : C.blue,  sub: savings > 0 ? `vs $${agencyCost.toLocaleString()}/mo agency cost` : "Raise your agency cost above $" + aiFeeMonthly.toLocaleString() + "/mo to see savings" },
+              { label: "Extra Revenue from ROAS Lift", value: `+$${roasUplift.toLocaleString()}`, color: C.blue,   sub: `42% AI-driven ROAS uplift on $${spend.toLocaleString()}/mo spend` },
+              { label: "AI Creatives / Year",        value: creatives.toLocaleString(),         color: C.accent, sub: `${platforms} platform${platforms > 1 ? "s" : ""} × $${spend.toLocaleString()}/mo spend` },
+              { label: "Hours Saved / Month",          value: `${hoursSaved}h`,                    color: "#FBBF24", sub: `${platforms} platform${platforms > 1 ? "s" : ""} × 40h manual work eliminated` },
             ].map((card) => (
               <div key={card.label} className="glass-card rounded-2xl p-6 text-center" style={{ border: `1px solid ${C.border}` }}>
                 <p className="text-xs font-bold uppercase tracking-widest mb-3" style={{ color: C.textLight }}>{card.label}</p>
@@ -372,7 +374,7 @@ const TIMELINE = [
   { time: "6:08 AM", action: "Weekly performance report emailed to client", done: true },
 ];
 
-function DayInLifeSection() {
+function DayInLifeSection({ onOpenQuote }: { onOpenQuote: () => void }) {
   const { ref, visible } = useReveal();
   return (
     <section ref={ref} className={`reveal ${visible ? "visible" : ""}`} style={{ background: `linear-gradient(180deg,#070B16 0%,${C.bg} 100%)`, padding: "80px 24px" }}>
@@ -407,10 +409,10 @@ function DayInLifeSection() {
         <p className="text-center text-sm italic mt-8" style={{ color: C.textLight }}>All of this happened before your first coffee. Every single morning.</p>
 
         <div className="text-center mt-6">
-          <Link href="/subscribe" className="inline-flex items-center gap-2 text-sm font-bold transition-all hover:opacity-80" style={{ color: C.blue }}>
+          <button onClick={onOpenQuote} className="inline-flex items-center gap-2 text-sm font-bold transition-all hover:opacity-80" style={{ color: C.blue }}>
             Start Your First Morning Automatically
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}><path strokeLinecap="round" strokeLinejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" /></svg>
-          </Link>
+          </button>
         </div>
       </div>
     </section>
@@ -511,7 +513,7 @@ const AD_MODULES = [
   { name: "Snapchat Ads",   logo: "/icons/snapchat.jpeg", min: "$10/day",    features: ["Story & Snap Ad formats", "18–34 demographic targeting", "AI creative generation"] },
   { name: "LinkedIn Ads",   logo: "/icons/linkedin.png", min: "$30/day",    features: ["B2B professional targeting", "Sponsored Content & InMail", "Job title & company size filters"] },
   { name: "X Ads",          logo: "/icons/x.png",        min: "$10/day",    features: ["Promoted tweet campaigns", "AI 280-char copy", "Hashtag & trend targeting"] },
-  { name: "YouTube Ads",    logo: "/icons/youtube.png",  min: "$10/day",    features: ["Pre-roll & display campaigns", "AI video script hooks", "Channel placement targeting"] },
+  { name: "YouTube Ads",    logo: "/icons/youtube.png",  min: "$50/day",    features: ["Pre-roll & display campaigns", "AI video script hooks", "Channel placement targeting"] },
 ];
 
 const AI_MODULES = [
@@ -827,7 +829,7 @@ export default function EnterprisePage() {
       <RoiCalculator    onOpenQuote={openQuote} />
       <PainSection />
       <ComparisonSection />
-      <DayInLifeSection />
+      <DayInLifeSection onOpenQuote={openQuote} />
       <SocialProofSection />
       <PlatformModules />
       <ApiSection       onOpenQuote={openQuote} />
