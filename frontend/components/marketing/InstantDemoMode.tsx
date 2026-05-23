@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useAuth } from "@/context/AuthContext";
 
 const GOALS = [
   "Get more customers",
@@ -92,6 +93,7 @@ function buildTemplateResult(businessName: string, category: string, goal: strin
 }
 
 export default function InstantDemoMode() {
+  const { user } = useAuth();
   const [businessName, setBusinessName] = useState("");
   const [category, setCategory] = useState("");
   const [websiteUrl, setWebsiteUrl] = useState("");
@@ -99,6 +101,8 @@ export default function InstantDemoMode() {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<DemoResult | null>(null);
   const [error, setError] = useState("");
+
+  if (user) return null;
 
   const handleGenerate = async () => {
     if (!category) { setError("Please select a business category."); return; }

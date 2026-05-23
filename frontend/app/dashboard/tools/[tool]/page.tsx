@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, use } from "react";
+import { useState, useEffect, use, useRef } from "react";
 import Link from "next/link";
 import { apiFetch } from "@/lib/api";
 import { getModule } from "@/lib/modules";
@@ -23,19 +23,18 @@ const TOOL_META: Record<string, {
     ],
     resultRenderer: (r) => {
       const variations = (r.variations as Array<{title:string;prompt:string;style:string;mood:string}>) || [];
+      const best = variations[0];
+      if (!best) return null;
       return (
-        <div className="space-y-4">
-          {variations.map((v, i) => (
-            <div key={i} className="rounded-xl p-5 border" style={{ background: "white", borderColor: "rgba(0,0,0,0.07)" }}>
-              <div className="flex items-center gap-2 mb-3">
-                <div className="w-7 h-7 rounded-lg flex items-center justify-center text-white text-xs font-black" style={{ background: "#F59E0B" }}>{i+1}</div>
-                <h4 className="font-bold text-sm" style={{ color: "#111827" }}>{v.title}</h4>
-                <span className="ml-auto text-xs px-2 py-0.5 rounded-full font-medium" style={{ background: "rgba(245,158,11,0.1)", color: "#D97706" }}>{v.style}</span>
-              </div>
-              <p className="text-sm leading-relaxed mb-3" style={{ color: "#4B5563" }}>{v.prompt}</p>
-              <p className="text-xs font-medium" style={{ color: "#9CA3AF" }}>Mood: {v.mood}</p>
-            </div>
-          ))}
+        <div className="rounded-xl p-5 border" style={{ background: "white", borderColor: "rgba(245,158,11,0.25)" }}>
+          <div className="flex items-center gap-2 mb-3">
+            <div className="w-7 h-7 rounded-lg flex items-center justify-center text-white text-xs font-black" style={{ background: "#F59E0B" }}>✓</div>
+            <h4 className="font-bold text-sm" style={{ color: "#111827" }}>{best.title}</h4>
+            <span className="ml-auto text-xs px-2 py-0.5 rounded-full font-medium" style={{ background: "rgba(245,158,11,0.1)", color: "#D97706" }}>{best.style}</span>
+          </div>
+          <p className="text-sm leading-relaxed mb-1" style={{ color: "#4B5563" }}>{best.prompt}</p>
+          <p className="text-xs mb-4" style={{ color: "#9CA3AF" }}>Mood: {best.mood}</p>
+          <p className="text-[11px] font-semibold mb-3" style={{ color: "#9CA3AF" }}>Your prompt has been optimised for DALL·E. Click below to generate the actual image.</p>
         </div>
       );
     },
@@ -326,6 +325,12 @@ export default function ToolPage({ params }: { params: Promise<{ tool: string }>
   const [result, setResult] = useState<Record<string, unknown> | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  // Image-generator specific state
+  const [imageGenerating, setImageGenerating] = useState(false);
+  const [generatedImageUrl, setGeneratedImageUrl] = useState<string | null>(null);
+  const [imageError, setImageError] = useState<string | null>(null);
+  const imageRef = useRef<HTMLDivElement | null>(null);
+
   const tokenCost = TOOL_TOKEN_COST[tool] ?? 5;
 
   useEffect(() => {
@@ -335,12 +340,40 @@ export default function ToolPage({ params }: { params: Promise<{ tool: string }>
       });
   }, [tool]);
 
+  const handleGenerateImage = async () => {
+    if (!result) return;
+    const variations = result.variations as Array<{ prompt: string }> | undefined;
+    const prompt = variations?.[0]?.prompt ?? (form["prompt"] ?? "");
+    if (!prompt) return;
+    const platform = (form["platform"] ?? "instagram").toLowerCase().split(" ")[0];
+    setImageGenerating(true);
+    setImageError(null);
+    setGeneratedImageUrl(null);
+    const res = await apiFetch<{ imageUrl: string }>("/v1/dashboard/tools/generate-image", {
+      method: "POST",
+      body: { prompt, platform },
+      timeoutMs: 120000,
+    });
+    if (res.ok && res.data) {
+      setGeneratedImageUrl(res.data.imageUrl);
+      if (res.data.imageUrl && tokenBalance !== null) setTokenBalance((b) => (b ?? 0) - 10);
+      setTimeout(() => imageRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 100);
+    } else if (res.status === 403) {
+      setImageError("Not enough tokens. Buy more to continue.");
+    } else {
+      setImageError(res.error || "Image generation failed. Please try again.");
+    }
+    setImageGenerating(false);
+  };
+
   const handleGenerate = async (e: React.FormEvent) => {
     e.preventDefault();
     if (tokenBalance !== null && tokenBalance < tokenCost) return;
     setLoading(true);
     setError(null);
     setResult(null);
+    setGeneratedImageUrl(null);
+    setImageError(null);
 
     const res = await apiFetch<{ result: Record<string, unknown>; tokensRemaining: number }>(
       `/v1/dashboard/tools/${tool}/use`,
@@ -527,6 +560,77 @@ export default function ToolPage({ params }: { params: Promise<{ tool: string }>
             )}
           </div>
           {meta.resultRenderer(result)}
+
+          {/* Image generator: Proceed button */}
+          {tool === "image-generator" && !generatedImageUrl && (
+            <div className="mt-5">
+              {imageError && (
+                <div className="mb-3 px-4 py-3 rounded-xl text-sm" style={{ background: "rgba(239,68,68,0.06)", border: "1px solid rgba(239,68,68,0.15)", color: "#DC2626" }}>
+                  {imageError}
+                </div>
+              )}
+              <button
+                onClick={() => void handleGenerateImage()}
+                disabled={imageGenerating}
+                className="w-full py-3.5 rounded-xl font-bold text-white text-sm flex items-center justify-center gap-2.5 transition-all hover:opacity-90 disabled:opacity-50"
+                style={{ background: "linear-gradient(135deg, #F59E0B, #D97706)", boxShadow: "0 4px 16px rgba(245,158,11,0.35)" }}
+              >
+                {imageGenerating ? (
+                  <>
+                    <svg className="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
+                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="white" strokeWidth="4"/>
+                      <path className="opacity-75" fill="white" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
+                    </svg>
+                    Generating image… 15–45 sec
+                  </>
+                ) : (
+                  <>
+                    <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.2}>
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                    </svg>
+                    Proceed with Image Generation · 10 tokens
+                  </>
+                )}
+              </button>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Image generator: Generated image result */}
+      {tool === "image-generator" && generatedImageUrl && (
+        <div ref={imageRef} className="rounded-2xl overflow-hidden mt-6" style={{ border: "1px solid rgba(245,158,11,0.25)" }}>
+          <div className="px-5 py-3 flex items-center justify-between" style={{ background: "rgba(245,158,11,0.06)" }}>
+            <p className="text-xs font-black uppercase tracking-wider" style={{ color: "#D97706" }}>Generated Image</p>
+            <span className="text-[10px] px-2 py-0.5 rounded-full font-bold" style={{ background: "rgba(22,163,74,0.1)", color: "#16A34A" }}>Generated by WorldDigital.ai</span>
+          </div>
+          <div className="p-4 space-y-3" style={{ background: "white" }}>
+            <img src={generatedImageUrl} alt="AI generated marketing image" className="w-full rounded-xl object-contain" style={{ maxHeight: 400, background: "#F8FBFE", border: "1px solid rgba(0,0,0,0.08)" }} />
+            <div className="flex gap-2">
+              <button
+                onClick={() => {
+                  const link = document.createElement("a");
+                  link.href = generatedImageUrl;
+                  link.download = "worlddigitalai-image.png";
+                  link.click();
+                }}
+                className="flex-1 py-2.5 rounded-xl text-xs font-bold text-white flex items-center justify-center gap-1.5"
+                style={{ background: "#16A34A" }}
+              >
+                <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                </svg>
+                Download PNG
+              </button>
+              <button
+                onClick={() => { setGeneratedImageUrl(null); void handleGenerateImage(); }}
+                className="flex-1 py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5"
+                style={{ background: "rgba(245,158,11,0.1)", color: "#D97706", border: "1px solid rgba(245,158,11,0.25)" }}
+              >
+                Regenerate
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </div>

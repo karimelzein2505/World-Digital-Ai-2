@@ -122,4 +122,49 @@ router.post(
   }
 );
 
+/**
+ * POST /v1/dashboard/tools/generate-image
+ *
+ * Directly generates a marketing image from a prompt (for the AI Tools image-generator page).
+ * Does not require a content document — just a prompt and optional platform.
+ * Tokens are deducted only on success.
+ */
+router.post(
+  "/v1/dashboard/tools/generate-image",
+  requireAuth,
+  async (req: AuthRequest, res: Response) => {
+    const userId = req.user!.userId;
+    const { prompt, platform } = (req.body ?? {}) as { prompt?: string; platform?: string };
+
+    if (!prompt?.trim()) {
+      res.status(400).json({ message: "A prompt is required." });
+      return;
+    }
+
+    try {
+      const [balance, cost] = await Promise.all([getBalance(userId), getCost("image")]);
+      if (balance < cost) {
+        res.status(403).json({ message: "Not enough tokens. Buy more to continue.", code: "INSUFFICIENT_TOKENS", balance, required: cost });
+        return;
+      }
+
+      const result = await generateMarketingImage({ prompt: prompt.trim(), platform });
+
+      if (!result.success) {
+        res.status(422).json({ message: result.error, code: result.code });
+        return;
+      }
+
+      await deductTokens(userId, "image", "AI Image Generator Tool").catch((e) => {
+        logger.error({ e }, "Token deduction error in tools/generate-image");
+      });
+
+      res.json({ imageUrl: result.imageUrl, model: result.model, size: result.size });
+    } catch (err) {
+      logger.error({ err }, "POST /v1/dashboard/tools/generate-image error");
+      res.status(500).json({ message: "Image generation failed unexpectedly." });
+    }
+  }
+);
+
 export default router;

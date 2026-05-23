@@ -71,11 +71,6 @@ const PLATFORMS = [
   { value: "snapchat", label: "Snapchat",         color: "#FFFC00" },
 ];
 
-const PLATFORM_NOT_READY_REASONS: Record<string, string> = {
-  facebook: "Meta OAuth not connected — set META_APP_ID / META_APP_SECRET",
-  tiktok:   "TikTok Content Posting API approval required",
-  snapchat: "Snapchat Marketing API not configured",
-};
 
 const TONES = ["Professional", "Friendly", "Energetic", "Playful", "Luxurious", "Bold", "Casual", "Inspirational"];
 
@@ -335,6 +330,20 @@ export default function ContentStudioPage() {
     } else if (res.status === 403) {
       setImageError("Not enough tokens. Buy more to continue.");
     } else {
+      // Auto-retry once with forceRegenerate=false — the server may have stored the
+      // image from a previous attempt that timed out on the network side.
+      if (forceRegenerate === false) {
+        const retry = await apiFetch<{ imageUrl: string; cached: boolean }>(
+          `/v1/dashboard/content/${result.id}/generate-image`,
+          { method: "POST", body: { platform, forceRegenerate: false }, timeoutMs: 30000 }
+        );
+        if (retry.ok && retry.data) {
+          ga.imageGenerate(platform);
+          setResult((prev) => prev ? { ...prev, imageUrl: retry.data!.imageUrl } : prev);
+          setImageGenerating(false);
+          return;
+        }
+      }
       setImageError(res.error || "Image generation failed. Please try again.");
     }
     setImageGenerating(false);
@@ -618,7 +627,6 @@ export default function ContentStudioPage() {
   })();
 
   const selectedReadyPlatforms = platforms.filter(p => socialReady[p]);
-  const selectedBlockedPlatforms = platforms.filter(p => !socialReady[p]);
   const destinationUrl = result?.destinationUrl || profile?.destinationUrl || profile?.websiteUrl || "";
 
   return (
@@ -677,23 +685,14 @@ export default function ContentStudioPage() {
 
           {/* 2. Platforms */}
           <div className="rounded-2xl p-5" style={{ background: "white", border: "1px solid rgba(0,0,0,0.07)" }}>
-            <div className="flex items-center justify-between mb-3">
-              <p className="text-xs font-black" style={{ color: "#111827" }}>2. PLATFORMS</p>
-              <div className="flex items-center gap-3 text-xs" style={{ color: "#94A3B8" }}>
-                <span className="flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full bg-green-500 inline-block" /> Connected</span>
-                <span className="flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full bg-amber-400 inline-block" /> Setup needed</span>
-              </div>
-            </div>
+            <p className="text-xs font-black mb-3" style={{ color: "#111827" }}>2. PLATFORMS</p>
             <div className="flex flex-wrap gap-2">
               {PLATFORMS.map(({ value, label }) => {
                 const on = platforms.includes(value);
-                const ready = socialReady[value];
-                const dotColor = ready ? "#16A34A" : "#F59E0B";
                 return (
                   <button
                     key={value}
                     onClick={() => togglePlatform(value)}
-                    title={ready ? `${label}: Connected` : `${label}: ${PLATFORM_NOT_READY_REASONS[value] || "Setup needed"}`}
                     className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-all"
                     style={{
                       background: on ? "rgba(193,58,42,0.1)" : "rgba(0,0,0,0.04)",
@@ -701,19 +700,12 @@ export default function ContentStudioPage() {
                       color: on ? "#C13A2A" : "#6B7280",
                     }}
                   >
-                    <span className="w-1.5 h-1.5 rounded-full flex-shrink-0" style={{ background: dotColor }} />
                     <PlatformIcon platform={value} size={16} rounded="rounded-sm" />
                     {on ? "✓ " : ""}{label}
                   </button>
                 );
               })}
             </div>
-            {Object.keys(socialReady).length > 0 && Object.values(socialReady).some(v => !v) && (
-              <p className="mt-2.5 text-xs" style={{ color: "#9CA3AF" }}>
-                Amber dot = credentials not fully configured.{" "}
-                <a href="/admin/integrations" className="underline" style={{ color: "#4285C7" }}>Fix in Admin → Integrations</a>
-              </p>
-            )}
           </div>
 
           {/* 3. Campaign details */}
@@ -1462,35 +1454,6 @@ export default function ContentStudioPage() {
                     )}
                   </div>
 
-                  {/* Per-platform readiness */}
-                  {platforms.length > 0 && (
-                    <div>
-                      <p className="text-[10px] font-bold uppercase tracking-wider mb-2" style={{ color: "#9CA3AF" }}>Platform Readiness</p>
-                      <div className="space-y-1.5">
-                        {platforms.map(p => {
-                          const ready = !!socialReady[p];
-                          const platformLabel = PLATFORMS.find(pl => pl.value === p)?.label || p;
-                          const reason = ready ? "Ready to publish" : PLATFORM_NOT_READY_REASONS[p] || "Not configured";
-                          return (
-                            <div key={p} className="flex items-center gap-2 px-2.5 py-2 rounded-xl" style={{ background: ready ? "rgba(22,163,74,0.05)" : "rgba(239,68,68,0.04)", border: `1px solid ${ready ? "rgba(22,163,74,0.15)" : "rgba(239,68,68,0.15)"}` }}>
-                              <div className={`w-2 h-2 rounded-full flex-shrink-0 ${ready ? "bg-green-500" : "bg-red-400"}`} />
-                              <PlatformIcon platform={p} size={14} rounded="rounded-sm" />
-                              <span className="text-[10px] font-semibold flex-1" style={{ color: "#374151" }}>{platformLabel}</span>
-                              <span className="text-[10px] flex-shrink-0" style={{ color: ready ? "#16A34A" : "#DC2626" }}>
-                                {ready ? "Ready" : "Not connected"}
-                              </span>
-                            </div>
-                          );
-                        })}
-                        {selectedBlockedPlatforms.length > 0 && (
-                          <p className="text-[10px] mt-1" style={{ color: "#9CA3AF" }}>
-                            Blocked platforms will be skipped when posting.{" "}
-                            <a href="/admin/integrations" className="underline" style={{ color: "#4285C7" }}>Fix in Admin</a>
-                          </p>
-                        )}
-                      </div>
-                    </div>
-                  )}
 
                   {/* Status messages */}
                   {savedMsg && (
@@ -1565,16 +1528,16 @@ export default function ContentStudioPage() {
                   )}
 
                   {/* Action buttons */}
-                  <div className="flex flex-wrap gap-2">
+                  <div className="space-y-2">
                     {isAd ? (
                       <button
                         onClick={handleLaunchAd}
                         disabled={adLaunching}
-                        className="flex-1 py-3 rounded-xl text-sm font-black text-white transition-all hover:opacity-90 disabled:opacity-50 flex items-center justify-center gap-2"
-                        style={{ background: "linear-gradient(135deg, #C13A2A, #7C3AED)", boxShadow: "0 6px 20px rgba(193,58,42,0.3)" }}
+                        className="w-full py-3.5 rounded-xl text-sm font-black text-white transition-all hover:opacity-90 disabled:opacity-50 flex items-center justify-center gap-2"
+                        style={{ background: "linear-gradient(135deg, #C13A2A, #7C3AED)", boxShadow: "0 6px 20px rgba(193,58,42,0.28)" }}
                       >
                         {adLaunching ? <><Spinner size={4} color="white" /> Launching…</> : <>
-                          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.2}>
                             <path strokeLinecap="round" strokeLinejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
                           </svg>
                           Launch Ad Campaign
@@ -1582,24 +1545,33 @@ export default function ContentStudioPage() {
                       </button>
                     ) : (
                       <>
-                        <button
-                          onClick={() => setShowSaveModal(true)}
-                          className="flex-1 py-2.5 rounded-xl text-sm font-bold text-white transition-all hover:opacity-90"
-                          style={{ background: "#16A34A" }}
-                        >
-                          💾 Save to Library
-                        </button>
+                        <div className="grid grid-cols-2 gap-2">
+                          <button
+                            onClick={() => setShowSaveModal(true)}
+                            className="py-3 rounded-xl text-sm font-bold text-white transition-all hover:opacity-90 flex items-center justify-center gap-2"
+                            style={{ background: "linear-gradient(135deg, #16A34A, #15803D)", boxShadow: "0 4px 14px rgba(22,163,74,0.3)" }}
+                          >
+                            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.2}>
+                              <path strokeLinecap="round" strokeLinejoin="round" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
+                            </svg>
+                            Save to Library
+                          </button>
 
-                        <button
-                          onClick={handleSendToQueue}
-                          disabled={sendingToQueue || !destinationUrl}
-                          title={!destinationUrl ? "Add destination URL to Business Profile first" : "Send to publishing queue"}
-                          className="flex-1 py-2.5 rounded-xl text-sm font-bold transition-all hover:opacity-90 disabled:opacity-50 flex items-center justify-center gap-1.5"
-                          style={{ background: "rgba(193,58,42,0.09)", color: "#C13A2A", border: "1.5px solid rgba(193,58,42,0.25)" }}
-                        >
-                          {sendingToQueue ? <Spinner size={3.5} color="#C13A2A" /> : null}
-                          Queue
-                        </button>
+                          <button
+                            onClick={handleSendToQueue}
+                            disabled={sendingToQueue || !destinationUrl}
+                            title={!destinationUrl ? "Add destination URL to Business Profile first" : "Send to publishing queue"}
+                            className="py-3 rounded-xl text-sm font-bold text-white transition-all hover:opacity-90 disabled:opacity-50 flex items-center justify-center gap-2"
+                            style={{ background: sendingToQueue || !destinationUrl ? "rgba(0,0,0,0.12)" : "linear-gradient(135deg, #C13A2A, #9B2C2C)", boxShadow: !destinationUrl ? "none" : "0 4px 14px rgba(193,58,42,0.28)", color: sendingToQueue || !destinationUrl ? "#9CA3AF" : "white" }}
+                          >
+                            {sendingToQueue ? <Spinner size={3.5} color="white" /> : (
+                              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.2}>
+                                <path strokeLinecap="round" strokeLinejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+                              </svg>
+                            )}
+                            Send to Queue
+                          </button>
+                        </div>
 
                         <button
                           onClick={handlePostNow}
@@ -1609,11 +1581,19 @@ export default function ContentStudioPage() {
                             selectedReadyPlatforms.length === 0 ? "No connected platforms selected" :
                             `Post now to: ${selectedReadyPlatforms.join(", ")}`
                           }
-                          className="flex-1 py-2.5 rounded-xl text-sm font-bold transition-all hover:opacity-90 disabled:opacity-40 flex items-center justify-center gap-1.5"
-                          style={{ background: selectedReadyPlatforms.length > 0 && destinationUrl ? "#4285C7" : "rgba(0,0,0,0.08)", color: selectedReadyPlatforms.length > 0 && destinationUrl ? "white" : "#9CA3AF" }}
+                          className="w-full py-3 rounded-xl text-sm font-bold transition-all hover:opacity-90 disabled:opacity-40 flex items-center justify-center gap-2"
+                          style={{
+                            background: selectedReadyPlatforms.length > 0 && destinationUrl ? "linear-gradient(135deg, #4285C7, #2563EB)" : "rgba(0,0,0,0.06)",
+                            color: selectedReadyPlatforms.length > 0 && destinationUrl ? "white" : "#9CA3AF",
+                            boxShadow: selectedReadyPlatforms.length > 0 && destinationUrl ? "0 4px 14px rgba(66,133,199,0.3)" : "none",
+                          }}
                         >
-                          {publishingNow ? <Spinner size={3.5} color="white" /> : null}
-                          Post Now
+                          {publishingNow ? <Spinner size={3.5} color="white" /> : (
+                            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.2}>
+                              <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                            </svg>
+                          )}
+                          Publish Now
                         </button>
                       </>
                     )}
@@ -1621,10 +1601,13 @@ export default function ContentStudioPage() {
                     <button
                       onClick={handleGenerate}
                       disabled={generating}
-                      className="px-4 py-2.5 rounded-xl text-sm font-semibold transition-all hover:bg-gray-100 flex-shrink-0"
-                      style={{ border: "1px solid rgba(0,0,0,0.12)", color: "#374151" }}
+                      className="w-full py-2.5 rounded-xl text-sm font-semibold transition-all flex items-center justify-center gap-2 disabled:opacity-50"
+                      style={{ background: "rgba(0,0,0,0.04)", border: "1.5px solid rgba(0,0,0,0.1)", color: "#374151" }}
                     >
-                      Regenerate
+                      <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                      </svg>
+                      Regenerate Content
                     </button>
                   </div>
                 </div>
