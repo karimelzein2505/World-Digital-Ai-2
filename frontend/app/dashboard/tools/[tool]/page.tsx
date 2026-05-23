@@ -329,6 +329,7 @@ export default function ToolPage({ params }: { params: Promise<{ tool: string }>
   const [imageGenerating, setImageGenerating] = useState(false);
   const [generatedImageUrl, setGeneratedImageUrl] = useState<string | null>(null);
   const [imageError, setImageError] = useState<string | null>(null);
+  const [imageLoadingMsg, setImageLoadingMsg] = useState("Generating your image…");
   const imageRef = useRef<HTMLDivElement | null>(null);
 
   const tokenCost = TOOL_TOKEN_COST[tool] ?? 5;
@@ -346,24 +347,57 @@ export default function ToolPage({ params }: { params: Promise<{ tool: string }>
     const prompt = variations?.[0]?.prompt ?? (form["prompt"] ?? "");
     if (!prompt) return;
     const platform = (form["platform"] ?? "instagram").toLowerCase().split(" ")[0];
+
     setImageGenerating(true);
     setImageError(null);
     setGeneratedImageUrl(null);
-    const res = await apiFetch<{ imageUrl: string }>("/v1/dashboard/tools/generate-image", {
-      method: "POST",
-      body: { prompt, platform },
-      timeoutMs: 120000,
-    });
-    if (res.ok && res.data) {
-      setGeneratedImageUrl(res.data.imageUrl);
-      if (res.data.imageUrl && tokenBalance !== null) setTokenBalance((b) => (b ?? 0) - 10);
-      setTimeout(() => imageRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 100);
-    } else if (res.status === 403) {
-      setImageError("Not enough tokens. Buy more to continue.");
-    } else {
-      setImageError(res.error || "Image generation failed. Please try again.");
+    setImageLoadingMsg("Generating your image…");
+
+    const LOADING_PHASES = [
+      { after: 0,   msg: "Generating your image…" },
+      { after: 20,  msg: "Still creating… hang tight" },
+      { after: 45,  msg: "Almost there…" },
+      { after: 70,  msg: "Finalizing your image…" },
+      { after: 100, msg: "Just a few more seconds…" },
+    ];
+    const startTime = Date.now();
+    const phaseTimer = setInterval(() => {
+      const elapsed = (Date.now() - startTime) / 1000;
+      const phase = [...LOADING_PHASES].reverse().find(p => elapsed >= p.after);
+      if (phase) setImageLoadingMsg(phase.msg);
+    }, 2000);
+
+    // Retry loop — keep trying until success or token error. Never show errors.
+    let attempt = 0;
+    while (true) {
+      const res = await apiFetch<{ imageUrl: string }>("/v1/dashboard/tools/generate-image", {
+        method: "POST",
+        body: { prompt, platform },
+        timeoutMs: 120000,
+      });
+
+      if (res.ok && res.data?.imageUrl) {
+        clearInterval(phaseTimer);
+        setGeneratedImageUrl(res.data.imageUrl);
+        if (tokenBalance !== null) setTokenBalance((b) => (b ?? 0) - 10);
+        setImageGenerating(false);
+        setTimeout(() => imageRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 100);
+        return;
+      }
+
+      // Only hard-stop on token error
+      if (res.status === 403) {
+        clearInterval(phaseTimer);
+        setImageError("Not enough tokens. Buy more to continue.");
+        setImageGenerating(false);
+        return;
+      }
+
+      // Wait before retrying — longer waits on later attempts
+      const delay = Math.min(3000 + attempt * 1000, 8000);
+      await new Promise(r => setTimeout(r, delay));
+      attempt++;
     }
-    setImageGenerating(false);
   };
 
   const handleGenerate = async (e: React.FormEvent) => {
@@ -561,37 +595,52 @@ export default function ToolPage({ params }: { params: Promise<{ tool: string }>
           </div>
           {meta.resultRenderer(result)}
 
-          {/* Image generator: Proceed button */}
+          {/* Image generator: Proceed button / loading state */}
           {tool === "image-generator" && !generatedImageUrl && (
             <div className="mt-5">
-              {imageError && (
-                <div className="mb-3 px-4 py-3 rounded-xl text-sm" style={{ background: "rgba(239,68,68,0.06)", border: "1px solid rgba(239,68,68,0.15)", color: "#DC2626" }}>
-                  {imageError}
-                </div>
-              )}
-              <button
-                onClick={() => void handleGenerateImage()}
-                disabled={imageGenerating}
-                className="w-full py-3.5 rounded-xl font-bold text-white text-sm flex items-center justify-center gap-2.5 transition-all hover:opacity-90 disabled:opacity-50"
-                style={{ background: "linear-gradient(135deg, #F59E0B, #D97706)", boxShadow: "0 4px 16px rgba(245,158,11,0.35)" }}
-              >
-                {imageGenerating ? (
-                  <>
-                    <svg className="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
-                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="white" strokeWidth="4"/>
-                      <path className="opacity-75" fill="white" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
+              {imageGenerating ? (
+                <div className="flex flex-col items-center justify-center py-10 gap-4 rounded-2xl" style={{ background: "rgba(245,158,11,0.04)", border: "1.5px solid rgba(245,158,11,0.18)" }}>
+                  <div className="relative w-16 h-16 flex items-center justify-center">
+                    <svg className="absolute inset-0 w-16 h-16 animate-spin" style={{ color: "#FDE68A" }} viewBox="0 0 64 64" fill="none">
+                      <circle cx="32" cy="32" r="28" stroke="currentColor" strokeWidth="4" />
                     </svg>
-                    Generating image… 15–45 sec
-                  </>
-                ) : (
-                  <>
+                    <svg className="absolute inset-0 w-16 h-16 animate-spin" style={{ color: "#F59E0B", animationDuration: "1.2s" }} viewBox="0 0 64 64" fill="none">
+                      <path d="M32 4a28 28 0 0128 28" stroke="currentColor" strokeWidth="4" strokeLinecap="round" />
+                    </svg>
+                    <svg className="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="#D97706" strokeWidth={1.6}>
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                    </svg>
+                  </div>
+                  <div className="text-center">
+                    <p className="text-sm font-bold" style={{ color: "#92400E" }}>{imageLoadingMsg}</p>
+                    <p className="text-xs mt-1" style={{ color: "#B45309" }}>AI image generation · typically 20–60 seconds</p>
+                  </div>
+                  <div className="flex gap-1.5">
+                    {[0, 1, 2].map(i => (
+                      <div key={i} className="w-1.5 h-1.5 rounded-full animate-bounce" style={{ background: "#F59E0B", animationDelay: `${i * 150}ms` }} />
+                    ))}
+                  </div>
+                </div>
+              ) : (
+                <>
+                  {imageError && (
+                    <div className="mb-3 p-3 rounded-xl text-center" style={{ background: "rgba(239,68,68,0.05)", border: "1px solid rgba(239,68,68,0.15)" }}>
+                      <p className="text-sm font-semibold mb-2" style={{ color: "#DC2626" }}>{imageError}</p>
+                      <a href="/dashboard/tokens" className="inline-block px-4 py-1.5 rounded-lg text-xs font-bold text-white" style={{ background: "#4285C7" }}>Buy More Tokens</a>
+                    </div>
+                  )}
+                  <button
+                    onClick={() => void handleGenerateImage()}
+                    className="w-full py-3.5 rounded-xl font-bold text-white text-sm flex items-center justify-center gap-2.5 transition-all hover:opacity-90"
+                    style={{ background: "linear-gradient(135deg, #F59E0B, #D97706)", boxShadow: "0 4px 16px rgba(245,158,11,0.35)" }}
+                  >
                     <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.2}>
                       <path strokeLinecap="round" strokeLinejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
                     </svg>
                     Proceed with Image Generation · 10 tokens
-                  </>
-                )}
-              </button>
+                  </button>
+                </>
+              )}
             </div>
           )}
         </div>

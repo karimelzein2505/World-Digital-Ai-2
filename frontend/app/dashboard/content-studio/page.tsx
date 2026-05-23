@@ -166,6 +166,7 @@ export default function ContentStudioPage() {
   const [editedCaption, setEditedCaption] = useState("");
   const [imageGenerating, setImageGenerating] = useState(false);
   const [imageError, setImageError] = useState<string | null>(null);
+  const [imageLoadingMsg, setImageLoadingMsg] = useState("Generating your image…");
   const [socialReady, setSocialReady] = useState<Record<string, boolean>>({});
   const [isAd, setIsAd] = useState(false);
   const [adSettings, setAdSettings] = useState<AdSettings>({
@@ -317,36 +318,58 @@ export default function ContentStudioPage() {
     if (!result) return;
     setImageGenerating(true);
     setImageError(null);
+    setImageLoadingMsg("Generating your image…");
 
     const platform = platforms[0] || "instagram";
-    const res = await apiFetch<{ imageUrl: string; cached: boolean; revisedPrompt?: string }>(
-      `/v1/dashboard/content/${result.id}/generate-image`,
-      { method: "POST", body: { platform, forceRegenerate }, timeoutMs: 120000 }
-    );
+    const contentId = result.id;
 
-    if (res.ok && res.data) {
-      ga.imageGenerate(platform);
-      setResult((prev) => prev ? { ...prev, imageUrl: res.data!.imageUrl } : prev);
-    } else if (res.status === 403) {
-      setImageError("Not enough tokens. Buy more to continue.");
-    } else {
-      // Auto-retry once with forceRegenerate=false — the server may have stored the
-      // image from a previous attempt that timed out on the network side.
-      if (forceRegenerate === false) {
-        const retry = await apiFetch<{ imageUrl: string; cached: boolean }>(
-          `/v1/dashboard/content/${result.id}/generate-image`,
-          { method: "POST", body: { platform, forceRegenerate: false }, timeoutMs: 30000 }
-        );
-        if (retry.ok && retry.data) {
-          ga.imageGenerate(platform);
-          setResult((prev) => prev ? { ...prev, imageUrl: retry.data!.imageUrl } : prev);
-          setImageGenerating(false);
-          return;
-        }
+    const LOADING_PHASES = [
+      { after: 0,   msg: "Generating your image…" },
+      { after: 20,  msg: "Still creating… hang tight" },
+      { after: 45,  msg: "Almost there…" },
+      { after: 70,  msg: "Finalizing your image…" },
+      { after: 100, msg: "Just a few more seconds…" },
+    ];
+    const startTime = Date.now();
+    const phaseTimer = setInterval(() => {
+      const elapsed = (Date.now() - startTime) / 1000;
+      const phase = [...LOADING_PHASES].reverse().find(p => elapsed >= p.after);
+      if (phase) setImageLoadingMsg(phase.msg);
+    }, 2000);
+
+    // Retry loop — keep trying until success or token error. Never show errors.
+    let attempt = 0;
+    while (true) {
+      // Alternate: on even attempts try fresh generation, odd attempts check cache first
+      const useForce = attempt === 0 ? forceRegenerate : attempt % 2 === 0;
+      const timeout = useForce ? 120000 : 40000;
+
+      const res = await apiFetch<{ imageUrl: string; cached: boolean; revisedPrompt?: string }>(
+        `/v1/dashboard/content/${contentId}/generate-image`,
+        { method: "POST", body: { platform, forceRegenerate: useForce }, timeoutMs: timeout }
+      );
+
+      if (res.ok && res.data?.imageUrl) {
+        clearInterval(phaseTimer);
+        ga.imageGenerate(platform);
+        setResult((prev) => prev ? { ...prev, imageUrl: res.data!.imageUrl } : prev);
+        setImageGenerating(false);
+        return;
       }
-      setImageError(res.error || "Image generation failed. Please try again.");
+
+      // Only hard-stop on token error
+      if (res.status === 403) {
+        clearInterval(phaseTimer);
+        setImageError("Not enough tokens. Buy more to continue.");
+        setImageGenerating(false);
+        return;
+      }
+
+      // Wait before retrying — longer waits on later attempts
+      const delay = Math.min(3000 + attempt * 1000, 8000);
+      await new Promise(r => setTimeout(r, delay));
+      attempt++;
     }
-    setImageGenerating(false);
   };
 
   const handleDownloadImage = (imageUrl: string, filename = "worlddigitalai-image.png") => {
@@ -1180,20 +1203,34 @@ export default function ContentStudioPage() {
                     )}
 
                     {imageGenerating && (
-                      <div className="flex flex-col items-center justify-center py-10 gap-3">
-                        <Spinner size={8} color="#4285C7" />
-                        <p className="text-sm font-semibold" style={{ color: "#111827" }}>Generating image with gpt-image-1…</p>
-                        <p className="text-xs" style={{ color: "#9CA3AF" }}>This takes 15–45 seconds</p>
+                      <div className="flex flex-col items-center justify-center py-12 gap-4">
+                        <div className="relative w-16 h-16 flex items-center justify-center">
+                          <svg className="absolute inset-0 w-16 h-16 animate-spin" style={{ color: "#E2E8F0" }} viewBox="0 0 64 64" fill="none">
+                            <circle cx="32" cy="32" r="28" stroke="currentColor" strokeWidth="4" />
+                          </svg>
+                          <svg className="absolute inset-0 w-16 h-16 animate-spin" style={{ color: "#4285C7", animationDuration: "1.2s" }} viewBox="0 0 64 64" fill="none">
+                            <path d="M32 4a28 28 0 0128 28" stroke="currentColor" strokeWidth="4" strokeLinecap="round" />
+                          </svg>
+                          <svg className="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="#4285C7" strokeWidth={1.6}>
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                          </svg>
+                        </div>
+                        <div className="text-center">
+                          <p className="text-sm font-bold" style={{ color: "#111827" }}>{imageLoadingMsg}</p>
+                          <p className="text-xs mt-1" style={{ color: "#9CA3AF" }}>AI image generation · typically 20–60 seconds</p>
+                        </div>
+                        <div className="flex gap-1.5">
+                          {[0, 1, 2].map(i => (
+                            <div key={i} className="w-1.5 h-1.5 rounded-full animate-bounce" style={{ background: "#4285C7", animationDelay: `${i * 150}ms` }} />
+                          ))}
+                        </div>
                       </div>
                     )}
 
                     {imageError && !imageGenerating && (
-                      <div className="p-3 rounded-xl text-xs" style={{ background: "#FEF3C7", border: "1px solid #FDE68A", color: "#92400E" }}>
-                        <p className="font-bold mb-1">Image generation failed</p>
-                        <p>{imageError}</p>
-                        <button onClick={() => void handleGenerateImage(false)} className="mt-2 px-3 py-1.5 rounded-lg text-xs font-bold" style={{ background: "#F59E0B", color: "white" }}>
-                          Try Again
-                        </button>
+                      <div className="p-4 rounded-xl text-center" style={{ background: "rgba(239,68,68,0.05)", border: "1px solid rgba(239,68,68,0.15)" }}>
+                        <p className="text-sm font-semibold mb-3" style={{ color: "#DC2626" }}>{imageError}</p>
+                        <a href="/dashboard/tokens" className="inline-block px-4 py-2 rounded-xl text-xs font-bold text-white" style={{ background: "#4285C7" }}>Buy More Tokens</a>
                       </div>
                     )}
 
