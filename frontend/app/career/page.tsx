@@ -144,7 +144,7 @@ export default function CareerPage() {
             </p>
           </div>
 
-          <div className="grid sm:grid-cols-3 gap-5 mb-5">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 mb-5">
             {perks.slice(0, 3).map(({ title, description, icon }) => (
               <div key={title} className="feature-card text-left">
                 <div className="mb-4 w-10 h-10 relative">
@@ -155,7 +155,7 @@ export default function CareerPage() {
               </div>
             ))}
           </div>
-          <div className="grid sm:grid-cols-2 gap-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
             {perks.slice(3).map(({ title, description, icon }) => (
               <div key={title} className="feature-card text-left">
                 <div className="mb-4 w-10 h-10 relative">
@@ -181,7 +181,7 @@ export default function CareerPage() {
               Your Hiring Journey
             </h2>
           </div>
-          <div className="grid sm:grid-cols-2 gap-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
             {hiringSteps.map(({ num, title, desc }) => (
               <div key={num} className="card flex items-start gap-4">
                 <span
@@ -234,7 +234,7 @@ export default function CareerPage() {
                 </div>
               )}
 
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-semibold mb-1.5" style={{ color: "#374151" }}>First Name *</label>
                   <input

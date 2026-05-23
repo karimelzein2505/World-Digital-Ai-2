@@ -139,7 +139,7 @@ export function PremiumHomePlansSection() {
           </button>
         </div>
 
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5 mb-8">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 mb-8">
           {plans.map(({ id, name, tagline, monthlyPrice, yearlyPrice, suffix, yearlySuffix, platforms, bullets, cta, href, accent, accentBg, accentBorder, isEnterprise }) => {
             const displayPrice = yearly ? yearlyPrice : monthlyPrice;
             const displaySuffix = yearly ? (yearlySuffix || "/year") : (suffix || "/month");

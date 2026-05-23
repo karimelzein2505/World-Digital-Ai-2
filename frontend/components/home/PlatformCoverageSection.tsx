@@ -51,7 +51,7 @@ export function PlatformCoverageSection() {
           </p>
         </div>
 
-        <div className="grid md:grid-cols-2 gap-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
           {platforms.map(({ platform, name, tagline, desc, bullets, price, color, bg, border }) => (
             <div
               key={name}

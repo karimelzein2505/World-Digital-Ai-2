@@ -116,7 +116,7 @@ export default function AdminSEOKeywordsPage() {
       {showForm && (
         <div className="rounded-2xl p-6" style={{ background: "white", border: "1px solid #E2E8F0", boxShadow: "0 4px 24px rgba(0,0,0,0.08)" }}>
           <h3 className="font-bold mb-5" style={{ color: "#0F172A" }}>{editId ? "Edit Keyword" : "Add Keyword"}</h3>
-          <form onSubmit={save} className="grid sm:grid-cols-2 gap-4">
+          <form onSubmit={save} className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-semibold mb-1.5" style={{ color: "#475569" }}>Target Keyword *</label>
               <input

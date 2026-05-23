@@ -214,7 +214,7 @@ export default function StrategyPage() {
               </div>
               <p className="text-sm font-black" style={{ color: "#111827" }}>Monthly Content Plan</p>
             </div>
-            <div className="grid sm:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {strategy.contentPlan.map(({ type, count, desc }) => (
                 <div key={type} className="p-4 rounded-xl" style={{ background: "#F8FBFE", border: "1px solid rgba(0,0,0,0.06)" }}>
                   <div className="flex items-center gap-2 mb-1">
@@ -265,7 +265,7 @@ export default function StrategyPage() {
               </div>
               <p className="text-sm font-black" style={{ color: "#111827" }}>Campaign Ideas</p>
             </div>
-            <div className="grid sm:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {strategy.campaignIdeas.map(({ title, desc, platform }) => (
                 <div key={title} className="p-4 rounded-xl" style={{ background: "#F8FBFE", border: "1px solid rgba(0,0,0,0.06)" }}>
                   <p className="text-sm font-bold mb-1" style={{ color: "#111827" }}>{title}</p>

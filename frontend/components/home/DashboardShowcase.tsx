@@ -154,7 +154,7 @@ export function DashboardShowcase() {
         </div>
 
         {/* KPI cards */}
-        <div key={`kpi-${animKey}`} className="grid grid-cols-4 gap-0" style={{ borderBottom: "1px solid #F1F5F9" }}>
+        <div key={`kpi-${animKey}`} className="grid grid-cols-2 sm:grid-cols-4 gap-0" style={{ borderBottom: "1px solid #F1F5F9" }}>
           {p.kpis.map((kpi, i) => (
             <div
               key={kpi.label}

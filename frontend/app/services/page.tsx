@@ -120,7 +120,7 @@ export default function ServicesPage() {
               Automated Campaigns Across Every Platform
             </h2>
           </div>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
             {AD_MODULES.map((m) => (
               <ModuleCard key={m.slug} m={m} />
             ))}
@@ -142,7 +142,7 @@ export default function ServicesPage() {
               The Intelligence Behind the Campaigns
             </h2>
           </div>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
             {AI_MODULES.map((m) => (
               <ModuleCard key={m.slug} m={m} />
             ))}
@@ -162,7 +162,7 @@ export default function ServicesPage() {
               The Power of One Unified System
             </h2>
           </div>
-          <div className="grid sm:grid-cols-2 gap-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
             {[
               { title: "Zero agency markup", desc: "Keep your entire budget for ads — not overhead." },
               { title: "AI learns your brand", desc: "Every campaign gets smarter over time based on your performance data." },

@@ -215,7 +215,7 @@ export default function BusinessProfilePage() {
         {/* Core info */}
         <div className="rounded-2xl p-6" style={{ background: "white", border: "1px solid rgba(0,0,0,0.07)" }}>
           <h2 className="text-sm font-black mb-4" style={{ color: "#111827" }}>Core Business Info</h2>
-          <div className="grid sm:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Field label="Business Name" required>
               <input className={input} style={inputStyle} placeholder="e.g. Murfreesboro Kabob" value={form.businessName} onChange={e => set("businessName", e.target.value)} required />
             </Field>
@@ -271,7 +271,7 @@ export default function BusinessProfilePage() {
         {/* Contact */}
         <div className="rounded-2xl p-6" style={{ background: "white", border: "1px solid rgba(0,0,0,0.07)" }}>
           <h2 className="text-sm font-black mb-4" style={{ color: "#111827" }}>Contact & Links (Optional)</h2>
-          <div className="grid sm:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Field label="Business Phone">
               <input className={input} style={inputStyle} type="tel" placeholder="+1 (555) 000-0000" value={form.phone || ""} onChange={e => set("phone", e.target.value)} />
             </Field>
@@ -291,7 +291,7 @@ export default function BusinessProfilePage() {
         <div className="rounded-2xl p-6" style={{ background: "white", border: "1px solid rgba(0,0,0,0.07)" }}>
           <h2 className="text-sm font-black mb-1" style={{ color: "#111827" }}>Your Social Media Profiles (Optional)</h2>
           <p className="text-xs mb-4" style={{ color: "#9CA3AF" }}>Your own accounts — used to reference your existing presence in content</p>
-          <div className="grid sm:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {["instagram", "facebook", "tiktok", "linkedin", "youtube", "x"].map((p) => (
               <Field key={p} label={p.charAt(0).toUpperCase() + p.slice(1)}>
                 <input className={input} style={inputStyle} placeholder={`https://${p}.com/yourbusiness`} value={form.socialLinks?.[p] || ""} onChange={e => setSocial(p, e.target.value)} />

@@ -648,13 +648,13 @@ export default function ContentStudioPage() {
         </div>
       )}
 
-      <div className="grid lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* ── LEFT COLUMN — config form ─────────────────────────────────────── */}
         <div className="space-y-5">
           {/* 1. Content type */}
           <div className="rounded-2xl p-5" style={{ background: "white", border: "1px solid rgba(0,0,0,0.07)" }}>
             <p className="text-xs font-black mb-3" style={{ color: "#111827" }}>1. CONTENT TYPE</p>
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
               {CONTENT_TYPES.map(({ value, label, d }) => (
                 <button
                   key={value}
@@ -727,7 +727,7 @@ export default function ContentStudioPage() {
               <label className="block text-xs font-bold mb-1.5" style={{ color: "#374151" }}>Offer / Product / Service <span className="text-red-500">*</span></label>
               <input className={inputClass} style={inputStyle} placeholder="e.g. Free delivery on orders over $25 this weekend" value={offer} onChange={e => setOffer(e.target.value)} />
             </div>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="block text-xs font-bold mb-1.5" style={{ color: "#374151" }}>Tone / Style</label>
                 <select className={inputClass} style={inputStyle} value={tone} onChange={e => setTone(e.target.value)}>
@@ -748,7 +748,7 @@ export default function ContentStudioPage() {
           {/* 4. Post type */}
           <div className="rounded-2xl p-5" style={{ background: "white", border: "1px solid rgba(0,0,0,0.07)" }}>
             <p className="text-xs font-black mb-3" style={{ color: "#111827" }}>4. POST TYPE</p>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               {[
                 { value: false, label: "Post Organically", icon: "M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z", desc: "Free — post to followers" },
                 { value: true,  label: "Run as Paid Ad",   icon: "M13 10V3L4 14h7v7l9-11h-7z", desc: "Reach new audiences" },
@@ -809,7 +809,7 @@ export default function ContentStudioPage() {
                   })}
                 </div>
               </div>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-bold mb-1.5" style={{ color: "#374151" }}>Daily Budget (USD) <span className="text-red-500">*</span></label>
                   <div className="relative">
@@ -835,7 +835,7 @@ export default function ContentStudioPage() {
               </div>
               <div>
                 <label className="block text-xs font-bold mb-1.5" style={{ color: "#374151" }}>Targeting</label>
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className="block text-[10px] mb-1" style={{ color: "#94A3B8" }}>Minimum Age</label>
                     <input type="number" min={13} max={65} className={inputClass} style={inputStyle}
@@ -945,7 +945,7 @@ export default function ContentStudioPage() {
                 {isAd && (
                   <div className="mt-3 p-3 rounded-xl space-y-1" style={{ background: "rgba(193,58,42,0.04)", border: "1px solid rgba(193,58,42,0.14)" }}>
                     <p className="text-[10px] font-black uppercase tracking-wider mb-1.5" style={{ color: "#C13A2A" }}>Campaign Preview</p>
-                    <div className="grid grid-cols-2 gap-x-4 gap-y-0.5">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-0.5">
                       {[
                         ["Networks", adSettings.platforms.map(p => p === "meta" ? "Meta (FB+IG)" : p.charAt(0).toUpperCase() + p.slice(1)).join(", ")],
                         ["Targeting", `${adSettings.ageMin}+ · ${adSettings.gender === "all" ? "All" : adSettings.gender} · Broad`],
@@ -1282,7 +1282,7 @@ export default function ContentStudioPage() {
                           style={{ maxHeight: 400, background: "#000", border: "1px solid rgba(0,0,0,0.08)" }}
                           poster={video.thumbnailUrl ?? undefined}
                         />
-                        <div className="grid grid-cols-2 gap-2">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                           <button
                             onClick={() => handleDownloadVideo(video.videoUrl!)}
                             className="py-2.5 rounded-xl text-xs font-bold text-white flex items-center justify-center gap-1.5"
@@ -1666,7 +1666,7 @@ export default function ContentStudioPage() {
               </div>
 
               {/* Goal + Offer row */}
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {campaignGoal && (
                   <div>
                     <p className="text-[10px] font-black uppercase tracking-wider mb-1" style={{ color: "#9CA3AF" }}>Goal</p>

@@ -112,7 +112,7 @@ export default function BillingPage() {
       {!isActive && (
         <div className="rounded-2xl p-6" style={{ background: "white", border: "1px solid rgba(0,0,0,0.07)" }}>
           <p className="text-sm font-black mb-4" style={{ color: "#111827" }}>Available Plans</p>
-          <div className="grid sm:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {PLANS.map(({ name, platforms, price, popular }) => (
               <div key={name} className="p-4 rounded-xl relative" style={{ background: popular ? "rgba(66,133,199,0.05)" : "#F9FAFB", border: `1.5px solid ${popular ? "rgba(66,133,199,0.3)" : "rgba(0,0,0,0.08)"}` }}>
                 {popular && <span className="absolute top-2 right-2 text-[10px] font-bold px-2 py-0.5 rounded-full" style={{ background: "#4285C7", color: "white" }}>Popular</span>}

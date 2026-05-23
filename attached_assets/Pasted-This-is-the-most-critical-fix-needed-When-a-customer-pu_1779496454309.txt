@@ -1,0 +1,31 @@
+This is the most critical fix needed. When a customer purchases any package or subscription through Stripe, absolutely nothing happens after payment — the package doesn’t appear on their account, nothing shows in admin, and the customer has no way to use what they paid for. Fix this completely end to end for every single package we sell.
+STRIPE WEBHOOK — FIX COMPLETELY
+The Stripe webhook must handle these events and do something real for each one:
+	•	checkout.session.completed → activate the purchased subscription/package on the user’s MongoDB account immediately
+	•	customer.subscription.created → mark subscription as active, set start date, set renewal date
+	•	customer.subscription.deleted → deactivate the subscription on the user’s account
+	•	invoice.payment_succeeded → log payment, renew subscription, add monthly tokens
+	•	invoice.payment_failed → mark subscription as past due, send email to customer
+CUSTOMER DASHBOARD — SHOW EVERYTHING
+After purchasing, the customer must see in their dashboard:
+	•	Active Subscriptions section showing every package they have purchased with: package name, platform icons, start date, next renewal date, status (active/cancelled/past due), and a Manage button
+	•	For each platform subscription (Meta, Google, TikTok etc): a full campaign management panel where they can create ad campaigns, set budgets, target audiences, and publish — all connected to the real platform APIs
+	•	For AI Content Generation subscription: full access to the AI Content Studio with no limits
+	•	For Auto SEO subscription: a full SEO dashboard showing their connected domain, keyword rankings, SEO recommendations, and blog content queue
+	•	For token purchases: updated token balance showing immediately
+	•	Billing section showing all past invoices, amounts paid, and next billing date pulled from Stripe
+ADMIN DASHBOARD — SHOW EVERYTHING
+Admin must see for every customer:
+	•	Full list of all customers with their active subscriptions, token balances, and last activity
+	•	When clicking a customer: full profile, all purchases, all campaigns created, all content generated, all platforms connected, complete activity history
+	•	Ability to manage their subscriptions: cancel, pause, gift, extend
+	•	Revenue dashboard showing MRR, total customers, churn rate, top packages sold
+PLATFORM CONNECTIONS PER CUSTOMER
+Each customer must be able to connect their own social media accounts from their dashboard. When they connect Facebook, Instagram, TikTok etc — their posts go to THEIR accounts not the WorldDigital.ai admin accounts. Store each customer’s platform tokens separately in MongoDB linked to their user ID.
+ONBOARDING FLOW
+After a customer purchases and lands on the dashboard for the first time, show an onboarding checklist:
+	1.	Complete business profile
+	2.	Connect social media platforms
+	3.	Create first campaign
+	4.	Generate first content
+Build everything above completely. No stubs, no placeholders, no empty pages. Every feature must work end to end. This is the entire product — build it all.

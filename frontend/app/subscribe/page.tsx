@@ -433,7 +433,7 @@ export default function SubscribePage() {
       {/* ── FIXED PLAN CARDS (Snapchat, Meta, Google) ─────────────────────────── */}
       <section className="pb-6 px-6">
         <div className="max-w-6xl mx-auto">
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {plans.map(({ id, platform, name, displayMonthly, displayYearly, features }) => {
               const isLoading = loadingPlan === id;
               return (
@@ -564,7 +564,7 @@ export default function SubscribePage() {
                     <div className="flex-1 h-px" style={{ background: "rgba(0,0,0,0.08)" }} />
                     <p className="text-[11px] font-semibold" style={{ color: "#9CA3AF" }}>$350/mo each</p>
                   </div>
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     {AD_SERVICES.map((svc) => (
                       <ServiceCard key={svc.id} svc={svc} selected={selected.has(svc.id)} onToggle={() => toggle(svc.id)} quantity={quantities[svc.id]} onAdjustQty={(d) => adjustQty(svc.id, d)} />
                     ))}
@@ -576,7 +576,7 @@ export default function SubscribePage() {
                     <div className="flex-1 h-px" style={{ background: "rgba(0,0,0,0.08)" }} />
                     <p className="text-[11px] font-semibold" style={{ color: "#9CA3AF" }}>From $4.99/pack</p>
                   </div>
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
                     {AI_SERVICES.map((svc) => (
                       <ServiceCard key={svc.id} svc={svc} selected={selected.has(svc.id)} onToggle={() => toggle(svc.id)} quantity={quantities[svc.id]} onAdjustQty={(d) => adjustQty(svc.id, d)} />
                     ))}
@@ -648,7 +648,7 @@ export default function SubscribePage() {
         <div className="max-w-5xl mx-auto">
           <p className="text-xs font-semibold tracking-widest uppercase text-center mb-8" style={{ color: "#9CA3AF" }}>Add-On Service</p>
           <div className="rounded-2xl overflow-hidden" style={{ background: "white", border: "1px solid rgba(0,0,0,0.06)", boxShadow: "0 2px 16px rgba(0,0,0,0.05)" }}>
-            <div className="grid lg:grid-cols-2">
+            <div className="grid grid-cols-1 lg:grid-cols-2">
               <div className="p-8">
                 <div className="flex items-center gap-3 mb-5">
                   <div className="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl" style={{ background: "rgba(16,185,129,0.1)" }}>🔍</div>
@@ -702,7 +702,7 @@ export default function SubscribePage() {
               </div>
               <div className="p-6 flex flex-col justify-center" style={{ background: "#0F172A" }}>
                 <p className="text-xs font-semibold mb-4" style={{ color: "#6B7280" }}>SEO Performance Preview</p>
-                <div className="grid grid-cols-2 gap-3 mb-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
                   {[
                     { label: "Organic Traffic",     value: "+142%",      color: "#10B981" },
                     { label: "Keyword Rankings",     value: "Top 10",     color: "#60A5FA" },
@@ -742,6 +742,7 @@ export default function SubscribePage() {
                 Platform-enforced minimums — separate from the WorldDigital.ai management fee
               </p>
             </div>
+            <div className="scroll-x">
             <table className="w-full">
               <thead>
                 <tr style={{ background: "#F8FAFC" }}>
@@ -760,6 +761,7 @@ export default function SubscribePage() {
                 ))}
               </tbody>
             </table>
+            </div>
             <div className="px-6 py-4" style={{ background: "rgba(66,133,199,0.03)", borderTop: "1px solid #F1F5F9" }}>
               <p className="text-xs" style={{ color: "#94A3B8" }}>
                 * Ad spend goes directly to the platform. The management fee covers strategy, AI creative, and optimization.
@@ -880,7 +882,7 @@ export default function SubscribePage() {
                 <p className="text-sm mb-6" style={{ color: "#6B7280" }}>Tell us about your business and we&apos;ll get back to you within 24 hours.</p>
                 {enterpriseError && <div className="mb-4 px-4 py-3 rounded-xl text-sm text-red-700 border border-red-200 bg-red-50">{enterpriseError}</div>}
                 <form onSubmit={(e) => void handleEnterpriseSubmit(e)} className="space-y-4">
-                  <div className="grid grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                       <label className="block text-xs font-semibold mb-1.5" style={{ color: "#374151" }}>Company</label>
                       <input required className="w-full px-3 py-2.5 rounded-xl text-sm border outline-none" style={{ border: "1px solid #E5EAF2" }} placeholder="Acme Corp" value={enterpriseForm.company} onChange={e => setEnterpriseForm({ ...enterpriseForm, company: e.target.value })} />
@@ -898,7 +900,7 @@ export default function SubscribePage() {
                     <label className="block text-xs font-semibold mb-1.5" style={{ color: "#374151" }}>Phone</label>
                     <input type="tel" className="w-full px-3 py-2.5 rounded-xl text-sm border outline-none" style={{ border: "1px solid #E5EAF2" }} placeholder="+1 (555) 000-0000" value={enterpriseForm.phone} onChange={e => setEnterpriseForm({ ...enterpriseForm, phone: e.target.value })} />
                   </div>
-                  <div className="grid grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                       <label className="block text-xs font-semibold mb-1.5" style={{ color: "#374151" }}>Monthly Budget</label>
                       <input className="w-full px-3 py-2.5 rounded-xl text-sm border outline-none" style={{ border: "1px solid #E5EAF2" }} placeholder="e.g. $5,000–$10,000" value={enterpriseForm.budget} onChange={e => setEnterpriseForm({ ...enterpriseForm, budget: e.target.value })} />

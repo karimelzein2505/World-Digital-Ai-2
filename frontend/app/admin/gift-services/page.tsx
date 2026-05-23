@@ -178,7 +178,7 @@ export default function GiftServicesPage() {
         </p>
       </div>
 
-      <div className="grid lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
 
         {/* Left: Customer search + form */}
         <div className="space-y-4">
@@ -254,7 +254,7 @@ export default function GiftServicesPage() {
               {categories.map(cat => (
                 <div key={cat} className="mb-4">
                   <p className="text-[10px] font-black uppercase mb-2" style={{ color: CAT_COLOR[cat] ?? "#64748B", letterSpacing: "0.1em" }}>{cat}</p>
-                  <div className="grid grid-cols-2 gap-2">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     {catalogue.filter(s => s.category === cat).map(svc => (
                       <button
                         key={svc.id}
@@ -362,7 +362,7 @@ export default function GiftServicesPage() {
                   <p className="text-xs" style={{ color: "#94A3B8" }}>{selected.email}</p>
                 </div>
               </div>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="rounded-xl p-3" style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.06)" }}>
                   <p className="text-[10px] font-bold uppercase" style={{ color: "#64748B" }}>Status</p>
                   <p className="text-sm font-black mt-1 text-white">{selected.subscriptionStatus || "none"}</p>

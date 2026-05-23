@@ -154,7 +154,7 @@ export default function AdminPublishing() {
         </div>
 
         {/* Stats chips */}
-        <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
+        <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-6 gap-2">
           {["pending_review","approved","published","failed","rejected","cancelled"].map((s) => {
             const st = STATUS[s]!;
             return (
@@ -294,7 +294,7 @@ export default function AdminPublishing() {
                   {/* Expanded details */}
                   {isExp && (
                     <div className="px-5 pb-5 pt-3 border-t" style={{ borderColor: "#F1F5F9" }}>
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                           <p className="text-xs font-semibold mb-1.5 uppercase tracking-wide" style={{ color: "#94A3B8" }}>Full Caption</p>
                           <p className="text-sm whitespace-pre-wrap" style={{ color: "#374151" }}>{job.caption}</p>

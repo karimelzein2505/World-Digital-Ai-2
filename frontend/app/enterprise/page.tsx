@@ -206,7 +206,7 @@ export default function EnterprisePage() {
       {/* ── Stats bar ────────────────────────────────────────────────────────── */}
       <section style={{ background: "#fff", borderBottom: "1px solid #E2E8F0", padding: "24px" }}>
         <div style={{ maxWidth: 960, margin: "0 auto" }}>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-6 text-center">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 text-center">
             {STATS.map(({ value, label }) => (
               <div key={label}>
                 <p className="text-3xl font-black" style={{ color: "#0F172A" }}>{value}</p>
@@ -226,7 +226,7 @@ export default function EnterprisePage() {
               One platform that handles everything from content to conversions — no agency markups, no patchwork of tools.
             </p>
           </div>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {SERVICES.map(({ title, desc, features, ...rest }) => (
               <div
                 key={title}
@@ -281,7 +281,7 @@ export default function EnterprisePage() {
             <p className="text-sm mb-6" style={{ color: "#64748B" }}>
               We pass your budget directly to the ad platform — no markup, no hidden fees. Platform minimums apply:
             </p>
-            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               {BUDGET_PLATFORMS.map(({ name, min, logo, note }) => (
                 <div key={name} className="rounded-xl p-4" style={{ background: "#F8FAFC", border: "1px solid #E2E8F0" }}>
                   <div className="flex items-center gap-2 mb-3">
@@ -320,7 +320,7 @@ export default function EnterprisePage() {
             </div>
 
             {/* Metrics grid */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 p-8">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 p-8">
               {[
                 { label: "Posts Generated",      value: "1,247",   sub: "this month",   color: "#60A5FA" },
                 { label: "Active Campaigns",      value: "38",      sub: "across 7 platforms", color: "#34D399" },
@@ -336,7 +336,7 @@ export default function EnterprisePage() {
             </div>
 
             {/* Capability rows */}
-            <div className="grid sm:grid-cols-3 gap-px" style={{ borderTop: "1px solid rgba(255,255,255,0.08)", background: "rgba(255,255,255,0.04)" }}>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-px" style={{ borderTop: "1px solid rgba(255,255,255,0.08)", background: "rgba(255,255,255,0.04)" }}>
               {[
                 { icon: "M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z", title: "AI Content Generation", desc: "Captions, scripts, and ad copy for every platform in seconds", color: "#60A5FA" },
                 { icon: "M12 19l9 2-9-18-9 18 9-2zm0 0v-8",                                                                            title: "Multi-Platform Publishing", desc: "Schedule and publish to 9 channels simultaneously",          color: "#34D399" },
@@ -370,7 +370,7 @@ export default function EnterprisePage() {
             </p>
           </div>
 
-          <div className="grid sm:grid-cols-2 gap-6 mb-10">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-10">
             {[
               { title: "Content Generation API", color: "#4285C7", icon: "M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z", desc: "Generate platform-optimized captions, ad copy, and blog posts programmatically. Specify platform, tone, and keywords via API.", badge: "REST" },
               { title: "Ad Campaign API",         color: "#C13A2A", icon: "M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z",                                                              desc: "Create, pause, and manage campaigns on Google, Meta, Snapchat, and TikTok from your own dashboard or CRM.", badge: "REST" },

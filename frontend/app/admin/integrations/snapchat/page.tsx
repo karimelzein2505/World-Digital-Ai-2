@@ -425,7 +425,7 @@ function SnapchatSetupContent() {
       )}
 
       {/* Action buttons */}
-      <div className="grid sm:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
 
         {/* Connect / Re-connect */}
         <div className="rounded-2xl p-5" style={{ background: "white", border: "1px solid #E2E8F0" }}>

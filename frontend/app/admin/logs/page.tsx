@@ -189,6 +189,7 @@ export default function AdminLogsPage() {
             <div className="w-6 h-6 border-2 border-blue-500 border-t-transparent rounded-full animate-spin" />
           </div>
         ) : tab === "activity" ? (
+          <div className="scroll-x">
           <table className="w-full">
             <thead>
               <tr style={{ background: "#F8FAFC", borderBottom: "1px solid #E2E8F0" }}>
@@ -222,7 +223,9 @@ export default function AdminLogsPage() {
               ))}
             </tbody>
           </table>
+          </div>
         ) : tab === "audit" ? (
+          <div className="scroll-x">
           <table className="w-full">
             <thead>
               <tr style={{ background: "#F8FAFC", borderBottom: "1px solid #E2E8F0" }}>
@@ -253,7 +256,9 @@ export default function AdminLogsPage() {
               ))}
             </tbody>
           </table>
+          </div>
         ) : (
+          <div className="scroll-x">
           <table className="w-full">
             <thead>
               <tr style={{ background: "#F8FAFC", borderBottom: "1px solid #E2E8F0" }}>
@@ -284,6 +289,7 @@ export default function AdminLogsPage() {
               })}
             </tbody>
           </table>
+          </div>
         )}
       </div>
 

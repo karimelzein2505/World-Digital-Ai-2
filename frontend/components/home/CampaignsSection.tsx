@@ -20,7 +20,7 @@ function DashboardPreview() {
         </div>
       </div>
       <div className="p-5">
-        <div className="grid grid-cols-3 gap-3 mb-5">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-5">
           {[
             { label: "Impressions", value: "847K", change: "+24%", color: "#4285C7" },
             { label: "Clicks", value: "31.2K", change: "+18%", color: "#10B981" },
@@ -54,7 +54,7 @@ function DashboardPreview() {
             <path d="M0,95 Q50,82 100,88 Q150,94 200,68 Q260,40 310,55 Q360,64 400,42" fill="none" stroke="#C13A2A" strokeWidth="2" strokeLinecap="round" strokeDasharray="6 3" />
           </svg>
         </div>
-        <div className="grid grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           {([
             { name: "Meta", platform: "meta" as const, pct: 42, color: "#1877F2" },
             { name: "Google", platform: "google" as const, pct: 35, color: "#EA4335" },

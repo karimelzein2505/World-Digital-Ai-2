@@ -65,7 +65,7 @@ export function HeroSection() {
             </div>
 
             {/* Stats */}
-            <div className="grid grid-cols-3 gap-6 pt-8 border-t border-white/10">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6 pt-8 border-t border-white/10">
               {stats.map(({ value, label }) => (
                 <div key={label}>
                   <p className="text-3xl font-black text-white mb-1">{value}</p>
@@ -126,7 +126,7 @@ export function HeroSection() {
               </div>
 
               {/* KPI row */}
-              <div className="grid grid-cols-3 gap-px mx-5 mb-4" style={{ background: "rgba(255,255,255,0.04)", borderRadius: "12px", overflow: "hidden" }}>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-px mx-5 mb-4" style={{ background: "rgba(255,255,255,0.04)", borderRadius: "12px", overflow: "hidden" }}>
                 {[
                   { label: "Impressions", value: "847K", change: "+24%", color: "#60A5FA" },
                   { label: "Clicks", value: "31.2K", change: "+18%", color: "#34D399" },
@@ -171,7 +171,7 @@ export function HeroSection() {
               </div>
 
               {/* Platform breakdown */}
-              <div className="px-5 pb-5 pt-1 grid grid-cols-3 gap-3">
+              <div className="px-5 pb-5 pt-1 grid grid-cols-1 sm:grid-cols-3 gap-3">
                 {([
                   { name: "Meta", platform: "meta" as const, pct: 42, color: "#1877F2" },
                   { name: "Google", platform: "google" as const, pct: 35, color: "#EA4335" },

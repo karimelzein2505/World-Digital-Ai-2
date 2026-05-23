@@ -127,7 +127,7 @@ export default function DashboardOverviewPage() {
 
       {/* Content stats */}
       {analytics && (
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {[
             { label: "Total Content", value: analytics.overview.totalContent, color: "#4285C7" },
             { label: "Published", value: analytics.overview.published, color: "#16A34A" },
@@ -149,7 +149,7 @@ export default function DashboardOverviewPage() {
             <p className="text-xs font-black uppercase tracking-wider" style={{ color: "#9CA3AF" }}>PERFORMANCE</p>
             <Link href="/dashboard/analytics" className="text-xs font-semibold" style={{ color: "#4285C7" }}>Full analytics →</Link>
           </div>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {[
               { label: "Total Posts", value: analytics!.postMetrics.totalPublishedPosts, color: "#111827" },
               { label: "Impressions", value: analytics!.postMetrics.totalImpressions.toLocaleString(), color: "#4285C7" },
@@ -163,7 +163,7 @@ export default function DashboardOverviewPage() {
             ))}
           </div>
 
-          <div className="grid sm:grid-cols-2 gap-4 mt-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
             {analytics!.postMetrics.bestPlatform && (
               <div className="rounded-2xl p-4 flex items-center gap-3" style={{ background: "white", border: "1px solid rgba(0,0,0,0.07)" }}>
                 <PlatformIcon platform={analytics!.postMetrics.bestPlatform} size={32} rounded="rounded-xl" />
@@ -195,7 +195,7 @@ export default function DashboardOverviewPage() {
       {/* Quick actions */}
       <div>
         <p className="text-xs font-black mb-3" style={{ color: "#9CA3AF" }}>QUICK ACTIONS</p>
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {QUICK_LINKS.map(({ href, label, icon, grad }) => (
             <Link key={href} href={href} className="rounded-2xl p-4 flex flex-col gap-2.5 transition-all hover:shadow-md hover:-translate-y-0.5" style={{ background: "white", border: "1px solid rgba(0,0,0,0.07)" }}>
               <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ background: grad }}>
@@ -207,7 +207,7 @@ export default function DashboardOverviewPage() {
         </div>
       </div>
 
-      <div className="grid sm:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
         {/* Usage */}
         {credits && (
           <div className="rounded-2xl p-5" style={{ background: "white", border: "1px solid rgba(0,0,0,0.07)" }}>

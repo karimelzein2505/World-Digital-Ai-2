@@ -66,7 +66,7 @@ export function SocialProofSection() {
         </div>
 
         {/* Metrics */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-16">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-16">
           {metrics.map(({ value, label }) => (
             <div key={label} className="text-center rounded-2xl p-6" style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.06)" }}>
               <p className="text-4xl font-black text-white mb-1">{value}</p>
@@ -76,7 +76,7 @@ export function SocialProofSection() {
         </div>
 
         {/* Testimonials */}
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-16">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-16">
           {testimonials.map(({ name, title, quote, rating, avatar, color }) => (
             <div key={name} className="rounded-2xl p-6 relative overflow-hidden flex flex-col" style={{ background: "rgba(255,255,255,0.03)", border: `1px solid ${color}15` }}>
               <div className="absolute top-0 inset-x-0 h-px" style={{ background: `linear-gradient(to right, transparent, ${color}50, transparent)` }} />

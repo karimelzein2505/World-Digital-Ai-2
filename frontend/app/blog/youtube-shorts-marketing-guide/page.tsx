@@ -157,7 +157,7 @@ export default function YouTubeShortsMarketingGuidePage() {
 
         <div className="mt-12">
           <p className="text-sm font-semibold mb-4" style={{ color: "#4285C7" }}>Related Reading</p>
-          <div className="grid sm:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {[
               { href: "/blog/tiktok-vs-instagram-ads", label: "TikTok Ads vs Instagram Ads" },
               { href: "/blog/google-ads-management-local-businesses", label: "Google Ads Management for Local Businesses" },

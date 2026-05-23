@@ -47,7 +47,7 @@ export function PremiumHowItWorksSection() {
           </p>
         </div>
 
-        <div className="grid sm:grid-cols-2 md:grid-cols-5 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-4">
           {steps.map(({ num, imgSrc, title, desc }, i) => (
             <div key={num} className="relative group">
               {i < steps.length - 1 && (

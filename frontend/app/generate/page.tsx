@@ -284,7 +284,7 @@ export default function GeneratePage() {
           <div className="rounded-2xl p-6" style={{ background: "white", border: "1px solid rgba(0,0,0,0.06)" }}>
             <h2 className="font-bold text-gray-900 mb-1">Choose an Ad Image</h2>
             <p className="text-xs text-gray-500 mb-5">Select the image that best fits your campaign.</p>
-            <div className="grid grid-cols-2 gap-3 mb-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6">
               {result.imageUrls.map((url, i) => (
                 <button
                   key={i}

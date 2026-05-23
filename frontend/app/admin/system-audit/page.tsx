@@ -255,7 +255,7 @@ export default function SystemAuditPage() {
 
       {/* Summary cards */}
       {!loading && checks.length > 0 && (
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <div className="rounded-2xl p-4 col-span-2" style={{ background: overallColors.bg, border: `1px solid ${overallColors.dot}30` }}>
             <p className="text-3xl font-black" style={{ color: overallColors.dot }}>
               {errors > 0 ? "Issues Found" : warnings > 0 ? "Warnings" : "All Clear"}
@@ -282,7 +282,7 @@ export default function SystemAuditPage() {
             <p className="text-sm font-black" style={{ color: "#111827" }}>Social Publishing Readiness</p>
           </div>
           <div className="p-5">
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               {[
                 { key: "facebook",  label: "Facebook",  ready: social.meta.canPostFacebook },
                 { key: "instagram", label: "Instagram", ready: social.meta.canPostInstagram },
@@ -343,7 +343,7 @@ export default function SystemAuditPage() {
 
       {/* Quick links */}
       {!loading && (
-        <div className="grid sm:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           {[
             { label: "Manage Integrations", href: "/admin/integrations", color: "#4285C7" },
             { label: "Feature Flags", href: "/admin/feature-flags", color: "#7C3AED" },

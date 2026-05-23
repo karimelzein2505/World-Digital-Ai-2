@@ -152,7 +152,7 @@ export default function ServicesPage() {
             {plan.aiTools.length > 0 && (
               <div className="mb-6">
                 <p className="text-xs font-black uppercase tracking-wider mb-3" style={{ color: "#9CA3AF" }}>AI Tools & Features</p>
-                <div className="grid sm:grid-cols-2 gap-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {plan.aiTools.map((tool) => (
                     <div key={tool} className="flex items-center gap-2 text-sm" style={{ color: "#374151" }}>
                       <span className="text-green-500 font-bold">✓</span>
@@ -166,7 +166,7 @@ export default function ServicesPage() {
             {CREDIT_ROWS.length > 0 && (
               <div className="mb-6">
                 <p className="text-xs font-black uppercase tracking-wider mb-3" style={{ color: "#9CA3AF" }}>Monthly Limits</p>
-                <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                   {CREDIT_ROWS.map(({ label, value, used, svgKey }) => {
                     const pct = Math.min(Math.round((used / Math.max(value, 1)) * 100), 100);
                     return (
@@ -210,7 +210,7 @@ export default function ServicesPage() {
             <p className="text-lg font-black mb-1" style={{ color: "#111827" }}>No Active Plan</p>
             <p className="text-sm mb-6" style={{ color: "#6B7280" }}>Subscribe to start publishing AI-generated content for your business across all social platforms.</p>
 
-            <div className="grid sm:grid-cols-2 gap-3 mb-6 text-left">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6 text-left">
               {[
                 { name: "Snapchat Ads", price: "$350/mo", platforms: "Snapchat", color: "#FFFC00" },
                 { name: "Meta Ads", price: "$350/mo", platforms: "Facebook + Instagram", color: "#1877F2" },

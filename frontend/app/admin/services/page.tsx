@@ -85,7 +85,7 @@ export default function AdminServicesPage() {
       </div>
 
       {/* Stats */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
         {stats.map(({ label, value }) => (
           <div key={label} className="rounded-xl p-4 bg-white border border-slate-100 shadow-sm">
             <p className="text-2xl font-black text-slate-800">{value}</p>
@@ -113,6 +113,7 @@ export default function AdminServicesPage() {
 
       {/* Service table */}
       <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+        <div className="scroll-x">
         <table className="w-full">
           <thead>
             <tr style={{ background: "#F8FAFC" }}>
@@ -196,6 +197,7 @@ export default function AdminServicesPage() {
             })}
           </tbody>
         </table>
+        </div>
       </div>
 
       {/* Stripe env var checklist */}

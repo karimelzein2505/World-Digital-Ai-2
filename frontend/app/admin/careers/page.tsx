@@ -283,7 +283,7 @@ export default function AdminCareersPage() {
             </div>
 
             <div className="p-6 space-y-4">
-              <div className="grid grid-cols-2 gap-3 text-sm">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
                 <Field label="Email" value={<a href={`mailto:${selected.email}`} className="text-blue-600 hover:underline">{selected.email}</a>} />
                 {selected.phone && <Field label="Phone" value={selected.phone} />}
                 <Field label="Experience" value={selected.experience} />

@@ -103,7 +103,7 @@ export function Footer() {
   return (
     <footer style={{ background: "white", borderTop: "1px solid #E5EAF2" }}>
       <div className="max-w-6xl mx-auto px-6 pt-14 pb-10">
-        <div className="grid md:grid-cols-5 gap-10 mb-12">
+        <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-5 gap-10 mb-12">
 
           {/* Brand */}
           <div className="md:col-span-1">

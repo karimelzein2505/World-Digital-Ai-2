@@ -169,7 +169,7 @@ export default function PublishedPostsPage() {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-5 sm:grid-cols-9 gap-3 p-4 rounded-xl" style={{ background: "#F8FBFE", border: "1px solid rgba(0,0,0,0.05)" }}>
+                <div className="grid grid-cols-2 sm:grid-cols-5 lg:grid-cols-9 gap-3 p-4 rounded-xl" style={{ background: "#F8FBFE", border: "1px solid rgba(0,0,0,0.05)" }}>
                   <Pill value={post.impressions.toLocaleString()} color="#4285C7" label="Impressions" />
                   <Pill value={post.reach.toLocaleString()} color="#7C3AED" label="Reach" />
                   <Pill value={post.likes} color="#E1306C" label="Likes" />

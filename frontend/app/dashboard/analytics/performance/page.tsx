@@ -106,7 +106,7 @@ export default function PerformancePage() {
         </div>
       ) : (
         <>
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-6 gap-4">
             <BigStat label="Total Posts" value={data!.totals.totalPosts} color="#111827" />
             <BigStat label="Impressions" value={data!.totals.impressions.toLocaleString()} color="#4285C7" />
             <BigStat label="Reach" value={data!.totals.reach.toLocaleString()} color="#7C3AED" />
@@ -146,7 +146,7 @@ export default function PerformancePage() {
                   <a href={data!.topPost.postUrl} target="_blank" rel="noopener noreferrer" className="text-xs font-semibold shrink-0" style={{ color: "#4285C7" }}>View Post →</a>
                 )}
               </div>
-              <div className="grid grid-cols-3 gap-4 mt-4 pt-4 border-t" style={{ borderColor: "rgba(0,0,0,0.06)" }}>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-4 pt-4 border-t" style={{ borderColor: "rgba(0,0,0,0.06)" }}>
                 <div className="text-center">
                   <p className="text-xl font-black" style={{ color: "#4285C7" }}>{data!.topPost.impressions.toLocaleString()}</p>
                   <p className="text-xs" style={{ color: "#9CA3AF" }}>Impressions</p>
@@ -181,7 +181,7 @@ export default function PerformancePage() {
                       <div className="h-2 rounded-full overflow-hidden mb-2" style={{ background: "rgba(0,0,0,0.06)" }}>
                         <div className="h-full rounded-full transition-all" style={{ width: `${barPct}%`, background: meta.color === "#000" ? "#374151" : meta.color }} />
                       </div>
-                      <div className="grid grid-cols-4 gap-2 text-center">
+                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
                         {[
                           { label: "Impressions", v: p.totalImpressions.toLocaleString() },
                           { label: "Clicks", v: p.totalClicks.toLocaleString() },

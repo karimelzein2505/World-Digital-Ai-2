@@ -57,7 +57,7 @@ export default function AdminSales() {
         </div>
       ) : (
         <>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <Card label="Total Subscribers" value={data?.summary.totalSubscribers || 0} color="#0F172A" />
             <Card label="Active" value={data?.summary.active || 0} color="#16A34A" />
             <Card label="Paused" value={data?.summary.paused || 0} color="#CA8A04" />
@@ -78,6 +78,7 @@ export default function AdminSales() {
             {filtered.length === 0 ? (
               <p className="text-center py-10 text-sm" style={{ color: "#94A3B8" }}>No subscribers found</p>
             ) : (
+              <div className="scroll-x">
               <table className="w-full">
                 <thead>
                   <tr style={{ background: "#F8FAFC", borderBottom: "1px solid #E2E8F0" }}>
@@ -102,6 +103,7 @@ export default function AdminSales() {
                   ))}
                 </tbody>
               </table>
+              </div>
             )}
           </div>
         </>

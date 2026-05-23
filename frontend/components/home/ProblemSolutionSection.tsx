@@ -43,7 +43,7 @@ export function ProblemSolutionSection() {
           </p>
         </div>
 
-        <div className="grid md:grid-cols-3 gap-6 mb-20">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-20">
           {problems.map(({ icon, title, desc }) => (
             <div
               key={title}
@@ -72,7 +72,7 @@ export function ProblemSolutionSection() {
           </h3>
           <p className="text-base" style={{ color: "#6B7280" }}>See what changes when you switch to WorldDigital.ai.</p>
         </div>
-        <div className="grid md:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
           <div
             className="rounded-3xl p-8"
             style={{ background: "white", border: "1px solid #E5EAF2", boxShadow: "0 2px 16px rgba(15,23,42,0.05)" }}

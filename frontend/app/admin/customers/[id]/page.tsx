@@ -630,7 +630,7 @@ export default function CustomerDetail({ params }: { params: Promise<{ id: strin
             {/* Activity */}
             <div className="rounded-2xl p-5" style={{ background: "white", border: "1px solid #E2E8F0" }}>
               <h3 className="font-bold text-sm mb-3" style={{ color: "#0F172A" }}>Activity Summary</h3>
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 {([["Content", data.content.length], ["Jobs", data.jobs.length], ["Analytics", data.analytics.length]] as [string, number][]).map(([k, v]) => (
                   <div key={k} className="text-center p-3 rounded-xl" style={{ background: "#F8FAFC" }}>
                     <p className="text-xl font-black" style={{ color: "#0F172A" }}>{v}</p>
@@ -648,6 +648,7 @@ export default function CustomerDetail({ params }: { params: Promise<{ id: strin
             {data.content.length === 0 ? (
               <p className="text-center py-10 text-sm" style={{ color: "#94A3B8" }}>No content generated yet</p>
             ) : (
+              <div className="scroll-x">
               <table className="w-full">
                 <thead><tr style={{ background: "#F8FAFC", borderBottom: "1px solid #E2E8F0" }}>
                   {["Type", "Platform", "Status", "Created"].map((h) => (
@@ -663,6 +664,7 @@ export default function CustomerDetail({ params }: { params: Promise<{ id: strin
                   </tr>
                 ))}</tbody>
               </table>
+              </div>
             )}
           </div>
         )}
@@ -673,6 +675,7 @@ export default function CustomerDetail({ params }: { params: Promise<{ id: strin
             {data.jobs.length === 0 ? (
               <p className="text-center py-10 text-sm" style={{ color: "#94A3B8" }}>No publishing jobs yet</p>
             ) : (
+              <div className="scroll-x">
               <table className="w-full">
                 <thead><tr style={{ background: "#F8FAFC", borderBottom: "1px solid #E2E8F0" }}>
                   {["Platform", "Status", "Scheduled", "Created"].map((h) => (
@@ -688,6 +691,7 @@ export default function CustomerDetail({ params }: { params: Promise<{ id: strin
                   </tr>
                 ))}</tbody>
               </table>
+              </div>
             )}
           </div>
         )}
@@ -698,6 +702,7 @@ export default function CustomerDetail({ params }: { params: Promise<{ id: strin
             {data.analytics.length === 0 ? (
               <p className="text-center py-10 text-sm" style={{ color: "#94A3B8" }}>No analytics data yet</p>
             ) : (
+              <div className="scroll-x">
               <table className="w-full">
                 <thead><tr style={{ background: "#F8FAFC", borderBottom: "1px solid #E2E8F0" }}>
                   {["Platform", "Impressions", "Clicks", "Likes", "Date"].map((h) => (
@@ -714,6 +719,7 @@ export default function CustomerDetail({ params }: { params: Promise<{ id: strin
                   </tr>
                 ))}</tbody>
               </table>
+              </div>
             )}
           </div>
         )}

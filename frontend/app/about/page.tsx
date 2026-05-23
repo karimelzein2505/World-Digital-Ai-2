@@ -92,7 +92,7 @@ export default function AboutPage() {
       {/* ── OUR STORY ───────────────────────────────────────────────────────── */}
       <section className="py-20 px-6">
         <div className="max-w-5xl mx-auto">
-          <div className="grid md:grid-cols-2 gap-14 items-center">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-14 items-center">
             {/* Left */}
             <div>
               <p className="eyebrow-line mb-4">Our Story</p>
@@ -187,7 +187,7 @@ export default function AboutPage() {
               What makes WorldDigital.ai different
             </h2>
           </div>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {differentiators.map(({ title, desc }) => (
               <div
                 key={title}

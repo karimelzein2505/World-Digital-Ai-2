@@ -118,11 +118,11 @@ export default function TikTokVsInstagramAdsPage() {
         </header>
 
         <div className="mb-12 rounded-2xl overflow-hidden" style={{ border: "1px solid #E5EAF2", boxShadow: "0 4px 20px rgba(0,0,0,0.06)" }}>
-          <div className="grid grid-cols-3 text-sm font-bold py-3 px-5" style={{ background: "linear-gradient(to right,#0F172A,#1E3A5F)", color: "white" }}>
+          <div className="grid grid-cols-1 sm:grid-cols-3 text-sm font-bold py-3 px-5" style={{ background: "linear-gradient(to right,#0F172A,#1E3A5F)", color: "white" }}>
             <span>Metric</span><span className="text-center">TikTok</span><span className="text-center">Instagram</span>
           </div>
           {comparisonData.map((row, i) => (
-            <div key={i} className="grid grid-cols-3 text-sm px-5 py-3.5" style={{ background: i % 2 === 0 ? "white" : "#F8FAFC", borderTop: "1px solid #E5EAF2" }}>
+            <div key={i} className="grid grid-cols-1 sm:grid-cols-3 text-sm px-5 py-3.5" style={{ background: i % 2 === 0 ? "white" : "#F8FAFC", borderTop: "1px solid #E5EAF2" }}>
               <span className="font-medium" style={{ color: "#374151" }}>{row.metric}</span>
               <span className="text-center font-semibold" style={{ color: "#4285C7" }}>{row.tiktok}</span>
               <span className="text-center font-semibold" style={{ color: "#C13A2A" }}>{row.instagram}</span>
@@ -151,7 +151,7 @@ export default function TikTokVsInstagramAdsPage() {
 
         <div className="mt-12">
           <p className="text-sm font-semibold mb-4" style={{ color: "#4285C7" }}>Related Reading</p>
-          <div className="grid sm:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {[
               { href: "/blog/snapchat-marketing-strategies", label: "Best Snapchat Marketing Strategies for Small Businesses" },
               { href: "/blog/why-businesses-need-omnichannel-ads", label: "Why Businesses Need Multi-Platform Advertising" },

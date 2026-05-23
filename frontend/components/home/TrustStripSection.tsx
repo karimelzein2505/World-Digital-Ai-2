@@ -39,7 +39,7 @@ export function TrustStripSection() {
         <div className="border-t mb-10" style={{ borderColor: "#E5EAF2" }} />
 
         {/* Stats */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {stats.map(({ value, label }) => (
             <div key={label} className="text-center">
               <p className="text-3xl font-black mb-1" style={{ color: "#111827" }}>{value}</p>

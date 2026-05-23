@@ -107,7 +107,7 @@ export default function BlogPage() {
         className="pt-24 pb-10 px-6"
         style={{ background: "linear-gradient(160deg, #FDE8E2 0%, #E8F4FD 100%)" }}
       >
-        <div className="max-w-lg mx-auto text-center">
+        <div className="max-w-lg mx-auto text-center px-4">
           <div className="eyebrow-line justify-center mb-4">Effortless Growth Through AI</div>
           <h1 className="text-3xl sm:text-4xl font-black text-gray-900 leading-tight mb-4">
             World Digital AI Blog | AI Marketing, Ads Automation
@@ -121,7 +121,7 @@ export default function BlogPage() {
 
       {/* Post list */}
       <section className="py-10 px-6" style={{ background: "#E8F4FD" }}>
-        <div className="max-w-lg mx-auto space-y-5">
+        <div className="max-w-lg mx-auto space-y-5 px-4">
           {mergedPosts.map(({ slug, title, excerpt, date, author, coverImageUrl }) => (
             <BlogCard
               key={slug}
@@ -138,7 +138,7 @@ export default function BlogPage() {
 
       {/* Newsletter */}
       <section className="py-12 px-6" style={{ background: "#EDF5FD" }}>
-        <div className="max-w-lg mx-auto text-center">
+        <div className="max-w-lg mx-auto text-center px-4">
           <div className="eyebrow-line justify-center mb-4">Newsletter</div>
           <h2 className="text-2xl font-black text-gray-900 mb-2">Get Articles in Your Inbox</h2>
           <p className="text-gray-500 text-sm mb-8">

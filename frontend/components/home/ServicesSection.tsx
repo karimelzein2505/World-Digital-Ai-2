@@ -69,7 +69,7 @@ export function ServicesSection() {
         </div>
 
         {/* Platform cards */}
-        <div className="grid md:grid-cols-3 gap-5 mb-8">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 mb-8">
           {platforms.map(({ name, subtitle, icons, glow, accent, features, stat, statLabel, price, href, gradient, featured }) => (
             <div key={name} className="group relative rounded-3xl overflow-hidden flex flex-col" style={{ background: gradient, border: `1px solid ${accent}22` }}>
               <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none rounded-3xl" style={{ background: `radial-gradient(circle at 50% 0%, ${glow} 0%, transparent 60%)` }} />

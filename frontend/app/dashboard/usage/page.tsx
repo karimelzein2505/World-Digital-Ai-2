@@ -161,7 +161,7 @@ function TokenSliderModal({ onClose }: { onClose: () => void }) {
 
           {/* Summary */}
           <div className="rounded-2xl p-4" style={{ background: "rgba(66,133,199,0.04)", border: "1px solid rgba(66,133,199,0.1)" }}>
-            <div className="grid grid-cols-3 gap-4 text-center">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-center">
               {[
                 { label: "Amount",   value: `$${dollars}`,                    color: "#111827" },
                 { label: "Tokens",   value: tokens.toLocaleString(),           color: "#C13A2A" },
@@ -360,7 +360,7 @@ export default function UsagePage() {
         {/* Token costs reference */}
         <div className="rounded-2xl p-5" style={{ background: "white", border: "1px solid rgba(0,0,0,0.07)" }}>
           <p className="text-sm font-black mb-4" style={{ color: "#111827" }}>Token Costs per Action</p>
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
             {TOKEN_COSTS.map(c => (
               <div key={c.action} className="rounded-xl p-3 flex items-center gap-2.5" style={{ background: "rgba(0,0,0,0.025)", border: "1px solid rgba(0,0,0,0.05)" }}>
                 <div className="w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0" style={{ background: "rgba(193,58,42,0.08)" }}>

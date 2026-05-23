@@ -101,7 +101,7 @@ export default function AdminOverview() {
         <p className="text-sm mt-1" style={{ color: "#64748B" }}>Real-time snapshot of your platform.</p>
       </div>
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {STATS.map(({ label, key, color, iconD }) => {
           const raw = data[key as keyof Overview];
           const value = typeof raw === "number" ? raw : 0;
@@ -110,7 +110,7 @@ export default function AdminOverview() {
         })}
       </div>
 
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         {QUICK.map(({ href, label, color, iconD }) => (
           <Link
             key={href}

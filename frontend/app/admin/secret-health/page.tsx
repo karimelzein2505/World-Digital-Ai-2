@@ -183,7 +183,7 @@ export default function SecretHealthPage() {
         {report && !loading && (
           <>
             {/* Summary cards */}
-            <div className="mb-6 grid grid-cols-2 gap-4 sm:grid-cols-5">
+            <div className="mb-6 grid grid-cols-1 sm:grid-cols-2 gap-4 lg:grid-cols-5">
               {[
                 { label: "Total", value: report.summary.total, color: "text-gray-700", bg: "bg-gray-100" },
                 { label: "Passed", value: report.summary.passed, color: "text-green-700", bg: "bg-green-100" },
@@ -224,6 +224,7 @@ export default function SecretHealthPage() {
 
             {/* Table */}
             <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+              <div className="scroll-x">
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-gray-200 bg-gray-50 text-xs font-semibold uppercase text-gray-500">
@@ -271,6 +272,7 @@ export default function SecretHealthPage() {
                   ))}
                 </tbody>
               </table>
+              </div>
             </div>
 
             <p className="mt-4 text-center text-xs text-gray-400">

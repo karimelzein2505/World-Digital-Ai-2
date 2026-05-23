@@ -241,6 +241,7 @@ export default function AdminBlogs() {
             </Link>
           </div>
         ) : (
+          <div className="scroll-x">
           <table className="w-full">
             <thead>
               <tr style={{ background: "#F8FAFC", borderBottom: "1px solid #E2E8F0" }}>
@@ -307,6 +308,7 @@ export default function AdminBlogs() {
               ))}
             </tbody>
           </table>
+          </div>
         )}
       </div>
 

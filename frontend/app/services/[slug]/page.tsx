@@ -146,7 +146,7 @@ export default async function ModuleDetailPage({ params }: { params: Promise<{ s
               {m.howItWorks.length <= 3 ? "Three Formats. One AI System." : "From Zero to Published in Four Steps."}
             </h2>
           </div>
-          <div className={`grid gap-6 ${m.howItWorks.length === 4 ? "sm:grid-cols-2" : "sm:grid-cols-3"}`}>
+          <div className={`grid grid-cols-1 gap-6 ${m.howItWorks.length === 4 ? "sm:grid-cols-2" : "sm:grid-cols-3"}`}>
             {m.howItWorks.map(({ step, title, desc }) => (
               <div
                 key={step}
@@ -179,7 +179,7 @@ export default async function ModuleDetailPage({ params }: { params: Promise<{ s
               Everything Included
             </h2>
           </div>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {m.features.map(({ title, desc }) => (
               <div
                 key={title}

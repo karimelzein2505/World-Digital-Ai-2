@@ -53,7 +53,7 @@ export default function AdminCustomers() {
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Search name, email, or business…"
-          className="px-3 py-2 rounded-xl text-sm outline-none w-64"
+          className="px-3 py-2 rounded-xl text-sm outline-none w-full sm:w-64"
           style={{ border: "1px solid #E2E8F0", background: "white" }}
         />
       </div>
@@ -66,6 +66,7 @@ export default function AdminCustomers() {
         ) : filtered.length === 0 ? (
           <p className="text-center py-10 text-sm" style={{ color: "#94A3B8" }}>No customers found</p>
         ) : (
+          <div className="scroll-x">
           <table className="w-full">
             <thead>
               <tr style={{ background: "#F8FAFC", borderBottom: "1px solid #E2E8F0" }}>
@@ -105,6 +106,7 @@ export default function AdminCustomers() {
               ))}
             </tbody>
           </table>
+          </div>
         )}
       </div>
     </div>

@@ -134,7 +134,7 @@ export function SEOLandingPage({ config }: { config: SEOPageConfig }) {
               Complete {config.platform} management, handled end-to-end
             </h2>
           </div>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {config.services.map(({ title, desc }) => (
               <div
                 key={title}
@@ -163,7 +163,7 @@ export function SEOLandingPage({ config }: { config: SEOPageConfig }) {
               AI-powered execution at every step
             </h2>
           </div>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {config.features.map(({ icon, title, desc }) => (
               <div key={title} className="flex flex-col">
                 <FeatureIcon d={icon} />
@@ -178,7 +178,7 @@ export function SEOLandingPage({ config }: { config: SEOPageConfig }) {
       {/* ── BENEFITS ──────────────────────────────────────────────────────────── */}
       <section className="py-20 px-6">
         <div className="max-w-5xl mx-auto">
-          <div className="grid md:grid-cols-2 gap-14 items-center">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-14 items-center">
             <div>
               <p className="text-sm font-semibold mb-4" style={{ color: "#4285C7" }}>Why WorldDigital.ai</p>
               <h2 className="font-black leading-tight mb-8" style={{ fontSize: "clamp(1.6rem, 3vw, 2.25rem)", color: "#111827" }}>

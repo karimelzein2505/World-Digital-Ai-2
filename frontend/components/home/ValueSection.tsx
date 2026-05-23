@@ -85,7 +85,7 @@ export function ValueSection() {
             </Link>
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {features.map(({ icon, title, desc, color }) => (
               <div key={title} className="group rounded-2xl p-6 relative overflow-hidden hover:-translate-y-0.5 transition-transform duration-200" style={{ background: "rgba(255,255,255,0.03)", border: `1px solid ${color}15` }}>
                 <div className="absolute top-0 inset-x-0 h-px" style={{ background: `linear-gradient(to right, transparent, ${color}50, transparent)` }} />

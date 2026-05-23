@@ -141,7 +141,7 @@ export default function SnapchatMarketingStrategiesPage() {
 
         <div className="mt-12">
           <p className="text-sm font-semibold mb-4" style={{ color: "#4285C7" }}>Related Reading</p>
-          <div className="grid sm:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {[
               { href: "/blog/tiktok-vs-instagram-ads", label: "TikTok Ads vs Instagram Ads — Which is Right for Your Business?" },
               { href: "/blog/how-ai-marketing-automation-works", label: "How AI Marketing Automation Works" },

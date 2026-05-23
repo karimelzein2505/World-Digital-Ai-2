@@ -87,7 +87,7 @@ function LoginContent() {
           <p className="text-gray-400 leading-relaxed">
             Join 500+ businesses running smarter ads on Meta, Google, and Snapchat — powered by AI.
           </p>
-          <div className="grid grid-cols-3 gap-4 mt-10 pt-10 border-t border-white/10">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-10 pt-10 border-t border-white/10">
             {[{ v: "3×", l: "Avg. ROAS" }, { v: "500+", l: "Businesses" }, { v: "24/7", l: "AI Optimization" }].map(({ v, l }) => (
               <div key={l}>
                 <p className="text-2xl font-black text-white">{v}</p>

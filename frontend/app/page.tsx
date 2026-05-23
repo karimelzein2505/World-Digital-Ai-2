@@ -91,7 +91,7 @@ export default function HomePage() {
             AI-driven solutions that adapt to your goals and deliver real results — without the agency fees.
           </p>
 
-          <div className="grid sm:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
             {valueProps.map(({ title, desc, iconSrc }) => (
               <div key={title} className="feature-card text-left">
                 <Image src={iconSrc} alt={title} width={44} height={44} className="object-contain mb-4" />
@@ -130,7 +130,7 @@ export default function HomePage() {
             </p>
           </div>
 
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {offerings.map(({ iconSrc, title, desc }) => (
               <div key={title} className="feature-card flex flex-col">
                 <Image src={iconSrc} alt={title} width={44} height={44} className="object-contain mb-4" />

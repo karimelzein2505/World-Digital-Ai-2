@@ -207,7 +207,7 @@ export default function AdminTokensPage() {
         {analyticsLoading ? (
           <div className="flex items-center justify-center py-10 text-slate-400"><Spinner /></div>
         ) : analytics ? (
-          <div className="grid grid-cols-2 sm:grid-cols-4 divide-x divide-slate-100">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-x divide-slate-100">
             {[
               { label: "Revenue Generated",  value: `$${analytics.totalRevenue.toFixed(2)}`,       color: "#16A34A" },
               { label: "Tokens Sold",        value: analytics.totalAdded.toLocaleString(),           color: "#4285C7" },

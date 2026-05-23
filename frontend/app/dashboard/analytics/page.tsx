@@ -177,7 +177,7 @@ export default function AnalyticsOverviewPage() {
         <>
           <div>
             <p className="text-xs font-black uppercase tracking-wider mb-3" style={{ color: "#9CA3AF" }}>CONTENT</p>
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-5 gap-4">
               <Stat label="Total Content"  value={data.overview.totalContent} color="#4285C7" />
               <Stat label="Published"      value={data.overview.published}    color="#16A34A" sub="Posted to socials" />
               <Stat label="Approved"       value={data.overview.approved}     color="#D97706" sub="Ready to queue" />
@@ -189,7 +189,7 @@ export default function AnalyticsOverviewPage() {
           <div>
             <p className="text-xs font-black uppercase tracking-wider mb-3" style={{ color: "#9CA3AF" }}>PERFORMANCE</p>
             {hasPostMetrics ? (
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <Stat label="Total Posts"    value={data.postMetrics.totalPublishedPosts}              color="#111827" />
                 <Stat label="Impressions"    value={data.postMetrics.totalImpressions.toLocaleString()} color="#4285C7" sub="across all posts" />
                 <Stat label="Clicks"         value={data.postMetrics.totalClicks.toLocaleString()}      color="#C13A2A" sub="to destination URL" />
@@ -213,7 +213,7 @@ export default function AnalyticsOverviewPage() {
           </div>
 
           {hasPostMetrics && (data.postMetrics.bestPlatform || data.postMetrics.topPost) && (
-            <div className="grid sm:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {data.postMetrics.bestPlatform && (
                 <div className="rounded-2xl p-5 bg-white" style={{ border: "1px solid rgba(0,0,0,0.07)" }}>
                   <p className="text-xs font-black uppercase tracking-wider mb-2" style={{ color: "#9CA3AF" }}>Best Platform</p>
@@ -244,7 +244,7 @@ export default function AnalyticsOverviewPage() {
             </div>
           )}
 
-          <div className="grid sm:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
             <div className="rounded-2xl p-5 bg-white" style={{ border: "1px solid rgba(0,0,0,0.07)" }}>
               <div className="flex items-center justify-between mb-4">
                 <p className="text-sm font-black" style={{ color: "#111827" }}>Published by Platform</p>
@@ -328,7 +328,7 @@ export default function AnalyticsOverviewPage() {
             </span>
           </div>
           {hasPostMetrics && (data.platformCounts["meta"] || data.platformCounts["facebook"] || data.platformCounts["instagram"]) ? (
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               <Stat label="Posts" value={(data.platformCounts["meta"] ?? 0) + (data.platformCounts["facebook"] ?? 0)} color="#0866FF" />
               <Stat label="Instagram Posts" value={data.platformCounts["instagram"] ?? 0} color="#E1306C" />
               <Stat label="Impressions" value={data.postMetrics.totalImpressions.toLocaleString()} color="#4285C7" sub="estimated" />
@@ -383,7 +383,7 @@ export default function AnalyticsOverviewPage() {
             </span>
           </div>
           {hasPostMetrics && data.platformCounts["snapchat"] ? (
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               <Stat label="Posts"      value={data.platformCounts["snapchat"]} color="#FFCA28" />
               <Stat label="Impressions" value={data.postMetrics.totalImpressions.toLocaleString()} color="#4285C7" sub="estimated" />
               <Stat label="Engagement" value={`${data.postMetrics.avgEngagementRate}%`} color="#16A34A" sub="avg rate" />

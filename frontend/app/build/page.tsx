@@ -324,7 +324,7 @@ export default function BuildPage() {
                   <div className="flex-1 h-px" style={{ background: "rgba(0,0,0,0.08)" }} />
                   <p className="text-[11px] font-semibold" style={{ color: "#9CA3AF" }}>$350/mo each</p>
                 </div>
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3.5">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
                   {AD_SERVICES.map((svc) => (
                     <ServiceCard
                       key={svc.id}
@@ -345,7 +345,7 @@ export default function BuildPage() {
                   <div className="flex-1 h-px" style={{ background: "rgba(0,0,0,0.08)" }} />
                   <p className="text-[11px] font-semibold" style={{ color: "#9CA3AF" }}>From $4.99/pack</p>
                 </div>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
                   {AI_SERVICES.map((svc) => (
                     <ServiceCard
                       key={svc.id}

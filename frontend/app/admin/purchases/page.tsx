@@ -85,7 +85,7 @@ export default function AdminPurchasesPage() {
       </div>
 
       {/* Summary cards */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
         {[
           { label: "Total Credits Issued", value: totalCreditsIssued.toLocaleString() },
           { label: "Credits Used", value: totalUsed.toLocaleString() },
@@ -100,7 +100,7 @@ export default function AdminPurchasesPage() {
       </div>
 
       {/* Tool summary */}
-      <div className="grid sm:grid-cols-3 lg:grid-cols-5 gap-4 mb-6">
+      <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-5 gap-4 mb-6">
         {Object.entries(TOOL_LABELS).map(([slug, label]) => {
           const s = summary[slug];
           const c = TOOL_COLORS[slug] ?? { color: "#6B7280", bg: "rgba(107,114,128,0.1)" };
@@ -161,6 +161,7 @@ export default function AdminPurchasesPage() {
             <p className="text-slate-400 text-sm">No credit records found</p>
           </div>
         ) : (
+          <div className="scroll-x">
           <table className="w-full">
             <thead>
               <tr style={{ background: "#F8FAFC" }}>
@@ -208,6 +209,7 @@ export default function AdminPurchasesPage() {
               })}
             </tbody>
           </table>
+          </div>
         )}
       </div>
     </div>

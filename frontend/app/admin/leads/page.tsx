@@ -410,7 +410,7 @@ function LeadDetail({ lead, token, onUpdate, onClose }: {
 
               <div className="rounded-xl p-4" style={{ background: "white", border: "1px solid #E2E8F0" }}>
                 <p className="text-[11px] font-black uppercase tracking-wide mb-3" style={{ color: "#94A3B8" }}>Behavior Signals</p>
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {[
                     { label: "Pricing Viewed", val: b.pricingViewed },
                     { label: "Checkout Started", val: b.checkoutStarted },
@@ -423,7 +423,7 @@ function LeadDetail({ lead, token, onUpdate, onClose }: {
                     </div>
                   ))}
                 </div>
-                <div className="mt-3 grid grid-cols-2 gap-2 text-xs">
+                <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                   <div className="rounded-lg px-3 py-2" style={{ background: "#F8FAFC" }}>
                     <p style={{ color: "#94A3B8" }}>Sessions</p>
                     <p className="font-black text-sm" style={{ color: "#0F172A" }}>{b.sessionCount || 0}</p>
@@ -677,7 +677,7 @@ function MetricsView({ metrics }: { metrics: Metrics }) {
 
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         {cards.map(({ label, value, color }) => (
           <div key={label} className="rounded-2xl p-4" style={{ background: "white", border: "1px solid #E2E8F0" }}>
             <p className="text-2xl font-black" style={{ color }}>{value}</p>
@@ -686,7 +686,7 @@ function MetricsView({ metrics }: { metrics: Metrics }) {
         ))}
       </div>
 
-      <div className="grid sm:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div className="rounded-2xl p-5" style={{ background: "white", border: "1px solid #E2E8F0" }}>
           <p className="text-xs font-black uppercase tracking-wide mb-4" style={{ color: "#94A3B8" }}>Pipeline Breakdown</p>
           <div className="space-y-2">
@@ -995,6 +995,7 @@ export default function AdminLeads() {
                   <p className="font-bold text-sm" style={{ color: "#94A3B8" }}>No leads found</p>
                 </div>
               ) : (
+                <div className="scroll-x">
                 <table className="w-full">
                   <thead>
                     <tr style={{ background: "#F8FAFC", borderBottom: "1px solid #E2E8F0" }}>
@@ -1030,6 +1031,7 @@ export default function AdminLeads() {
                     ))}
                   </tbody>
                 </table>
+                </div>
               )}
             </div>
           )}

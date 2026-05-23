@@ -108,7 +108,7 @@ export function HowItWorksSection({ id = "how-it-works" }: HowItWorksSectionProp
         </div>
 
         {/* Steps bento grid */}
-        <div className="grid lg:grid-cols-5 gap-4 mb-16 items-stretch">
+        <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-5 gap-4 mb-16 items-stretch">
           {steps.map(({ num, icon, title, description, color, glow }, i) => (
             <div
               key={num}

@@ -54,7 +54,7 @@ export function PromotionsSection() {
           </div>
 
           {/* Platform grid */}
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {channels.map(({ name, desc, platform, glow, stat }) => (
               <div key={name} className="group relative rounded-2xl p-5 overflow-hidden hover:-translate-y-1 transition-transform duration-300" style={{ background: `${glow}06`, border: `1px solid ${glow}20` }}>
                 <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-400 rounded-2xl" style={{ background: `radial-gradient(circle at 50% 0%, ${glow}20 0%, transparent 60%)` }} />

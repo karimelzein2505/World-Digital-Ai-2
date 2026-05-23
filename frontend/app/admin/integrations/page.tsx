@@ -327,7 +327,7 @@ function PlatformCard({ platform, name, level, details, issues, extra, manageLin
         </div>
         <LevelBadge level={level} />
       </div>
-      <div className="grid grid-cols-2 gap-x-4 gap-y-1 mb-2">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1 mb-2">
         {details.map(({ label, value }) => (
           <div key={label} className="flex items-center justify-between text-xs">
             <span style={{ color: "#94A3B8" }}>{label}</span>
@@ -642,7 +642,7 @@ export default function AdminIntegrations() {
       </div>
 
       {/* Summary cards */}
-      <div className="grid grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         {[
           { label: "Secrets Configured", value: healthLoading ? "…" : presentCount, color: "#16A34A" },
           { label: "Secrets Missing",    value: healthLoading ? "…" : missingCount,  color: missingCount > 0 ? "#DC2626" : "#16A34A" },
@@ -684,7 +684,7 @@ export default function AdminIntegrations() {
 
         {/* Live details */}
         {health && (
-          <div className="grid grid-cols-2 gap-x-6 gap-y-1.5 mb-4 text-xs">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1.5 mb-4 text-xs">
             <div className="flex justify-between">
               <span style={{ color: "#94A3B8" }}>API key present</span>
               <span style={{ color: health.resend.live.apiKeyPresent ? "#16A34A" : "#DC2626" }}>
@@ -837,7 +837,7 @@ export default function AdminIntegrations() {
         {aiCaps && (
           <div className="space-y-4">
             {/* Capability matrix */}
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               {[
                 {
                   label: "Text Generation",
@@ -885,7 +885,7 @@ export default function AdminIntegrations() {
             </div>
 
             {/* Key info */}
-            <div className="grid grid-cols-2 gap-x-6 gap-y-1.5 text-xs">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1.5 text-xs">
               <div className="flex justify-between">
                 <span style={{ color: "#94A3B8" }}>Active key name</span>
                 <span className="font-mono font-bold" style={{ color: "#374151" }}>
@@ -1007,7 +1007,7 @@ export default function AdminIntegrations() {
         </div>
 
         {health && (
-          <div className="grid grid-cols-2 gap-x-6 gap-y-1.5 mb-4 text-xs">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1.5 mb-4 text-xs">
             <div className="flex justify-between">
               <span style={{ color: "#94A3B8" }}>Token (META_ACCESS_TOKEN)</span>
               <span className="font-mono" style={{ color: "#374151" }}>{health.meta.live.tokenMasked ?? "NOT SET"}</span>
@@ -1114,7 +1114,7 @@ export default function AdminIntegrations() {
                 🧪 DRY RUN MODE — posts are simulated (SOCIAL_DRY_RUN=true)
               </div>
             )}
-            <div className="grid grid-cols-4 gap-3 mb-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
               {[
                 { label: "Ready to post",   count: social.summary.readyToPost.length,      items: social.summary.readyToPost,       color: "#16A34A" },
                 { label: "Needs OAuth",     count: social.summary.needsOAuth.length,        items: social.summary.needsOAuth,         color: "#D97706" },
@@ -1128,7 +1128,7 @@ export default function AdminIntegrations() {
                 </div>
               ))}
             </div>
-            <div className="grid sm:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <PlatformCard
                 platform="meta" name="Meta — Facebook & Instagram"
                 level={socialLevel("facebook", social)}
@@ -1180,7 +1180,7 @@ export default function AdminIntegrations() {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-x-4 gap-y-1 mb-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1 mb-2">
                   {[
                     { label: "Client Key",         value: tiktokStatus?.clientKeySet    ?? social.tiktok.clientKeySet },
                     { label: "Client Secret",      value: tiktokStatus?.clientSecretSet ?? false },
@@ -1278,7 +1278,7 @@ export default function AdminIntegrations() {
                   </div>
                   <LevelBadge level={social.linkedin.tokenRefreshFailed ? "partial" : socialLevel("linkedin", social)} />
                 </div>
-                <div className="grid grid-cols-2 gap-x-4 gap-y-1 mb-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1 mb-2">
                   {[
                     { label: "App credentials",    value: social.linkedin.clientConfigured },
                     { label: "Access token",       value: social.linkedin.accessTokenMasked ?? social.linkedin.accessTokenConfigured },
@@ -1351,7 +1351,7 @@ export default function AdminIntegrations() {
                     </a>
                   </div>
                 </div>
-                <div className="grid grid-cols-2 gap-x-4 gap-y-1 mb-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1 mb-2">
                   {[
                     { label: "Client ID",           value: social.snapchat.clientIdSet },
                     { label: "Client Secret",       value: social.snapchat.clientSecretSet },
@@ -1418,7 +1418,7 @@ export default function AdminIntegrations() {
             </div>
 
             {/* Credential status grid */}
-            <div className="grid grid-cols-2 gap-x-6 gap-y-1.5 mb-4 text-xs">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1.5 mb-4 text-xs">
               <div className="flex justify-between">
                 <span style={{ color: "#94A3B8" }}>Client ID</span>
                 <span style={{ color: health.googleOAuth.clientIdPresent ? "#16A34A" : "#DC2626" }}>
@@ -1555,7 +1555,7 @@ export default function AdminIntegrations() {
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-x-6 gap-y-1.5 mb-4 text-xs">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1.5 mb-4 text-xs">
               <div className="flex justify-between">
                 <span style={{ color: "#94A3B8" }}>Site verification token</span>
                 <span style={{ color: health.googleSearch.siteVerificationPresent ? "#16A34A" : "#D97706" }}>
@@ -1629,7 +1629,7 @@ export default function AdminIntegrations() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-x-6 gap-y-1.5 mb-4 text-xs">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1.5 mb-4 text-xs">
                 <div className="flex justify-between">
                   <span style={{ color: "#94A3B8" }}>Measurement ID</span>
                   <span style={{ color: gaInstalled ? "#16A34A" : "#DC2626" }}>
@@ -1760,7 +1760,7 @@ export default function AdminIntegrations() {
         {resolver && (
           <>
             {/* Summary strip */}
-            <div className="grid grid-cols-4 gap-3 mb-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
               {[
                 { label: "Integrations",   value: resolver.summary.total,         color: "#0F172A" },
                 { label: "Fully resolved", value: resolver.summary.fullyResolved,  color: "#16A34A" },
@@ -1999,6 +1999,7 @@ export default function AdminIntegrations() {
           </div>
         ) : (
           <div className="rounded-2xl overflow-hidden" style={{ background: "white", border: "1px solid #E2E8F0" }}>
+            <div className="scroll-x">
             <table className="w-full">
               <thead>
                 <tr style={{ background: "#F8FAFC", borderBottom: "1px solid #E2E8F0" }}>
@@ -2035,6 +2036,7 @@ export default function AdminIntegrations() {
                 ))}
               </tbody>
             </table>
+            </div>
           </div>
         )}
       </div>
