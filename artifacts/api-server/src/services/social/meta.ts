@@ -189,9 +189,9 @@ export async function testMetaConnection(): Promise<MetaSocialStatus> {
 
 // ── Publish ───────────────────────────────────────────────────────────────────
 
-export async function publishToFacebook(input: PostInput): Promise<PostResult> {
-  const token = resolveEnv("META_ACCESS_TOKEN", "FB_ACCESS_TOKEN", "FACEBOOK_ACCESS_TOKEN", "FB_PAGE_ACCESS_TOKEN", "META_PAGE_ACCESS_TOKEN");
-  const pageId = resolveEnv("FB_PAGE_ID", "FACEBOOK_PAGE_ID", "META_PAGE_ID");
+export async function publishToFacebook(input: PostInput, creds?: { accessToken?: string; pageId?: string }): Promise<PostResult> {
+  const token = creds?.accessToken ?? resolveEnv("META_ACCESS_TOKEN", "FB_ACCESS_TOKEN", "FACEBOOK_ACCESS_TOKEN", "FB_PAGE_ACCESS_TOKEN", "META_PAGE_ACCESS_TOKEN");
+  const pageId = creds?.pageId ?? resolveEnv("FB_PAGE_ID", "FACEBOOK_PAGE_ID", "META_PAGE_ID");
 
   if (!token) return { success: false, error: "No Meta access token found (tried: META_ACCESS_TOKEN, FB_ACCESS_TOKEN, FACEBOOK_ACCESS_TOKEN)" };
   if (!pageId) return { success: false, error: "No Facebook page ID found (tried: FB_PAGE_ID, FACEBOOK_PAGE_ID, META_PAGE_ID)" };
@@ -219,9 +219,9 @@ export async function publishToFacebook(input: PostInput): Promise<PostResult> {
   }
 }
 
-export async function publishToInstagram(input: PostInput): Promise<PostResult> {
-  const token = resolveEnv("META_ACCESS_TOKEN", "FB_ACCESS_TOKEN", "FACEBOOK_ACCESS_TOKEN", "FB_PAGE_ACCESS_TOKEN", "META_PAGE_ACCESS_TOKEN");
-  const igId = resolveEnv("INSTAGRAM_BUSINESS_ACCOUNT_ID", "IG_BUSINESS_ACCOUNT_ID", "INSTAGRAM_ACCOUNT_ID", "IG_ACCOUNT_ID");
+export async function publishToInstagram(input: PostInput, creds?: { accessToken?: string; igId?: string }): Promise<PostResult> {
+  const token = creds?.accessToken ?? resolveEnv("META_ACCESS_TOKEN", "FB_ACCESS_TOKEN", "FACEBOOK_ACCESS_TOKEN", "FB_PAGE_ACCESS_TOKEN", "META_PAGE_ACCESS_TOKEN");
+  const igId = creds?.igId ?? resolveEnv("INSTAGRAM_BUSINESS_ACCOUNT_ID", "IG_BUSINESS_ACCOUNT_ID", "INSTAGRAM_ACCOUNT_ID", "IG_ACCOUNT_ID");
 
   if (!token) return { success: false, error: "No Meta access token found (tried: META_ACCESS_TOKEN, FB_ACCESS_TOKEN, FACEBOOK_ACCESS_TOKEN)" };
   if (!igId) return { success: false, error: "No Instagram Business Account ID found (tried: INSTAGRAM_BUSINESS_ACCOUNT_ID, IG_BUSINESS_ACCOUNT_ID, INSTAGRAM_ACCOUNT_ID)" };

@@ -140,11 +140,11 @@ export async function testYouTubeConnection(): Promise<YouTubeStatus> {
 
 // ── Publish ───────────────────────────────────────────────────────────────────
 
-export async function publishToYouTubeShorts(input: YouTubeUploadInput): Promise<PublishResult> {
-  const clientId     = resolveEnv("YOUTUBE_CLIENT_ID", "GOOGLE_CLIENT_ID");
-  const clientSecret = resolveEnv("YOUTUBE_CLIENT_SECRET", "GOOGLE_CLIENT_SECRET");
-  const refreshToken = resolveEnv("YOUTUBE_REFRESH_TOKEN", "GOOGLE_YOUTUBE_REFRESH_TOKEN", "GOOGLE_REFRESH_TOKEN");
-  const channelId    = resolveEnv("YOUTUBE_CHANNEL_ID", "GOOGLE_YOUTUBE_CHANNEL_ID");
+export async function publishToYouTubeShorts(input: YouTubeUploadInput, creds?: { clientId?: string; clientSecret?: string; refreshToken?: string; channelId?: string }): Promise<PublishResult> {
+  const clientId     = creds?.clientId ?? resolveEnv("YOUTUBE_CLIENT_ID", "GOOGLE_CLIENT_ID");
+  const clientSecret = creds?.clientSecret ?? resolveEnv("YOUTUBE_CLIENT_SECRET", "GOOGLE_CLIENT_SECRET");
+  const refreshToken = creds?.refreshToken ?? resolveEnv("YOUTUBE_REFRESH_TOKEN", "GOOGLE_YOUTUBE_REFRESH_TOKEN", "GOOGLE_REFRESH_TOKEN");
+  const channelId    = creds?.channelId ?? resolveEnv("YOUTUBE_CHANNEL_ID", "GOOGLE_YOUTUBE_CHANNEL_ID");
 
   if (!clientId || !clientSecret || !refreshToken || !channelId) {
     const missing = [

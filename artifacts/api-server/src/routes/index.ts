@@ -39,6 +39,7 @@ import adminGiftServicesRouter from "./adminGiftServices.js";
 import subscriptionsRouter from "./subscriptions.js";
 import platformConnectionsRouter from "./platformConnections.js";
 import adminRevenueRouter from "./adminRevenue.js";
+import userOAuthRouter from "./userOAuth.js";
 
 const router: IRouter = Router();
 
@@ -82,5 +83,6 @@ router.use(adminGiftServicesRouter);
 router.use(subscriptionsRouter);
 router.use(platformConnectionsRouter);
 router.use(adminRevenueRouter);
+router.use(userOAuthRouter);
 
 export default router;

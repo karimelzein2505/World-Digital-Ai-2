@@ -14,6 +14,7 @@ import { publishToYouTubeShorts } from "../services/social/youtube.js";
 import { publishToLinkedIn } from "../services/social/linkedin.js";
 import { publishToX } from "../services/social/x.js";
 import { createSnapchatAdDraft } from "../services/social/snapchat.js";
+import { resolveEnv } from "../lib/secretResolver.js";
 
 const router = Router();
 
@@ -88,8 +89,25 @@ router.post("/social/publish", requireAuth, async (req: AuthRequest, res: Respon
       }
     }
 
+    // Fetch per-user platform tokens
+    let userTokens: Record<string, { accessToken?: string; refreshToken?: string; metadata?: Record<string, unknown> }> = {};
+    try {
+      const tokenCol = getCollection<{
+        platform: string;
+        accessToken?: string;
+        refreshToken?: string;
+        metadata?: Record<string, unknown>;
+      }>("userPlatformTokens");
+      const tokens = await tokenCol.find({ userId, connected: true }).toArray();
+      for (const t of tokens) {
+        userTokens[t.platform] = { accessToken: t.accessToken, refreshToken: t.refreshToken, metadata: t.metadata };
+      }
+    } catch {
+      // Non-fatal — fall back to env vars for all platforms
+    }
+
     logger.info(
-      { userId, platforms, isDryRun },
+      { userId, platforms, isDryRun, userTokens: Object.keys(userTokens) },
       isDryRun ? "Social publish — DRY RUN" : "Social publish — LIVE"
     );
 
@@ -109,12 +127,15 @@ router.post("/social/publish", requireAuth, async (req: AuthRequest, res: Respon
         try {
           switch (p) {
             case "facebook": {
-              const r = await publishToFacebook(postInput);
+              const t = userTokens.meta?.accessToken;
+              const r = await publishToFacebook(postInput, t ? { accessToken: t } : undefined);
               results[p] = { success: r.success, postId: r.postId, postUrl: r.postUrl, error: r.error };
               break;
             }
             case "instagram": {
-              const r = await publishToInstagram(postInput);
+              const t = userTokens.meta?.accessToken;
+              const igId = userTokens.meta?.metadata?.igId as string | undefined;
+              const r = await publishToInstagram(postInput, t ? { accessToken: t, igId } : undefined);
               results[p] = { success: r.success, postId: r.postId, postUrl: r.postUrl, error: r.error };
               break;
             }
@@ -125,7 +146,9 @@ router.post("/social/publish", requireAuth, async (req: AuthRequest, res: Respon
               break;
             }
             case "linkedin": {
-              const r = await publishToLinkedIn(postInput);
+              const t = userTokens.linkedin?.accessToken;
+              const orgId = userTokens.linkedin?.metadata?.orgId as string | undefined;
+              const r = await publishToLinkedIn(postInput, t ? { accessToken: t, orgId } : undefined);
               results[p] = { success: r.success, postId: r.postId, postUrl: r.postUrl, error: r.error };
               break;
             }
@@ -134,11 +157,12 @@ router.post("/social/publish", requireAuth, async (req: AuthRequest, res: Respon
               if (!videoUrl) {
                 results[p] = { success: false, error: "YouTube Shorts requires a videoUrl" };
               } else {
-                const r = await publishToYouTubeShorts({
-                  title: caption.slice(0, 100),
-                  description: caption,
-                  videoUrl,
-                });
+                const t = userTokens.youtube?.accessToken;
+                const rt = userTokens.youtube?.refreshToken;
+                const r = await publishToYouTubeShorts(
+                  { title: caption.slice(0, 100), description: caption, videoUrl },
+                  t ? { refreshToken: rt || t } : undefined
+                );
                 results[p] = { success: r.success, postId: r.videoId, postUrl: r.videoUrl, error: r.error };
               }
               break;
@@ -174,7 +198,7 @@ router.post("/social/publish", requireAuth, async (req: AuthRequest, res: Respon
     return res.json({
       success: succeeded > 0,
       dry_run: isDryRun,
-      publishing_as: "WorldDigital.ai",
+      publishing_as: Object.keys(userTokens).length > 0 ? "Your connected accounts" : "WorldDigital.ai (default)",
       cta_link: ctaLink,
       summary: { total: platforms.length, succeeded, failed },
       results,

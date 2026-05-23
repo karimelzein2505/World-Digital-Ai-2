@@ -299,9 +299,9 @@ async function uploadImageToLinkedIn(
 
 // ── Publish ───────────────────────────────────────────────────────────────────
 
-export async function publishToLinkedIn(input: PostInput): Promise<PublishResult> {
-  const accessToken = resolveEnv("LINKEDIN_ACCESS_TOKEN", "LINKEDIN_TOKEN", "LINKEDIN_OAUTH_TOKEN", "LINKEDIN_PAGE_ACCESS_TOKEN");
-  const orgId       = resolveEnv("LINKEDIN_ORGANIZATION_ID", "LINKEDIN_COMPANY_ID", "LINKEDIN_PAGE_ID", "LINKEDIN_ORG_ID");
+export async function publishToLinkedIn(input: PostInput, creds?: { accessToken?: string; orgId?: string }): Promise<PublishResult> {
+  const accessToken = creds?.accessToken ?? resolveEnv("LINKEDIN_ACCESS_TOKEN", "LINKEDIN_TOKEN", "LINKEDIN_OAUTH_TOKEN", "LINKEDIN_PAGE_ACCESS_TOKEN");
+  const orgId       = creds?.orgId ?? resolveEnv("LINKEDIN_ORGANIZATION_ID", "LINKEDIN_COMPANY_ID", "LINKEDIN_PAGE_ID", "LINKEDIN_ORG_ID");
 
   if (!accessToken) {
     return { success: false, error: "No LinkedIn access token found (tried: LINKEDIN_ACCESS_TOKEN, LINKEDIN_TOKEN, LINKEDIN_OAUTH_TOKEN, LINKEDIN_PAGE_ACCESS_TOKEN). Complete OAuth flow at LinkedIn Developer Portal." };

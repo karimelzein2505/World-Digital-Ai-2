@@ -50,8 +50,32 @@ export default function PlatformsPage() {
       if (res.ok) load();
       setConnecting(null);
     } else {
-      // For now, show a placeholder connect flow — real OAuth will redirect
-      alert(`${PLATFORM_CONNECT_INFO[platform.id]?.cta || "Connect"} coming soon. In production, this redirects to ${platform.name} OAuth.`);
+      // Check if OAuth is configured, otherwise show manual token dialog
+      setConnecting(platform.id);
+      const statusRes = await apiFetch<{ platforms: Array<{ platform: string; configured: boolean }> }>("/v1/oauth/status");
+      const platformStatus = statusRes.ok ? statusRes.data.platforms.find(p => p.platform === platform.id) : null;
+      setConnecting(null);
+
+      if (platformStatus?.configured) {
+        // OAuth configured — redirect to platform OAuth
+        window.location.href = `/api/v1/oauth/${platform.id}/connect`;
+      } else {
+        // OAuth not configured — show manual token input
+        const token = prompt(`Enter your ${platform.name} access token:\n\n${PLATFORM_CONNECT_INFO[platform.id]?.desc || ""}\n\nYou can also provide this in environment variables (${platform.id.toUpperCase()}_ACCESS_TOKEN) for admin setup.`);
+        if (token?.trim()) {
+          setConnecting(platform.id);
+          const res = await apiFetch<{ success: boolean }>(`/v1/oauth/${platform.id}/manual`, {
+            method: "POST",
+            body: JSON.stringify({ accessToken: token.trim() }),
+          });
+          if (res.ok) {
+            load();
+          } else {
+            alert(res.error || "Failed to save token");
+          }
+          setConnecting(null);
+        }
+      }
     }
   };
 

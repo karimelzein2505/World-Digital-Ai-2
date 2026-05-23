@@ -7,19 +7,18 @@ import Link from "next/link";
 // ── Shared colors ──────────────────────────────────────────────────
 
 const C = {
-  bg:         "#0A0F1E",
-  bgLight:    "#111827",
-  bgCard:     "#111827",
-  accent:     "#2563EB",
-  cyan:       "#06B6D4",
-  white:      "#FFFFFF",
-  white60:    "rgba(255,255,255,0.60)",
-  white40:    "rgba(255,255,255,0.40)",
-  white15:    "rgba(255,255,255,0.15)",
-  white08:    "rgba(255,255,255,0.08)",
-  border:     "rgba(255,255,255,0.08)",
-  red:        "#EF4444",
-  green:      "#10B981",
+  bg:         "#E8F4FD",
+  bgLight:    "#FFFFFF",
+  bgCard:     "#FFFFFF",
+  accent:     "#C13A2A",
+  blue:       "#4285C7",
+  text:       "#1A1A1A",
+  textMuted:  "#6B7280",
+  textLight:  "#9CA3AF",
+  border:     "rgba(0,0,0,0.08)",
+  borderLight:"rgba(0,0,0,0.05)",
+  red:        "#C13A2A",
+  green:      "#16A34A",
 };
 
 // ── Reusable hooks ──────────────────────────────────────────────────
@@ -62,7 +61,7 @@ function useCountUp(target: number, duration = 1800, trigger = true) {
 
 function PIcon({ src, alt, size = 32 }: { src: string; alt: string; size?: number }) {
   return (
-    <div className="rounded-xl overflow-hidden flex items-center justify-center bg-white shrink-0" style={{ width: size, height: size, border: "1px solid rgba(255,255,255,0.12)" }}>
+    <div className="rounded-xl overflow-hidden flex items-center justify-center bg-white shrink-0" style={{ width: size, height: size, border: "1px solid rgba(0,0,0,0.08)" }}>
       <Image src={src} alt={alt} width={size} height={size} className="w-[80%] h-[80%] object-contain" />
     </div>
   );
@@ -97,22 +96,22 @@ function HeroSection({ onOpenQuote }: { onOpenQuote: () => void }) {
         <div style={{ maxWidth: 1100, margin: "0 auto", width: "100%" }}>
           {/* Eyebrow */}
           <div className="reveal visible">
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold mb-6" style={{ background: C.white08, color: C.white60, border: `1px solid ${C.white15}` }}>
-              <span style={{ color: C.cyan, fontSize: "10px" }}>●</span>
+            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold mb-6" style={{ background: C.borderLight, color: C.textMuted, border: `1px solid ${C.border}` }}>
+              <span style={{ color: C.blue, fontSize: "10px" }}>●</span>
               Enterprise AI Marketing Platform
             </div>
           </div>
 
           {/* Headline */}
           <h1 className="reveal visible font-black leading-none tracking-tight mb-5"
-              style={{ fontSize: "clamp(40px, 6vw, 72px)", background: `linear-gradient(90deg,${C.accent},${C.cyan})`, WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>
+              style={{ fontSize: "clamp(40px, 6vw, 72px)", background: `linear-gradient(90deg,${C.accent},${C.blue})`, WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>
             Your Competitors Are Already Running AI Campaigns.
             <br />
-            <span style={{ WebkitTextFillColor: C.white }}>Are You?</span>
+            <span style={{ WebkitTextFillColor: C.text }}>Are You?</span>
           </h1>
 
           {/* Subheadline */}
-          <p className="reveal visible text-lg leading-relaxed mb-8" style={{ color: C.white60, maxWidth: 640 }}>
+          <p className="reveal visible text-lg leading-relaxed mb-8" style={{ color: C.textMuted, maxWidth: 640 }}>
             WorldDigital.ai automates your entire marketing stack across 9 platforms — while you sleep, close deals, and scale.
           </p>
 
@@ -122,7 +121,7 @@ function HeroSection({ onOpenQuote }: { onOpenQuote: () => void }) {
               See Your Business Live in 15 Minutes
               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}><path strokeLinecap="round" strokeLinejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" /></svg>
             </button>
-            <Link href="/subscribe" className="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full text-sm font-bold transition-all hover:bg-white/10 active:scale-[0.97]" style={{ color: C.white, border: `1px solid ${C.white15}` }}>
+            <Link href="/subscribe" className="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full text-sm font-bold transition-all hover:bg-white/10 active:scale-[0.97]" style={{ color: C.text, border: `1px solid ${C.border}` }}>
               Explore the Platform
             </Link>
           </div>
@@ -134,7 +133,7 @@ function HeroSection({ onOpenQuote }: { onOpenQuote: () => void }) {
                 <PIcon key={p.alt} src={p.src} alt={p.alt} size={28} />
               ))}
             </div>
-            <p className="text-xs font-semibold" style={{ color: C.white40 }}>Certified Partner Across All Major Ad Platforms</p>
+            <p className="text-xs font-semibold" style={{ color: C.textLight }}>Certified Partner Across All Major Ad Platforms</p>
           </div>
 
           {/* Stats row */}
@@ -145,9 +144,9 @@ function HeroSection({ onOpenQuote }: { onOpenQuote: () => void }) {
               { num: "4.2x", label: "Avg ROAS" },
               { num: "4 min", label: "Campaign Launch" },
             ].map((s, i) => (
-              <div key={s.label} className="text-center sm:border-l first:sm:border-l-0" style={{ borderColor: C.white08 }}>
-                <p className="text-2xl sm:text-3xl font-black" style={{ color: C.cyan }}>{s.num}</p>
-                <p className="text-xs font-medium mt-1" style={{ color: C.white40 }}>{s.label}</p>
+              <div key={s.label} className="text-center sm:border-l first:sm:border-l-0" style={{ borderColor: C.borderLight }}>
+                <p className="text-2xl sm:text-3xl font-black" style={{ color: C.blue }}>{s.num}</p>
+                <p className="text-xs font-medium mt-1" style={{ color: C.textLight }}>{s.label}</p>
               </div>
             ))}
           </div>
@@ -155,12 +154,12 @@ function HeroSection({ onOpenQuote }: { onOpenQuote: () => void }) {
       </div>
 
       {/* Ticker bar */}
-      <div className="relative z-10" style={{ background: "rgba(17,24,39,0.8)", borderTop: `1px solid ${C.white08}`, padding: "12px 0", overflow: "hidden" }}>
+      <div className="relative z-10" style={{ background: "rgba(17,24,39,0.8)", borderTop: `1px solid ${C.borderLight}`, padding: "12px 0", overflow: "hidden" }}>
         <div className="hero-ticker">
           {[...TICKER_ITEMS, ...TICKER_ITEMS].map((t, i) => (
-            <span key={i} className="inline-flex items-center gap-2 px-6 text-xs font-semibold shrink-0" style={{ color: C.white60 }}>
-              <span style={{ color: C.cyan }}>{i % 2 === 0 ? "\uD83D\uDE80" : "\u26A1"}</span> {t}
-              <span style={{ color: C.white15 }}>|</span>
+            <span key={i} className="inline-flex items-center gap-2 px-6 text-xs font-semibold shrink-0" style={{ color: C.textMuted }}>
+              <span style={{ color: C.blue }}>{i % 2 === 0 ? "\uD83D\uDE80" : "\u26A1"}</span> {t}
+              <span style={{ color: C.border }}>|</span>
             </span>
           ))}
         </div>
@@ -186,8 +185,8 @@ function RoiCalculator({ onOpenQuote }: { onOpenQuote: () => void }) {
     <section ref={ref} className={`reveal ${visible ? "visible" : ""}`} style={{ background: C.bg, padding: "80px 24px" }}>
       <div style={{ maxWidth: 960, margin: "0 auto" }}>
         <div className="text-center mb-12">
-          <h2 className="font-black tracking-tight mb-3" style={{ fontSize: "clamp(1.6rem, 3vw, 2.25rem)", color: C.white }}>What AI Could Save You This Year</h2>
-          <p className="text-sm" style={{ color: C.white60, maxWidth: 520, margin: "0 auto" }}>Adjust your current spend to see projected savings, ROAS improvement, and time recovered.</p>
+          <h2 className="font-black tracking-tight mb-3" style={{ fontSize: "clamp(1.6rem, 3vw, 2.25rem)", color: C.text }}>What AI Could Save You This Year</h2>
+          <p className="text-sm" style={{ color: C.textMuted, maxWidth: 520, margin: "0 auto" }}>Adjust your current spend to see projected savings, ROAS improvement, and time recovered.</p>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-5 gap-8">
@@ -199,22 +198,22 @@ function RoiCalculator({ onOpenQuote }: { onOpenQuote: () => void }) {
             ].map((f) => (
               <div key={f.label} style={{ background: C.bgCard, border: `1px solid ${C.border}`, borderRadius: "14px", padding: "18px 20px" }}>
                 <div className="flex items-center justify-between mb-3">
-                  <label className="text-xs font-bold" style={{ color: C.white60 }}>{f.label}</label>
-                  <span className="text-sm font-black" style={{ color: C.cyan }}>{f.unit}{f.val.toLocaleString()}</span>
+                  <label className="text-xs font-bold" style={{ color: C.textMuted }}>{f.label}</label>
+                  <span className="text-sm font-black" style={{ color: C.blue }}>{f.unit}{f.val.toLocaleString()}</span>
                 </div>
                 <input type="range" min={f.min} max={f.max} step={f.step} value={f.val}
                   onChange={(e) => f.setter(Number(e.target.value))}
                   className="w-full accent-cyan-400"
-                  style={{ accentColor: C.cyan, height: "6px" }}
+                  style={{ accentColor: C.blue, height: "6px" }}
                 />
               </div>
             ))}
             <div style={{ background: C.bgCard, border: `1px solid ${C.border}`, borderRadius: "14px", padding: "18px 20px" }}>
-              <label className="text-xs font-bold block mb-2" style={{ color: C.white60 }}>Platforms Currently Running</label>
+              <label className="text-xs font-bold block mb-2" style={{ color: C.textMuted }}>Platforms Currently Running</label>
               <div className="flex gap-2">
                 {[1, 2, 3, 4].map((n) => (
                   <button key={n} onClick={() => setPlatforms(n)} className="flex-1 py-2 rounded-lg text-xs font-bold transition-all"
-                    style={{ background: platforms === n ? C.accent : C.white08, color: platforms === n ? "#fff" : C.white60, border: `1px solid ${platforms === n ? C.accent : C.border}` }}>
+                    style={{ background: platforms === n ? C.accent : C.borderLight, color: platforms === n ? "#fff" : C.textMuted, border: `1px solid ${platforms === n ? C.accent : C.border}` }}>
                     {n === 4 ? "4+" : n}
                   </button>
                 ))}
@@ -226,21 +225,21 @@ function RoiCalculator({ onOpenQuote }: { onOpenQuote: () => void }) {
           <div className="lg:col-span-3 grid grid-cols-1 sm:grid-cols-2 gap-4">
             {[
               { label: "Annual Savings vs Agency",   value: `$${savings.toLocaleString()}`,   color: C.green,  sub: "Based on $1,500/mo plan" },
-              { label: "Projected ROAS Improvement",   value: `+$${roasUplift.toLocaleString()}`, color: C.cyan,   sub: "42% uplift on ad spend" },
+              { label: "Projected ROAS Improvement",   value: `+$${roasUplift.toLocaleString()}`, color: C.blue,   sub: "42% uplift on ad spend" },
               { label: "Creative Assets / Year",     value: creatives.toLocaleString(),        color: C.accent, sub: "AI-generated automatically" },
               { label: "Hours Saved / Month",          value: `${hoursSaved}h`,                   color: "#FBBF24", sub: "Reclaim 40h per platform" },
             ].map((card) => (
               <div key={card.label} className="glass-card rounded-2xl p-6 text-center" style={{ border: `1px solid ${C.border}` }}>
-                <p className="text-xs font-bold uppercase tracking-widest mb-3" style={{ color: C.white40 }}>{card.label}</p>
+                <p className="text-xs font-bold uppercase tracking-widest mb-3" style={{ color: C.textLight }}>{card.label}</p>
                 <p className="text-3xl sm:text-4xl font-black mb-2" style={{ color: card.color }}>{card.value}</p>
-                <p className="text-xs" style={{ color: C.white40 }}>{card.sub}</p>
+                <p className="text-xs" style={{ color: C.textLight }}>{card.sub}</p>
               </div>
             ))}
           </div>
         </div>
 
         <div className="text-center mt-10">
-          <button onClick={onOpenQuote} className="inline-flex items-center gap-2 px-8 py-3.5 rounded-full text-sm font-bold text-white transition-all hover:scale-[1.03] active:scale-[0.97]" style={{ background: `linear-gradient(135deg,${C.accent},${C.cyan})` }}>
+          <button onClick={onOpenQuote} className="inline-flex items-center gap-2 px-8 py-3.5 rounded-full text-sm font-bold text-white transition-all hover:scale-[1.03] active:scale-[0.97]" style={{ background: `linear-gradient(135deg,${C.accent},${C.blue})` }}>
             Lock In These Numbers — Get a Custom Quote
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}><path strokeLinecap="round" strokeLinejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" /></svg>
           </button>
@@ -263,7 +262,7 @@ const PAINS = [
     icon: "\uD83D\uDCB8",
     title: "Your Agency Is Taking 40–60% of Your Budget as Overhead",
     body: "The average SMB pays $4,000–$15,000/month to agencies who outsource the same AI tools you could own directly for a fraction of the cost.",
-    accent: "#EF4444",
+    accent: "#C13A2A",
   },
   {
     icon: "\uD83D\uDCC9",
@@ -279,17 +278,17 @@ function PainSection() {
     <section ref={ref} className={`reveal ${visible ? "visible" : ""}`} style={{ background: `linear-gradient(180deg,${C.bg} 0%,#070B16 100%)`, padding: "80px 24px" }}>
       <div style={{ maxWidth: 960, margin: "0 auto" }}>
         <div className="text-center mb-12">
-          <h2 className="font-black tracking-tight mb-3" style={{ fontSize: "clamp(1.6rem, 3vw, 2.25rem)", color: C.white }}>
+          <h2 className="font-black tracking-tight mb-3" style={{ fontSize: "clamp(1.6rem, 3vw, 2.25rem)", color: C.text }}>
             Every Day Without AI Marketing Is Money Left Behind
           </h2>
-          <p className="text-sm" style={{ color: C.white60 }}>Here's what your current setup is actually costing you.</p>
+          <p className="text-sm" style={{ color: C.textMuted }}>Here's what your current setup is actually costing you.</p>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
           {PAINS.map((p) => (
             <div key={p.title} className="glass-card rounded-2xl p-6 relative overflow-hidden" style={{ borderLeft: `4px solid ${p.accent}` }}>
               <p className="text-2xl mb-3">{p.icon}</p>
-              <h3 className="text-sm font-black mb-2 leading-snug" style={{ color: C.white }}>{p.title}</h3>
-              <p className="text-xs leading-relaxed" style={{ color: C.white60 }}>{p.body}</p>
+              <h3 className="text-sm font-black mb-2 leading-snug" style={{ color: C.text }}>{p.title}</h3>
+              <p className="text-xs leading-relaxed" style={{ color: C.textMuted }}>{p.body}</p>
             </div>
           ))}
         </div>
@@ -317,29 +316,29 @@ function ComparisonSection() {
     <section ref={ref} className={`reveal ${visible ? "visible" : ""}`} style={{ background: C.bg, padding: "80px 24px" }}>
       <div style={{ maxWidth: 1000, margin: "0 auto" }}>
         <div className="text-center mb-10">
-          <h2 className="font-black tracking-tight mb-3" style={{ fontSize: "clamp(1.6rem, 3vw, 2.25rem)", color: C.white }}>What You're Leaving on the Table</h2>
-          <p className="text-sm" style={{ color: C.white60 }}>The gap between doing it manually and doing it with AI.</p>
+          <h2 className="font-black tracking-tight mb-3" style={{ fontSize: "clamp(1.6rem, 3vw, 2.25rem)", color: C.text }}>What You're Leaving on the Table</h2>
+          <p className="text-sm" style={{ color: C.textMuted }}>The gap between doing it manually and doing it with AI.</p>
         </div>
         <div className="scroll-x-dark overflow-x-auto rounded-2xl" style={{ border: `1px solid ${C.border}` }}>
           <table className="w-full" style={{ minWidth: 700 }}>
             <thead>
               <tr>
-                <th className="sticky-col text-left px-5 py-4 text-xs font-bold uppercase tracking-widest" style={{ background: C.bgLight, color: C.white40, borderBottom: `1px solid ${C.border}` }}>Task</th>
+                <th className="sticky-col text-left px-5 py-4 text-xs font-bold uppercase tracking-widest" style={{ background: C.bgLight, color: C.textLight, borderBottom: `1px solid ${C.border}` }}>Task</th>
                 <th className="text-left px-5 py-4 text-xs font-bold uppercase tracking-widest" style={{ background: "rgba(239,68,68,0.08)", color: "#FCA5A5", borderBottom: `1px solid ${C.border}` }}>⚠️ Without WorldDigital.ai</th>
                 <th className="text-left px-5 py-4 text-xs font-bold uppercase tracking-widest" style={{ background: "rgba(16,185,129,0.08)", color: "#6EE7B7", borderBottom: `1px solid ${C.border}` }}>✅ With WorldDigital.ai</th>
               </tr>
             </thead>
             <tbody>
               {COMPARISON_ROWS.map((r, i) => (
-                <tr key={r.task} style={{ background: i % 2 === 0 ? "transparent" : "rgba(255,255,255,0.02)" }}>
-                  <td className="sticky-col px-5 py-3.5 text-xs font-bold" style={{ color: C.white, background: i % 2 === 0 ? C.bg : "rgba(255,255,255,0.02)" }}>{r.task}</td>
-                  <td className="px-5 py-3.5 text-xs" style={{ color: C.white60 }}>
+                <tr key={r.task} style={{ background: i % 2 === 0 ? "transparent" : "rgba(0,0,0,0.02)" }}>
+                  <td className="sticky-col px-5 py-3.5 text-xs font-bold" style={{ color: C.text, background: i % 2 === 0 ? C.bg : "rgba(0,0,0,0.02)" }}>{r.task}</td>
+                  <td className="px-5 py-3.5 text-xs" style={{ color: C.textMuted }}>
                     <span className="inline-flex items-center gap-1.5">
                       <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="#FCA5A5" strokeWidth={2.5}><path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
                       {r.without}
                     </span>
                   </td>
-                  <td className="px-5 py-3.5 text-xs" style={{ color: C.white60 }}>
+                  <td className="px-5 py-3.5 text-xs" style={{ color: C.textMuted }}>
                     <span className="inline-flex items-center gap-1.5">
                       <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="#6EE7B7" strokeWidth={2.5}><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" /></svg>
                       {r.with}
@@ -374,25 +373,25 @@ function DayInLifeSection() {
     <section ref={ref} className={`reveal ${visible ? "visible" : ""}`} style={{ background: `linear-gradient(180deg,#070B16 0%,${C.bg} 100%)`, padding: "80px 24px" }}>
       <div style={{ maxWidth: 800, margin: "0 auto" }}>
         <div className="text-center mb-12">
-          <h2 className="font-black tracking-tight mb-3" style={{ fontSize: "clamp(1.6rem, 3vw, 2.25rem)", color: C.white }}>
+          <h2 className="font-black tracking-tight mb-3" style={{ fontSize: "clamp(1.6rem, 3vw, 2.25rem)", color: C.text }}>
             Monday Morning. 6 Campaigns Launched. 47 Posts Scheduled.
           </h2>
-          <p className="text-sm" style={{ color: C.white60 }}>You haven't opened your laptop yet.</p>
+          <p className="text-sm" style={{ color: C.textMuted }}>You haven't opened your laptop yet.</p>
         </div>
 
         <div className="relative" style={{ paddingLeft: 32 }}>
           {/* Timeline line */}
-          <div className="absolute left-[11px] top-0 bottom-0" style={{ width: "2px", background: `linear-gradient(180deg,${C.cyan},${C.accent})` }} />
+          <div className="absolute left-[11px] top-0 bottom-0" style={{ width: "2px", background: `linear-gradient(180deg,${C.blue},${C.accent})` }} />
 
           <div className="space-y-3">
             {TIMELINE.map((step, i) => (
               <div key={step.time} className="flex items-center gap-4 relative">
-                <div className="absolute left-[-32px] w-5 h-5 rounded-full flex items-center justify-center shrink-0" style={{ background: C.bgLight, border: `2px solid ${C.cyan}` }}>
-                  <svg className="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke={C.cyan} strokeWidth={3}><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" /></svg>
+                <div className="absolute left-[-32px] w-5 h-5 rounded-full flex items-center justify-center shrink-0" style={{ background: C.bgLight, border: `2px solid ${C.blue}` }}>
+                  <svg className="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke={C.blue} strokeWidth={3}><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" /></svg>
                 </div>
                 <div className="flex-1 glass-card rounded-xl px-5 py-3.5 flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-4">
-                  <span className="text-xs font-bold" style={{ color: C.cyan, minWidth: 56 }}>{step.time}</span>
-                  <span className="text-xs" style={{ color: C.white60 }}>{step.action}</span>
+                  <span className="text-xs font-bold" style={{ color: C.blue, minWidth: 56 }}>{step.time}</span>
+                  <span className="text-xs" style={{ color: C.textMuted }}>{step.action}</span>
                 </div>
                 <span className="text-[10px] font-bold uppercase tracking-wider shrink-0 px-2 py-1 rounded" style={{ background: "rgba(16,185,129,0.15)", color: "#34D399" }}>✓ Done</span>
               </div>
@@ -400,10 +399,10 @@ function DayInLifeSection() {
           </div>
         </div>
 
-        <p className="text-center text-sm italic mt-8" style={{ color: C.white40 }}>All of this happened before your first coffee. Every single morning.</p>
+        <p className="text-center text-sm italic mt-8" style={{ color: C.textLight }}>All of this happened before your first coffee. Every single morning.</p>
 
         <div className="text-center mt-6">
-          <Link href="/subscribe" className="inline-flex items-center gap-2 text-sm font-bold transition-all hover:opacity-80" style={{ color: C.cyan }}>
+          <Link href="/subscribe" className="inline-flex items-center gap-2 text-sm font-bold transition-all hover:opacity-80" style={{ color: C.blue }}>
             Start Your First Morning Automatically
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}><path strokeLinecap="round" strokeLinejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" /></svg>
           </Link>
@@ -446,8 +445,8 @@ function SocialProofSection() {
     <section ref={ref} className={`reveal ${visible ? "visible" : ""}`} style={{ background: C.bg, padding: "80px 24px" }}>
       <div style={{ maxWidth: 1100, margin: "0 auto" }}>
         <div className="text-center mb-10">
-          <h2 className="font-black tracking-tight mb-3" style={{ fontSize: "clamp(1.6rem, 3vw, 2.25rem)", color: C.white }}>Real Businesses. Real Results.</h2>
-          <p className="text-sm" style={{ color: C.white60 }}>Verified customer outcomes across every major platform.</p>
+          <h2 className="font-black tracking-tight mb-3" style={{ fontSize: "clamp(1.6rem, 3vw, 2.25rem)", color: C.text }}>Real Businesses. Real Results.</h2>
+          <p className="text-sm" style={{ color: C.textMuted }}>Verified customer outcomes across every major platform.</p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mb-12">
@@ -458,19 +457,19 @@ function SocialProofSection() {
                   <svg key={s} className="w-4 h-4" viewBox="0 0 24 24" fill="#FBBF24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
                 ))}
               </div>
-              <p className="text-sm leading-relaxed mb-4 flex-1" style={{ color: C.white60 }}>"{t.quote}"</p>
+              <p className="text-sm leading-relaxed mb-4 flex-1" style={{ color: C.textMuted }}>"{t.quote}"</p>
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold" style={{ background: `linear-gradient(135deg,${C.accent},${C.cyan})`, color: "#fff" }}>
+                <div className="w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold" style={{ background: `linear-gradient(135deg,${C.accent},${C.blue})`, color: "#fff" }}>
                   {t.name.split(" ")[0][0]}{t.name.split(" ")[1]?.[0] ?? ""}
                 </div>
                 <div>
-                  <p className="text-xs font-bold" style={{ color: C.white }}>{t.name}</p>
-                  <p className="text-[10px]" style={{ color: C.white40 }}>{t.role}</p>
+                  <p className="text-xs font-bold" style={{ color: C.text }}>{t.name}</p>
+                  <p className="text-[10px]" style={{ color: C.textLight }}>{t.role}</p>
                 </div>
               </div>
               <div className="flex flex-wrap gap-1.5 mt-3">
                 {t.platforms.map((p) => (
-                  <span key={p} className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded" style={{ background: C.white08, color: C.cyan }}>{p}</span>
+                  <span key={p} className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded" style={{ background: C.borderLight, color: C.blue }}>{p}</span>
                 ))}
               </div>
             </div>
@@ -486,10 +485,10 @@ function SocialProofSection() {
             { num: 9,          label: "Platforms Connected",           suffix: "" },
           ].map((m) => (
             <div key={m.label}>
-              <p className="text-2xl font-black" style={{ color: C.cyan }}>
+              <p className="text-2xl font-black" style={{ color: C.blue }}>
                 {m.prefix ?? ""}{m.num.toLocaleString()}{m.unit ?? ""}
               </p>
-              <p className="text-xs font-medium mt-1" style={{ color: C.white40 }}>{m.label}</p>
+              <p className="text-xs font-medium mt-1" style={{ color: C.textLight }}>{m.label}</p>
             </div>
           ))}
         </div>
@@ -514,7 +513,7 @@ const AI_MODULES = [
   { name: "AI Content Creation",   icon: "M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z", color: "#4285C7", features: ["Platform-specific captions (9 channels)", "AI reel & video scripts", "Blog post generation with SEO"] },
   { name: "DALL-E 3 Images",     icon: "M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z", color: "#C13A2A", features: ["Platform-aware sizing (1:1, 4:5, 9:16)", "Ad creative generation", "Brand-aligned AI prompting"] },
   { name: "AI Reel & Video Ads", icon: "M15 10l4.553-2.069A1 1 0 0121 8.868v6.264a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z", color: "#E91E8C", features: ["AI reel script writer", "Vertical video rendering", "Direct to publishing queue"] },
-  { name: "AI SEO",              icon: "M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z", color: "#10B981", features: ["Automated keyword research", "On-page optimization audit", "Search Console integration"] },
+  { name: "AI SEO",              icon: "M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z", color: "#16A34A", features: ["Automated keyword research", "On-page optimization audit", "Search Console integration"] },
   { name: "Multi-Platform Publishing", icon: "M12 19l9 2-9-18-9 18 9-2zm0 0v-8", color: "#6366F1", features: ["9 platform simultaneous publishing", "Content approval workflow", "Optimal time-slot suggestions"] },
 ];
 
@@ -527,15 +526,15 @@ function PlatformModules() {
     <section ref={ref} className={`reveal ${visible ? "visible" : ""}`} style={{ background: `linear-gradient(180deg,${C.bg} 0%,#070B16 100%)`, padding: "80px 24px" }}>
       <div style={{ maxWidth: 1100, margin: "0 auto" }}>
         <div className="text-center mb-8">
-          <h2 className="font-black tracking-tight mb-3" style={{ fontSize: "clamp(1.6rem, 3vw, 2.25rem)", color: C.white }}>Every Platform. Every Tool.</h2>
-          <p className="text-sm" style={{ color: C.white60 }}>12 modules working together in one unified system.</p>
+          <h2 className="font-black tracking-tight mb-3" style={{ fontSize: "clamp(1.6rem, 3vw, 2.25rem)", color: C.text }}>Every Platform. Every Tool.</h2>
+          <p className="text-sm" style={{ color: C.textMuted }}>12 modules working together in one unified system.</p>
         </div>
 
         {/* Tabs */}
         <div className="flex justify-center gap-2 mb-8">
           {(["ads", "ai"] as const).map((t) => (
             <button key={t} onClick={() => setTab(t)} className="px-6 py-2.5 rounded-full text-sm font-bold transition-all"
-              style={{ background: tab === t ? C.accent : C.white08, color: tab === t ? "#fff" : C.white60, border: `1px solid ${tab === t ? C.accent : C.border}` }}>
+              style={{ background: tab === t ? C.accent : C.borderLight, color: tab === t ? "#fff" : C.textMuted, border: `1px solid ${tab === t ? C.accent : C.border}` }}>
               {t === "ads" ? "Ad Management" : "AI Tools"}
             </button>
           ))}
@@ -545,10 +544,10 @@ function PlatformModules() {
         {tab === "ads" && (
           <div className="flex flex-wrap justify-center gap-2 mb-6">
             {AD_MODULES.map((m) => (
-              <div key={m.name} className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold" style={{ background: C.white08, border: `1px solid ${C.border}` }}>
+              <div key={m.name} className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold" style={{ background: C.borderLight, border: `1px solid ${C.border}` }}>
                 <PIcon src={m.logo} alt={m.name} size={16} />
-                <span style={{ color: C.white60 }}>{m.name}</span>
-                <span style={{ color: C.cyan }}>{m.min}</span>
+                <span style={{ color: C.textMuted }}>{m.name}</span>
+                <span style={{ color: C.blue }}>{m.min}</span>
               </div>
             ))}
           </div>
@@ -566,12 +565,12 @@ function PlatformModules() {
                     <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke={(m as {color:string}).color} strokeWidth={1.8}><path strokeLinecap="round" strokeLinejoin="round" d={(m as {icon:string}).icon} /></svg>
                   </div>
                 )}
-                <h3 className="text-sm font-black" style={{ color: C.white }}>{m.name}</h3>
+                <h3 className="text-sm font-black" style={{ color: C.text }}>{m.name}</h3>
               </div>
               <ul className="space-y-1.5 flex-1">
                 {m.features.map((f) => (
-                  <li key={f} className="flex items-start gap-2 text-xs" style={{ color: C.white60 }}>
-                    <svg className="w-3 h-3 mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke={C.cyan} strokeWidth={2.5}><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" /></svg>
+                  <li key={f} className="flex items-start gap-2 text-xs" style={{ color: C.textMuted }}>
+                    <svg className="w-3 h-3 mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke={C.blue} strokeWidth={2.5}><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" /></svg>
                     {f}
                   </li>
                 ))}
@@ -626,8 +625,8 @@ function ApiSection({ onOpenQuote }: { onOpenQuote: () => void }) {
     <section ref={ref} className={`reveal ${visible ? "visible" : ""}`} style={{ background: C.bg, padding: "80px 24px" }}>
       <div style={{ maxWidth: 1100, margin: "0 auto" }}>
         <div className="text-center mb-10">
-          <h2 className="font-black tracking-tight mb-3" style={{ fontSize: "clamp(1.6rem, 3vw, 2.25rem)", color: C.white }}>Built for Developers. Loved by Agencies.</h2>
-          <p className="text-sm" style={{ color: C.white60, maxWidth: 560, margin: "0 auto" }}>
+          <h2 className="font-black tracking-tight mb-3" style={{ fontSize: "clamp(1.6rem, 3vw, 2.25rem)", color: C.text }}>Built for Developers. Loved by Agencies.</h2>
+          <p className="text-sm" style={{ color: C.textMuted, maxWidth: 560, margin: "0 auto" }}>
             The WorldDigital.ai Enterprise API gives your team programmatic control over every module. Plug into your CRM, automate client reporting, or build your own white-label dashboard.
           </p>
         </div>
@@ -639,11 +638,11 @@ function ApiSection({ onOpenQuote }: { onOpenQuote: () => void }) {
               <span className="w-2.5 h-2.5 rounded-full" style={{ background: "#FF5F56" }} />
               <span className="w-2.5 h-2.5 rounded-full" style={{ background: "#FFBD2E" }} />
               <span className="w-2.5 h-2.5 rounded-full" style={{ background: "#27CA40" }} />
-              <span className="ml-auto text-[10px] font-mono" style={{ color: C.white40 }}>api.js</span>
+              <span className="ml-auto text-[10px] font-mono" style={{ color: C.textLight }}>api.js</span>
             </div>
-            <pre className="p-4 text-[11px] leading-relaxed font-mono overflow-x-auto" style={{ color: C.white60 }}>
+            <pre className="p-4 text-[11px] leading-relaxed font-mono overflow-x-auto" style={{ color: C.textMuted }}>
               {CODE_BLOCK.split("\n").map((line, i) => {
-                let color = C.white60;
+                let color = C.textMuted;
                 if (line.startsWith("POST") || line.startsWith("Authorization") || line.startsWith("Content-Type")) color = "#79C0FF";
                 else if (line.trim().startsWith("//")) color = "#8B949E";
                 else if (line.includes("\"")) color = "#A5D6FF";
@@ -661,10 +660,10 @@ function ApiSection({ onOpenQuote }: { onOpenQuote: () => void }) {
                   <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ background: C.accent + "18" }}>
                     <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke={C.accent} strokeWidth={1.8}><path strokeLinecap="round" strokeLinejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" /></svg>
                   </div>
-                  <span className="text-xs font-black" style={{ color: C.white }}>{ep.name}</span>
-                  <span className="ml-auto text-[10px] font-bold uppercase px-1.5 py-0.5 rounded" style={{ background: C.white08, color: ep.type === "REST" ? C.cyan : "#FBBF24" }}>{ep.type}</span>
+                  <span className="text-xs font-black" style={{ color: C.text }}>{ep.name}</span>
+                  <span className="ml-auto text-[10px] font-bold uppercase px-1.5 py-0.5 rounded" style={{ background: C.borderLight, color: ep.type === "REST" ? C.blue : "#FBBF24" }}>{ep.type}</span>
                 </div>
-                <p className="text-xs" style={{ color: C.white60 }}>{ep.desc}</p>
+                <p className="text-xs" style={{ color: C.textMuted }}>{ep.desc}</p>
               </div>
             ))}
           </div>
@@ -689,7 +688,7 @@ function FinalCtaSection({ onOpenQuote }: { onOpenQuote: () => void }) {
     <section ref={ref} className={`reveal ${visible ? "visible" : ""}`} style={{ background: `linear-gradient(135deg,#070B16 0%,${C.bg} 50%,#0C1020 100%)`, padding: "80px 24px 100px" }}>
       <div style={{ maxWidth: 1100, margin: "0 auto" }}>
         <div className="text-center mb-12">
-          <h2 className="font-black tracking-tight mb-3" style={{ fontSize: "clamp(1.8rem, 3.5vw, 2.5rem)", background: `linear-gradient(90deg,${C.accent},${C.cyan})`, WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>
+          <h2 className="font-black tracking-tight mb-3" style={{ fontSize: "clamp(1.8rem, 3.5vw, 2.5rem)", background: `linear-gradient(90deg,${C.accent},${C.blue})`, WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>
             Stop Watching Competitors Grow. Start Automating.
           </h2>
         </div>
@@ -697,10 +696,10 @@ function FinalCtaSection({ onOpenQuote }: { onOpenQuote: () => void }) {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 items-start">
           {/* Left: checklist */}
           <div>
-            <p className="text-sm font-bold mb-4" style={{ color: C.white60 }}>What you get on day 1:</p>
+            <p className="text-sm font-bold mb-4" style={{ color: C.textMuted }}>What you get on day 1:</p>
             <ul className="space-y-3 mb-8">
               {["All 12 modules activated", "Brand AI trained on your business", "First campaigns live within 24 hours", "Dedicated onboarding call", "No contracts. Cancel anytime."].map((item) => (
-                <li key={item} className="flex items-center gap-3 text-sm" style={{ color: C.white }}>
+                <li key={item} className="flex items-center gap-3 text-sm" style={{ color: C.text }}>
                   <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke={C.green} strokeWidth={2.5}><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" /></svg>
                   {item}
                 </li>
@@ -715,22 +714,22 @@ function FinalCtaSection({ onOpenQuote }: { onOpenQuote: () => void }) {
 
           {/* Right: booking form */}
           <div className="glass-card rounded-2xl p-6">
-            <h3 className="text-sm font-black mb-1" style={{ color: C.white }}>Book Your 15-Minute Demo</h3>
-            <p className="text-xs mb-4" style={{ color: C.white60 }}>Fill out your details and we'll schedule your personalized walkthrough.</p>
+            <h3 className="text-sm font-black mb-1" style={{ color: C.text }}>Book Your 15-Minute Demo</h3>
+            <p className="text-xs mb-4" style={{ color: C.textMuted }}>Fill out your details and we'll schedule your personalized walkthrough.</p>
             <form onSubmit={(e) => { e.preventDefault(); onOpenQuote(); }} className="space-y-3">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <input required placeholder="Full Name" className="w-full px-3.5 py-2.5 rounded-xl text-xs outline-none" style={{ background: C.white08, border: `1px solid ${C.border}`, color: C.white }} />
-                <input required type="email" placeholder="Email" className="w-full px-3.5 py-2.5 rounded-xl text-xs outline-none" style={{ background: C.white08, border: `1px solid ${C.border}`, color: C.white }} />
+                <input required placeholder="Full Name" className="w-full px-3.5 py-2.5 rounded-xl text-xs outline-none" style={{ background: C.borderLight, border: `1px solid ${C.border}`, color: C.text }} />
+                <input required type="email" placeholder="Email" className="w-full px-3.5 py-2.5 rounded-xl text-xs outline-none" style={{ background: C.borderLight, border: `1px solid ${C.border}`, color: C.text }} />
               </div>
-              <input required placeholder="Business Name" className="w-full px-3.5 py-2.5 rounded-xl text-xs outline-none" style={{ background: C.white08, border: `1px solid ${C.border}`, color: C.white }} />
-              <select required className="w-full px-3.5 py-2.5 rounded-xl text-xs outline-none" style={{ background: C.white08, border: `1px solid ${C.border}`, color: C.white60 }}>
+              <input required placeholder="Business Name" className="w-full px-3.5 py-2.5 rounded-xl text-xs outline-none" style={{ background: C.borderLight, border: `1px solid ${C.border}`, color: C.text }} />
+              <select required className="w-full px-3.5 py-2.5 rounded-xl text-xs outline-none" style={{ background: C.borderLight, border: `1px solid ${C.border}`, color: C.textMuted }}>
                 <option value="">Monthly Ad Budget</option>
                 <option value="under-5k">Under $5,000</option>
                 <option value="5k-20k">$5,000 – $20,000</option>
                 <option value="20k-50k">$20,000 – $50,000</option>
                 <option value="50k+">$50,000+</option>
               </select>
-              <select required className="w-full px-3.5 py-2.5 rounded-xl text-xs outline-none" style={{ background: C.white08, border: `1px solid ${C.border}`, color: C.white60 }}>
+              <select required className="w-full px-3.5 py-2.5 rounded-xl text-xs outline-none" style={{ background: C.borderLight, border: `1px solid ${C.border}`, color: C.textMuted }}>
                 <option value="">Primary Platform</option>
                 <option value="meta">Meta (Facebook/Instagram)</option>
                 <option value="google">Google Ads</option>
@@ -741,7 +740,7 @@ function FinalCtaSection({ onOpenQuote }: { onOpenQuote: () => void }) {
                 <option value="youtube">YouTube</option>
                 <option value="multi">Multiple / All</option>
               </select>
-              <button type="submit" className="w-full py-3 rounded-xl text-sm font-bold text-white transition-all hover:scale-[1.02] active:scale-[0.98] pulse-glow" style={{ background: `linear-gradient(135deg,${C.accent},${C.cyan})` }}>
+              <button type="submit" className="w-full py-3 rounded-xl text-sm font-bold text-white transition-all hover:scale-[1.02] active:scale-[0.98] pulse-glow" style={{ background: `linear-gradient(135deg,${C.accent},${C.blue})` }}>
                 Book My 15-Minute Demo
               </button>
             </form>
@@ -778,8 +777,8 @@ function QuoteModal({ open, onClose }: { open: boolean; onClose: () => void }) {
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center px-4" style={{ background: "rgba(0,0,0,0.7)", backdropFilter: "blur(6px)" }} onClick={onClose}>
-      <div className="w-full max-w-md rounded-2xl p-8 relative" style={{ background: C.bgLight, border: `1px solid ${C.border}`, boxShadow: "0 24px 64px rgba(0,0,0,0.5)" }} onClick={(e) => e.stopPropagation()}>
-        <button onClick={onClose} className="absolute top-4 right-4 w-8 h-8 flex items-center justify-center rounded-full hover:bg-white/10 transition-colors" style={{ color: C.white60 }}>
+      <div className="w-full max-w-md rounded-2xl p-8 relative" style={{ background: C.bgLight, border: `1px solid ${C.border}`, boxShadow: "0 24px 64px rgba(0,0,0,0.15)" }} onClick={(e) => e.stopPropagation()}>
+        <button onClick={onClose} className="absolute top-4 right-4 w-8 h-8 flex items-center justify-center rounded-full hover:bg-white/10 transition-colors" style={{ color: C.textMuted }}>
           <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
         </button>
         {sent ? (
@@ -787,19 +786,19 @@ function QuoteModal({ open, onClose }: { open: boolean; onClose: () => void }) {
             <div className="w-14 h-14 rounded-full flex items-center justify-center mx-auto mb-4" style={{ background: "rgba(16,185,129,0.12)" }}>
               <svg className="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="#34D399" strokeWidth={2.5}><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" /></svg>
             </div>
-            <h3 className="text-xl font-black mb-2" style={{ color: C.white }}>Inquiry Sent!</h3>
-            <p className="text-sm" style={{ color: C.white60 }}>Our team will be in touch within 24 hours.</p>
+            <h3 className="text-xl font-black mb-2" style={{ color: C.text }}>Inquiry Sent!</h3>
+            <p className="text-sm" style={{ color: C.textMuted }}>Our team will be in touch within 24 hours.</p>
           </div>
         ) : (
           <>
-            <h2 className="text-xl font-black mb-1" style={{ color: C.white }}>Get a Tailored Quote</h2>
-            <p className="text-sm mb-5" style={{ color: C.white40 }}>Tell us about your business and marketing goals.</p>
+            <h2 className="text-xl font-black mb-1" style={{ color: C.text }}>Get a Tailored Quote</h2>
+            <p className="text-sm mb-5" style={{ color: C.textLight }}>Tell us about your business and marketing goals.</p>
             {error && <div className="mb-4 px-4 py-3 rounded-xl text-xs text-red-300 border border-red-500/20 bg-red-500/10">{error}</div>}
             <form onSubmit={handleSubmit} className="space-y-3">
-              <input required placeholder="Your Name" className="w-full px-3.5 py-2.5 rounded-xl text-xs outline-none" style={{ background: C.white08, border: `1px solid ${C.border}`, color: C.white }} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
-              <input required type="email" placeholder="Email Address" className="w-full px-3.5 py-2.5 rounded-xl text-xs outline-none" style={{ background: C.white08, border: `1px solid ${C.border}`, color: C.white }} value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
-              <textarea required placeholder="Platforms you need, monthly budget, business goals..." rows={4} className="w-full px-3.5 py-2.5 rounded-xl text-xs outline-none resize-none" style={{ background: C.white08, border: `1px solid ${C.border}`, color: C.white }} value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} />
-              <button type="submit" disabled={loading} className="w-full py-3 rounded-xl text-sm font-bold text-white transition-all hover:opacity-90 disabled:opacity-50" style={{ background: `linear-gradient(to right,${C.accent},${C.cyan})` }}>
+              <input required placeholder="Your Name" className="w-full px-3.5 py-2.5 rounded-xl text-xs outline-none" style={{ background: C.borderLight, border: `1px solid ${C.border}`, color: C.text }} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+              <input required type="email" placeholder="Email Address" className="w-full px-3.5 py-2.5 rounded-xl text-xs outline-none" style={{ background: C.borderLight, border: `1px solid ${C.border}`, color: C.text }} value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
+              <textarea required placeholder="Platforms you need, monthly budget, business goals..." rows={4} className="w-full px-3.5 py-2.5 rounded-xl text-xs outline-none resize-none" style={{ background: C.borderLight, border: `1px solid ${C.border}`, color: C.text }} value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} />
+              <button type="submit" disabled={loading} className="w-full py-3 rounded-xl text-sm font-bold text-white transition-all hover:opacity-90 disabled:opacity-50" style={{ background: `linear-gradient(to right,${C.accent},${C.blue})` }}>
                 {loading ? "Sending…" : "Send Inquiry"}
               </button>
             </form>
@@ -818,7 +817,7 @@ export default function EnterprisePage() {
   const closeQuote = useCallback(() => setQuoteOpen(false), []);
 
   return (
-    <main className="min-h-screen no-overflow" style={{ background: C.bg, color: C.white }}>
+    <main className="min-h-screen no-overflow" style={{ background: C.bg, color: C.text }}>
       <HeroSection      onOpenQuote={openQuote} />
       <RoiCalculator    onOpenQuote={openQuote} />
       <PainSection />
