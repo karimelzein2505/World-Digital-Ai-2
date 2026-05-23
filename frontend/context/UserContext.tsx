@@ -58,7 +58,7 @@ function planToPackage(plan: string): PACKAGE_ID {
 }
 
 function getDefaultPlatforms(pkg: PACKAGE_ID): Record<string, UserPlatform> {
-  const all = {
+  const all: Record<string, UserPlatform> = {
     meta:        { connected: false, dailyBudget: 50, status: "pending", postEnabled: true },
     google:      { connected: false, dailyBudget: 50, status: "pending", postEnabled: true },
     snapchat:    { connected: false, dailyBudget: 50, status: "pending", postEnabled: true },
