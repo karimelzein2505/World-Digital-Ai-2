@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "@/context/AuthContext";
+import { UserProvider } from "@/context/UserContext";
 import { ClientShell } from "@/components/ClientShell";
 import { GoogleAnalytics } from "@/components/GoogleAnalytics";
 import { GTMScript, GTMNoScript } from "@/components/GoogleTagManager";
@@ -95,7 +96,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <GTMScript />
         <GoogleAnalytics />
         <AuthProvider>
-          <ClientShell>{children}</ClientShell>
+          <UserProvider>
+            <ClientShell>{children}</ClientShell>
+          </UserProvider>
         </AuthProvider>
         <CookieConsent />
         <LeadCapturePopup />

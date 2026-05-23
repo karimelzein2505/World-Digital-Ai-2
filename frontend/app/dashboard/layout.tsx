@@ -1,16 +1,17 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
+import { useUser, type PACKAGE_ID } from "@/context/UserContext";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
+import NotificationBadge from "./components/NotificationBadge";
 
 type NavItem = { href: string; label: string; icon: string; sub?: boolean };
 type NavGroup = { title: string; items: NavItem[] };
 
-const NAV_GROUPS: NavGroup[] = [
+const ALL_NAV: NavGroup[] = [
   {
     title: "HOME",
     items: [
@@ -68,17 +69,57 @@ const NAV_GROUPS: NavGroup[] = [
   },
 ];
 
-export default function DashboardLayout({ children }: { children: React.ReactNode }) {
-  const { user, loading, logout } = useAuth();
+const PACKAGE_NAV_MAP: Record<PACKAGE_ID, string[]> = {
+  google_ads:       ["/dashboard", "/dashboard/google-ads", "/dashboard/account", "/dashboard/business", "/dashboard/services", "/dashboard/platforms", "/dashboard/billing", "/dashboard/usage", "/dashboard/campaigns", "/dashboard/content-studio", "/dashboard/content-library", "/dashboard/strategy", "/dashboard/publishing", "/dashboard/analytics", "/dashboard/analytics/published-posts", "/dashboard/analytics/performance"],
+  meta_ads:         ["/dashboard", "/dashboard/meta-ads", "/dashboard/account", "/dashboard/business", "/dashboard/services", "/dashboard/platforms", "/dashboard/billing", "/dashboard/usage", "/dashboard/campaigns", "/dashboard/content-studio", "/dashboard/content-library", "/dashboard/strategy", "/dashboard/publishing", "/dashboard/analytics", "/dashboard/analytics/published-posts", "/dashboard/analytics/performance"],
+  snapchat_ads:     ["/dashboard", "/dashboard/snapchat-ads", "/dashboard/account", "/dashboard/business", "/dashboard/services", "/dashboard/platforms", "/dashboard/billing", "/dashboard/usage", "/dashboard/campaigns", "/dashboard/content-studio", "/dashboard/content-library", "/dashboard/strategy", "/dashboard/publishing", "/dashboard/analytics", "/dashboard/analytics/published-posts", "/dashboard/analytics/performance"],
+  tiktok_ads:       ["/dashboard", "/dashboard/tiktok-ads", "/dashboard/account", "/dashboard/business", "/dashboard/services", "/dashboard/platforms", "/dashboard/billing", "/dashboard/usage", "/dashboard/campaigns", "/dashboard/content-studio", "/dashboard/content-library", "/dashboard/strategy", "/dashboard/publishing", "/dashboard/analytics", "/dashboard/analytics/published-posts", "/dashboard/analytics/performance"],
+  linkedin_ads:     ["/dashboard", "/dashboard/linkedin-ads", "/dashboard/account", "/dashboard/business", "/dashboard/services", "/dashboard/platforms", "/dashboard/billing", "/dashboard/usage", "/dashboard/campaigns", "/dashboard/content-studio", "/dashboard/content-library", "/dashboard/strategy", "/dashboard/publishing", "/dashboard/analytics", "/dashboard/analytics/published-posts", "/dashboard/analytics/performance"],
+  youtube_shorts:   ["/dashboard", "/dashboard/youtube-shorts", "/dashboard/account", "/dashboard/business", "/dashboard/services", "/dashboard/platforms", "/dashboard/billing", "/dashboard/usage", "/dashboard/campaigns", "/dashboard/content-studio", "/dashboard/content-library", "/dashboard/strategy", "/dashboard/publishing", "/dashboard/analytics", "/dashboard/analytics/published-posts", "/dashboard/analytics/performance"],
+  x_ads:            ["/dashboard", "/dashboard/x-ads", "/dashboard/account", "/dashboard/business", "/dashboard/services", "/dashboard/platforms", "/dashboard/billing", "/dashboard/usage", "/dashboard/campaigns", "/dashboard/content-studio", "/dashboard/content-library", "/dashboard/strategy", "/dashboard/publishing", "/dashboard/analytics", "/dashboard/analytics/published-posts", "/dashboard/analytics/performance"],
+  ai_seo:           ["/dashboard", "/dashboard/ai-seo", "/dashboard/account", "/dashboard/business", "/dashboard/services", "/dashboard/billing", "/dashboard/usage", "/dashboard/content-studio", "/dashboard/content-library", "/dashboard/strategy", "/dashboard/analytics", "/dashboard/analytics/published-posts", "/dashboard/analytics/performance", "/dashboard/tools/keyword-research", "/dashboard/tools/ai-seo", "/dashboard/tools/content-marketing"],
+  keyword_research: ["/dashboard", "/dashboard/keyword-research", "/dashboard/account", "/dashboard/business", "/dashboard/services", "/dashboard/billing", "/dashboard/usage", "/dashboard/content-studio", "/dashboard/content-library", "/dashboard/strategy", "/dashboard/analytics", "/dashboard/analytics/published-posts", "/dashboard/analytics/performance", "/dashboard/tools/keyword-research", "/dashboard/tools/ai-seo"],
+  content_marketing:["/dashboard", "/dashboard/content-marketing", "/dashboard/account", "/dashboard/business", "/dashboard/services", "/dashboard/platforms", "/dashboard/billing", "/dashboard/usage", "/dashboard/content-studio", "/dashboard/content-library", "/dashboard/strategy", "/dashboard/publishing", "/dashboard/analytics", "/dashboard/analytics/published-posts", "/dashboard/analytics/performance"],
+  image_generator:  ["/dashboard", "/dashboard/image-generator", "/dashboard/account", "/dashboard/business", "/dashboard/services", "/dashboard/platforms", "/dashboard/billing", "/dashboard/usage", "/dashboard/content-studio", "/dashboard/content-library", "/dashboard/strategy", "/dashboard/publishing", "/dashboard/analytics", "/dashboard/analytics/published-posts", "/dashboard/analytics/performance", "/dashboard/tools/image-generator"],
+  reels_generator:  ["/dashboard", "/dashboard/reels-generator", "/dashboard/account", "/dashboard/business", "/dashboard/services", "/dashboard/platforms", "/dashboard/billing", "/dashboard/usage", "/dashboard/content-studio", "/dashboard/content-library", "/dashboard/strategy", "/dashboard/publishing", "/dashboard/analytics", "/dashboard/analytics/published-posts", "/dashboard/analytics/performance", "/dashboard/tools/reels-generator"],
+  enterprise:       ALL_NAV.flatMap((g) => g.items.map((i) => i.href)),
+};
+
+function filterNav(pkg: PACKAGE_ID): NavGroup[] {
+  const allowed = new Set(PACKAGE_NAV_MAP[pkg] ?? []);
+  return ALL_NAV.map((g) => ({
+    ...g,
+    items: g.items.filter((i) => allowed.has(i.href)),
+  })).filter((g) => g.items.length > 0);
+}
+
+const PACKAGE_LABELS: Record<PACKAGE_ID, string> = {
+  google_ads: "Google Ads", meta_ads: "Meta Ads", snapchat_ads: "Snapchat Ads", tiktok_ads: "TikTok Ads",
+  linkedin_ads: "LinkedIn Ads", youtube_shorts: "YouTube Shorts", x_ads: "X Ads",
+  ai_seo: "AI SEO", keyword_research: "Keyword Research", content_marketing: "Content Marketing",
+  image_generator: "Image Generator", reels_generator: "Reels Generator", enterprise: "Enterprise",
+};
+
+export default function DashboardLayout({ children }: { children: ReactNode }) {
+  const { user: authUser, loading: authLoading, logout: authLogout } = useAuth();
+  const { user, loading: userLoading } = useUser();
   const pathname = usePathname();
   const router = useRouter();
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
+  // Redirect unauthed
   useEffect(() => {
-    if (!loading && !user) router.replace("/login?next=" + encodeURIComponent(pathname));
-  }, [user, loading, pathname, router]);
+    if (!authLoading && !authUser) router.replace("/login?next=" + encodeURIComponent(pathname));
+  }, [authUser, authLoading, pathname, router]);
 
-  if (loading || !user) {
+  // Redirect to onboarding if not complete (skip onboarding page itself)
+  useEffect(() => {
+    if (user && !user.onboardingComplete && pathname !== "/dashboard/onboarding") {
+      router.replace("/dashboard/onboarding");
+    }
+  }, [user, pathname, router]);
+
+  if (authLoading || userLoading || !authUser) {
     return (
       <div className="min-h-screen flex items-center justify-center" style={{ background: "#F1F5F9" }}>
         <svg className="w-7 h-7 animate-spin" style={{ color: "#C13A2A" }} fill="none" viewBox="0 0 24 24">
@@ -89,10 +130,10 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     );
   }
 
-  const isActive = (href: string) =>
-    href === "/dashboard" ? pathname === href : pathname === href;
-
-  const isGroupActive = (items: NavItem[]) => items.some(i => pathname.startsWith(i.href));
+  const pkg = user?.package ?? "enterprise";
+  const navGroups = filterNav(pkg);
+  const isActive = (href: string) => (href === "/dashboard" ? pathname === href : pathname === href);
+  const isGroupActive = (items: NavItem[]) => items.some((i) => pathname.startsWith(i.href));
 
   const SidebarContent = () => (
     <div className="flex flex-col h-full" style={{ background: "#0F172A" }}>
@@ -108,31 +149,28 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       {/* User card */}
       <div className="mx-3 mt-3 mb-1 p-3 rounded-xl shrink-0" style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.07)" }}>
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-full flex items-center justify-center text-white text-xs font-black shrink-0" style={{ background: "linear-gradient(135deg,#4285C7,#C13A2A)" }}>
-            {user.name ? user.name.charAt(0).toUpperCase() : user.email.charAt(0).toUpperCase()}
-          </div>
+          {user?.logoURL ? (
+            <img src={user.logoURL} alt="" className="w-8 h-8 rounded-full object-contain bg-white" />
+          ) : (
+            <div className="w-8 h-8 rounded-full flex items-center justify-center text-white text-xs font-black shrink-0" style={{ background: "linear-gradient(135deg,#4285C7,#C13A2A)" }}>
+              {user?.businessName?.[0]?.toUpperCase() || authUser?.name?.[0]?.toUpperCase() || "?"}
+            </div>
+          )}
           <div className="min-w-0">
-            {user.name ? (
-              <p className="text-xs font-bold text-white truncate">{user.name}</p>
-            ) : (
-              <Link href="/dashboard/account" onClick={() => setSidebarOpen(false)} className="text-xs font-bold truncate block hover:underline" style={{ color: "#FCA5A5" }}>
-                Set your name →
-              </Link>
-            )}
-            <p className="text-[10px] truncate" style={{ color: "#64748B" }}>{user.email}</p>
+            <p className="text-xs font-bold text-white truncate">{user?.businessName || authUser?.name || "Your Business"}</p>
+            <p className="text-[10px] truncate" style={{ color: "#64748B" }}>{authUser?.email}</p>
           </div>
         </div>
         <div className="mt-2 flex items-center gap-1.5">
-          <div className="w-1.5 h-1.5 rounded-full" style={{ background: user.subscriptionStatus === "active" ? "#22C55E" : "#9CA3AF" }} />
-          <span className="text-[10px] font-medium" style={{ color: user.subscriptionStatus === "active" ? "#22C55E" : "#9CA3AF" }}>
-            {user.subscriptionStatus === "active" ? "Active subscription" : "No active subscription"}
+          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full" style={{ background: "rgba(6,182,212,0.15)", color: "#06B6D4" }}>
+            {PACKAGE_LABELS[pkg]}
           </span>
         </div>
       </div>
 
-      {/* Nav groups */}
+      {/* Nav */}
       <nav className="flex-1 overflow-y-auto px-3 py-2 space-y-4">
-        {NAV_GROUPS.map(({ title, items }) => (
+        {navGroups.map(({ title, items }) => (
           <div key={title}>
             <p className="text-[9px] font-black px-3 mb-1" style={{ color: "#334155", letterSpacing: "0.1em" }}>{title}</p>
             <div className="space-y-0.5">
@@ -167,20 +205,18 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       {/* Footer */}
       <div className="px-3 pb-4 pt-2 border-t shrink-0" style={{ borderColor: "rgba(255,255,255,0.07)" }}>
         <Link href="/subscribe" onClick={() => setSidebarOpen(false)} className="flex items-center gap-2 px-3 py-2 mb-1 rounded-xl text-xs font-semibold transition-all hover:bg-white/5" style={{ color: "#64748B" }}>
-          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
-            <path strokeLinecap="round" strokeLinejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
-          </svg>
+          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}><path strokeLinecap="round" strokeLinejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
           Upgrade Plan
         </Link>
-        <button onClick={logout} className="flex items-center gap-2 w-full px-3 py-2 rounded-xl text-xs font-semibold transition-all hover:bg-white/5" style={{ color: "#64748B" }}>
-          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
-            <path strokeLinecap="round" strokeLinejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-          </svg>
+        <button onClick={authLogout} className="flex items-center gap-2 w-full px-3 py-2 rounded-xl text-xs font-semibold transition-all hover:bg-white/5" style={{ color: "#64748B" }}>
+          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}><path strokeLinecap="round" strokeLinejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" /></svg>
           Sign out
         </button>
       </div>
     </div>
   );
+
+  const pageTitle = navGroups.flatMap((g) => g.items).find((i) => isActive(i.href))?.label || "Dashboard";
 
   return (
     <div className="flex min-h-screen" style={{ background: "#F1F5F9" }}>
@@ -200,50 +236,29 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       )}
 
       {/* Main */}
-      <div className="flex-1 flex flex-col min-w-0">
-        {/* Mobile top bar */}
-        <div className="lg:hidden flex items-center gap-3 px-4 py-3 border-b bg-white sticky top-0 z-10" style={{ borderColor: "rgba(0,0,0,0.06)" }}>
-          <button onClick={() => setSidebarOpen(true)} className="p-2 rounded-xl hover:bg-gray-100 transition-colors" aria-label="Open menu">
-            <svg className="w-5 h-5 text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
-            </svg>
-          </button>
-          <div className="flex items-center gap-2">
-            <Image src="/logo.jpeg" alt="WorldDigital.ai" width={24} height={24} className="rounded-lg object-contain" />
-            <span className="text-sm font-black text-gray-900">Dashboard</span>
+      <div className="flex-1 min-w-0 flex flex-col">
+        {/* Header */}
+        <header className="sticky top-0 z-40 flex items-center justify-between px-4 sm:px-6 py-3 border-b" style={{ background: "white", borderColor: "rgba(0,0,0,0.06)" }}>
+          <div className="flex items-center gap-3">
+            <button onClick={() => setSidebarOpen(true)} className="lg:hidden p-2 rounded-lg hover:bg-gray-100">
+              <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="#374151" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" /></svg>
+            </button>
+            <h2 className="text-sm font-black" style={{ color: "#111827" }}>{pageTitle}</h2>
           </div>
-          <div className="ml-auto flex items-center gap-2">
-            <div className="w-7 h-7 rounded-full flex items-center justify-center text-white text-xs font-black" style={{ background: "linear-gradient(135deg,#4285C7,#C13A2A)" }}>
-              {user.name ? user.name.charAt(0).toUpperCase() : user.email.charAt(0).toUpperCase()}
+          <div className="flex items-center gap-3">
+            <NotificationBadge />
+            <span className="hidden sm:inline text-[10px] font-bold px-2 py-1 rounded-full" style={{ background: "rgba(66,133,199,0.1)", color: "#4285C7" }}>
+              {PACKAGE_LABELS[pkg]}
+            </span>
+            <div className="w-8 h-8 rounded-full flex items-center justify-center text-white text-xs font-black shrink-0" style={{ background: "linear-gradient(135deg,#4285C7,#C13A2A)" }}>
+              {user?.businessName?.[0]?.toUpperCase() || authUser?.name?.[0]?.toUpperCase() || "?"}
             </div>
           </div>
-        </div>
+        </header>
 
-        {/* Profile-completion nudge — shown only when name is missing */}
-        {!user.name && (
-          <div className="mx-4 mt-4 sm:mx-6 lg:mx-8 rounded-xl px-4 py-3 flex items-center justify-between gap-4" style={{ background: "rgba(66,133,199,0.07)", border: "1px solid rgba(66,133,199,0.18)" }}>
-            <div className="flex items-center gap-2.5 min-w-0">
-              <svg className="w-4 h-4 flex-shrink-0" style={{ color: "#4285C7" }} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-              </svg>
-              <p className="text-xs font-semibold truncate" style={{ color: "#1E40AF" }}>
-                Welcome! Complete your profile by adding your name.
-              </p>
-            </div>
-            <Link
-              href="/dashboard/account"
-              className="shrink-0 text-xs font-bold px-3 py-1.5 rounded-lg transition-colors hover:opacity-80"
-              style={{ background: "#4285C7", color: "white" }}
-            >
-              Add Name
-            </Link>
-          </div>
-        )}
-
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-full overflow-x-hidden">
-          <ErrorBoundary>
-            {children}
-          </ErrorBoundary>
+        {/* Content */}
+        <main className="flex-1 p-4 sm:p-6">
+          <ErrorBoundary>{children}</ErrorBoundary>
         </main>
       </div>
     </div>
