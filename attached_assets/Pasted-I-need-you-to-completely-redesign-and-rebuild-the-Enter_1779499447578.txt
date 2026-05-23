@@ -1,0 +1,311 @@
+I need you to completely redesign and rebuild the Enterprise page 
+(/enterprise) of my Next.js website (worlddigital.ai). The current 
+page is flat and feature-heavy. I want it transformed into a 
+high-converting, visually jaw-dropping enterprise sales page that 
+makes visitors feel urgency, trust, and excitement. Here is 
+everything I need done, in precise detail:
+
+---
+
+🎨 DESIGN SYSTEM
+- Color palette: Deep navy (#0A0F1E) as primary background, electric 
+  blue (#2563EB) as accent, cyan glow (#06B6D4) as highlight, white 
+  text, subtle dark card backgrounds (#111827)
+- Typography: Keep existing font stack but increase heading sizes. 
+  Hero headline should be 72px desktop / 40px mobile, bold, with a 
+  gradient text effect from #2563EB to #06B6D4
+- Add subtle animated particle background or dot-grid pattern to hero 
+  section only using pure CSS or a lightweight canvas — no heavy 
+  libraries
+- All sections should have smooth scroll-triggered fade-in animations 
+  using Intersection Observer API (no GSAP, no extra libraries)
+- Cards should have a glass-morphism style: backdrop-filter blur, 
+  subtle border with rgba white, slight shadow glow on hover
+
+---
+
+🦸 SECTION 1 — HERO (Full redesign)
+
+Current: Generic headline "Everything Your Business Needs to Dominate 
+Every Channel"
+
+Replace with:
+- Headline: "Your Competitors Are Already Running AI Campaigns. Are 
+  You?" — gradient text, 72px, bold
+- Subheadline: "WorldDigital.ai automates your entire marketing stack 
+  across 9 platforms — while you sleep, close deals, and scale." — 
+  white, 20px, 60% opacity
+- Below subheadline: a live animated ticker bar that says: 
+  "🚀 Campaign launched for a fitness studio in Austin  •  
+  📊 4.2x ROAS achieved for an e-commerce brand  •  
+  🎯 TikTok campaign live in 4 minutes for a restaurant chain  •  
+  ⚡ 200+ creatives generated this morning  •" — 
+  this should auto-scroll horizontally in an infinite loop, 
+  white text on a slightly lighter navy strip
+- Two CTA buttons side by side:
+  PRIMARY: "See Your Business Live in 15 Minutes" — electric blue 
+  background, white text, rounded-full, slight glow pulse animation
+  SECONDARY: "Explore the Platform" — ghost button, white border, 
+  white text, no background
+- Below the CTAs: trust strip with 5 platform logo icons 
+  (Google, Meta, TikTok, Snapchat, LinkedIn) and text: 
+  "Certified Partner Across All Major Ad Platforms"
+- Stats row below: 4 animated count-up numbers when scrolled into view:
+  "9+" Platforms | "200+" Monthly Creatives | "4.2x" Avg ROAS | 
+  "4 min" Campaign Launch — each with a label underneath, 
+  separated by subtle vertical dividers
+
+---
+
+📊 SECTION 2 — ROI CALCULATOR (New section, insert after hero)
+
+Build a fully functional interactive ROI calculator with this logic:
+
+Inputs (styled as sleek sliders + number inputs):
+1. Current Monthly Ad Spend: slider $500 – $100,000, default $5,000
+2. Number of Platforms Currently Running: dropdown 1 / 2 / 3 / 4+
+3. Current Monthly Agency or Tool Cost: slider $0 – $20,000, 
+   default $2,500
+
+Output cards that update in real time as sliders move:
+- "Estimated Annual Savings vs Agency": 
+  formula = (agencyCost * 12) - (selectedPlan * 12), 
+  use $1,500/mo as selectedPlan placeholder
+- "Projected ROAS Improvement": 
+  formula = currentSpend * 0.42 (show as dollar uplift)
+- "Creative Assets Generated Per Year": 
+  formula = platforms * 200 * 12
+- "Hours Saved Per Month": 
+  formula = platforms * 40
+
+Style: dark card with glowing border, large bold number in cyan, 
+label below in white/60%, smooth number transition animation on change
+
+Below calculator: CTA — "Lock In These Numbers — Get a Custom Quote" 
+→ links to contact/booking
+
+---
+
+😤 SECTION 3 — PAIN SECTION (New section)
+
+Headline: "Every Day Without AI Marketing Is Money Left Behind"
+Subheadline: "Here's what your current setup is actually costing you."
+
+Three horizontal pain cards with red/orange accent left border:
+1. ⏱ "You're Spending 40+ Hours/Month on Tasks AI Does in Minutes"
+   — "Brief writing, creative revisions, campaign setup, reporting. 
+   Every hour costs you $X in opportunity."
+2. 💸 "Your Agency Is Taking 40–60% of Your Budget as Overhead"
+   — "The average SMB pays $4,000–$15,000/month to agencies who 
+   outsource the same AI tools you could own."
+3. 📉 "Single-Platform Focus Means You're Invisible on 8 Other Channels"
+   — "Your customers are on TikTok, Snapchat, LinkedIn, and YouTube. 
+   Your ads are on one."
+
+---
+
+⚔️ SECTION 4 — COMPARISON TABLE (New section)
+
+Headline: "What You're Leaving on the Table"
+
+Full-width table with 3 columns:
+Column 1 header: Task
+Column 2 header: ⚠️ Without WorldDigital.ai (red tint)
+Column 3 header: ✅ With WorldDigital.ai (green tint)
+
+Rows:
+Campaign launch time | 3–5 days of briefs & revisions | 4 minutes, fully automated
+Monthly creative output | 10–15 assets | 200+ AI-generated assets
+Platforms managed simultaneously | 1–2 (manually) | 9 (all automated)
+SEO + Ads + Content | 3 separate tools/agencies | 1 unified AI system
+Monthly cost | $5,000–$15,000 agency fees | From $350/month
+Reporting | Manual pull from each platform | Unified real-time dashboard
+Optimization | Weekly manual review | 24/7 AI auto-optimization
+Expertise required | Senior marketing team | None — AI handles it
+
+Style: alternating row dark/darker, green checkmarks vs red X icons, 
+sticky first column on mobile, subtle entrance animation row by row 
+on scroll
+
+---
+
+🎬 SECTION 5 — "DAY IN THE LIFE" INTERACTIVE DEMO (New section)
+
+Headline: "Monday Morning. 6 campaigns launched. 47 posts scheduled. 
+You haven't opened your laptop yet."
+
+Build a simulated dashboard UI mockup (not real, just visual) 
+that plays out as a timeline animation when the user scrolls through 
+or clicks "Play":
+
+Timeline steps (each step appears with a 0.4s delay):
+6:00 AM — AI analyzes last week's performance across all 9 platforms
+6:01 AM — 12 new ad creatives generated based on top performers
+6:03 AM — Google Search campaign refreshed with updated keywords
+6:04 AM — TikTok campaign launched for this week's promotion
+6:05 AM — Instagram Reels posted across 3 client accounts
+6:06 AM — Snapchat Story Ad live for weekend event
+6:07 AM — SEO blog post published and indexed
+6:08 AM — Weekly performance report emailed to client
+
+Each step: icon on left, time stamp in cyan, action text in white, 
+light green "✓ Done" badge on right
+Below timeline: "All of this happened before your first coffee. 
+Every single morning." — italic, 60% opacity
+CTA: "Start Your First Morning Automatically →"
+
+---
+
+🏆 SECTION 6 — SOCIAL PROOF (New section)
+
+Headline: "Real Businesses. Real Results."
+
+3 testimonial cards in a horizontal scroll on mobile, grid on desktop:
+(Use placeholder names and stats since you'll replace with real ones)
+
+Card 1: 
+"We replaced a $8,000/month agency with WorldDigital.ai and our 
+ROAS went from 1.8x to 4.3x in 60 days."
+— Marcus T., E-Commerce Brand Owner
+★★★★★ | Google Ads + Meta Ads
+
+Card 2:
+"The AI generated 3 months of content in one afternoon. Our 
+Snapchat engagement went up 340% in the first month."
+— Priya S., Fitness Studio Owner
+★★★★★ | Snapchat + Instagram
+
+Card 3:
+"As an agency ourselves, the white-label API saves us 60 hours 
+per client per month. It's absurd how good this is."
+— James K., Digital Agency Director
+★★★★★ | Enterprise API + Multi-Brand
+
+Style: glass card, 5 gold stars, avatar placeholder circle, 
+platform badges at bottom of each card
+
+Below testimonials: 
+Metric strip — "1,247 Posts Generated This Month | 38 Active 
+Campaigns | $2.1M Ad Spend Managed | 9 Platforms Connected"
+These should be animated count-ups when scrolled into view.
+
+---
+
+🔌 SECTION 7 — PLATFORM MODULES (Redesign existing section)
+
+Keep the 12 modules but redesign the layout:
+- Replace flat grid with an interactive tab system:
+  Tab 1: "Ad Management" (7 platforms)
+  Tab 2: "AI Tools" (5 modules)
+- Each module card: platform icon top left, name, 3 bullet features, 
+  "Learn More →" link, hover lifts card with glow
+- Ad budget minimums shown as a sleek horizontal badge row 
+  under the Ad Management tab:
+  Each platform icon + "$X/day minimum" — pill-shaped badges, 
+  dark background, cyan border
+
+---
+
+💻 SECTION 8 — API / DEVELOPER SECTION (Redesign existing)
+
+Headline: "Built for Developers. Loved by Agencies."
+
+Split layout — left side: copy, right side: a fake but realistic 
+looking code block showing a sample API call
+
+Left copy:
+"The WorldDigital.ai Enterprise API gives your team programmatic 
+control over every module. Plug into your CRM, automate client 
+reporting, or build your own white-label dashboard on top of our AI."
+
+Right side — styled code block (dark, monospace, syntax highlighted 
+with colors):
+
+POST /v1/campaigns/create
+Authorization: Bearer wd_live_xxxxxxxxxxxx
+Content-Type: application/json
+
+{
+  "platform": "meta",
+  "objective": "conversions",
+  "budget_daily": 150,
+  "ai_creative": true,
+  "target_audience": {
+    "age_min": 25,
+    "age_max": 45,
+    "interests": ["fitness", "nutrition"]
+  },
+  "brand_voice": "energetic",
+  "auto_optimize": true
+}
+
+Response: 201 Created
+{
+  "campaign_id": "cmp_a7f3k2",
+  "status": "live",
+  "platforms_active": ["meta", "instagram"],
+  "creatives_generated": 8,
+  "estimated_reach": 142000
+}
+
+4 API endpoint cards below in a 2x2 grid — icon, name, type badge 
+(REST/Webhook), one line description
+
+Bottom CTA: "Request Enterprise API Access →" — electric blue button
+
+---
+
+📅 SECTION 9 — FINAL CTA (Replace existing weak CTA)
+
+Full-width dark section with subtle gradient background
+
+Headline (large, gradient): 
+"Stop Watching Competitors Grow. Start Automating."
+
+Two columns:
+LEFT — What you get on day 1:
+✅ All 12 modules activated
+✅ Brand AI trained on your business
+✅ First campaigns live within 24 hours
+✅ Dedicated onboarding call
+✅ No contracts. Cancel anytime.
+
+RIGHT — Embedded Calendly-style booking widget 
+(or a styled form with fields: Full Name, Business Name, 
+Monthly Ad Budget dropdown, Primary Platform dropdown, 
+Phone/Email, and a "Book My 15-Minute Demo" submit button 
+in electric blue — full glow on hover)
+
+Urgency line below form: 
+"⚡ Only 4 enterprise onboarding slots remaining this month"
+
+---
+
+🔧 TECHNICAL REQUIREMENTS
+
+- All existing page routing, navbar, and footer must remain untouched
+- All new sections must be added to the existing /enterprise page file
+- Use only what's already installed (Next.js, Tailwind CSS, 
+  React hooks) — do NOT install new npm packages except 
+  one exception: if a counter animation is needed, 
+  use a simple custom useCountUp hook, not a library
+- All animations via CSS transitions + Intersection Observer only
+- Page must be fully mobile responsive — test every section 
+  at 375px width
+- ROI calculator must use useState and update outputs in real time
+- Ticker/marquee in hero uses CSS animation keyframes only
+- Code block in API section uses simple styled div with 
+  pre-formatted text, NOT a syntax highlighting library
+- Page should load fast — no layout shift, no blocking scripts
+- Keep all existing internal links and routing intact
+
+---
+
+After all changes, do a full review pass and make sure:
+1. The page flows logically: Pain → Possibility → Proof → 
+   Product → Push
+2. Every section has exactly one clear CTA
+3. Mobile looks as good as desktop
+4. All animations are smooth and don't fire on load — 
+   only on scroll
+5. The ROI calculator outputs realistic, impressive numbers
