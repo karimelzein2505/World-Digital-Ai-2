@@ -13,14 +13,31 @@ interface AccountData {
   createdAt: string;
 }
 
+interface Invoice {
+  id: string;
+  amount: number;
+  status: string;
+  url?: string;
+  pdf?: string;
+  periodStart?: string;
+  periodEnd?: string;
+  reason?: string;
+  date: string;
+}
+
 export default function BillingPage() {
   const { user } = useAuth();
   const [data, setData] = useState<AccountData | null>(null);
+  const [invoices, setInvoices] = useState<Invoice[]>([]);
   const [portalLoading, setPortalLoading] = useState(false);
   const [portalError, setPortalError] = useState<string | null>(null);
+  const [loadingInvoices, setLoadingInvoices] = useState(true);
 
   useEffect(() => {
     apiFetch<AccountData>("/v1/dashboard/account").then(r => { if (r.ok) setData(r.data); });
+    apiFetch<{ invoices: Invoice[] }>("/v1/dashboard/invoices")
+      .then(r => { if (r.ok) setInvoices(r.data.invoices); })
+      .finally(() => setLoadingInvoices(false));
   }, []);
 
   const openPortal = async () => {
@@ -43,18 +60,11 @@ export default function BillingPage() {
 
   const statusInfo = STATUS_INFO[status || "none"] || STATUS_INFO["none"];
 
-  const PLANS = [
-    { name: "Snapchat Ads", platforms: ["Snapchat"], price: "$350", popular: false },
-    { name: "Meta Ads", platforms: ["Facebook", "Instagram"], price: "$350", popular: false },
-    { name: "Google Ads", platforms: ["Google Search", "Google Display"], price: "$350", popular: true },
-    { name: "TikTok Ads", platforms: ["TikTok"], price: "$350", popular: false },
-  ];
-
   return (
     <div className="max-w-2xl mx-auto space-y-6">
       <div>
         <h1 className="text-2xl font-black" style={{ color: "#111827" }}>Billing</h1>
-        <p className="text-sm mt-1" style={{ color: "#6B7280" }}>Manage your subscription and billing details</p>
+        <p className="text-sm mt-1" style={{ color: "#6B7280" }}>Manage your subscription, invoices, and payment details</p>
       </div>
 
       {/* Subscription status card */}
@@ -108,29 +118,45 @@ export default function BillingPage() {
         </div>
       </div>
 
-      {/* Available plans */}
-      {!isActive && (
-        <div className="rounded-2xl p-6" style={{ background: "white", border: "1px solid rgba(0,0,0,0.07)" }}>
-          <p className="text-sm font-black mb-4" style={{ color: "#111827" }}>Available Plans</p>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {PLANS.map(({ name, platforms, price, popular }) => (
-              <div key={name} className="p-4 rounded-xl relative" style={{ background: popular ? "rgba(66,133,199,0.05)" : "#F9FAFB", border: `1.5px solid ${popular ? "rgba(66,133,199,0.3)" : "rgba(0,0,0,0.08)"}` }}>
-                {popular && <span className="absolute top-2 right-2 text-[10px] font-bold px-2 py-0.5 rounded-full" style={{ background: "#4285C7", color: "white" }}>Popular</span>}
-                <p className="text-sm font-bold" style={{ color: "#111827" }}>{name}</p>
-                <p className="text-[11px] mt-0.5 mb-2" style={{ color: "#6B7280" }}>{platforms.join(", ")}</p>
-                <p className="text-lg font-black" style={{ color: "#111827" }}>{price}<span className="text-xs font-normal text-gray-400">/mo</span></p>
+      {/* Invoice history */}
+      <div className="rounded-2xl p-6" style={{ background: "white", border: "1px solid rgba(0,0,0,0.07)" }}>
+        <p className="text-sm font-black mb-4" style={{ color: "#111827" }}>Invoice History</p>
+        {loadingInvoices ? (
+          <div className="flex justify-center py-8">
+            <div className="w-5 h-5 border-2 border-blue-500 border-t-transparent rounded-full animate-spin" />
+          </div>
+        ) : invoices.length === 0 ? (
+          <div className="text-center py-8">
+            <p className="text-sm" style={{ color: "#94A3B8" }}>No invoices yet</p>
+            <p className="text-xs mt-1" style={{ color: "#CBD5E1" }}>Invoices appear here after successful payments</p>
+          </div>
+        ) : (
+          <div className="space-y-2">
+            {invoices.map(i => (
+              <div key={i.id} className="flex items-center justify-between p-3 rounded-xl" style={{ background: "#F9FAFB" }}>
+                <div className="min-w-0">
+                  <p className="text-sm font-medium truncate" style={{ color: "#111827" }}>
+                    {i.reason === "subscription_create" ? "Initial subscription" : "Monthly renewal"}
+                  </p>
+                  <p className="text-[11px]" style={{ color: "#6B7280" }}>
+                    {i.date ? new Date(i.date).toLocaleDateString() : "—"}
+                    {i.periodStart && i.periodEnd && ` · ${new Date(i.periodStart).toLocaleDateString()} – ${new Date(i.periodEnd).toLocaleDateString()}`}
+                  </p>
+                </div>
+                <div className="flex items-center gap-3 shrink-0 ml-3">
+                  <span className="text-sm font-bold" style={{ color: "#111827" }}>
+                    {i.amount ? `$${(i.amount / 100).toFixed(2)}` : "—"}
+                  </span>
+                  {i.url && (
+                    <a href={i.url} target="_blank" rel="noopener noreferrer" className="text-xs font-semibold px-2.5 py-1 rounded-lg hover:opacity-80 transition-all" style={{ background: "rgba(66,133,199,0.1)", color: "#4285C7" }}>
+                      View
+                    </a>
+                  )}
+                </div>
               </div>
             ))}
           </div>
-          <Link href="/subscribe" className="block mt-4 py-3 rounded-xl text-sm font-bold text-white text-center hover:opacity-90 transition-all" style={{ background: "linear-gradient(to right,#4285C7,#C13A2A)" }}>
-            View All Plans & Subscribe →
-          </Link>
-        </div>
-      )}
-
-      {/* Info */}
-      <div className="rounded-xl px-4 py-3 text-xs" style={{ background: "rgba(0,0,0,0.03)", border: "1px solid rgba(0,0,0,0.08)", color: "#6B7280" }}>
-        All billing is processed securely by Stripe. WorldDigital.ai never stores your card details. For billing questions, contact <a href="mailto:billing@worlddigital.ai" className="underline">billing@worlddigital.ai</a>
+        )}
       </div>
     </div>
   );

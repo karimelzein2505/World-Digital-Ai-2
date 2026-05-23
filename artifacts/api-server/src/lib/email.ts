@@ -370,6 +370,95 @@ export async function sendForgotPasswordEmail(email: string, resetUrl: string): 
 
 // ── Subscription emails ───────────────────────────────────────────────────────
 
+export async function sendPaymentFailedEmail(
+  email: string,
+  attemptCount: number,
+  nextAttempt?: number
+): Promise<void> {
+  const resend = getResend();
+  if (!resend) return;
+
+  const nextAttemptStr = nextAttempt
+    ? new Date(nextAttempt * 1000).toLocaleDateString()
+    : "soon";
+
+  const html = emailWrapper(`
+    <tr><td style="padding:32px 40px 8px;text-align:center">
+      <div style="display:inline-flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:16px;background:#FEF2F2;margin-bottom:16px">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" stroke="#C13A2A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <h1 style="margin:0 0 10px;font-size:24px;font-weight:800;color:#0F172A;letter-spacing:-0.02em">Payment Failed</h1>
+      <p style="margin:0;font-size:15px;color:#475569;line-height:1.6">
+        We couldn't process your payment for WorldDigital AI. This was attempt <strong>#${attemptCount}</strong>.
+      </p>
+    </td></tr>
+    <tr><td style="padding:12px 40px 8px">
+      <div style="background:#FFFBEB;border:1px solid #FCD34D;border-radius:12px;padding:16px 20px;text-align:center">
+        <p style="margin:0;font-size:14px;font-weight:600;color:#92400E">Next attempt: ${nextAttemptStr}</p>
+      </div>
+    </td></tr>
+    <tr><td style="padding:12px 40px 8px">
+      <p style="margin:0;font-size:15px;color:#475569;line-height:1.6">
+        To keep your subscription active, please update your payment method. Your access will continue until the next attempt fails.
+      </p>
+    </td></tr>
+    <tr><td style="padding:24px 40px 36px;text-align:center">
+      ${ctaButton("Update Payment Method →", "https://worlddigital.ai/dashboard/billing")}
+    </td></tr>`, email);
+
+  const text = `Payment Failed — WorldDigital AI\n\nWe couldn't process your payment. This was attempt #${attemptCount}.\n\nNext attempt: ${nextAttemptStr}\n\nUpdate your payment method: https://worlddigital.ai/dashboard/billing${textFooter(email)}`;
+
+  try {
+    await sendEmail({ resend, to: email, subject: "Payment failed — WorldDigital AI", html, text, recipientEmail: email });
+    logger.info({ to: email, attemptCount }, "Payment failed email sent");
+  } catch (err) {
+    logger.error({ err, to: email }, "Payment failed email error");
+  }
+}
+
+export async function sendSubscriptionCancelledEmail(
+  email: string,
+  name: string,
+  opts: { immediately: boolean; periodEnd?: string }
+): Promise<void> {
+  const resend = getResend();
+  if (!resend) return;
+  const firstName = (name || "").split(" ")[0] || "there";
+
+  const timingHtml = opts.immediately
+    ? "Your subscription has been <strong>cancelled immediately</strong>."
+    : `Your subscription has been cancelled and will remain active until <strong>${opts.periodEnd || "the end of your billing period"}</strong>.`;
+  const timingText = opts.immediately
+    ? "Your subscription has been cancelled immediately."
+    : `Your subscription has been cancelled and will remain active until ${opts.periodEnd || "the end of your billing period"}.`;
+
+  const html = emailWrapper(`
+    <tr><td style="padding:32px 40px 8px;text-align:center">
+      <div style="display:inline-flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:16px;background:#FEF2F2;margin-bottom:16px">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M6 18L18 6M6 6l12 12" stroke="#C13A2A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <h1 style="margin:0 0 10px;font-size:24px;font-weight:800;color:#0F172A;letter-spacing:-0.02em">Subscription Cancelled</h1>
+      <p style="margin:0;font-size:15px;color:#475569">Hi ${firstName},</p>
+    </td></tr>
+    <tr><td style="padding:12px 40px 8px">
+      <p style="font-size:15px;color:#374151;line-height:1.7;margin:0 0 12px">${timingHtml}</p>
+      <p style="font-size:15px;color:#374151;line-height:1.7;margin:0 0 12px">We're sorry to see you go. You can re-subscribe at any time from your dashboard.</p>
+      <p style="font-size:15px;color:#374151;line-height:1.7;margin:0">If you have any feedback, please reply to this email.</p>
+    </td></tr>
+    <tr><td style="padding:24px 40px 36px;text-align:center">
+      ${ctaButton("Re-subscribe", "https://worlddigital.ai/subscribe")}
+    </td></tr>`, email);
+
+  const text = `Subscription Cancelled — WorldDigital AI\n\nHi ${firstName},\n\n${timingText}\n\nWe're sorry to see you go. You can re-subscribe at any time.\n\nhttps://worlddigital.ai/subscribe${textFooter(email)}`;
+
+  try {
+    await sendEmail({ resend, to: email, subject: "Your WorldDigital AI subscription has been cancelled", html, text, recipientEmail: email });
+    logger.info({ to: email, immediately: opts.immediately }, "Subscription cancelled email sent");
+  } catch (err) {
+    logger.error({ err, to: email }, "Subscription cancelled email failed");
+  }
+}
+
 export async function sendSubscriptionCreatedEmail(email: string, plan: string): Promise<void> {
   const resend = getResend();
   if (!resend) return;

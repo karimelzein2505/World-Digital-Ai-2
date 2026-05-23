@@ -37,6 +37,8 @@ const QUICK_LINKS = [
   { href: "/dashboard/analytics", label: "Analytics", icon: "M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z", grad: "linear-gradient(135deg,#D97706,#C13A2A)" },
 ];
 
+import OnboardingChecklist from "./OnboardingChecklist";
+
 function IconSvg({ d }: { d: string }) {
   return (
     <svg className="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
@@ -90,23 +92,8 @@ export default function DashboardOverviewPage() {
         </span>
       </div>
 
-      {/* Setup prompts */}
-      {!profile && (
-        <div className="rounded-2xl p-5 flex items-center gap-4" style={{ background: "white", border: "2px dashed rgba(193,58,42,0.25)" }}>
-          <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style={{ background: "rgba(193,58,42,0.08)" }}>
-            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="#C13A2A" strokeWidth={1.8}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
-            </svg>
-          </div>
-          <div className="flex-1">
-            <p className="text-sm font-bold" style={{ color: "#111827" }}>Complete your business profile</p>
-            <p className="text-xs" style={{ color: "#6B7280" }}>Required before generating AI content</p>
-          </div>
-          <Link href="/dashboard/business" className="shrink-0 px-4 py-2 rounded-xl text-xs font-bold text-white" style={{ background: "linear-gradient(to right,#4285C7,#C13A2A)" }}>
-            Set Up →
-          </Link>
-        </div>
-      )}
+      {/* Onboarding checklist */}
+      <OnboardingChecklist user={user} profile={profile} />
 
       {user?.subscriptionStatus !== "active" && (
         <div className="rounded-2xl p-5 flex items-center gap-4" style={{ background: "white", border: "2px dashed rgba(66,133,199,0.3)" }}>

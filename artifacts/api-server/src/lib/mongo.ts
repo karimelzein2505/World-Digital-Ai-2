@@ -88,6 +88,17 @@ export async function createIndexes(): Promise<void> {
       db.collection("tokens").createIndex({ userId: 1 }, { unique: true, background: true }),
       db.collection("tokenTransactions").createIndex({ userId: 1, timestamp: -1 }, { background: true }),
       db.collection("tokenCosts").createIndex({ action: 1 }, { unique: true, background: true }),
+
+      db.collection("subscriptionInvoices").createIndex({ customerId: 1, createdAt: -1 }, { background: true }),
+      db.collection("subscriptionInvoices").createIndex({ subscriptionId: 1 }, { background: true }),
+      db.collection("subscriptionInvoices").createIndex({ userId: 1 }, { background: true }),
+
+      db.collection("userSubscriptions").createIndex({ userId: 1, status: 1 }, { background: true }),
+      db.collection("userSubscriptions").createIndex({ stripeSubscriptionId: 1 }, { unique: true, background: true }),
+      db.collection("userSubscriptions").createIndex({ stripeCustomerId: 1 }, { background: true }),
+
+      db.collection("userPlatformTokens").createIndex({ userId: 1, platform: 1 }, { unique: true, background: true }),
+      db.collection("adCampaigns").createIndex({ userId: 1, createdAt: -1 }, { background: true }),
     ]);
 
     logger.info("MongoDB indexes ensured");

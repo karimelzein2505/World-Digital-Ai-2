@@ -27,7 +27,7 @@ import type { Response } from "express";
 import { requireAuth, type AuthRequest } from "../middlewares/auth.js";
 import { logger } from "../lib/logger.js";
 import { getCollection } from "../lib/mongo.js";
-import { launchAdCampaign, isAdsDryRun, type AdSettings } from "../services/ads/adManager.js";
+import { launchAdCampaign, isAdsDryRun, type AdSettings, type PlatformAdResult } from "../services/ads/adManager.js";
 
 const router = Router();
 
@@ -124,6 +124,32 @@ router.post("/ads/launch", requireAuth, async (req: AuthRequest, res: Response) 
     const launched = results.filter((r) => r.status === "running").length;
     const failed = results.filter((r) => r.status === "failed").length;
 
+    // Persist campaign record for user history
+    const campaignsCol = getCollection<{
+      userId: string;
+      campaignName: string;
+      caption: string;
+      imageUrl?: string;
+      destinationUrl: string;
+      adSettings: AdSettings;
+      results: PlatformAdResult[];
+      summary: { total: number; launched: number; failed: number };
+      dryRun: boolean;
+      createdAt: Date;
+    }>("adCampaigns");
+    await campaignsCol.insertOne({
+      userId,
+      campaignName: campaignName || "WorldDigital AI Ad Campaign",
+      caption: body.caption,
+      imageUrl: body.imageUrl,
+      destinationUrl,
+      adSettings: normalizedSettings,
+      results,
+      summary: { total: results.length, launched, failed },
+      dryRun: isAdsDryRun(),
+      createdAt: new Date(),
+    });
+
     return res.json({
       success: launched > 0 || isAdsDryRun(),
       dry_run: isAdsDryRun(),
@@ -134,6 +160,29 @@ router.post("/ads/launch", requireAuth, async (req: AuthRequest, res: Response) 
   } catch (err) {
     logger.error({ err }, "POST /ads/launch error");
     return res.status(500).json({ success: false, error: "Ad launch failed" });
+  }
+});
+
+router.get("/v1/dashboard/campaigns", requireAuth, async (req: AuthRequest, res: Response) => {
+  try {
+    const userId = req.user!.userId;
+    const campaignsCol = getCollection<{
+      userId: string;
+      campaignName: string;
+      caption: string;
+      imageUrl?: string;
+      destinationUrl: string;
+      adSettings: AdSettings;
+      results: PlatformAdResult[];
+      summary: { total: number; launched: number; failed: number };
+      dryRun: boolean;
+      createdAt: Date;
+    }>("adCampaigns");
+    const campaigns = await campaignsCol.find({ userId }).sort({ createdAt: -1 }).limit(50).toArray();
+    res.json({ campaigns });
+  } catch (err) {
+    logger.error({ err }, "Campaigns fetch failed");
+    res.status(500).json({ message: "Failed to load campaigns" });
   }
 });
 

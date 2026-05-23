@@ -36,6 +36,9 @@ import unsubscribeRouter from "./unsubscribe.js";
 import tokensRouter from "./tokens.js";
 import adminTokensRouter from "./adminTokens.js";
 import adminGiftServicesRouter from "./adminGiftServices.js";
+import subscriptionsRouter from "./subscriptions.js";
+import platformConnectionsRouter from "./platformConnections.js";
+import adminRevenueRouter from "./adminRevenue.js";
 
 const router: IRouter = Router();
 
@@ -76,5 +79,8 @@ router.use(unsubscribeRouter);
 router.use(tokensRouter);
 router.use(adminTokensRouter);
 router.use(adminGiftServicesRouter);
+router.use(subscriptionsRouter);
+router.use(platformConnectionsRouter);
+router.use(adminRevenueRouter);
 
 export default router;
