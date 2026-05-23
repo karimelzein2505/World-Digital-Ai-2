@@ -343,7 +343,6 @@ export default function BuildPage() {
                     AI Tools
                   </p>
                   <div className="flex-1 h-px" style={{ background: "rgba(0,0,0,0.08)" }} />
-                  <p className="text-[11px] font-semibold" style={{ color: "#9CA3AF" }}>From $4.99/pack</p>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
                   {AI_SERVICES.map((svc) => (

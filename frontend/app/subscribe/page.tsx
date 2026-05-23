@@ -520,8 +520,8 @@ export default function SubscribePage() {
                   </div>
                 </div>
                 <div className="flex flex-col items-start sm:items-end gap-3 shrink-0">
-                  <p className="text-2xl font-black" style={{ color: "#111827" }}>From <span style={{ color: "#C13A2A" }}>$4.99</span></p>
-                  <p className="text-xs" style={{ color: "#9CA3AF" }}>per service/month</p>
+                  <p className="text-xs font-bold" style={{ color: "#9CA3AF" }}>Mix &amp; match pricing</p>
+                  <p className="text-xs" style={{ color: "#9CA3AF" }}>Build your stack</p>
                   <button
                     onClick={handleOpenBuilder}
                     className="px-6 py-3 rounded-xl text-sm font-bold text-white transition-all hover:opacity-90"
@@ -574,7 +574,6 @@ export default function SubscribePage() {
                   <div className="flex items-center gap-3 mb-4">
                     <p className="text-[11px] font-bold tracking-widest uppercase" style={{ color: "#9CA3AF" }}>AI Tools</p>
                     <div className="flex-1 h-px" style={{ background: "rgba(0,0,0,0.08)" }} />
-                    <p className="text-[11px] font-semibold" style={{ color: "#9CA3AF" }}>From $4.99/pack</p>
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
                     {AI_SERVICES.map((svc) => (

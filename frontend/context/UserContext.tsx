@@ -48,10 +48,19 @@ interface UserContextValue {
 }
 
 function planToPackage(plan: string): PACKAGE_ID {
+  if (!plan || plan === "none") return "enterprise";
   if (plan.startsWith("meta-")) return "meta_ads";
   if (plan.startsWith("google-")) return "google_ads";
   if (plan.startsWith("snapchat-")) return "snapchat_ads";
+  if (plan.startsWith("tiktok-")) return "tiktok_ads";
+  if (plan.startsWith("linkedin-")) return "linkedin_ads";
+  if (plan.startsWith("youtube-")) return "youtube_shorts";
+  if (plan.startsWith("x-")) return "x_ads";
   if (plan.startsWith("auto-seo-")) return "ai_seo";
+  if (plan.startsWith("keyword-")) return "keyword_research";
+  if (plan.startsWith("content-marketing-")) return "content_marketing";
+  if (plan.startsWith("image-generator-")) return "image_generator";
+  if (plan.startsWith("reels-generator-")) return "reels_generator";
   if (plan.startsWith("all-")) return "enterprise";
   if (plan === "custom") return "enterprise";
   return "enterprise";
@@ -102,6 +111,11 @@ export function UserProvider({ children }: { children: ReactNode }) {
       const pkg = planToPackage(data.subscriptionPlan || "all-monthly");
       const saved = localStorage.getItem("wd_onboarding");
       const savedBiz = saved ? JSON.parse(saved) : {};
+      // Existing users (no onboarding data yet) should not be forced through onboarding
+      const hasOnboardingData = !!saved;
+      const onboardingComplete = hasOnboardingData
+        ? (savedBiz.onboardingComplete || !!(savedBiz.businessName && savedBiz.businessName.trim()))
+        : true;
       setUser({
         id: data.id,
         email: data.email,
@@ -119,7 +133,7 @@ export function UserProvider({ children }: { children: ReactNode }) {
         primaryColor: savedBiz.primaryColor || "#4285C7",
         secondaryColor: savedBiz.secondaryColor || "#C13A2A",
         brandVoice: savedBiz.brandVoice || "Professional & Trustworthy",
-        onboardingComplete: savedBiz.onboardingComplete || false,
+        onboardingComplete,
         platforms: savedBiz.platforms || getDefaultPlatforms(pkg),
         notifications: [],
         posts: [],

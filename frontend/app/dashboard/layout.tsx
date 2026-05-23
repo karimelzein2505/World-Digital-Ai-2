@@ -132,7 +132,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
 
   const pkg = user?.package ?? "enterprise";
   const navGroups = filterNav(pkg);
-  const isActive = (href: string) => (href === "/dashboard" ? pathname === href : pathname === href);
+  const isActive = (href: string) => (href === "/dashboard" ? pathname === href : pathname === href || (href !== "/dashboard" && pathname.startsWith(href + "/")));
   const isGroupActive = (items: NavItem[]) => items.some((i) => pathname.startsWith(i.href));
 
   const SidebarContent = () => (
@@ -162,8 +162,8 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
           </div>
         </div>
         <div className="mt-2 flex items-center gap-1.5">
-          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full" style={{ background: "rgba(6,182,212,0.15)", color: "#06B6D4" }}>
-            {PACKAGE_LABELS[pkg]}
+          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full" style={{ background: "rgba(22,163,74,0.12)", color: "#16A34A" }}>
+            Active
           </span>
         </div>
       </div>
@@ -247,8 +247,8 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
           </div>
           <div className="flex items-center gap-3">
             <NotificationBadge />
-            <span className="hidden sm:inline text-[10px] font-bold px-2 py-1 rounded-full" style={{ background: "rgba(66,133,199,0.1)", color: "#4285C7" }}>
-              {PACKAGE_LABELS[pkg]}
+            <span className="hidden sm:inline text-[10px] font-bold px-2 py-1 rounded-full" style={{ background: "rgba(22,163,74,0.1)", color: "#16A34A" }}>
+              Active
             </span>
             <div className="w-8 h-8 rounded-full flex items-center justify-center text-white text-xs font-black shrink-0" style={{ background: "linear-gradient(135deg,#4285C7,#C13A2A)" }}>
               {user?.businessName?.[0]?.toUpperCase() || authUser?.name?.[0]?.toUpperCase() || "?"}
