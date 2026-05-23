@@ -13,9 +13,17 @@ type NavGroup = { title: string; items: NavItem[] };
 
 const ALL_NAV: NavGroup[] = [
   {
-    title: "HOME",
+    title: "MY DASHBOARD",
     items: [
-      { href: "/dashboard", label: "Account Overview", icon: "M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" },
+      { href: "/dashboard",                label: "Account Overview",   icon: "M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" },
+      { href: "/dashboard/overview",       label: "Enterprise Overview",icon: "M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" },
+      { href: "/dashboard/meta-ads",       label: "Meta Ads",           icon: "M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" },
+      { href: "/dashboard/google-ads",     label: "Google Ads",         icon: "M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" },
+      { href: "/dashboard/snapchat-ads",   label: "Snapchat Ads",       icon: "M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" },
+      { href: "/dashboard/tiktok-ads",     label: "TikTok Ads",         icon: "M7 4v16M17 4v16M3 8h4m10 0h4M3 12h18M3 16h4m10 0h4M4 20h16a1 1 0 001-1V5a1 1 0 00-1-1H4a1 1 0 00-1 1v14a1 1 0 001 1z" },
+      { href: "/dashboard/linkedin-ads",   label: "LinkedIn Ads",       icon: "M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" },
+      { href: "/dashboard/youtube-shorts", label: "YouTube Shorts",     icon: "M15 10l4.553-2.069A1 1 0 0121 8.87v6.259a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" },
+      { href: "/dashboard/x-ads",          label: "X Ads",              icon: "M6 18L18 6M6 6l12 12" },
     ],
   },
   {
@@ -62,7 +70,7 @@ const ALL_NAV: NavGroup[] = [
       { href: "/dashboard/tools/image-generator",   label: "Image Generator",    icon: "M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" },
       { href: "/dashboard/tools/reels-generator",   label: "Reels Generator",    icon: "M7 4v16M17 4v16M3 8h4m10 0h4M3 12h18M3 16h4m10 0h4M4 20h16a1 1 0 001-1V5a1 1 0 00-1-1H4a1 1 0 00-1 1v14a1 1 0 001 1z" },
       { href: "/dashboard/tools/keyword-research",  label: "Keyword Research",   icon: "M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" },
-      { href: "/dashboard/tools/ai-seo",            label: "Auto AI SEO",        icon: "M13 10V3L4 14h7v7l9-11h-7z" },
+      { href: "/dashboard/seo",                     label: "Auto SEO Dashboard", icon: "M13 10V3L4 14h7v7l9-11h-7z" },
       { href: "/dashboard/tools/content-marketing", label: "Content Marketing",  icon: "M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" },
     ],
   },
@@ -85,7 +93,7 @@ const PACKAGE_NAV_MAP: Record<PACKAGE_ID, string[]> = {
   linkedin_ads:     ["/dashboard", "/dashboard/linkedin-ads", "/dashboard/account", "/dashboard/business", "/dashboard/services", "/dashboard/billing", "/dashboard/usage", "/dashboard/campaigns", "/dashboard/content-studio", "/dashboard/content-library", "/dashboard/strategy", "/dashboard/publishing", "/dashboard/analytics", "/dashboard/analytics/published-posts", "/dashboard/analytics/performance", ...SUPPORT_HREFS],
   youtube_shorts:   ["/dashboard", "/dashboard/youtube-shorts", "/dashboard/account", "/dashboard/business", "/dashboard/services", "/dashboard/billing", "/dashboard/usage", "/dashboard/campaigns", "/dashboard/content-studio", "/dashboard/content-library", "/dashboard/strategy", "/dashboard/publishing", "/dashboard/analytics", "/dashboard/analytics/published-posts", "/dashboard/analytics/performance", ...SUPPORT_HREFS],
   x_ads:            ["/dashboard", "/dashboard/x-ads", "/dashboard/account", "/dashboard/business", "/dashboard/services", "/dashboard/billing", "/dashboard/usage", "/dashboard/campaigns", "/dashboard/content-studio", "/dashboard/content-library", "/dashboard/strategy", "/dashboard/publishing", "/dashboard/analytics", "/dashboard/analytics/published-posts", "/dashboard/analytics/performance", ...SUPPORT_HREFS],
-  ai_seo:           ["/dashboard", "/dashboard/ai-seo", "/dashboard/account", "/dashboard/business", "/dashboard/services", "/dashboard/billing", "/dashboard/usage", "/dashboard/content-studio", "/dashboard/content-library", "/dashboard/strategy", "/dashboard/analytics", "/dashboard/analytics/published-posts", "/dashboard/analytics/performance", "/dashboard/tools/keyword-research", "/dashboard/tools/ai-seo", "/dashboard/tools/content-marketing", ...SUPPORT_HREFS],
+  ai_seo:           ["/dashboard", "/dashboard/seo", "/dashboard/ai-seo", "/dashboard/account", "/dashboard/business", "/dashboard/services", "/dashboard/billing", "/dashboard/usage", "/dashboard/content-studio", "/dashboard/content-library", "/dashboard/strategy", "/dashboard/analytics", "/dashboard/analytics/published-posts", "/dashboard/analytics/performance", "/dashboard/tools/keyword-research", "/dashboard/seo", "/dashboard/tools/content-marketing", ...SUPPORT_HREFS],
   keyword_research: ["/dashboard", "/dashboard/keyword-research", "/dashboard/account", "/dashboard/business", "/dashboard/services", "/dashboard/billing", "/dashboard/usage", "/dashboard/content-studio", "/dashboard/content-library", "/dashboard/strategy", "/dashboard/analytics", "/dashboard/analytics/published-posts", "/dashboard/analytics/performance", "/dashboard/tools/keyword-research", "/dashboard/tools/ai-seo", ...SUPPORT_HREFS],
   content_marketing:["/dashboard", "/dashboard/content-marketing", "/dashboard/account", "/dashboard/business", "/dashboard/services", "/dashboard/billing", "/dashboard/usage", "/dashboard/content-studio", "/dashboard/content-library", "/dashboard/strategy", "/dashboard/publishing", "/dashboard/analytics", "/dashboard/analytics/published-posts", "/dashboard/analytics/performance", ...SUPPORT_HREFS],
   image_generator:  ["/dashboard", "/dashboard/image-generator", "/dashboard/account", "/dashboard/business", "/dashboard/services", "/dashboard/billing", "/dashboard/usage", "/dashboard/content-studio", "/dashboard/content-library", "/dashboard/strategy", "/dashboard/publishing", "/dashboard/analytics", "/dashboard/analytics/published-posts", "/dashboard/analytics/performance", "/dashboard/tools/image-generator", ...SUPPORT_HREFS],

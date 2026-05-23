@@ -40,6 +40,7 @@ import subscriptionsRouter from "./subscriptions.js";
 import platformConnectionsRouter from "./platformConnections.js";
 import adminRevenueRouter from "./adminRevenue.js";
 import userOAuthRouter from "./userOAuth.js";
+import autoSeoRouter from "./autoSeo.js";
 
 const router: IRouter = Router();
 
@@ -84,5 +85,6 @@ router.use(subscriptionsRouter);
 router.use(platformConnectionsRouter);
 router.use(adminRevenueRouter);
 router.use(userOAuthRouter);
+router.use(autoSeoRouter);
 
 export default router;

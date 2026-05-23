@@ -12,7 +12,7 @@ const PACKAGE_ROUTES: Record<PACKAGE_ID, string> = {
   linkedin_ads: "/dashboard/linkedin-ads",
   youtube_shorts: "/dashboard/youtube-shorts",
   x_ads: "/dashboard/x-ads",
-  ai_seo: "/dashboard/ai-seo",
+  ai_seo: "/dashboard/seo",
   keyword_research: "/dashboard/keyword-research",
   content_marketing: "/dashboard/content-marketing",
   image_generator: "/dashboard/image-generator",
