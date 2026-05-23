@@ -1,0 +1,1177 @@
+You are building a complete post-purchase customer dashboard system 
+for worlddigital.ai — a Next.js + Tailwind CSS application. This is 
+the most critical part of the platform. When a customer purchases any 
+package, they must immediately land in a fully functional, 
+package-specific dashboard that shows ONLY what they paid for, 
+with everything ready to go except live API connections.
+
+Read this entire prompt before writing a single line of code.
+
+================================================================
+PART 0 — CORE ARCHITECTURE RULES
+================================================================
+
+TECH STACK:
+- Next.js (App Router)
+- Tailwind CSS (already installed)
+- React hooks only (useState, useEffect, useContext, useRef)
+- No new npm packages unless explicitly listed below
+- Allowed new packages: 
+    "react-dropzone" (file uploads)
+    "recharts" (analytics charts)
+    "date-fns" (date formatting)
+- All dashboard pages under /app/dashboard/
+- Auth context via React Context API (mock auth for now, 
+  real auth connected later)
+- Package type stored in user context as: 
+  user.package = one of the PACKAGE_IDs listed below
+
+PACKAGE_IDs (exact strings, used throughout):
+  "google_ads"
+  "meta_ads"
+  "snapchat_ads"
+  "tiktok_ads"
+  "linkedin_ads"
+  "youtube_shorts"
+  "x_ads"
+  "ai_seo"
+  "keyword_research"
+  "content_marketing"
+  "image_generator"
+  "reels_generator"
+  "enterprise" (all modules unlocked)
+
+CONTENT POSTING MODEL (critical — read carefully):
+- ALL content generated (images, videos, reels, ad copy) is posted 
+  on WORLDDIGITAL.AI'S OWN social media accounts 
+  (their Instagram, TikTok, Snapchat, Facebook, YouTube, LinkedIn, X)
+- Each post is LINKED to the customer's business:
+    → Customer's business logo appears in the TOP RIGHT corner 
+      of every image and video (as a branded overlay)
+    → Tapping/clicking the post links directly to 
+      customer's business website URL
+    → Post caption includes customer's business name and a CTA 
+      linking to their website
+    → Customer sees all their posts in their dashboard 
+      under "My Posts" with live engagement stats
+- Customer does NOT need their own social accounts
+- Customer uploads: logo (PNG/JPG), business name, website URL, 
+  business category, brand colors (hex), brand voice description
+
+================================================================
+PART 1 — ONBOARDING FLOW (applies to ALL packages)
+================================================================
+
+FILE: /app/dashboard/onboarding/page.jsx
+
+This is the FIRST screen every new customer sees after purchase, 
+before accessing their dashboard. It is a multi-step wizard.
+Do NOT let the customer skip this — redirect to /dashboard/onboarding 
+if onboarding_complete !== true in user context.
+
+STEP 1 — Business Profile (progress: 1/4)
+Fields:
+- Business Name (text input, required)
+- Business Website URL (text input, required, validate https://)
+- Business Category (dropdown: Restaurant/Cafe, Retail/E-Commerce, 
+  Health & Beauty, Fitness/Gym, Real Estate, Legal/Professional, 
+  Home Services, Education, Automotive, Tech/SaaS, 
+  Healthcare/Dental, Other)
+- Business Description (textarea, max 300 chars, 
+  label: "Describe what you do and who your customers are")
+- Primary Location / City (text input)
+
+STEP 2 — Brand Identity (progress: 2/4)
+Fields:
+- Logo Upload: drag-and-drop + click to upload using react-dropzone
+  Accept: PNG, JPG, SVG — max 5MB
+  Show live preview of uploaded logo
+  Label: "This logo will appear on every post we create for you"
+- Primary Brand Color: color picker input (type="color") + hex input
+- Secondary Brand Color: same
+- Brand Voice: radio buttons:
+    "Professional & Trustworthy"
+    "Friendly & Approachable" 
+    "Bold & Energetic"
+    "Witty & Playful"
+    "Luxury & Premium"
+
+STEP 3 — Platform Setup (progress: 3/4)
+Show ONLY platforms included in their package.
+For each platform:
+  - Platform icon + name
+  - Status badge: "⚡ Ready to Connect" (yellow) 
+  - A note: "API connection happens after onboarding — 
+    our team activates this within 24 hours"
+  - Daily ad budget input (number, min $10 except LinkedIn min $30)
+    Only show for ad packages, not for SEO/content/tools
+  - For packages with content posting: 
+    show a toggle "Post content to this platform" (default ON)
+
+STEP 4 — Review & Launch (progress: 4/4)
+Show a summary card of everything they entered.
+Big button: "Launch My Dashboard →" (electric blue, full width)
+Below button: "⚡ Your first campaign will be live within 24 hours 
+after our team connects your platforms"
+On click: set onboarding_complete = true in context, 
+redirect to their package-specific dashboard.
+
+ONBOARDING STYLING:
+- Dark navy background (#0A0F1E)
+- Progress bar at top (filled electric blue segments)
+- White card centered, max-w-2xl, rounded-2xl, p-8
+- Back/Next buttons bottom of card
+- Step title in gradient text (blue to cyan)
+
+================================================================
+PART 2 — SHARED DASHBOARD SHELL (all packages)
+================================================================
+
+FILE: /app/dashboard/layout.jsx
+
+Left sidebar (fixed, 260px wide, dark #111827):
+- worlddigital.ai logo top left
+- Customer business name + logo thumbnail below logo
+- Package badge (e.g. "Google Ads Plan" or "Enterprise") 
+  in cyan pill
+- Nav links — ONLY show links for modules in their package
+  (see Part 3 for which links per package)
+- Bottom of sidebar:
+    Settings icon → /dashboard/settings
+    Help icon → /dashboard/help (shows FAQ inline)
+    Logout button
+
+Top header bar (full width, 64px tall, #0A0F1E border-b):
+- Page title (dynamic, matches current page)
+- Right side: 
+    Bell icon with notification dot
+    "My Plan: [Package Name]" badge
+    Avatar circle with first letter of business name
+
+Main content area: 
+- Background: #0A0F1E
+- Padding: p-6
+- All content renders here
+
+Mobile: sidebar collapses to hamburger menu, 
+slides in from left as overlay.
+
+================================================================
+PART 3 — PACKAGE-SPECIFIC DASHBOARDS
+================================================================
+
+Use this routing logic in /app/dashboard/page.jsx:
+
+import { useUser } from '@/context/UserContext'
+const { user } = useUser()
+// Redirect based on package:
+if (user.package === 'google_ads') redirect('/dashboard/google-ads')
+if (user.package === 'meta_ads') redirect('/dashboard/meta-ads')
+// etc for all packages
+if (user.package === 'enterprise') redirect('/dashboard/overview')
+
+-------------------------------------------------------------
+DASHBOARD A: GOOGLE ADS
+FILE: /app/dashboard/google-ads/page.jsx
+SIDEBAR LINKS: Overview, Campaigns, Keywords, Ad Creative, 
+               Analytics, My Posts, Settings
+-------------------------------------------------------------
+
+OVERVIEW TAB — default landing:
+Top stat cards row (4 cards, dark glass style):
+  Card 1: Impressions — value: "—" (awaiting data), 
+          subtitle: "Last 7 days", icon: 👁
+  Card 2: Clicks — same format
+  Card 3: CTR — same format  
+  Card 4: Cost Per Click — same format
+  All cards show: "Connecting to Google Ads API..." 
+  with a subtle pulse animation until API is live
+
+Below stats: Setup Checklist widget (most important widget 
+for new customers):
+Title: "Get Your Campaign Live ✓"
+Checklist items with check circles (green when done, 
+grey when pending):
+  ☐ Business profile complete
+  ☐ Logo uploaded
+  ☐ Daily budget set ($X/day)
+  ☐ Google Ads account connected (label: "Our team handles this")
+  ☐ Conversion tracking installed
+  ☐ First campaign created
+  ☐ First ad live
+Show progress: "2/7 complete" dynamically
+
+Below checklist: Campaign Status Panel
+Title: "Your Campaigns"
+Empty state (for new customers): 
+  Illustration placeholder (grey dashed box, 120px tall)
+  Text: "Your first Google Ads campaign is being set up."
+  Subtext: "Expected live time: within 24 hours of platform connection"
+  Button: "Set Campaign Preferences →" 
+  → opens a modal with fields:
+    - Campaign Goal: dropdown 
+      (Get more website visitors / Generate leads / 
+       Drive store visits / Promote a sale)
+    - Target Location: text (city, state, or radius)
+    - Target Keywords (optional): textarea 
+      "Enter a few keywords or leave blank — AI generates them"
+    - Daily Budget: number input (min $10)
+    - Campaign Start Date: date picker
+
+CAMPAIGNS TAB:
+Table with columns: Campaign Name | Platform | Status | 
+  Daily Budget | Impressions | Clicks | CTR | Actions
+Empty state: "No campaigns yet. Configure your first campaign 
+  in Overview."
+Status badges: "🟡 Pending Setup" / "🟢 Live" / "⏸ Paused" / 
+  "🔴 Needs Attention"
+Each row has: Edit button, Pause/Resume toggle, View Details
+
+KEYWORDS TAB:
+Section 1 — AI Keyword Suggestions:
+  Button: "Generate Keywords for My Business" (electric blue)
+  On click: shows loading spinner then renders a table of 
+  mock keyword suggestions with columns:
+  Keyword | Est. Monthly Searches | Competition | Est. CPC | 
+  Add to Campaign (toggle)
+  Include 10 placeholder rows with realistic data for demo
+
+Section 2 — Active Keywords:
+  Same table format, shows keywords currently running
+  Empty state for new customers
+
+AD CREATIVE TAB:
+Title: "Your AI-Generated Ad Creatives"
+Button top right: "Generate New Creative +"
+Modal on click:
+  - Headline (text, max 30 chars, shows char count)
+  - Description (text, max 90 chars)
+  - Final URL (auto-filled with their website URL)
+  - CTA: dropdown (Learn More / Get Quote / Shop Now / 
+    Book Now / Sign Up / Call Now)
+  - Generate button → shows preview card of the ad
+
+Creative library below: 
+Grid of ad creative cards (2 per row on desktop):
+Each card: headline preview, description, CTA badge, 
+  status (Draft / Active / Paused), 
+  Performance badge (once live)
+Empty state for new accounts.
+
+ANALYTICS TAB:
+4 line charts using recharts:
+  Chart 1: Impressions over time (last 30 days)
+  Chart 2: Clicks over time
+  Chart 3: CTR trend
+  Chart 4: Spend vs Conversions
+All charts show flat/zero line with label 
+"Analytics will populate once your campaign is live"
+Date range selector: Last 7 days / 30 days / 90 days / Custom
+
+MY POSTS TAB (shared across all packages with posting):
+Title: "Content Posted on Your Behalf"
+Subtitle: "All posts below are published on WorldDigital.ai's 
+  platforms, branded to your business, and linked to your website"
+
+Post card grid (3 per row desktop, 1 mobile):
+Each card:
+  - Thumbnail (image or video preview)
+  - Platform icon badge (top left of thumbnail)
+  - YOUR LOGO overlay preview (top right of thumbnail, 
+    show as small circle)
+  - Caption preview (2 lines, truncated)
+  - Date posted
+  - Engagement stats: ❤️ Likes | 💬 Comments | 👁 Views | 
+    🔗 Link clicks (to their website)
+  - "View Live Post" button → external link
+
+Empty state for new customers:
+  "Your first branded posts will appear here once 
+  your platform is connected."
+
+Filter bar: All Platforms | Instagram | TikTok | Facebook | 
+  YouTube | Snapchat | LinkedIn | X
+
+-------------------------------------------------------------
+DASHBOARD B: META ADS (Facebook + Instagram)
+FILE: /app/dashboard/meta-ads/page.jsx
+SIDEBAR LINKS: Overview, Campaigns, Audiences, 
+               Creative Library, My Posts, Analytics, Settings
+-------------------------------------------------------------
+
+OVERVIEW TAB:
+Same 4 stat cards as Google (different metrics):
+  Reach | Impressions | Link Clicks | ROAS
+Setup checklist:
+  ☐ Business profile complete
+  ☐ Logo uploaded  
+  ☐ Facebook Page connected (team handles)
+  ☐ Instagram Account connected (team handles)
+  ☐ Meta Pixel installed on website (team handles)
+  ☐ Daily budget configured
+  ☐ First ad set created
+
+Campaign status panel — same structure as Google Ads.
+Campaign preferences modal adds:
+  - Ad Format: Feed / Reels / Stories / All Formats
+  - Objective: Traffic / Conversions / Engagement / 
+    Lead Generation / Brand Awareness
+  - Target Age Range: two sliders (18-65+)
+  - Target Interests: tag input (customer types interests, 
+    hits enter to add as chip)
+
+AUDIENCES TAB:
+Section: Saved Audiences
+Cards showing audience name, size estimate, targeting criteria
+"Create New Audience +" button → modal:
+  - Audience Name
+  - Age range sliders
+  - Gender: All / Male / Female
+  - Locations: multi-input
+  - Interests: tag input
+  - Behaviors: multi-select checkboxes
+  (Saved for when API connects)
+
+Section: Lookalike Audiences
+Info card: "Lookalike audiences are created automatically 
+  once your Meta Pixel has collected 100+ conversions"
+
+CREATIVE LIBRARY TAB:
+Tab bar: Images | Videos | Carousels | Stories
+"Generate New Creative +" button → modal:
+  - Format selector: Single Image / Carousel / Story / Reel
+  - Primary Text (125 chars)
+  - Headline (40 chars)
+  - CTA Button dropdown
+  - For carousel: "Add up to 5 cards" with individual 
+    image + headline + link per card
+  Preview panel on right side of modal updates in real time
+
+All other tabs: same pattern as Google Ads.
+
+-------------------------------------------------------------
+DASHBOARD C: SNAPCHAT ADS
+FILE: /app/dashboard/snapchat-ads/page.jsx
+SIDEBAR LINKS: Overview, Campaigns, Snap Creatives, 
+               Story Ads, My Posts, Analytics, Settings
+-------------------------------------------------------------
+
+OVERVIEW TAB:
+Stat cards: Impressions | Swipe-Ups | Story Views | CPM
+Snapchat-specific checklist:
+  ☐ Snapchat Business account connected (team handles)
+  ☐ Snap Pixel installed (team handles)
+  ☐ Creative assets uploaded (logo, brand colors)
+  ☐ First Snap Ad configured
+  ☐ Target demographic set
+
+Campaign modal adds Snapchat-specific fields:
+  - Ad Format: Snap Ad / Story Ad / Collection Ad / 
+    Dynamic Ad / Geofilter
+  - Target demographic: Gen Z (13-24) / Millennials (25-34) / 
+    Mixed / Custom
+  - Attachment Type: Web View / App Install / Long Form Video
+
+SNAP CREATIVES TAB:
+Vertical 9:16 preview cards (portrait orientation)
+Each card shows the vertical ad format
+"Generate Snap Creative +" → modal:
+  - Top Snap (3-10 second video or image)
+  - Headline (34 chars max)
+  - Brand Name (auto-filled)
+  - CTA: dropdown (all Snapchat CTAs)
+  - Attachment URL: auto-filled with their website
+
+-------------------------------------------------------------
+DASHBOARD D: TIKTOK ADS
+FILE: /app/dashboard/tiktok-ads/page.jsx
+SIDEBAR LINKS: Overview, Campaigns, Video Creatives, 
+               My Posts, Analytics, Settings
+-------------------------------------------------------------
+
+OVERVIEW TAB:
+Stat cards: Video Views | Clicks | CTR | Cost Per View
+TikTok checklist:
+  ☐ TikTok Ads account connected (team handles)
+  ☐ TikTok Pixel installed (team handles)
+  ☐ First video creative ready
+  ☐ Campaign objective set
+  ☐ Budget configured ($10/day min)
+
+VIDEO CREATIVES TAB:
+Title: "AI-Generated TikTok Video Ads"
+Vertical video card grid
+"Generate TikTok Ad +" → modal:
+  - Script Generator: input box "Describe your offer" 
+    → button "Generate Script" → shows AI-written script 
+    with hook (0-3s), body (3-12s), CTA (12-15s) 
+    in three labelled sections
+  - Hook Style: Question / Shocking Stat / Bold Claim / 
+    Relatable Problem
+  - Video Style: Product Showcase / Testimonial Style / 
+    Tutorial / Before & After
+  - Music: Trending / Upbeat / Calm / None
+  - Caption: auto-generated, editable
+
+-------------------------------------------------------------
+DASHBOARD E: LINKEDIN ADS
+FILE: /app/dashboard/linkedin-ads/page.jsx
+SIDEBAR LINKS: Overview, Campaigns, B2B Targeting, 
+               Creatives, Analytics, Settings
+-------------------------------------------------------------
+
+OVERVIEW TAB:
+Stat cards: Impressions | Clicks | Lead Form Opens | 
+  Cost Per Lead
+LinkedIn-specific note banner at top:
+  ⚠️ "LinkedIn minimum ad budget is $30/day 
+  (LinkedIn platform requirement)"
+
+B2B TARGETING TAB:
+Professional targeting builder:
+  - Job Titles: tag input
+  - Industries: multi-select dropdown
+  - Company Size: checkboxes 
+    (1-10 / 11-50 / 51-200 / 201-500 / 500-1000 / 1000+)
+  - Seniority: checkboxes 
+    (Entry / Associate / Mid-Senior / Director / VP / C-Suite / Owner)
+  - Skills: tag input
+  - Estimated Audience Size: updates dynamically as filters 
+    are changed (show placeholder: "~45,000 professionals")
+  Save Audience button
+
+-------------------------------------------------------------
+DASHBOARD F: YOUTUBE SHORTS
+FILE: /app/dashboard/youtube-shorts/page.jsx
+SIDEBAR LINKS: Overview, Campaigns, Video Ads, 
+               My Posts, Analytics, Settings
+-------------------------------------------------------------
+
+OVERVIEW TAB:
+Stat cards: Video Views | Watch Time | Clicks | 
+  View-Through Rate
+Note: "YouTube Shorts ads are 8-60 second vertical videos 
+  shown before or during Shorts content"
+
+VIDEO ADS TAB:
+"Generate YouTube Short Ad +" → modal:
+  - Duration: 8s / 15s / 30s / 60s selector
+  - Hook library: shows 3 AI-generated opening line options 
+    to choose from (pre-filled with placeholder hooks)
+  - Body copy input
+  - CTA text + destination URL (auto-filled)
+  - Animated captions: toggle ON/OFF (default ON)
+  Preview panel: shows portrait phone mockup frame 
+  with ad content inside
+
+-------------------------------------------------------------
+DASHBOARD G: X ADS
+FILE: /app/dashboard/x-ads/page.jsx
+SIDEBAR LINKS: Overview, Campaigns, Tweet Creatives, 
+               Trends Monitor, Analytics, Settings
+-------------------------------------------------------------
+
+TRENDS MONITOR TAB (unique to X):
+Title: "Real-Time Trend Monitor"
+Description: "Our AI monitors trending conversations 
+  relevant to your business and suggests ad opportunities"
+Card grid showing trend categories:
+  Each card: Trend topic | Volume indicator bar | 
+  Relevance score | "Create Ad for This Trend →" button
+  Show 6 placeholder trend cards with mock data
+Info banner: "Live trend data activates when your 
+  X Ads API is connected"
+
+TWEET CREATIVES TAB:
+Character counter (280 max) on tweet text input
+Preview card: shows exactly how the promoted tweet 
+  will look (dark Twitter/X card style)
+Hashtag suggestions: auto-populate below text input
+
+-------------------------------------------------------------
+DASHBOARD H: AI SEO
+FILE: /app/dashboard/ai-seo/page.jsx
+SIDEBAR LINKS: Overview, Traditional SEO, GEO Engine, 
+               AEO Snippets, Content Generator, 
+               Rankings, Settings
+-------------------------------------------------------------
+
+NOTE: This dashboard has NO ad campaigns and NO My Posts tab.
+It is purely an SEO intelligence and content dashboard.
+
+OVERVIEW TAB:
+Three engine status cards (unique to this package):
+  Card 1: Traditional SEO Score (0-100 gauge chart)
+    Subtitle: "Google & Bing rankings health"
+  Card 2: GEO Score (0-100 gauge chart)
+    Subtitle: "How often your brand appears in AI answers"
+  Card 3: AEO Score (0-100 gauge chart)
+    Subtitle: "Featured snippets & voice search captured"
+All three show 0/100 with label 
+  "Baseline audit runs within 24 hours of setup"
+
+Website URL display: shows their website URL with 
+  "Crawl in progress..." status
+
+TRADITIONAL SEO TAB:
+Section 1: Site Health Audit
+  Table columns: Issue | Severity | Pages Affected | Fix
+  Severities: 🔴 Critical / 🟡 Warning / 🟢 Passed
+  Empty state: "Your site audit will appear here within 
+  24 hours"
+
+Section 2: Meta Tags Manager
+  Table: Page | Current Title | AI Suggested Title | 
+  Current Description | AI Suggested Description | Apply
+  "Apply All Suggestions" button top right
+
+Section 3: Keyword Rankings
+  Table: Keyword | Current Position | Last Week | 
+  Change | Search Volume | Competition
+  Empty/pending state for new users
+
+GEO ENGINE TAB:
+Title: "Generative Engine Optimization"
+Explanation card: "GEO tracks how often your brand is 
+  cited in answers from ChatGPT, Gemini, Claude, 
+  and Perplexity"
+Citation tracker table: 
+  AI Engine | Query | Your Brand Mentioned | Date
+  Empty state: "Monitoring begins after content 
+  optimization is applied"
+"GEO Content Optimizer" button → modal:
+  Input: target topic or question
+  Output: shows how to restructure content to get 
+  cited by AI engines (3 format suggestions: 
+  List format / Table format / FAQ format)
+
+AEO SNIPPETS TAB:
+Title: "Answer Engine Optimization — Featured Snippets & Voice"
+Question capture table:
+  Question | Snippet Type | Current Owner | 
+  Your Status | Optimize button
+Snippet types: Paragraph / List / Table / FAQ
+"Generate FAQ Schema +" → modal:
+  Enter up to 10 Q&A pairs
+  Output: ready-to-paste JSON-LD schema code block
+
+CONTENT GENERATOR TAB (within AI SEO):
+Same as Content Marketing dashboard but 
+  SEO-integrated — every piece is pre-optimized 
+  for the 3 engines.
+Input: keyword or topic
+Output: full blog post outline then full draft
+
+RANKINGS TAB:
+Line chart (recharts) — keyword positions over time
+Table below: all tracked keywords with position history
+"Add Keyword to Track +" input
+
+-------------------------------------------------------------
+DASHBOARD I: KEYWORD RESEARCH
+FILE: /app/dashboard/keyword-research/page.jsx
+SIDEBAR LINKS: Overview, Keyword Explorer, 
+               Topic Clusters, Competitor Analysis, 
+               Saved Lists, Settings
+-------------------------------------------------------------
+
+KEYWORD EXPLORER TAB:
+Large search bar (full width, prominent):
+  Placeholder: "Enter a topic, product, or question..."
+  "Research Keywords →" button
+Results section (shows after search):
+  Table: Keyword | Monthly Searches | Difficulty (0-100) | 
+  CPC | Intent (Informational/Commercial/Transactional/
+  Navigational) | Trend (sparkline) | Add to List
+  Filter bar above: Intent filter | Difficulty range slider | 
+  Volume range slider | CPC range slider
+
+Show placeholder results with 15 realistic rows 
+to demonstrate the feature before API is live.
+
+TOPIC CLUSTERS TAB:
+Input: "Enter a core topic (e.g. 'fitness coaching')"
+Visual cluster display:
+  Center node: core topic (large circle)
+  Surrounding nodes: subtopics (medium circles)
+  Outer nodes: long-tail variations (small circles)
+  Connected by lines (SVG-based, pure CSS — no library)
+  Click any node to see keyword stats
+
+COMPETITOR ANALYSIS TAB:
+Input up to 3 competitor URLs
+Table output: 
+  Their Top Keywords | Your Ranking | Gap | Opportunity Score
+"Gap Keywords" highlighted in blue — 
+  keywords competitors rank for but you don't
+
+SAVED LISTS TAB:
+Customer's saved keyword groups
+Each list: name, keyword count, date created, 
+  Export CSV button, Use in Campaign button
+
+-------------------------------------------------------------
+DASHBOARD J: CONTENT MARKETING
+FILE: /app/dashboard/content-marketing/page.jsx
+SIDEBAR LINKS: Overview, Content Generator, 
+               Content Calendar, Published Content, 
+               My Posts, Performance, Settings
+-------------------------------------------------------------
+
+OVERVIEW TAB:
+Stat cards: Content Pieces Published | Total Words Generated | 
+  Avg Engagement Rate | Top Performing Post
+
+CONTENT GENERATOR TAB:
+Left panel — Content Setup:
+  Brand Voice: shows their selected voice from onboarding
+    (editable here)
+  Content Type: large button grid selector:
+    📝 Blog Post | 📱 Social Caption | 📧 Email Newsletter
+    🎯 Ad Copy | 📄 Landing Page | 🎬 Reel Script
+    🧵 X Thread | 💼 LinkedIn Post | 📦 Product Description
+  Topic/Keyword input
+  Tone adjustment slider: More Professional ←→ More Casual
+  Length: Short / Medium / Long
+  "Generate Content →" button (electric blue, full width)
+
+Right panel — Live Preview (updates as content generates):
+  Shows formatted output with:
+  - Word count badge
+  - SEO score badge (if blog)
+  - Readability score badge
+  Edit button (opens inline editor)
+  Copy to Clipboard button
+  "Send to Calendar" button → adds to content calendar
+  "Post to Platforms" button → shows platform selector modal
+    with toggles for each platform in their package
+
+Repurpose Engine (below both panels):
+  "Turn This Into More Content" button
+  Shows: Blog → [Social Captions] [Email] [Reel Script] 
+    [X Thread] [LinkedIn Post]
+  Each item generates with one click
+
+CONTENT CALENDAR TAB:
+Month view calendar grid
+Each day cell can have content cards
+Content card colors: 
+  Blue = Blog | Green = Social | Purple = Email | 
+  Orange = Ad Copy | Pink = Reel
+Click day → "Schedule Content for [Date]" modal
+Drag and drop cards to reschedule
+
+PUBLISHED CONTENT TAB:
+Table: Title | Type | Platform(s) | Published Date | 
+  Performance | Actions
+Performance: click count, engagement rate
+Actions: View | Edit | Repurpose | Delete
+
+-------------------------------------------------------------
+DASHBOARD K: IMAGE GENERATOR
+FILE: /app/dashboard/image-generator/page.jsx
+SIDEBAR LINKS: Overview, Generate Images, 
+               Brand Kit, Image Library, Settings
+-------------------------------------------------------------
+
+GENERATE IMAGES TAB:
+This is the main feature — make it prominent.
+
+Left panel — Generation Controls:
+  Platform Format selector (visual grid of format cards):
+    Each card shows aspect ratio visually:
+    ┌──────────────────────────────────────────────────────┐
+    │ [1:1]    [4:5]    [9:16]   [16:9]  [1.91:1]        │
+    │ Feed     Feed     Story/   YouTube  Facebook        │
+    │          Post     Reels    Banner   Link Ad         │
+    └──────────────────────────────────────────────────────┘
+    Click to select, shows blue border when selected
+
+  Style selector (horizontal scroll chips):
+    Photorealistic | Illustrated | Minimalist | Bold/Graphic | 
+    Luxury | Playful | Corporate | Retro
+
+  Prompt input (textarea):
+    Placeholder: "Describe what you want in the image. 
+    E.g. 'A happy customer enjoying our product in 
+    a bright modern cafe'"
+    "Use My Business Description" quick-fill button
+
+  Brand Lock toggles (ON by default):
+    ✅ Include my logo (top right overlay)
+    ✅ Use my brand colors
+    ✅ Use my brand style
+
+  "Generate Image →" button (electric blue, full width, large)
+
+Right panel — Preview:
+  Shows generated image (placeholder grey gradient with 
+  worlddigital.ai logo overlay for demo)
+  Below image:
+    Regenerate button | Download PNG button | 
+    Add to Library button | Use as Ad button
+
+BRAND KIT TAB:
+Shows their uploaded logo (with instructions: 
+  "Your logo is automatically applied to all generated content")
+Brand color swatches
+Brand voice description
+All editable here
+"Update Brand Kit" save button
+
+IMAGE LIBRARY TAB:
+Masonry grid of all generated images
+Filter: All | Instagram | Facebook | Stories | Google Display
+Each image: hover shows Download, Use as Ad, Delete overlay
+Bulk select → Bulk download or Bulk use in campaign
+
+-------------------------------------------------------------
+DASHBOARD L: REELS GENERATOR
+FILE: /app/dashboard/reels-generator/page.jsx
+SIDEBAR LINKS: Overview, Generate Reels, 
+               Script Writer, Video Library, 
+               My Posts, Analytics, Settings
+-------------------------------------------------------------
+
+GENERATE REELS TAB — this is the hero feature:
+
+Step 1 — Choose Your Reel Style (visual cards):
+  🛍 Product Showcase
+  ⭐ Testimonial Slider
+  📚 Educational Tip
+  💥 Sale Announcement  
+  🏢 Brand Story
+  🎬 Custom Script
+  Each card: icon, title, short description
+  Click selects it (blue glow border)
+
+Step 2 — Assets:
+  Logo: shows already uploaded from brand kit (with edit link)
+  Upload Product Photos: dropzone (up to 10 images)
+  Upload Background Music: file input OR 
+    "Use AI-Selected Music" toggle (default ON)
+
+Step 3 — Script:
+  If "Custom Script" selected: large textarea
+  Otherwise: 
+    "AI Script for [selected style]" section
+    Shows: Hook (1-3s) | Body (3-12s) | CTA (12-15s)
+    Each section has its own "Regenerate" button
+    All sections editable inline
+
+Step 4 — Preferences:
+  Duration: 15s / 30s / 60s
+  Caption style: Bold Overlay / Subtitle Bar / None
+  Caption color: color picker
+  Transition style: Slide / Fade / Zoom / None
+
+"Generate Reel →" button (full width, electric blue, large)
+  Shows progress bar with steps:
+  "Analyzing assets..." → "Applying brand kit..." → 
+  "Generating script..." → "Rendering video..." → "Done!"
+
+VIDEO LIBRARY TAB:
+Vertical phone-frame preview cards
+Each card:
+  Thumbnail with play button
+  Reel style badge
+  Duration badge
+  Date created
+  Platforms it was posted to (icon row)
+  Engagement stats (once live)
+  Action buttons: Preview | Download | Post to Platforms | 
+    Use as Ad | Delete
+
+POST TO PLATFORMS modal (triggered from any video card):
+  Platform toggles (only platforms available in their package):
+    [toggle] Instagram Reels
+    [toggle] TikTok
+    [toggle] YouTube Shorts
+    [toggle] Snapchat Spotlight
+    [toggle] Facebook Reels
+  Schedule selector: Post Now / Schedule for Later 
+    (shows datetime picker if "Schedule")
+  Caption input (pre-filled by AI, editable)
+  Note: "Your logo will appear in the top right of this video.
+    Tapping the post will direct viewers to: 
+    [their website URL]"
+  "Confirm & Post" button → sends to posting queue
+
+-------------------------------------------------------------
+DASHBOARD M: ENTERPRISE (ALL MODULES)
+FILE: /app/dashboard/overview/page.jsx
+SIDEBAR LINKS: Overview, All Campaigns, 
+               All Platforms (expandable group):
+                 └ Google Ads
+                 └ Meta Ads
+                 └ Snapchat Ads
+                 └ TikTok Ads
+                 └ LinkedIn Ads
+                 └ YouTube Shorts
+                 └ X Ads
+               Content Hub (expandable group):
+                 └ Content Generator
+                 └ Image Generator
+                 └ Reels Generator
+               SEO Hub (expandable group):
+                 └ AI SEO
+                 └ Keyword Research
+               My Posts, Analytics, API Access, Settings
+-------------------------------------------------------------
+
+OVERVIEW TAB — Master Dashboard:
+Top strip: "Enterprise Plan — All 12 Modules Active" 
+  in gold gradient badge
+
+Master stats row (6 cards):
+  Total Campaigns Live | Total Ad Spend (all platforms) | 
+  Avg ROAS | Content Pieces Published | 
+  Total Posts Live | Organic Traffic (SEO)
+
+Platform health grid (7 platform cards in 2 rows):
+  Each card: platform icon + name, 
+  Status: 🟡 Pending / 🟢 Live / 🔴 Issue
+  Mini stats: campaigns running, budget/day
+  Quick action button: "Manage →"
+
+Activity Feed (right side panel):
+  Chronological list of recent actions:
+  "✅ Meta campaign optimized — CTR improved 12%"
+  "📸 3 new Instagram posts published"
+  "🔑 New keywords added to Google campaign"
+  "📊 Weekly SEO report ready"
+  All placeholder but styled realistically
+
+ALL CAMPAIGNS TAB:
+Unified campaign table across all platforms
+Columns: Platform (icon) | Campaign Name | Status | 
+  Daily Budget | Spend Today | Impressions | 
+  Clicks | ROAS | Actions
+Filter by platform dropdown
+
+API ACCESS TAB (Enterprise only):
+API Key display (masked: wd_live_●●●●●●●●xxxx)
+Show API Key / Copy / Regenerate buttons
+Code block preview (styled monospace div):
+  Shows sample API call (same as enterprise page)
+Rate limit display: X/1000 requests today
+Webhook URL configuration input
+"View Full API Docs →" link
+
+================================================================
+PART 4 — SHARED PAGES (all packages)
+================================================================
+
+SETTINGS PAGE: /app/dashboard/settings/page.jsx
+Tabs: Profile | Brand Kit | Billing | Notifications | 
+  Platform Connections | Security
+
+Profile tab:
+  Business Name, Website URL, Category, Description, 
+  Location — all editable
+  Save Changes button
+
+Brand Kit tab:
+  Logo upload (with current logo preview)
+  Brand colors
+  Brand voice selector
+  Preview strip: "How your brand will appear on posts"
+    Shows a mock post card with their logo in top right
+
+Billing tab:
+  Current plan card: plan name, price, next billing date
+  Payment method (last 4 digits, card type icon)
+  "Update Payment Method" button
+  Invoice history table: Date | Amount | Status | Download PDF
+  "Cancel Subscription" link (at bottom, small, grey)
+  Cancellation modal: confirms cancellation, 
+    shows end-of-period date, "Confirm Cancel" red button
+
+Platform Connections tab:
+  For each platform in their package:
+  Platform icon + name | Status: "⚡ Pending — Being 
+  connected by our team within 24 hours" | 
+  Connection date (once connected)
+  Info box: "We handle all platform API connections 
+  on your behalf. No technical setup required."
+
+Notifications tab:
+  Toggle list:
+  Campaign goes live / Campaign underperforms / 
+  New content posted / Weekly performance report / 
+  Monthly billing summary / Platform connection updates
+  All default ON
+
+MY POSTS PAGE: /app/dashboard/my-posts/page.jsx
+(Same as described in Google Ads My Posts tab — 
+applies to ALL packages that include posting)
+
+HELP PAGE: /app/dashboard/help/page.jsx
+Package-specific FAQ (shows different questions 
+  based on user.package)
+Contact support button → opens modal with:
+  Subject (dropdown by category)
+  Message textarea
+  Submit ticket button
+Response time note: "We typically respond within 2 hours"
+
+================================================================
+PART 5 — NOTIFICATION SYSTEM
+================================================================
+
+FILE: /app/dashboard/components/NotificationPanel.jsx
+
+Bell icon in header opens slide-in panel from right.
+Notification types with icons:
+  🟢 Success: "Your campaign went live"
+  🟡 Info: "Platform connection in progress"
+  🔵 Update: "Weekly report is ready"
+  🔴 Alert: "Campaign needs attention"
+
+Each notification:
+  Icon | Title | Subtitle | Time ago | Mark as read button
+
+Unread count badge on bell icon (red dot with number)
+
+================================================================
+PART 6 — DATA LAYER & CONTEXT
+================================================================
+
+FILE: /context/UserContext.jsx
+
+UserContext provides:
+{
+  user: {
+    id: string,
+    businessName: string,
+    businessURL: string,
+    businessCategory: string,
+    businessDescription: string,
+    businessLocation: string,
+    logoURL: string,
+    primaryColor: string,
+    secondaryColor: string,
+    brandVoice: string,
+    package: PACKAGE_ID string,
+    planStartDate: string,
+    onboarding_complete: boolean,
+    platforms: {
+      [platformKey]: {
+        connected: boolean,
+        dailyBudget: number,
+        status: 'pending' | 'connecting' | 'live' | 'error'
+      }
+    },
+    notifications: [],
+    posts: [],
+    campaigns: []
+  },
+  updateUser: function,
+  logout: function
+}
+
+Initialize with mock data so UI renders fully:
+  businessName: "Demo Business",
+  package: read from localStorage key "wd_package" 
+    so you can test different dashboards by changing 
+    this value,
+  onboarding_complete: false initially
+
+================================================================
+PART 7 — POST CARD COMPONENT
+================================================================
+
+FILE: /app/dashboard/components/PostCard.jsx
+
+This component is used in ALL My Posts sections.
+
+Props: { post, showEngagement }
+
+Visual layout:
+┌─────────────────────────────┐
+│ [THUMBNAIL/VIDEO PREVIEW]   │
+│ ┌─┐ Platform icon (top-left)│
+│ └─┘                     ┌─┐ │
+│                         │L │ ← Customer logo overlay
+│                         └─┘ │
+├─────────────────────────────┤
+│ Caption preview (2 lines)   │
+│ Posted: Jan 15, 2026        │
+├─────────────────────────────┤
+│ ❤️ 1.2k  💬 48  👁 8.4k   │
+│ 🔗 247 clicks to website    │
+├─────────────────────────────┤
+│ [View Live Post →]          │
+└─────────────────────────────┘
+
+Logo overlay: positioned absolute top-right of thumbnail,
+  32px circle, white ring border, shows customer's logo
+  (falls back to business initial if no logo)
+
+================================================================
+PART 8 — ROUTING PROTECTION
+================================================================
+
+FILE: /middleware.js (Next.js middleware)
+
+Rules:
+1. /dashboard/* — requires auth (user exists in context)
+   If not authed → redirect to /login
+2. /dashboard/* (except /dashboard/onboarding) — 
+   requires onboarding_complete === true
+   If not → redirect to /dashboard/onboarding
+3. Each package dashboard route — requires matching package
+   E.g. /dashboard/ai-seo requires user.package === 'ai_seo' 
+   OR user.package === 'enterprise'
+   If wrong package → redirect to their correct dashboard
+   Show toast: "That module is not included in your plan. 
+   Upgrade to access it."
+
+================================================================
+PART 9 — GLOBAL STYLING RULES
+================================================================
+
+All dashboard components follow this design system:
+
+Colors:
+  bg-primary: #0A0F1E (page background)
+  bg-card: #111827 (card background)
+  bg-card-hover: #1F2937 (card hover)
+  border-subtle: rgba(255,255,255,0.08)
+  text-primary: #FFFFFF
+  text-secondary: rgba(255,255,255,0.6)
+  accent-blue: #2563EB
+  accent-cyan: #06B6D4
+  success: #10B981
+  warning: #F59E0B
+  danger: #EF4444
+
+Stat cards: 
+  bg-card rounded-2xl p-5 border border-white/8
+  hover:border-accent-blue/40 transition-all
+  Stat number: text-3xl font-bold text-white
+  Stat label: text-sm text-secondary
+  Icon: top-right, 40px, opacity-20 (watermark style)
+  Trend badge (if applicable): 
+    Up: green pill "↑ +X%" | Down: red pill "↓ -X%"
+
+Tables:
+  Full width, bg-card rounded-xl overflow-hidden
+  Header row: bg-white/5 text-secondary text-xs uppercase
+  Body rows: hover:bg-white/5 transition
+  Border between rows: border-b border-white/5
+
+Buttons:
+  Primary: bg-accent-blue hover:bg-blue-700 text-white 
+    rounded-lg px-4 py-2 font-medium transition
+  Secondary: border border-white/20 hover:border-white/40 
+    text-white rounded-lg px-4 py-2 transition
+  Danger: bg-danger/10 hover:bg-danger/20 text-danger 
+    border border-danger/20 rounded-lg px-4 py-2
+
+Modals:
+  Overlay: fixed inset-0 bg-black/60 backdrop-blur-sm z-50
+  Modal box: bg-card rounded-2xl p-6 max-w-lg w-full 
+    mx-auto mt-20 border border-white/10
+  Close button: top-right X icon
+  Escape key closes modal (useEffect keydown listener)
+
+Loading states:
+  Skeleton: animate-pulse bg-white/10 rounded
+  Spinner: simple CSS border-spin animation, 
+    accent-blue color, 24px
+
+Toasts:
+  Bottom-right corner
+  Auto-dismiss after 4 seconds
+  Types: success (green) / error (red) / info (blue)
+
+================================================================
+PART 10 — FILE STRUCTURE
+================================================================
+
+Create this exact file structure:
+
+/app
+  /dashboard
+    layout.jsx              ← Shell with sidebar + header
+    page.jsx                ← Package router
+    /onboarding
+      page.jsx
+    /google-ads
+      page.jsx
+    /meta-ads
+      page.jsx
+    /snapchat-ads
+      page.jsx
+    /tiktok-ads
+      page.jsx
+    /linkedin-ads
+      page.jsx
+    /youtube-shorts
+      page.jsx
+    /x-ads
+      page.jsx
+    /ai-seo
+      page.jsx
+    /keyword-research
+      page.jsx
+    /content-marketing
+      page.jsx
+    /image-generator
+      page.jsx
+    /reels-generator
+      page.jsx
+    /overview            ← Enterprise only
+      page.jsx
+    /my-posts
+      page.jsx
+    /settings
+      page.jsx
+    /help
+      page.jsx
+    /components
+      Sidebar.jsx
+      Header.jsx
+      StatCard.jsx
+      PostCard.jsx
+      SetupChecklist.jsx
+      CampaignTable.jsx
+      NotificationPanel.jsx
+      Modal.jsx
+      Toast.jsx
+      LoadingSkeleton.jsx
+      ProgressBar.jsx
+      BrandedVideoFrame.jsx
+
+/context
+  UserContext.jsx
+
+/middleware.js
+
+================================================================
+FINAL INSTRUCTIONS FOR REPLIT AGENT
+================================================================
+
+1. Read this entire prompt before writing any code.
+2. Build every file listed in Part 10. 
+   Do not skip any file.
+3. Every dashboard must render without errors 
+   using the mock UserContext data.
+4. Test each dashboard renders correctly by 
+   switching user.package in UserContext.
+5. Do not install any packages not listed in Part 0.
+6. After building, do a pass on every page and confirm:
+   - No undefined variable errors
+   - No missing import errors
+   - All components that are imported exist
+   - All Tailwind classes are valid core utility classes
+   - Mobile layout works at 375px for every page
+7. The only thing NOT built: real API calls to Google, 
+   Meta, Snapchat, TikTok, LinkedIn, YouTube, X. 
+   Everything else is complete and functional.
+8. All forms save to UserContext (in-memory). 
+   No backend calls needed yet.
+9. Every empty state must show a meaningful UI — 
+   no blank white boxes ever.
+10. When in doubt, build more — not less.
