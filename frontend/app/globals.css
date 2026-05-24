@@ -42,7 +42,6 @@
     scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    overflow-x: hidden;
   }
 
   body {
@@ -50,6 +49,7 @@
     color: #1A1A1A;
     font-family: "Inter", system-ui, -apple-system, sans-serif;
     overflow-x: hidden;
+    overscroll-behavior-x: none;
   }
 
   h1, h2, h3, h4, h5, h6 {
@@ -307,15 +307,17 @@
 /* ─── Responsive touch-target minimums ─────────────────────────── */
 
 @layer base {
-  button, a, input, select, textarea, [role="button"] {
+  /* Accessible touch targets — height only, never force width (causes overflow) */
+  button:not(.icon-only):not([class*="text-"]),
+  [role="button"]:not(.icon-only) {
     min-height: 44px;
-    min-width: 44px;
   }
 
-  /* Allow smaller inline elements to not force 44px */
-  a.inline, a.text-sm, a.text-xs, span[role="button"], button.icon-only {
-    min-height: auto;
-    min-width: auto;
+  /* Prevent iOS Safari auto-zoom on input focus (font-size < 16px triggers zoom) */
+  input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),
+  select,
+  textarea {
+    font-size: max(16px, 1em);
   }
 }
 

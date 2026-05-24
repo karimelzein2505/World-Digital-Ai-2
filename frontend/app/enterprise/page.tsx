@@ -93,11 +93,11 @@ const TICKER_ITEMS = [
 
 function HeroSection({ onOpenQuote }: { onOpenQuote: () => void }) {
   return (
-    <section className="relative overflow-hidden" style={{ background: C.bg, minHeight: "100vh", display: "flex", flexDirection: "column" }}>
+    <section className="relative overflow-hidden" style={{ background: C.bg, minHeight: "100svh", display: "flex", flexDirection: "column" }}>
       {/* Particle background */}
       <div className="hero-particles absolute inset-0 opacity-40" />
 
-      <div className="relative z-10 flex-1 flex flex-col justify-center" style={{ padding: "120px 24px 40px" }}>
+      <div className="relative z-10 flex-1 flex flex-col justify-center" style={{ padding: "clamp(72px,18vw,120px) 20px 40px" }}>
         <div style={{ maxWidth: 1100, margin: "0 auto", width: "100%" }}>
           {/* Eyebrow */}
           <div className="reveal visible">
@@ -108,8 +108,8 @@ function HeroSection({ onOpenQuote }: { onOpenQuote: () => void }) {
           </div>
 
           {/* Headline */}
-          <h1 className="reveal visible font-black leading-none tracking-tight mb-5"
-              style={{ fontSize: "clamp(40px, 6vw, 72px)", background: `linear-gradient(90deg,${C.accent},${C.blue})`, WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>
+          <h1 className="reveal visible font-black leading-tight tracking-tight mb-5"
+              style={{ fontSize: "clamp(26px, 7vw, 72px)", background: `linear-gradient(90deg,${C.accent},${C.blue})`, WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>
             Your Competitors Are Already Running AI Campaigns.
             <br />
             <span style={{ WebkitTextFillColor: C.text }}>Are You?</span>
@@ -132,10 +132,10 @@ function HeroSection({ onOpenQuote }: { onOpenQuote: () => void }) {
           </div>
 
           {/* Trust strip */}
-          <div className="reveal visible flex flex-wrap items-center gap-4 mb-10">
-            <div className="flex items-center gap-2">
+          <div className="reveal visible mb-10">
+            <div className="flex flex-wrap items-center gap-1.5 mb-2">
               {PARTNER_LOGOS.map((p) => (
-                <PIcon key={p.alt} src={p.src} alt={p.alt} size={28} />
+                <PIcon key={p.alt} src={p.src} alt={p.alt} size={26} />
               ))}
             </div>
             <p className="text-xs font-semibold" style={{ color: C.textLight }}>Certified Partner Across All Major Ad Platforms</p>
@@ -824,7 +824,7 @@ export default function EnterprisePage() {
   const closeQuote = useCallback(() => setQuoteOpen(false), []);
 
   return (
-    <main className="min-h-screen no-overflow" style={{ background: C.bg, color: C.text }}>
+    <main className="min-h-screen" style={{ background: C.bg, color: C.text, overflowX: "hidden" }}>
       <HeroSection      onOpenQuote={openQuote} />
       <RoiCalculator    onOpenQuote={openQuote} />
       <PainSection />

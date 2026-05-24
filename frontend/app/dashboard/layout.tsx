@@ -255,11 +255,11 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
       )}
 
       {/* Main column — fills remaining width, scrolls independently */}
-      <div className="flex-1 min-w-0 flex flex-col" style={{ height: "100dvh", overflow: "hidden" }}>
+      <div className="flex-1 min-w-0 flex flex-col overflow-hidden">
         {/* Header — always visible, never scrolls away */}
         <header className="shrink-0 z-40 flex items-center justify-between px-4 sm:px-6 py-3 border-b" style={{ background: "white", borderColor: "rgba(0,0,0,0.06)" }}>
           <div className="flex items-center gap-3">
-            <button onClick={() => setSidebarOpen(true)} className="lg:hidden p-2 rounded-lg hover:bg-gray-100">
+            <button onClick={() => setSidebarOpen(true)} className="lg:hidden p-2 rounded-lg hover:bg-gray-100 icon-only" style={{ minHeight: "auto" }}>
               <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="#374151" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" /></svg>
             </button>
             <h2 className="text-sm font-black" style={{ color: "#111827" }}>{pageTitle}</h2>
@@ -275,8 +275,8 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
           </div>
         </header>
 
-        {/* Scrollable content area only */}
-        <main className="flex-1 overflow-y-auto p-4 sm:p-6">
+        {/* Scrollable content area — iOS needs explicit WebkitOverflowScrolling */}
+        <main className="flex-1 overflow-y-auto p-4 sm:p-6" style={{ WebkitOverflowScrolling: "touch", overscrollBehavior: "contain" }}>
           <ErrorBoundary>{children}</ErrorBoundary>
         </main>
       </div>
