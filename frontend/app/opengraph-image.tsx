@@ -121,7 +121,7 @@ export default function Image() {
             boxShadow: "0 8px 28px rgba(193,58,42,0.55)",
           }}
         >
-          From $350/mo
+          From $49.99/mo
         </div>
       </div>
     ),

@@ -97,7 +97,7 @@ For most local businesses, a $500–$1,500/month starting budget in ad spend pro
 
 AI-powered management changes this equation. Machine learning systems can monitor campaigns daily, make bid adjustments in real time, generate new ad copy variants automatically, and flag anomalies that need human attention — at a fraction of the cost.
 
-For local businesses, this means access to the same level of campaign optimization that was previously only available to large businesses with dedicated PPC teams and agency relationships. WorldDigital.ai's AI manages your Google Ads campaigns continuously for $350/month — including keyword research, ad creation, negative keyword management, and monthly reporting.`,
+For local businesses, this means access to the same level of campaign optimization that was previously only available to large businesses with dedicated PPC teams and agency relationships. WorldDigital.ai's AI manages your Google Ads campaigns continuously for $49.99/month — including keyword research, ad creation, negative keyword management, and monthly reporting.`,
   },
 ];
 
@@ -143,7 +143,7 @@ export default function GoogleAdsLocalBusinessesPage() {
         <div className="mt-16 rounded-3xl p-8 text-center" style={{ background: "linear-gradient(135deg,#0F172A,#1E3A5F)" }}>
           <p className="text-sm font-semibold mb-3 uppercase tracking-wide" style={{ color: "rgba(255,255,255,0.5)" }}>Ready for Google Ads?</p>
           <h3 className="text-2xl font-black text-white mb-4">Let WorldDigital.ai manage your local Google campaigns</h3>
-          <p className="text-sm mb-6" style={{ color: "rgba(255,255,255,0.7)" }}>Full-service Google Ads management at $350/month. Keyword research, ad creation, and optimization included.</p>
+          <p className="text-sm mb-6" style={{ color: "rgba(255,255,255,0.7)" }}>Full-service Google Ads management at $49.99/month. Keyword research, ad creation, and optimization included.</p>
           <Link href="/google-ads-agency" className="inline-flex items-center gap-2 px-6 py-3 rounded-full font-bold text-white transition-all hover:opacity-90" style={{ background: "#C13A2A" }}>
             See Google Ads Management →
           </Link>

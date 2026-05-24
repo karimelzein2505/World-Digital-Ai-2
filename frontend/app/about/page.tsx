@@ -34,7 +34,7 @@ const differentiators = [
   },
   {
     title: "Cost-Effective Plans",
-    desc: "Agency-quality results at a fraction of the cost. Single-channel plans start at $350/month with no hidden fees.",
+    desc: "Agency-quality results at a fraction of the cost. Single-channel plans start at $49.99/month with no hidden fees.",
   },
   {
     title: "No Expertise Needed",

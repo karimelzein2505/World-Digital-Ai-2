@@ -3,11 +3,11 @@ import { SEOLandingPage, type SEOPageConfig } from "@/components/seo/SEOLandingP
 
 export const metadata: Metadata = {
   title: "TikTok Marketing for Small Businesses — WorldDigital.ai",
-  description: "Reach TikTok's 1B+ users with AI-managed TikTok marketing. WorldDigital.ai handles video ad creation, For You page targeting, and full campaign management at $350/mo.",
+  description: "Reach TikTok's 1B+ users with AI-managed TikTok marketing. WorldDigital.ai handles video ad creation, For You page targeting, and full campaign management at $49.99/mo.",
   alternates: { canonical: "https://worlddigital.ai/tiktok-marketing" },
   openGraph: {
     title: "TikTok Marketing for Small Businesses — WorldDigital.ai",
-    description: "AI-powered TikTok marketing that gets your business on the For You page. Full-service management starting at $350/mo, no contracts.",
+    description: "AI-powered TikTok marketing that gets your business on the For You page. Full-service management starting at $49.99/mo, no contracts.",
     url: "https://worlddigital.ai/tiktok-marketing",
     type: "website",
     images: [{ url: "https://worlddigital.ai/og-image.jpg", width: 1200, height: 630, alt: "WorldDigital AI — AI-Powered Digital Marketing" }],
@@ -16,7 +16,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     site: "@worlddigitalai",
     title: "TikTok Marketing for Small Businesses — WorldDigital.ai",
-    description: "AI-powered TikTok marketing that gets your business on the For You page. Full-service management starting at $350/mo, no contracts.",
+    description: "AI-powered TikTok marketing that gets your business on the For You page. Full-service management starting at $49.99/mo, no contracts.",
     images: ["https://worlddigital.ai/og-image.jpg"],
   },
 };
@@ -29,9 +29,9 @@ const ICON_REPORT = "M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.
 const config: SEOPageConfig = {
   h1: "TikTok Marketing That Puts Your Business on the For You Page",
   eyebrow: "AI-Powered TikTok Marketing",
-  intro: "WorldDigital.ai runs TikTok marketing campaigns for SMBs who want to tap into the platform's viral reach without hiring a social media team. Our AI handles video ad strategy, creative concepts, and performance optimization — all for $350/month.",
+  intro: "WorldDigital.ai runs TikTok marketing campaigns for SMBs who want to tap into the platform's viral reach without hiring a social media team. Our AI handles video ad strategy, creative concepts, and performance optimization — all for $49.99/month.",
   platform: "TikTok",
-  price: "$350/mo",
+  price: "$49.99/mo",
   priceNote: "per month · no setup fees · cancel anytime",
   canonicalPath: "/tiktok-marketing",
   schemaType: "TikTok Marketing Service",
@@ -61,8 +61,8 @@ const config: SEOPageConfig = {
     { q: "Does my business need to already be on TikTok to run ads?", a: "No. You can run TikTok In-Feed ads without an existing organic presence. However, if you have TikTok content already, we can use Spark Ads to amplify your best-performing posts directly." },
     { q: "What kind of businesses see the best results on TikTok?", a: "TikTok works especially well for consumer brands, e-commerce, food and beverage, fitness, beauty, entertainment, and local services targeting under-35 audiences. B2B businesses may see better ROI on LinkedIn or Google." },
     { q: "How does WorldDigital.ai create TikTok video ads without filming content?", a: "Our AI generates detailed video ad briefs — hook scripts, visual directions, on-screen text, and CTA copy — in TikTok's native style. These can be used with stock footage, existing product images, or basic phone-filmed clips you provide." },
-    { q: "What's a realistic budget for TikTok advertising?", a: "TikTok requires a minimum campaign budget of $50/day. For meaningful results, we recommend $500–$1,500/month in ad spend alongside our $350/month management fee." },
-    { q: "Can I run TikTok and Snapchat campaigns at the same time through WorldDigital.ai?", a: "Yes. You can add as many platforms as you need at $350/month each. All campaigns are managed from your single WorldDigital.ai dashboard, giving you a unified view of performance across every channel." },
+    { q: "What's a realistic budget for TikTok advertising?", a: "TikTok requires a minimum campaign budget of $50/day. For meaningful results, we recommend $500–$1,500/month in ad spend alongside our $49.99/month management fee." },
+    { q: "Can I run TikTok and Snapchat campaigns at the same time through WorldDigital.ai?", a: "Yes. You can add as many platforms as you need at $49.99/month each. All campaigns are managed from your single WorldDigital.ai dashboard, giving you a unified view of performance across every channel." },
   ],
   relatedPages: [
     { href: "/tiktok-ads-agency", label: "TikTok Ads Agency" },

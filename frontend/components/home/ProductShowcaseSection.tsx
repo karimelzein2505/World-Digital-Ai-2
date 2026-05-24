@@ -225,7 +225,7 @@ export function ProductShowcaseSection() {
                 className="flex items-center justify-center w-full py-3 rounded-2xl text-sm font-bold text-white transition-all hover:opacity-90"
                 style={{ background: "linear-gradient(90deg,#1D7FE8,#C93434)", boxShadow: "0 4px 20px rgba(29,127,232,0.25)" }}
               >
-                Add to Cart — $350/month
+                Add to Cart — $49.99/month
               </SmartCtaLink>
               <p className="text-center text-[11px]" style={{ color: "#9CA3AF" }}>No contracts. Cancel anytime.</p>
             </div>

@@ -3,7 +3,7 @@ import { SEOLandingPage, type SEOPageConfig } from "@/components/seo/SEOLandingP
 
 export const metadata: Metadata = {
   title: "Google Ads Agency for Small Businesses — WorldDigital.ai",
-  description: "AI-powered Google Ads agency managing Search, Display, and Performance Max campaigns for SMBs. Get found when customers search for what you sell — starting at $350/mo.",
+  description: "AI-powered Google Ads agency managing Search, Display, and Performance Max campaigns for SMBs. Get found when customers search for what you sell — starting at $49.99/mo.",
   alternates: { canonical: "https://worlddigital.ai/google-ads-agency" },
   openGraph: {
     title: "Google Ads Agency for Small Businesses — WorldDigital.ai",
@@ -29,9 +29,9 @@ const ICON_REPORT = "M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.
 const config: SEOPageConfig = {
   h1: "Google Ads Agency That Delivers Customers, Not Just Clicks",
   eyebrow: "AI-Powered Google Ads Management",
-  intro: "Google processes 8.5 billion searches per day. WorldDigital.ai positions your business at the top of Google Search results when potential customers are actively looking for your products or services — and we handle every aspect of campaign management for $350/month.",
+  intro: "Google processes 8.5 billion searches per day. WorldDigital.ai positions your business at the top of Google Search results when potential customers are actively looking for your products or services — and we handle every aspect of campaign management for $49.99/month.",
   platform: "Google",
-  price: "$350/mo",
+  price: "$49.99/mo",
   priceNote: "per month · no setup fees · cancel anytime",
   canonicalPath: "/google-ads-agency",
   schemaType: "Google Ads Agency",

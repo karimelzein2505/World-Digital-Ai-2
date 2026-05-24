@@ -3,11 +3,11 @@ import { SEOLandingPage, type SEOPageConfig } from "@/components/seo/SEOLandingP
 
 export const metadata: Metadata = {
   title: "X Ads Agency — AI-Managed X (Twitter) Advertising — WorldDigital.ai",
-  description: "AI-powered X (Twitter) ads agency for businesses wanting to reach engaged, news-driven audiences. Promoted Posts, trend targeting, and full campaign management at $350/mo.",
+  description: "AI-powered X (Twitter) ads agency for businesses wanting to reach engaged, news-driven audiences. Promoted Posts, trend targeting, and full campaign management at $49.99/mo.",
   alternates: { canonical: "https://worlddigital.ai/x-ads-agency" },
   openGraph: {
     title: "X Ads Agency — AI-Managed X (Twitter) Advertising",
-    description: "WorldDigital.ai manages X (Twitter) ad campaigns for brands wanting real-time cultural reach. Full-service management at $350/mo.",
+    description: "WorldDigital.ai manages X (Twitter) ad campaigns for brands wanting real-time cultural reach. Full-service management at $49.99/mo.",
     url: "https://worlddigital.ai/x-ads-agency",
     type: "website",
     images: [{ url: "https://worlddigital.ai/og-image.jpg", width: 1200, height: 630, alt: "WorldDigital AI — AI-Powered Digital Marketing" }],
@@ -16,7 +16,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     site: "@worlddigitalai",
     title: "X Ads Agency — AI-Managed X (Twitter) Advertising — WorldDigital.ai",
-    description: "WorldDigital.ai manages X (Twitter) ad campaigns for brands wanting real-time cultural reach. Full-service management at $350/mo.",
+    description: "WorldDigital.ai manages X (Twitter) ad campaigns for brands wanting real-time cultural reach. Full-service management at $49.99/mo.",
     images: ["https://worlddigital.ai/og-image.jpg"],
   },
 };
@@ -31,7 +31,7 @@ const config: SEOPageConfig = {
   eyebrow: "AI-Powered X (Twitter) Advertising",
   intro: "X (formerly Twitter) is where breaking news, trending conversations, and cultural moments happen in real time. WorldDigital.ai helps businesses capitalize on X's highly engaged, text-first audience with AI-managed Promoted Posts, keyword targeting, and follower acquisition campaigns.",
   platform: "X (Twitter)",
-  price: "$350/mo",
+  price: "$49.99/mo",
   priceNote: "per month · cancel anytime",
   canonicalPath: "/x-ads-agency",
   schemaType: "X Twitter Advertising Agency",

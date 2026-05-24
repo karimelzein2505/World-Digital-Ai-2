@@ -127,7 +127,7 @@ export default function SignupPage() {
           </Link>
 
           <h1 className="text-3xl font-black text-gray-900 mb-1">Create your account</h1>
-          <p className="text-gray-500 text-sm mb-8">Campaigns live in minutes. Plans from $350/month.</p>
+          <p className="text-gray-500 text-sm mb-8">Campaigns live in minutes. Plans from $49.99/month.</p>
 
           {/* Social auth */}
           <div className="space-y-3 mb-6">

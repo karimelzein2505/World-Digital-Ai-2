@@ -84,7 +84,7 @@ Fully managed services combine the automation capabilities of sophisticated soft
 
 WorldDigital.ai's Google Ads management operates this way: AI continuously monitors your campaigns, adjusts bids, generates new ad copy, and manages negative keywords — while surfacing only the decisions that require your input (budget changes, new campaign directions, creative approvals).
 
-The all-in cost for most SMBs is $350/month in management fees plus your ad spend — compared to $1,000–$2,000/month for an agency or $500/month for DIY tools you still need to learn and operate.`,
+The all-in cost for most SMBs is $49.99/month in management fees plus your ad spend — compared to $1,000–$2,000/month for an agency or $500/month for DIY tools you still need to learn and operate.`,
   },
   {
     heading: "The Real Cost of Not Automating",
@@ -154,7 +154,7 @@ export default function BestGoogleAdsAutomationToolPage() {
         <div className="mt-16 rounded-3xl p-8 text-center" style={{ background: "linear-gradient(135deg,#0F172A,#1E3A5F)" }}>
           <p className="text-sm font-semibold mb-3 uppercase tracking-wide" style={{ color: "rgba(255,255,255,0.5)" }}>Skip the tool — get the results</p>
           <h3 className="text-2xl font-black text-white mb-4">WorldDigital.ai manages your Google Ads campaigns end-to-end</h3>
-          <p className="text-sm mb-6" style={{ color: "rgba(255,255,255,0.7)" }}>AI-powered campaign management at $350/month. Keyword research, ad creation, bid optimization, and monthly reporting — all handled.</p>
+          <p className="text-sm mb-6" style={{ color: "rgba(255,255,255,0.7)" }}>AI-powered campaign management at $49.99/month. Keyword research, ad creation, bid optimization, and monthly reporting — all handled.</p>
           <Link href="/google-ads-agency" className="inline-flex items-center gap-2 px-6 py-3 rounded-full font-bold text-white transition-all hover:opacity-90" style={{ background: "#C13A2A" }}>
             See Google Ads Management →
           </Link>

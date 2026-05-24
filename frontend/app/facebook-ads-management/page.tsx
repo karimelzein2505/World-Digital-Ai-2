@@ -3,7 +3,7 @@ import { SEOLandingPage, type SEOPageConfig } from "@/components/seo/SEOLandingP
 
 export const metadata: Metadata = {
   title: "Facebook Ads Management for Small Businesses — WorldDigital.ai",
-  description: "Professional Facebook Ads management powered by AI. WorldDigital.ai handles campaign setup, creative production, targeting, and optimization for SMBs at $350/mo.",
+  description: "Professional Facebook Ads management powered by AI. WorldDigital.ai handles campaign setup, creative production, targeting, and optimization for SMBs at $49.99/mo.",
   alternates: { canonical: "https://worlddigital.ai/facebook-ads-management" },
   openGraph: {
     title: "Facebook Ads Management for Small Businesses — WorldDigital.ai",
@@ -31,7 +31,7 @@ const config: SEOPageConfig = {
   eyebrow: "Professional Facebook Ads Management",
   intro: "Most small businesses waste 40–60% of their Facebook ad budget on poor targeting and untested creative. WorldDigital.ai's AI-powered management fixes both — building precise audiences, generating proven ad copy variants, and optimizing continuously so every dollar works harder.",
   platform: "Facebook",
-  price: "$350/mo",
+  price: "$49.99/mo",
   priceNote: "per month · includes Facebook & Instagram · cancel anytime",
   canonicalPath: "/facebook-ads-management",
   schemaType: "Facebook Ads Management Service",
@@ -59,7 +59,7 @@ const config: SEOPageConfig = {
   ],
   faqs: [
     { q: "Is Facebook advertising still effective in 2025 and 2026?", a: "Yes. Despite new platforms emerging, Facebook remains the largest social advertising platform with 2B+ daily users. It's particularly effective for reaching adults 25–65, local service businesses, e-commerce, and lead generation campaigns. The key is proper setup and optimization, which is what we provide." },
-    { q: "How much should I spend on Facebook ads each month?", a: "We recommend $500–$2,000/month in Facebook ad spend depending on your goals, market, and competition. Your $350/month management fee covers all campaign management regardless of spend level." },
+    { q: "How much should I spend on Facebook ads each month?", a: "We recommend $500–$2,000/month in Facebook ad spend depending on your goals, market, and competition. Your $49.99/month management fee covers all campaign management regardless of spend level." },
     { q: "What's the difference between Facebook ads management and just 'boosting' a post?", a: "Boosting a post is a simplified, limited tool. Proper Facebook Ads management involves campaign objectives, custom audiences, conversion tracking, split testing, funnel structure, and bid optimization — generating significantly better results at lower cost." },
     { q: "Can you help with Facebook ads for a service business with no e-commerce?", a: "Absolutely. Lead generation, phone call campaigns, and appointment booking are our bread-and-butter for service businesses — plumbers, dentists, real estate agents, law firms, gyms, and similar businesses." },
     { q: "Do I need a website for Facebook ads to work?", a: "Not always. For lead generation campaigns, Facebook's native lead forms capture contact information directly without a website. However, for conversion tracking and retargeting, a website with our Pixel installed generates better long-term results." },

@@ -3,11 +3,11 @@ import { SEOLandingPage, type SEOPageConfig } from "@/components/seo/SEOLandingP
 
 export const metadata: Metadata = {
   title: "YouTube Shorts Marketing for Businesses — WorldDigital.ai",
-  description: "AI-powered YouTube Shorts marketing and advertising for SMBs. Reach YouTube's 2B+ users with short-form video ads. Full campaign management at $350/mo.",
+  description: "AI-powered YouTube Shorts marketing and advertising for SMBs. Reach YouTube's 2B+ users with short-form video ads. Full campaign management at $49.99/mo.",
   alternates: { canonical: "https://worlddigital.ai/youtube-shorts-marketing" },
   openGraph: {
     title: "YouTube Shorts Marketing for Businesses — WorldDigital.ai",
-    description: "Put your business in front of YouTube's 2B+ users with AI-produced Shorts ads managed by WorldDigital.ai. Starting at $350/mo.",
+    description: "Put your business in front of YouTube's 2B+ users with AI-produced Shorts ads managed by WorldDigital.ai. Starting at $49.99/mo.",
     url: "https://worlddigital.ai/youtube-shorts-marketing",
     type: "website",
     images: [{ url: "https://worlddigital.ai/og-image.jpg", width: 1200, height: 630, alt: "WorldDigital AI — AI-Powered Digital Marketing" }],
@@ -16,7 +16,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     site: "@worlddigitalai",
     title: "YouTube Shorts Marketing for Businesses — WorldDigital.ai",
-    description: "Put your business in front of YouTube's 2B+ users with AI-produced Shorts ads managed by WorldDigital.ai. Starting at $350/mo.",
+    description: "Put your business in front of YouTube's 2B+ users with AI-produced Shorts ads managed by WorldDigital.ai. Starting at $49.99/mo.",
     images: ["https://worlddigital.ai/og-image.jpg"],
   },
 };
@@ -31,7 +31,7 @@ const config: SEOPageConfig = {
   eyebrow: "AI-Powered YouTube Shorts Advertising",
   intro: "YouTube Shorts now generates 70 billion daily views — and businesses that advertise here reach audiences during high-attention video consumption moments. WorldDigital.ai manages your YouTube Shorts ads and video campaigns, using AI to create compelling short-form content without a production team.",
   platform: "YouTube",
-  price: "$350/mo",
+  price: "$49.99/mo",
   priceNote: "per month · includes YouTube + Google Display · cancel anytime",
   canonicalPath: "/youtube-shorts-marketing",
   schemaType: "YouTube Shorts Marketing Service",

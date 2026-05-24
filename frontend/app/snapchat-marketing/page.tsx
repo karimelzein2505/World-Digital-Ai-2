@@ -3,11 +3,11 @@ import { SEOLandingPage, type SEOPageConfig } from "@/components/seo/SEOLandingP
 
 export const metadata: Metadata = {
   title: "Snapchat Marketing for Small Businesses — WorldDigital.ai",
-  description: "AI-powered Snapchat marketing for small and medium businesses. Get Story ads, Gen Z targeting, and full campaign management starting at $350/mo. No agency needed.",
+  description: "AI-powered Snapchat marketing for small and medium businesses. Get Story ads, Gen Z targeting, and full campaign management starting at $49.99/mo. No agency needed.",
   alternates: { canonical: "https://worlddigital.ai/snapchat-marketing" },
   openGraph: {
     title: "Snapchat Marketing for Small Businesses — WorldDigital.ai",
-    description: "Reach Gen Z and millennials with AI-generated Snapchat Story ads managed entirely by WorldDigital.ai. Start at $350/mo.",
+    description: "Reach Gen Z and millennials with AI-generated Snapchat Story ads managed entirely by WorldDigital.ai. Start at $49.99/mo.",
     url: "https://worlddigital.ai/snapchat-marketing",
     type: "website",
     images: [{ url: "https://worlddigital.ai/og-image.jpg", width: 1200, height: 630, alt: "WorldDigital AI — AI-Powered Digital Marketing" }],
@@ -16,7 +16,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     site: "@worlddigitalai",
     title: "Snapchat Marketing for Small Businesses — WorldDigital.ai",
-    description: "Reach Gen Z and millennials with AI-generated Snapchat Story ads managed entirely by WorldDigital.ai. Start at $350/mo.",
+    description: "Reach Gen Z and millennials with AI-generated Snapchat Story ads managed entirely by WorldDigital.ai. Start at $49.99/mo.",
     images: ["https://worlddigital.ai/og-image.jpg"],
   },
 };
@@ -31,7 +31,7 @@ const config: SEOPageConfig = {
   eyebrow: "AI-Powered Snapchat Marketing",
   intro: "WorldDigital.ai automates Snapchat marketing for growing businesses — from AI-generated Story ads to Gen Z audience targeting and real-time campaign optimization. Agency-quality results without the agency price tag.",
   platform: "Snapchat",
-  price: "$350/mo",
+  price: "$49.99/mo",
   priceNote: "per month · no setup fees · cancel anytime",
   canonicalPath: "/snapchat-marketing",
   schemaType: "Snapchat Marketing Service",
@@ -61,7 +61,7 @@ const config: SEOPageConfig = {
     { q: "Is Snapchat advertising worth it for small businesses?", a: "Absolutely. Snapchat delivers strong results for local businesses and e-commerce brands targeting 18–34 year olds. With Story ads and geo-targeting, even modest budgets generate meaningful awareness and conversions when campaigns are set up correctly — which is exactly what we do." },
     { q: "What kinds of Snapchat ads does WorldDigital.ai create?", a: "We manage all standard Snap ad formats: Single Image or Video ads, Story ads, Collection ads for e-commerce, and Dynamic ads for retargeting. Our AI selects the best format for your goal — brand awareness, website traffic, or direct conversions." },
     { q: "How long does it take to launch a Snapchat campaign?", a: "After you subscribe and complete your business profile, your first Snapchat campaign is typically live within 3–5 business days. Our AI handles creative production and targeting setup automatically." },
-    { q: "Can I run Snapchat ads alongside other platforms?", a: "Yes. WorldDigital.ai is built for multi-platform advertising. You can run Snapchat alongside Google, Meta, TikTok, or any other supported platform at $350/month each — all managed from one dashboard." },
+    { q: "Can I run Snapchat ads alongside other platforms?", a: "Yes. WorldDigital.ai is built for multi-platform advertising. You can run Snapchat alongside Google, Meta, TikTok, or any other supported platform at $49.99/month each — all managed from one dashboard." },
     { q: "Do I need a Snapchat Business account first?", a: "We'll walk you through connecting your Snapchat Business account during onboarding. If you don't have one yet, we'll help you set it up. The process takes about 10 minutes." },
   ],
   relatedPages: [

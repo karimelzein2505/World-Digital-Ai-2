@@ -59,7 +59,7 @@ export function FinalCtaSection() {
         </div>
 
         <p className="text-sm" style={{ color: "#9CA3AF" }}>
-          No long-term contracts. Cancel anytime. Plans start at $350/month.
+          No long-term contracts. Cancel anytime. Plans start at $49.99/month.
         </p>
       </div>
     </section>

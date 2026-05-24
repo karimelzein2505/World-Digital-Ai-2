@@ -75,7 +75,7 @@ export const MODULES: Module[] = [
       { title: "Platform-Specific Creative", desc: "Instagram prefers visual-rich aesthetic content. Facebook favors informative posts. Our AI auto-adapts your creative for each — same campaign, different look and feel." },
       { title: "Ad Fatigue Prevention", desc: "Once frequency hits 2.5, our AI automatically rotates in fresh image or video variations. No manual redesign needed." },
       { title: "Lookalike Audiences", desc: "Built from your website visitors, email list, or engaged social followers — the most qualified audience possible." },
-      { title: "Precise Budget Control", desc: "Small budgets work fine with precise targeting. Many SME clients start at $350/month and see positive ROI within 30 days." },
+      { title: "Precise Budget Control", desc: "Small budgets work fine with precise targeting. Many SME clients start at $49.99/month and see positive ROI within 30 days." },
       { title: "No Ads Manager Required", desc: "Provide your logo, business category, and website URL. Our platform builds campaign structures, sets budgets, and launches ads." },
       { title: "30–50% Lower CPC", desc: "Based on internal SME data — AI management consistently outperforms manual optimization." },
     ],

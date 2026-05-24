@@ -39,7 +39,7 @@ export const metadata: Metadata = {
     url: "https://worlddigital.ai",
     siteName: "WorldDigital AI",
     title: "WorldDigital AI — Automated Digital Marketing for Growing Businesses",
-    description: "AI-powered digital marketing that automates Google Ads, Meta Ads, Snapchat & TikTok for SMBs. Smarter campaigns, real results — from $350/mo.",
+    description: "AI-powered digital marketing that automates Google Ads, Meta Ads, Snapchat & TikTok for SMBs. Smarter campaigns, real results — from $49.99/mo.",
     images: [
       {
         url: "https://worlddigital.ai/og-image.jpg",
@@ -55,7 +55,7 @@ export const metadata: Metadata = {
     site: "@worlddigitalai",
     creator: "@worlddigitalai",
     title: "WorldDigital AI — Automated Digital Marketing",
-    description: "AI-powered digital marketing that automates Google Ads, Meta Ads, Snapchat & TikTok for SMBs. From $350/mo.",
+    description: "AI-powered digital marketing that automates Google Ads, Meta Ads, Snapchat & TikTok for SMBs. From $49.99/mo.",
     images: ["https://worlddigital.ai/og-image.jpg"],
   },
   robots: { index: true, follow: true },

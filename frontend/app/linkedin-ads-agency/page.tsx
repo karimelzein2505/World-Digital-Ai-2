@@ -3,11 +3,11 @@ import { SEOLandingPage, type SEOPageConfig } from "@/components/seo/SEOLandingP
 
 export const metadata: Metadata = {
   title: "LinkedIn Ads Agency for B2B Businesses — WorldDigital.ai",
-  description: "AI-powered LinkedIn ads agency for B2B lead generation and brand building. WorldDigital.ai manages Sponsored Content, InMail, and Lead Gen campaigns at $350/mo.",
+  description: "AI-powered LinkedIn ads agency for B2B lead generation and brand building. WorldDigital.ai manages Sponsored Content, InMail, and Lead Gen campaigns at $49.99/mo.",
   alternates: { canonical: "https://worlddigital.ai/linkedin-ads-agency" },
   openGraph: {
     title: "LinkedIn Ads Agency for B2B Businesses — WorldDigital.ai",
-    description: "Reach decision-makers on LinkedIn with AI-managed Sponsored Content, InMail, and Lead Gen campaigns. $350/mo, no contracts.",
+    description: "Reach decision-makers on LinkedIn with AI-managed Sponsored Content, InMail, and Lead Gen campaigns. $49.99/mo, no contracts.",
     url: "https://worlddigital.ai/linkedin-ads-agency",
     type: "website",
     images: [{ url: "https://worlddigital.ai/og-image.jpg", width: 1200, height: 630, alt: "WorldDigital AI — AI-Powered Digital Marketing" }],
@@ -16,7 +16,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     site: "@worlddigitalai",
     title: "LinkedIn Ads Agency for B2B Businesses — WorldDigital.ai",
-    description: "Reach decision-makers on LinkedIn with AI-managed Sponsored Content, InMail, and Lead Gen campaigns. $350/mo, no contracts.",
+    description: "Reach decision-makers on LinkedIn with AI-managed Sponsored Content, InMail, and Lead Gen campaigns. $49.99/mo, no contracts.",
     images: ["https://worlddigital.ai/og-image.jpg"],
   },
 };
@@ -29,9 +29,9 @@ const ICON_REPORT = "M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.
 const config: SEOPageConfig = {
   h1: "LinkedIn Ads Agency for B2B Lead Generation and Brand Building",
   eyebrow: "AI-Powered LinkedIn Advertising",
-  intro: "LinkedIn is where business decisions happen. With 1 billion professionals, including C-suite executives, department heads, and procurement managers, LinkedIn advertising lets you reach exactly the right person at the right company. WorldDigital.ai manages your LinkedIn campaigns with AI precision at $350/month.",
+  intro: "LinkedIn is where business decisions happen. With 1 billion professionals, including C-suite executives, department heads, and procurement managers, LinkedIn advertising lets you reach exactly the right person at the right company. WorldDigital.ai manages your LinkedIn campaigns with AI precision at $49.99/month.",
   platform: "LinkedIn",
-  price: "$350/mo",
+  price: "$49.99/mo",
   priceNote: "per month · B2B focused · cancel anytime",
   canonicalPath: "/linkedin-ads-agency",
   schemaType: "LinkedIn Advertising Agency",
@@ -62,7 +62,7 @@ const config: SEOPageConfig = {
     { q: "What B2B industries see the best results on LinkedIn?", a: "SaaS, professional services (consulting, legal, accounting), staffing, financial services, enterprise software, marketing agencies, and manufacturing companies targeting procurement officers consistently see strong LinkedIn ad performance." },
     { q: "How does LinkedIn Lead Gen Form targeting work?", a: "LinkedIn Lead Gen Forms are attached to Sponsored Content ads. When a targeted user clicks your ad, a pre-filled form appears (populated from their LinkedIn profile) with your custom questions. They submit with one tap — higher conversion rates than external landing pages." },
     { q: "What's the minimum budget for LinkedIn advertising?", a: "LinkedIn requires a minimum of $10/day per campaign. For meaningful B2B lead generation, we recommend $1,000–$3,000/month in ad spend. The quality of LinkedIn leads typically justifies this investment for businesses selling products or services with deal values above $1,000." },
-    { q: "Can WorldDigital.ai manage LinkedIn ads alongside other platforms?", a: "Yes. Many of our clients run LinkedIn for B2B alongside Google Search and Meta for broader reach. All platforms are managed from your WorldDigital.ai dashboard at $350/month each, with unified performance reporting." },
+    { q: "Can WorldDigital.ai manage LinkedIn ads alongside other platforms?", a: "Yes. Many of our clients run LinkedIn for B2B alongside Google Search and Meta for broader reach. All platforms are managed from your WorldDigital.ai dashboard at $49.99/month each, with unified performance reporting." },
   ],
   relatedPages: [
     { href: "/google-ads-agency", label: "Google Ads Agency" },

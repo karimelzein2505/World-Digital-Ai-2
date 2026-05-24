@@ -298,7 +298,7 @@ export default async function ModuleDetailPage({ params }: { params: Promise<{ s
             Subscribe to WorldDigital.ai and unlock {m.title} — along with every other module in the system.
           </p>
           <p className="text-sm mb-8 font-semibold" style={{ color: "#C13A2A" }}>
-            Plans start at $350/month
+            Plans start at $49.99/month
           </p>
           <Link
             href="/subscribe"

@@ -183,7 +183,7 @@ export function Footer() {
           <div>
             <h3 className="text-sm font-bold mb-4" style={{ color: "#111827" }}>Social Media</h3>
             <p className="text-sm mb-4" style={{ color: "#6B7280" }}>
-              Plans starting at $350/month. No contracts, no setup fees.
+              Plans starting at $49.99/month. No contracts, no setup fees.
             </p>
             <Link
               href="/subscribe"

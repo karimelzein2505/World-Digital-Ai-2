@@ -3,7 +3,7 @@ import { SEOLandingPage, type SEOPageConfig } from "@/components/seo/SEOLandingP
 
 export const metadata: Metadata = {
   title: "Meta Ads Agency — Facebook & Instagram Ads Management — WorldDigital.ai",
-  description: "AI-powered Meta ads agency managing Facebook and Instagram campaigns for SMBs. Creative production, audience targeting, and optimization at $350/mo. No long-term contracts.",
+  description: "AI-powered Meta ads agency managing Facebook and Instagram campaigns for SMBs. Creative production, audience targeting, and optimization at $49.99/mo. No long-term contracts.",
   alternates: { canonical: "https://worlddigital.ai/meta-ads-agency" },
   openGraph: {
     title: "Meta Ads Agency — Facebook & Instagram Ads — WorldDigital.ai",
@@ -29,9 +29,9 @@ const ICON_REPORT = "M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.
 const config: SEOPageConfig = {
   h1: "Meta Ads Agency for Facebook & Instagram Advertising",
   eyebrow: "Full-Service Meta Ads Management",
-  intro: "Facebook and Instagram together reach 3.3 billion people monthly. WorldDigital.ai manages your Meta advertising across both platforms — creating campaigns, testing audiences, generating creatives, and optimizing for conversions — all powered by AI at $350/month.",
+  intro: "Facebook and Instagram together reach 3.3 billion people monthly. WorldDigital.ai manages your Meta advertising across both platforms — creating campaigns, testing audiences, generating creatives, and optimizing for conversions — all powered by AI at $49.99/month.",
   platform: "Meta",
-  price: "$350/mo",
+  price: "$49.99/mo",
   priceNote: "covers both Facebook & Instagram · cancel anytime",
   canonicalPath: "/meta-ads-agency",
   schemaType: "Meta Advertising Agency",
@@ -58,7 +58,7 @@ const config: SEOPageConfig = {
     "Your ad accounts stay 100% under your ownership at all times",
   ],
   faqs: [
-    { q: "Does the $350/mo cover both Facebook and Instagram ads?", a: "Yes. Meta's advertising platform manages both Facebook and Instagram from a single Ads Manager. Your $350/month covers management of campaigns running across both platforms simultaneously." },
+    { q: "Does the $49.99/mo cover both Facebook and Instagram ads?", a: "Yes. Meta's advertising platform manages both Facebook and Instagram from a single Ads Manager. Your $49.99/month covers management of campaigns running across both platforms simultaneously." },
     { q: "How does WorldDigital.ai handle the iOS privacy changes affecting Meta ads?", a: "We configure both Meta Pixel and Meta's Conversion API (CAPI) together, which significantly improves attribution accuracy in a post-iOS 14 world. We also use Advantage+ audiences and privacy-compliant targeting methods." },
     { q: "What types of Meta ads do you manage?", a: "We manage all standard Meta ad formats: single image, single video, carousel, collection, Instant Experience, Reels ads, Stories ads, and lead generation forms. Format selection is driven by your campaign objective and audience." },
     { q: "Can you help with Meta ads for a new business with no existing audience?", a: "Absolutely. We start with interest-based and demographic targeting to build initial awareness, then layer retargeting and lookalike audiences as your pixel collects data — typically within 30–60 days." },

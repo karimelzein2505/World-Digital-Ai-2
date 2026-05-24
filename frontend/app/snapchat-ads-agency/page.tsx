@@ -3,7 +3,7 @@ import { SEOLandingPage, type SEOPageConfig } from "@/components/seo/SEOLandingP
 
 export const metadata: Metadata = {
   title: "Snapchat Ads Agency — AI-Managed Snap Advertising — WorldDigital.ai",
-  description: "WorldDigital.ai is an AI-powered Snapchat ads agency for SMBs. Full-service Snap campaign management, creative production, and audience targeting at $350/mo.",
+  description: "WorldDigital.ai is an AI-powered Snapchat ads agency for SMBs. Full-service Snap campaign management, creative production, and audience targeting at $49.99/mo.",
   alternates: { canonical: "https://worlddigital.ai/snapchat-ads-agency" },
   openGraph: {
     title: "Snapchat Ads Agency — AI-Managed Snap Advertising",
@@ -31,7 +31,7 @@ const config: SEOPageConfig = {
   eyebrow: "AI-Powered Snapchat Ads Management",
   intro: "Traditional Snapchat ad agencies charge $2,000–$5,000 per month and require lengthy contracts. WorldDigital.ai delivers the same expert-level Snap campaign management using AI — at a fraction of the cost, with no lock-in.",
   platform: "Snapchat",
-  price: "$350/mo",
+  price: "$49.99/mo",
   priceNote: "full-service management · cancel anytime",
   canonicalPath: "/snapchat-ads-agency",
   schemaType: "Snapchat Advertising Agency",
@@ -58,7 +58,7 @@ const config: SEOPageConfig = {
     "Dedicated onboarding and support via support@worlddigital.ai",
   ],
   faqs: [
-    { q: "What makes WorldDigital.ai different from a traditional Snapchat ads agency?", a: "Traditional agencies charge $2,000–$5,000/month in management fees alone, before ad spend. WorldDigital.ai uses AI to automate the same strategic and creative work at $350/month — with no setup fees, no retainer contracts, and no minimum ad spend requirements." },
+    { q: "What makes WorldDigital.ai different from a traditional Snapchat ads agency?", a: "Traditional agencies charge $2,000–$5,000/month in management fees alone, before ad spend. WorldDigital.ai uses AI to automate the same strategic and creative work at $49.99/month — with no setup fees, no retainer contracts, and no minimum ad spend requirements." },
     { q: "Do you manage the ad spend budget, or just the management?", a: "Your ad spend goes directly to Snapchat — WorldDigital.ai charges only for campaign management. This means you always have full visibility and control over how much you're spending on actual ads." },
     { q: "Can you manage Snapchat ads for an e-commerce business?", a: "Yes. We specialize in Snapchat Collection ads and Dynamic ads for e-commerce businesses, connecting your product catalog to Snapchat's audience for retargeting and prospecting campaigns." },
     { q: "How do you measure Snapchat ad performance?", a: "We track swipe-up rate, CPM, cost-per-swipe, conversion rate (via Snap Pixel), and return on ad spend (ROAS) where conversion tracking is configured. All metrics are included in your monthly report." },

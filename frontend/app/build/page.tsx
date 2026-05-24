@@ -17,12 +17,12 @@ type ServiceItem = {
 );
 
 const SERVICES: ServiceItem[] = [
-  { id: "google-ads",       name: "Google Ads",             price: 350, category: "Ad Management", iconType: "img", iconSrc: "/icons/google.webp",         desc: "Search & Display campaigns with smart AI bidding" },
-  { id: "meta-ads",         name: "Meta Ads",               price: 350, category: "Ad Management", iconType: "img", iconSrc: "/icons/meta.png", contain: true, desc: "Facebook & Instagram with AI creative & targeting" },
-  { id: "snapchat-ads",     name: "Snapchat Ads",           price: 350, category: "Ad Management", iconType: "img", iconSrc: "/icons/snapchat.svg",  contain: true, desc: "Gen Z-focused Stories and Snap Ad campaigns" },
-  { id: "tiktok-ads",       name: "TikTok Ads",             price: 350, category: "Ad Management", iconType: "img", iconSrc: "/icons/tiktok.jpeg",           desc: "Short-form video ads optimized by AI" },
-  { id: "linkedin-ads",     name: "LinkedIn Ads",           price: 350, category: "Ad Management", iconType: "img", iconSrc: "/icons/linkedin.png",          desc: "B2B lead generation and professional targeting" },
-  { id: "x-ads",            name: "X Ads",                  price: 350, category: "Ad Management", iconType: "img", iconSrc: "/icons/x.png",                 desc: "Real-time trend targeting on X (Twitter)" },
+  { id: "google-ads",       name: "Google Ads",             price: 49.99, category: "Ad Management", iconType: "img", iconSrc: "/icons/google.webp",         desc: "Search & Display campaigns with smart AI bidding" },
+  { id: "meta-ads",         name: "Meta Ads",               price: 49.99, category: "Ad Management", iconType: "img", iconSrc: "/icons/meta.png", contain: true, desc: "Facebook & Instagram with AI creative & targeting" },
+  { id: "snapchat-ads",     name: "Snapchat Ads",           price: 49.99, category: "Ad Management", iconType: "img", iconSrc: "/icons/snapchat.svg",  contain: true, desc: "Gen Z-focused Stories and Snap Ad campaigns" },
+  { id: "tiktok-ads",       name: "TikTok Ads",             price: 49.99, category: "Ad Management", iconType: "img", iconSrc: "/icons/tiktok.jpeg",           desc: "Short-form video ads optimized by AI" },
+  { id: "linkedin-ads",     name: "LinkedIn Ads",           price: 49.99, category: "Ad Management", iconType: "img", iconSrc: "/icons/linkedin.png",          desc: "B2B lead generation and professional targeting" },
+  { id: "x-ads",            name: "X Ads",                  price: 49.99, category: "Ad Management", iconType: "img", iconSrc: "/icons/x.png",                 desc: "Real-time trend targeting on X (Twitter)" },
   { id: "auto-seo",         name: "Auto AI SEO",            price: 199.99, category: "AI Tools",   iconType: "svg", iconSvgD: "M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z",                                                                                                                                   iconBg: "rgba(16,185,129,0.12)",  iconStroke: "#10B981", desc: "AI-powered SEO for Google, ChatGPT & AI Search" },
   { id: "ai-captions",      name: "AI Captions",            price: 4.99,   category: "AI Tools",   iconType: "svg", iconSvgD: "M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z",                                                               iconBg: "rgba(236,72,153,0.12)",  iconStroke: "#EC4899", desc: "5 AI captions, hashtags & CTAs per pack" },
   { id: "image-generator",  name: "AI Image Generator",     price: 19.99,  category: "AI Tools",   iconType: "svg", iconSvgD: "M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z",               iconBg: "rgba(245,158,11,0.12)",  iconStroke: "#F59E0B", desc: "5 on-brand AI images per pack" },
@@ -322,7 +322,7 @@ export default function BuildPage() {
                     Ad Management
                   </p>
                   <div className="flex-1 h-px" style={{ background: "rgba(0,0,0,0.08)" }} />
-                  <p className="text-[11px] font-semibold" style={{ color: "#9CA3AF" }}>$350/mo each</p>
+                  <p className="text-[11px] font-semibold" style={{ color: "#9CA3AF" }}>$49.99/mo each</p>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
                   {AD_SERVICES.map((svc) => (

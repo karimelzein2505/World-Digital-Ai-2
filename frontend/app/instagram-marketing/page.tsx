@@ -3,11 +3,11 @@ import { SEOLandingPage, type SEOPageConfig } from "@/components/seo/SEOLandingP
 
 export const metadata: Metadata = {
   title: "Instagram Marketing for Small Businesses — WorldDigital.ai",
-  description: "AI-powered Instagram marketing that generates Reels, Stories, and feed ads for SMBs. Full campaign management at $350/mo — no agency, no contracts.",
+  description: "AI-powered Instagram marketing that generates Reels, Stories, and feed ads for SMBs. Full campaign management at $49.99/mo — no agency, no contracts.",
   alternates: { canonical: "https://worlddigital.ai/instagram-marketing" },
   openGraph: {
     title: "Instagram Marketing for Small Businesses — WorldDigital.ai",
-    description: "Grow your brand on Instagram with AI-generated Reels, Stories, and carousel ads. Managed by WorldDigital.ai at $350/mo.",
+    description: "Grow your brand on Instagram with AI-generated Reels, Stories, and carousel ads. Managed by WorldDigital.ai at $49.99/mo.",
     url: "https://worlddigital.ai/instagram-marketing",
     type: "website",
     images: [{ url: "https://worlddigital.ai/og-image.jpg", width: 1200, height: 630, alt: "WorldDigital AI — AI-Powered Digital Marketing" }],
@@ -16,7 +16,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     site: "@worlddigitalai",
     title: "Instagram Marketing for Small Businesses — WorldDigital.ai",
-    description: "Grow your brand on Instagram with AI-generated Reels, Stories, and carousel ads. Managed by WorldDigital.ai at $350/mo.",
+    description: "Grow your brand on Instagram with AI-generated Reels, Stories, and carousel ads. Managed by WorldDigital.ai at $49.99/mo.",
     images: ["https://worlddigital.ai/og-image.jpg"],
   },
 };
@@ -31,7 +31,7 @@ const config: SEOPageConfig = {
   eyebrow: "AI-Powered Instagram Marketing",
   intro: "Instagram's 2 billion users scroll through Reels, Stories, and feed posts every day — and WorldDigital.ai helps your business show up in the right places. We manage your Instagram marketing from content strategy to paid promotion, using AI to handle the heavy lifting.",
   platform: "Instagram",
-  price: "$350/mo",
+  price: "$49.99/mo",
   priceNote: "per month · no setup fees · cancel anytime",
   canonicalPath: "/instagram-marketing",
   schemaType: "Instagram Marketing Service",

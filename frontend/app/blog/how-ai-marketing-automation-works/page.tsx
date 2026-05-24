@@ -138,7 +138,7 @@ export default function HowAIMarketingAutomationWorksPage() {
         <div className="mt-16 rounded-3xl p-8 text-center" style={{ background: "linear-gradient(135deg,#0F172A,#1E3A5F)" }}>
           <p className="text-sm font-semibold mb-3 uppercase tracking-wide" style={{ color: "rgba(255,255,255,0.5)" }}>See it in action</p>
           <h3 className="text-2xl font-black text-white mb-4">Try AI marketing automation for your business</h3>
-          <p className="text-sm mb-6" style={{ color: "rgba(255,255,255,0.7)" }}>WorldDigital.ai automates your campaigns across every major platform starting at $350/month.</p>
+          <p className="text-sm mb-6" style={{ color: "rgba(255,255,255,0.7)" }}>WorldDigital.ai automates your campaigns across every major platform starting at $49.99/month.</p>
           <Link href="/ai-marketing-automation" className="inline-flex items-center gap-2 px-6 py-3 rounded-full font-bold text-white transition-all hover:opacity-90" style={{ background: "#C13A2A" }}>
             Explore AI Marketing Automation →
           </Link>

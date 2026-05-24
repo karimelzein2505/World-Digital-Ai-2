@@ -152,7 +152,7 @@ export default function EssentialDigitalMarketingStrategiesPage() {
         <div className="mt-16 rounded-3xl p-8 text-center" style={{ background: "linear-gradient(135deg,#0F172A,#1E3A5F)" }}>
           <p className="text-sm font-semibold mb-3 uppercase tracking-wide" style={{ color: "rgba(255,255,255,0.5)" }}>Execute all 5 strategies</p>
           <h3 className="text-2xl font-black text-white mb-4">WorldDigital.ai puts every strategy on autopilot</h3>
-          <p className="text-sm mb-6" style={{ color: "rgba(255,255,255,0.7)" }}>AI content, multi-platform ads, and campaign optimization — all managed for you starting at $350/month per platform.</p>
+          <p className="text-sm mb-6" style={{ color: "rgba(255,255,255,0.7)" }}>AI content, multi-platform ads, and campaign optimization — all managed for you starting at $49.99/month per platform.</p>
           <Link href="/ai-marketing-automation" className="inline-flex items-center gap-2 px-6 py-3 rounded-full font-bold text-white transition-all hover:opacity-90" style={{ background: "#C13A2A" }}>
             Explore AI Marketing Automation →
           </Link>

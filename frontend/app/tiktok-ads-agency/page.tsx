@@ -3,11 +3,11 @@ import { SEOLandingPage, type SEOPageConfig } from "@/components/seo/SEOLandingP
 
 export const metadata: Metadata = {
   title: "TikTok Ads Agency — AI-Managed TikTok Advertising — WorldDigital.ai",
-  description: "WorldDigital.ai is an AI-powered TikTok ads agency. We manage your TikTok Ads Manager campaigns — video ad creation, targeting, optimization, and reporting — for $350/mo.",
+  description: "WorldDigital.ai is an AI-powered TikTok ads agency. We manage your TikTok Ads Manager campaigns — video ad creation, targeting, optimization, and reporting — for $49.99/mo.",
   alternates: { canonical: "https://worlddigital.ai/tiktok-ads-agency" },
   openGraph: {
     title: "TikTok Ads Agency — AI-Managed TikTok Advertising",
-    description: "Expert TikTok ads management powered by AI. No big agency fees, no contracts. WorldDigital.ai handles everything at $350/mo.",
+    description: "Expert TikTok ads management powered by AI. No big agency fees, no contracts. WorldDigital.ai handles everything at $49.99/mo.",
     url: "https://worlddigital.ai/tiktok-ads-agency",
     type: "website",
     images: [{ url: "https://worlddigital.ai/og-image.jpg", width: 1200, height: 630, alt: "WorldDigital AI — AI-Powered Digital Marketing" }],
@@ -16,7 +16,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     site: "@worlddigitalai",
     title: "TikTok Ads Agency — AI-Managed TikTok Advertising — WorldDigital.ai",
-    description: "Expert TikTok ads management powered by AI. No big agency fees, no contracts. WorldDigital.ai handles everything at $350/mo.",
+    description: "Expert TikTok ads management powered by AI. No big agency fees, no contracts. WorldDigital.ai handles everything at $49.99/mo.",
     images: ["https://worlddigital.ai/og-image.jpg"],
   },
 };
@@ -31,7 +31,7 @@ const config: SEOPageConfig = {
   eyebrow: "Full-Service TikTok Ads Management",
   intro: "Managing TikTok ads effectively requires constant creative testing, algorithmic understanding, and daily bid adjustments. WorldDigital.ai handles all of it using AI — giving you the output of a full TikTok ads team at a fraction of the traditional agency cost.",
   platform: "TikTok",
-  price: "$350/mo",
+  price: "$49.99/mo",
   priceNote: "full-service management · no contracts",
   canonicalPath: "/tiktok-ads-agency",
   schemaType: "TikTok Advertising Agency",

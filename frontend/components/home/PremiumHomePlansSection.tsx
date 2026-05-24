@@ -9,8 +9,8 @@ const plans = [
     id: "single",
     name: "Single Channel",
     tagline: "Meta OR Google OR Snapchat",
-    monthlyPrice: "$350",
-    yearlyPrice: "$3,780",
+    monthlyPrice: "$49.99",
+    yearlyPrice: "$539.88",
     platforms: ["google", "meta", "snapchat"] as const,
     bullets: [
       "AI-powered content creation",

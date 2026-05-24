@@ -33,8 +33,8 @@ const plans = [
     id: "snapchat-monthly",
     platform: "snapchat" as const,
     name: "Snapchat",
-    displayMonthly: 350,
-    displayYearly: 3780,
+    displayMonthly: 49.99,
+    displayYearly: 539.88,
     features: [
       "AI-Generated Ad Creatives",
       "Story & Snap Ad Formats",
@@ -42,15 +42,15 @@ const plans = [
       "Swipe-Up CTA Optimization",
       "Performance Analytics",
       "24/7 Campaign Monitoring",
-      "6,000 AI tokens / month included",
+      "2,000 AI tokens / month included",
     ],
   },
   {
     id: "meta-monthly",
     platform: "meta" as const,
     name: "Meta",
-    displayMonthly: 350,
-    displayYearly: 3780,
+    displayMonthly: 49.99,
+    displayYearly: 539.88,
     features: [
       "Facebook & Instagram Campaigns",
       "AI Ad Copy & Creative",
@@ -59,15 +59,15 @@ const plans = [
       "A/B Testing Automation",
       "Performance Analytics",
       "24/7 Campaign Monitoring",
-      "6,000 AI tokens / month included",
+      "2,000 AI tokens / month included",
     ],
   },
   {
     id: "google-monthly",
     platform: "google" as const,
     name: "Google",
-    displayMonthly: 350,
-    displayYearly: 3780,
+    displayMonthly: 49.99,
+    displayYearly: 539.88,
     features: [
       "Search & Display Campaigns",
       "AI Keyword Strategy",
@@ -76,7 +76,7 @@ const plans = [
       "Ad Copy Generation",
       "Performance Analytics",
       "24/7 Campaign Monitoring",
-      "6,000 AI tokens / month included",
+      "2,000 AI tokens / month included",
     ],
   },
 ];
@@ -84,12 +84,12 @@ const plans = [
 // ── Custom builder services ───────────────────────────────────────────────────
 
 const SERVICES: ServiceItem[] = [
-  { id: "google-ads",      name: "Google Ads",            price: 350,   category: "Ad Management", iconType: "img", iconSrc: "/icons/google.webp",  contain: true,  desc: "Search & Display campaigns with smart AI bidding — 6,000 tokens/mo" },
-  { id: "meta-ads",        name: "Meta Ads",              price: 350,   category: "Ad Management", iconType: "img", iconSrc: "/icons/meta.png",      contain: true,  desc: "Facebook & Instagram with AI creative & targeting — 6,000 tokens/mo" },
-  { id: "snapchat-ads",    name: "Snapchat Ads",          price: 350,   category: "Ad Management", iconType: "img", iconSrc: "/icons/snapchat.jpeg",                 desc: "Gen Z-focused Stories and Snap Ad campaigns — 6,000 tokens/mo" },
-  { id: "tiktok-ads",      name: "TikTok Ads",            price: 350,   category: "Ad Management", iconType: "img", iconSrc: "/icons/tiktok.jpeg",                   desc: "Short-form video ads optimized by AI — 6,000 tokens/mo" },
-  { id: "linkedin-ads",    name: "LinkedIn Ads",          price: 350,   category: "Ad Management", iconType: "img", iconSrc: "/icons/linkedin.png",                  desc: "B2B lead generation and professional targeting — 6,000 tokens/mo" },
-  { id: "x-ads",           name: "X Ads",                 price: 350,   category: "Ad Management", iconType: "img", iconSrc: "/icons/x.png",                         desc: "Real-time trend targeting on X (Twitter) — 6,000 tokens/mo" },
+  { id: "google-ads",      name: "Google Ads",            price: 49.99, category: "Ad Management", iconType: "img", iconSrc: "/icons/google.webp",  contain: true,  desc: "Search & Display campaigns with smart AI bidding — 2,000 tokens/mo" },
+  { id: "meta-ads",        name: "Meta Ads",              price: 49.99, category: "Ad Management", iconType: "img", iconSrc: "/icons/meta.png",      contain: true,  desc: "Facebook & Instagram with AI creative & targeting — 2,000 tokens/mo" },
+  { id: "snapchat-ads",    name: "Snapchat Ads",          price: 49.99, category: "Ad Management", iconType: "img", iconSrc: "/icons/snapchat.jpeg",                 desc: "Gen Z-focused Stories and Snap Ad campaigns — 2,000 tokens/mo" },
+  { id: "tiktok-ads",      name: "TikTok Ads",            price: 49.99, category: "Ad Management", iconType: "img", iconSrc: "/icons/tiktok.jpeg",                   desc: "Short-form video ads optimized by AI — 2,000 tokens/mo" },
+  { id: "linkedin-ads",    name: "LinkedIn Ads",          price: 49.99, category: "Ad Management", iconType: "img", iconSrc: "/icons/linkedin.png",                  desc: "B2B lead generation and professional targeting — 2,000 tokens/mo" },
+  { id: "x-ads",           name: "X Ads",                 price: 49.99, category: "Ad Management", iconType: "img", iconSrc: "/icons/x.png",                         desc: "Real-time trend targeting on X (Twitter) — 2,000 tokens/mo" },
   { id: "auto-seo", name: "Auto SEO", price: 199.99, category: "AI Tools", iconType: "svg", iconSvgD: "M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z", iconBg: "rgba(16,185,129,0.12)", iconStroke: "#10B981", desc: "AI-powered SEO for Google, ChatGPT & AI Search — 200 tokens/mo included" },
 ];
 
@@ -563,7 +563,7 @@ export default function SubscribePage() {
                   <div className="flex items-center gap-3 mb-4">
                     <p className="text-[11px] font-bold tracking-widest uppercase" style={{ color: "#9CA3AF" }}>Ad Management</p>
                     <div className="flex-1 h-px" style={{ background: "rgba(0,0,0,0.08)" }} />
-                    <p className="text-[11px] font-semibold" style={{ color: "#9CA3AF" }}>$350/mo each</p>
+                    <p className="text-[11px] font-semibold" style={{ color: "#9CA3AF" }}>$49.99/mo each</p>
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     {AD_SERVICES.map((svc) => (

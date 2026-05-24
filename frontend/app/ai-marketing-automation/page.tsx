@@ -3,11 +3,11 @@ import { SEOLandingPage, type SEOPageConfig } from "@/components/seo/SEOLandingP
 
 export const metadata: Metadata = {
   title: "AI Marketing Automation for Small Businesses — WorldDigital.ai",
-  description: "WorldDigital.ai automates your entire digital marketing operation — ad creation, publishing, optimization, and reporting — using AI. From $350/mo per platform, no agency required.",
+  description: "WorldDigital.ai automates your entire digital marketing operation — ad creation, publishing, optimization, and reporting — using AI. From $49.99/mo per platform, no agency required.",
   alternates: { canonical: "https://worlddigital.ai/ai-marketing-automation" },
   openGraph: {
     title: "AI Marketing Automation for Small Businesses — WorldDigital.ai",
-    description: "Let AI handle your marketing. WorldDigital.ai automates ad creation, targeting, optimization, and reporting across every major platform — starting at $350/mo.",
+    description: "Let AI handle your marketing. WorldDigital.ai automates ad creation, targeting, optimization, and reporting across every major platform — starting at $49.99/mo.",
     url: "https://worlddigital.ai/ai-marketing-automation",
     type: "website",
     images: [{ url: "https://worlddigital.ai/og-image.jpg", width: 1200, height: 630, alt: "WorldDigital AI — AI-Powered Digital Marketing" }],
@@ -16,7 +16,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     site: "@worlddigitalai",
     title: "AI Marketing Automation for Small Businesses — WorldDigital.ai",
-    description: "Let AI handle your marketing. WorldDigital.ai automates ad creation, targeting, optimization, and reporting across every major platform — starting at $350/mo.",
+    description: "Let AI handle your marketing. WorldDigital.ai automates ad creation, targeting, optimization, and reporting across every major platform — starting at $49.99/mo.",
     images: ["https://worlddigital.ai/og-image.jpg"],
   },
 };
@@ -31,7 +31,7 @@ const config: SEOPageConfig = {
   eyebrow: "Full-Stack AI Marketing Automation",
   intro: "Most small businesses can't afford a marketing team, an agency, and a content creator simultaneously. WorldDigital.ai replaces all three with AI — automating ad copy, visual creation, campaign optimization, and performance reporting across Google, Meta, Snapchat, TikTok, and more from one platform.",
   platform: "AI Marketing",
-  price: "$350/mo",
+  price: "$49.99/mo",
   priceNote: "per platform · add channels as you grow · cancel anytime",
   canonicalPath: "/ai-marketing-automation",
   schemaType: "AI Marketing Automation Service",
@@ -59,8 +59,8 @@ const config: SEOPageConfig = {
   ],
   faqs: [
     { q: "What exactly does 'AI marketing automation' mean at WorldDigital.ai?", a: "It means the entire marketing workflow — strategy, creative production, campaign setup, bid management, and reporting — is handled by AI systems without you needing to do it manually. You provide your business information once; our AI runs your marketing continuously from there." },
-    { q: "Is AI marketing automation better than hiring a human agency?", a: "For most SMBs, yes. Traditional agencies charge $2,000–$10,000/month, require 6-month contracts, and have account managers handling 20+ clients. WorldDigital.ai's AI works exclusively on your campaigns 24/7 at $350/month per platform — with no retainer minimums and complete transparency." },
-    { q: "Which ad platforms does the AI automation cover?", a: "We support Google Ads, Meta (Facebook + Instagram), Snapchat, TikTok, LinkedIn, X (Twitter), and YouTube — all manageable from your WorldDigital.ai dashboard. You choose which platforms to activate at $350/month each." },
+    { q: "Is AI marketing automation better than hiring a human agency?", a: "For most SMBs, yes. Traditional agencies charge $2,000–$10,000/month, require 6-month contracts, and have account managers handling 20+ clients. WorldDigital.ai's AI works exclusively on your campaigns 24/7 at $49.99/month per platform — with no retainer minimums and complete transparency." },
+    { q: "Which ad platforms does the AI automation cover?", a: "We support Google Ads, Meta (Facebook + Instagram), Snapchat, TikTok, LinkedIn, X (Twitter), and YouTube — all manageable from your WorldDigital.ai dashboard. You choose which platforms to activate at $49.99/month each." },
     { q: "Does AI automation work for any type of business?", a: "Our AI performs best for businesses with clear customer profiles — local services, e-commerce, professional services, restaurants, health and wellness, real estate, and SaaS. We assess fit during onboarding and recommend the best platform mix for your specific business." },
     { q: "How is WorldDigital.ai different from tools like HubSpot or Mailchimp?", a: "HubSpot and Mailchimp focus on email marketing and CRM automation. WorldDigital.ai specializes in paid advertising automation across social and search platforms — ad creation, campaign management, and spend optimization. They complement each other rather than compete." },
   ],

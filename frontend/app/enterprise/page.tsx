@@ -311,7 +311,7 @@ const COMPARISON_ROWS = [
   { task: "Monthly creative output",       without: "10–15 assets",                    with: "200+ AI-generated assets" },
   { task: "Platforms managed",             without: "1–2 (manually)",                  with: "9 (all automated)" },
   { task: "SEO + Ads + Content",           without: "3 separate tools/agencies",       with: "1 unified AI system" },
-  { task: "Monthly cost",                  without: "$5,000–$15,000 agency fees",      with: "From $350/month" },
+  { task: "Monthly cost",                  without: "$5,000–$15,000 agency fees",      with: "From $49.99/month" },
   { task: "Reporting",                     without: "Manual pull from each platform", with: "Unified real-time dashboard" },
   { task: "Optimization",                  without: "Weekly manual review",            with: "24/7 AI auto-optimization" },
   { task: "Expertise required",            without: "Senior marketing team",           with: "None — AI handles it" },

@@ -78,7 +78,7 @@ Each platform's data feeds the others. The result is a system that becomes more 
 A realistic starting budget:
 - **Platform 1 (Google or Meta)**: $500–$1,000/month in ad spend
 - **Platform 2 (TikTok, Snapchat, or the other of Google/Meta)**: $300–$600/month in ad spend
-- **Management (WorldDigital.ai)**: $350/month per platform
+- **Management (WorldDigital.ai)**: $49.99/month per platform
 
 This is dramatically less than what a traditional multi-channel agency would charge ($5,000–$15,000/month for similar coverage), and AI automation makes the optimization work that used to require multiple specialists.`,
   },
@@ -138,7 +138,7 @@ export default function WhyOmnichannelAdsPage() {
         <div className="mt-16 rounded-3xl p-8 text-center" style={{ background: "linear-gradient(135deg,#0F172A,#1E3A5F)" }}>
           <p className="text-sm font-semibold mb-3 uppercase tracking-wide" style={{ color: "rgba(255,255,255,0.5)" }}>Run every platform</p>
           <h3 className="text-2xl font-black text-white mb-4">Build your multi-platform stack with WorldDigital.ai</h3>
-          <p className="text-sm mb-6" style={{ color: "rgba(255,255,255,0.7)" }}>Choose the platforms you need. $350/month each. AI manages the rest.</p>
+          <p className="text-sm mb-6" style={{ color: "rgba(255,255,255,0.7)" }}>Choose the platforms you need. $49.99/month each. AI manages the rest.</p>
           <Link href="/build" className="inline-flex items-center gap-2 px-6 py-3 rounded-full font-bold text-white transition-all hover:opacity-90" style={{ background: "#C13A2A" }}>
             Build Your Stack →
           </Link>

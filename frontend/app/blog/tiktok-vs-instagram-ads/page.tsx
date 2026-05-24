@@ -83,7 +83,7 @@ Instagram Shopping integrates with your product catalog for shoppable posts, col
 - **TikTok**: Awareness and reach campaigns targeting 18–30 year olds with video content at lower CPMs
 - **Instagram**: Retargeting, conversion, and shopping campaigns targeting 25–45 year olds with multiple ad formats
 
-WorldDigital.ai manages both platforms from a single dashboard at $350/month each — with separate campaign strategies, audiences, and creative tailored to each platform's unique requirements. You don't have to choose; you can scale into both as your budget allows.`,
+WorldDigital.ai manages both platforms from a single dashboard at $49.99/month each — with separate campaign strategies, audiences, and creative tailored to each platform's unique requirements. You don't have to choose; you can scale into both as your budget allows.`,
   },
 ];
 
@@ -142,7 +142,7 @@ export default function TikTokVsInstagramAdsPage() {
         <div className="mt-16 rounded-3xl p-8 text-center" style={{ background: "linear-gradient(135deg,#0F172A,#1E3A5F)" }}>
           <p className="text-sm font-semibold mb-3 uppercase tracking-wide" style={{ color: "rgba(255,255,255,0.5)" }}>Manage both platforms</p>
           <h3 className="text-2xl font-black text-white mb-4">Run TikTok and Instagram ads with WorldDigital.ai</h3>
-          <p className="text-sm mb-6" style={{ color: "rgba(255,255,255,0.7)" }}>$350/month per platform. No agency overhead, no contracts.</p>
+          <p className="text-sm mb-6" style={{ color: "rgba(255,255,255,0.7)" }}>$49.99/month per platform. No agency overhead, no contracts.</p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
             <Link href="/tiktok-marketing" className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full font-bold text-white transition-all hover:opacity-90" style={{ background: "#C13A2A" }}>TikTok Marketing →</Link>
             <Link href="/instagram-marketing" className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full font-bold transition-all hover:opacity-80" style={{ background: "rgba(255,255,255,0.1)", color: "white", border: "1px solid rgba(255,255,255,0.2)" }}>Instagram Marketing →</Link>

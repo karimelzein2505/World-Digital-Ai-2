@@ -118,7 +118,7 @@ export function CampaignsSection() {
             className="text-sm font-black px-4 py-1.5 rounded-full"
             style={{ background: "white", border: "1.5px solid rgba(66,133,199,0.2)", color: "#4285C7", boxShadow: "0 2px 8px rgba(66,133,199,0.1)" }}
           >
-            $350
+            $49.99
           </span>
           <span className="text-xs text-gray-400">/month per platform</span>
         </div>

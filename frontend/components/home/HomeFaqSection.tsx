@@ -10,7 +10,7 @@ const faqs = [
   },
   {
     q: "Can I choose which platforms to advertise on?",
-    a: "Yes. You can start with just Google, Meta, or Snapchat, and add more platforms whenever you're ready. Each platform is $350/month with no bundle required.",
+    a: "Yes. You can start with just Google, Meta, or Snapchat, and add more platforms whenever you're ready. Each platform is $49.99/month with no bundle required.",
   },
   {
     q: "Does the AI generate images and ad copy?",
@@ -18,7 +18,7 @@ const faqs = [
   },
   {
     q: "Can I use one channel first and expand later?",
-    a: "Absolutely. Start with one platform at $350/month and add more channels whenever your business is ready to expand its reach.",
+    a: "Absolutely. Start with one platform at $49.99/month and add more channels whenever your business is ready to expand its reach.",
   },
   {
     q: "Do I need a long-term contract?",

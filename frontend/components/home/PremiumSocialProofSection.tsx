@@ -7,7 +7,7 @@ const stats = [
 
 const testimonials = [
   {
-    quote: "We went from spending $4,000/month with an agency to $350/month with WorldDigital.ai — and our leads actually increased.",
+    quote: "We went from spending $4,000/month with an agency to $49.99/month with WorldDigital.ai — and our leads actually increased.",
     name: "Sarah M.",
     role: "Owner, Local Dental Practice",
     stars: 5,

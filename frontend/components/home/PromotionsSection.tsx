@@ -49,7 +49,7 @@ export function PromotionsSection() {
                 <p className="font-semibold text-white text-sm">Google Ads</p>
                 <p className="text-gray-500 text-xs">8.5B+ searches/day — capture high-intent buyers at the moment of search</p>
               </div>
-              <div className="ml-auto text-xs font-bold text-green-400">$350/mo</div>
+              <div className="ml-auto text-xs font-bold text-green-400">$49.99/mo</div>
             </div>
           </div>
 

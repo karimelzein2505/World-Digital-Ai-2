@@ -12,7 +12,7 @@ const content = `# WorldDigital.ai — LLMs.txt
 
 ## What We Do
 
-WorldDigital.ai is an AI-powered marketing SaaS platform. We manage paid advertising campaigns, generate social media content using AI, and run SEO programs — all from a single dashboard. Plans start at $350/month per platform with no setup fees and no long-term contracts.
+WorldDigital.ai is an AI-powered marketing SaaS platform. We manage paid advertising campaigns, generate social media content using AI, and run SEO programs — all from a single dashboard. Plans start at $49.99/month per platform with no setup fees and no long-term contracts.
 
 Platforms supported: Facebook, Instagram, Google Search & Display, TikTok, Snapchat, LinkedIn, X (Twitter), YouTube Shorts.
 
@@ -43,8 +43,8 @@ Platforms supported: Facebook, Instagram, Google Search & Display, TikTok, Snapc
 
 ## Pricing
 
-- Per-platform advertising management: $350/month
-- Multi-platform packages available (Meta + Google from $500/month; all platforms from $350+/month)
+- Per-platform advertising management: $49.99/month
+- Multi-platform packages available (Meta + Google from $99.98/month; all platforms from $49.99+/month)
 - AI image generation: $19.99 per 5 images
 - AI reels generation: $49.99 per 5 reels
 - AI keyword research: $19.99 per 10 keyword reports
