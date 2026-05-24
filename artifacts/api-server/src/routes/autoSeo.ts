@@ -50,6 +50,24 @@ interface AuditPageResult {
   wordCount: number;
   score: number;
   issues: string[];
+  pageSpeedDesktop?: number | null;
+  pageSpeedMobile?: number | null;
+}
+
+interface SeoAnalyticsRow {
+  date: string;
+  clicks: number;
+  impressions: number;
+  ctr: number;
+  position: number;
+}
+
+interface SeoPageRow {
+  page: string;
+  clicks: number;
+  impressions: number;
+  ctr: number;
+  position: number;
 }
 
 interface SeoBlogPost {
@@ -203,6 +221,90 @@ async function queryKeywords(token: string, siteUrl: string, days = 90): Promise
     ctr: r.ctr,
     position: r.position,
   }));
+}
+
+// ── Additional GSC query helpers ──────────────────────────────────────────────
+
+async function queryAnalytics(token: string, siteUrl: string, days = 90): Promise<SeoAnalyticsRow[]> {
+  const end = new Date();
+  const start = new Date(end);
+  start.setDate(start.getDate() - days);
+  const fmt = (d: Date) => d.toISOString().slice(0, 10);
+  const resp = await fetch(
+    `https://searchconsole.googleapis.com/webmasters/v3/sites/${encodeURIComponent(siteUrl)}/searchAnalytics/query`,
+    {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ startDate: fmt(start), endDate: fmt(end), dimensions: ["date"], rowLimit: 90 }),
+      signal: AbortSignal.timeout(30_000),
+    }
+  );
+  if (!resp.ok) {
+    const txt = await resp.text().catch(() => "");
+    logger.warn({ status: resp.status, txt }, "GSC analytics (date) query failed");
+    return [];
+  }
+  const data = (await resp.json()) as { rows?: Array<{ keys: string[]; clicks: number; impressions: number; ctr: number; position: number }> };
+  return (data.rows ?? []).map((r) => ({
+    date: r.keys[0] ?? "",
+    clicks: r.clicks,
+    impressions: r.impressions,
+    ctr: r.ctr,
+    position: r.position,
+  }));
+}
+
+async function queryPages(token: string, siteUrl: string, days = 90): Promise<SeoPageRow[]> {
+  const end = new Date();
+  const start = new Date(end);
+  start.setDate(start.getDate() - days);
+  const fmt = (d: Date) => d.toISOString().slice(0, 10);
+  const resp = await fetch(
+    `https://searchconsole.googleapis.com/webmasters/v3/sites/${encodeURIComponent(siteUrl)}/searchAnalytics/query`,
+    {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ startDate: fmt(start), endDate: fmt(end), dimensions: ["page"], rowLimit: 25 }),
+      signal: AbortSignal.timeout(30_000),
+    }
+  );
+  if (!resp.ok) return [];
+  const data = (await resp.json()) as { rows?: Array<{ keys: string[]; clicks: number; impressions: number; ctr: number; position: number }> };
+  return (data.rows ?? []).map((r) => ({
+    page: r.keys[0] ?? "",
+    clicks: r.clicks,
+    impressions: r.impressions,
+    ctr: r.ctr,
+    position: r.position,
+  }));
+}
+
+async function fetchPageSpeed(url: string): Promise<{ desktop: number | null; mobile: number | null }> {
+  const apiKey = (() => {
+    const k = process.env["GOOGLE_SEARCH_CONSOLE_KEY"];
+    if (k && !k.trim().startsWith("{")) return k.trim();
+    return process.env["NEXT_PUBLIC_GMAPS_KEY"] ?? null;
+  })();
+  if (!apiKey) return { desktop: null, mobile: null };
+  try {
+    const [mobileRes, desktopRes] = await Promise.all([
+      fetch(`https://www.googleapis.com/pagespeedonline/v5/runPagespeed?url=${encodeURIComponent(url)}&strategy=mobile&key=${apiKey}`, { signal: AbortSignal.timeout(30_000) }),
+      fetch(`https://www.googleapis.com/pagespeedonline/v5/runPagespeed?url=${encodeURIComponent(url)}&strategy=desktop&key=${apiKey}`, { signal: AbortSignal.timeout(30_000) }),
+    ]);
+    type PsiResp = { lighthouseResult?: { categories?: { performance?: { score?: number } } } };
+    const [mobileData, desktopData]: [PsiResp, PsiResp] = await Promise.all([
+      mobileRes.ok ? (mobileRes.json() as Promise<PsiResp>) : Promise.resolve({}),
+      desktopRes.ok ? (desktopRes.json() as Promise<PsiResp>) : Promise.resolve({}),
+    ]);
+    const mobile = typeof mobileData.lighthouseResult?.categories?.performance?.score === "number"
+      ? Math.round(mobileData.lighthouseResult.categories.performance.score * 100) : null;
+    const desktop = typeof desktopData.lighthouseResult?.categories?.performance?.score === "number"
+      ? Math.round(desktopData.lighthouseResult.categories.performance.score * 100) : null;
+    return { mobile, desktop };
+  } catch (err) {
+    logger.warn({ err }, "PageSpeed API call failed");
+    return { desktop: null, mobile: null };
+  }
 }
 
 // ── Page Crawler / SEO Audit ──────────────────────────────────────────────────
@@ -412,7 +514,10 @@ router.post("/v1/seo/connect-domain", requireAuth, async (req: AuthRequest, res:
     { upsert: true }
   );
 
-  res.json({ domain: normalised, gscSiteUrl, domainVerified, serviceAccountEmail, gscError });
+  const matchedFormat = gscSiteUrl
+    ? (gscSiteUrl.startsWith("sc-domain:") ? "domain-property" : "url-prefix")
+    : null;
+  res.json({ domain: normalised, gscSiteUrl, domainVerified, serviceAccountEmail, gscError, matchedFormat });
 });
 
 // GET /v1/seo/keywords — fetch from GSC (cached up to 24h)
@@ -494,8 +599,13 @@ router.post("/v1/seo/audit", requireAuth, async (req: AuthRequest, res: Response
     const domain = profile.domain;
     const results: AuditPageResult[] = [];
 
-    // Audit homepage
-    const homepageResult = await auditPage(domain);
+    // Audit homepage + PageSpeed in parallel
+    const [homepageResult, pageSpeed] = await Promise.all([
+      auditPage(domain),
+      fetchPageSpeed(domain),
+    ]);
+    homepageResult.pageSpeedDesktop = pageSpeed.desktop;
+    homepageResult.pageSpeedMobile = pageSpeed.mobile;
     results.push(homepageResult);
 
     // Find and audit internal pages (up to 8)
@@ -841,6 +951,65 @@ router.post("/v1/seo/report/send", requireAuth, async (req: AuthRequest, res: Re
   } catch (err) {
     logger.error({ err }, "SEO report send error");
     res.status(500).json({ message: "Failed to send report" });
+  }
+});
+
+// GET /v1/seo/sites — list all verified Search Console properties
+router.get("/v1/seo/sites", requireAuth, async (_req: AuthRequest, res: Response) => {
+  try {
+    const auth = await getGSCAccessToken();
+    if (!auth) {
+      res.status(503).json({
+        sites: [],
+        error: "Google Search Console API is not configured. Set GOOGLE_SEARCH_CONSOLE_KEY (service account JSON) or MCC_REFRESH_TOKEN.",
+      });
+      return;
+    }
+    const sites = await listGSCSites(auth.token);
+    res.json({ sites, serviceAccountEmail: auth.serviceAccountEmail });
+  } catch (err) {
+    logger.error({ err }, "SEO sites list error");
+    res.status(500).json({ message: "Failed to list Search Console sites" });
+  }
+});
+
+// GET /v1/seo/analytics — daily time-series (clicks, impressions, position) from GSC
+router.get("/v1/seo/analytics", requireAuth, async (req: AuthRequest, res: Response) => {
+  const userId = req.user!.userId;
+  const days = Math.min(Number(req.query["days"] ?? 90), 90);
+  try {
+    const profile = await getOrCreateProfile(userId);
+    if (!profile?.gscSiteUrl || !profile.domainVerified) {
+      res.json({ rows: [], error: profile?.domain ? "not_verified" : "no_domain" });
+      return;
+    }
+    const auth = await getGSCAccessToken();
+    if (!auth) { res.json({ rows: [], error: "no_auth" }); return; }
+    const rows = await queryAnalytics(auth.token, profile.gscSiteUrl, days);
+    res.json({ rows, siteUrl: profile.gscSiteUrl });
+  } catch (err) {
+    logger.error({ err }, "SEO analytics error");
+    res.status(500).json({ message: "Failed to fetch analytics data" });
+  }
+});
+
+// GET /v1/seo/pages — page-level performance from GSC
+router.get("/v1/seo/pages", requireAuth, async (req: AuthRequest, res: Response) => {
+  const userId = req.user!.userId;
+  const days = Math.min(Number(req.query["days"] ?? 90), 90);
+  try {
+    const profile = await getOrCreateProfile(userId);
+    if (!profile?.gscSiteUrl || !profile.domainVerified) {
+      res.json({ pages: [], error: profile?.domain ? "not_verified" : "no_domain" });
+      return;
+    }
+    const auth = await getGSCAccessToken();
+    if (!auth) { res.json({ pages: [], error: "no_auth" }); return; }
+    const pages = await queryPages(auth.token, profile.gscSiteUrl, days);
+    res.json({ pages, siteUrl: profile.gscSiteUrl });
+  } catch (err) {
+    logger.error({ err }, "SEO pages error");
+    res.status(500).json({ message: "Failed to fetch page performance" });
   }
 });
 

@@ -28,19 +28,6 @@ interface Opportunity extends GscKeyword {
   difficulty: "low" | "medium" | "high";
 }
 
-interface AuditPage {
-  url: string;
-  title: string | null;
-  metaDescription: string | null;
-  h1: string | null;
-  h2Count: number;
-  imageCount: number;
-  imagesWithAlt: number;
-  wordCount: number;
-  score: number;
-  issues: string[];
-}
-
 interface BlogPost {
   _id: string;
   title: string;
@@ -59,6 +46,37 @@ interface Recommendation {
   action: string;
   reason: string;
   estimatedImpact: string;
+}
+
+interface SeoAnalyticsRow {
+  date: string;
+  clicks: number;
+  impressions: number;
+  ctr: number;
+  position: number;
+}
+
+interface SeoPage {
+  page: string;
+  clicks: number;
+  impressions: number;
+  ctr: number;
+  position: number;
+}
+
+interface AuditPage {
+  url: string;
+  title: string | null;
+  metaDescription: string | null;
+  h1: string | null;
+  h2Count: number;
+  imageCount: number;
+  imagesWithAlt: number;
+  wordCount: number;
+  score: number;
+  issues: string[];
+  pageSpeedDesktop?: number | null;
+  pageSpeedMobile?: number | null;
 }
 
 // ── Mini components ───────────────────────────────────────────────────────────
@@ -84,6 +102,41 @@ function MiniBarChart({ data, max }: { data: number[]; max: number }) {
         <div key={i} className="flex-1 rounded-sm" style={{ height: `${Math.max(4, (v / max) * 100)}%`, background: `rgba(66,133,199,${0.3 + (v / max) * 0.7})` }} />
       ))}
     </div>
+  );
+}
+
+function LineChart({ data }: { data: SeoAnalyticsRow[] }) {
+  if (data.length < 2) return <div className="py-6 text-center text-xs" style={{ color: "#9CA3AF" }}>Not enough data to display chart</div>;
+  const W = 560; const H = 130;
+  const PAD = { t: 8, r: 12, b: 24, l: 44 };
+  const cW = W - PAD.l - PAD.r; const cH = H - PAD.t - PAD.b;
+  const maxC = Math.max(...data.map(d => d.clicks), 1);
+  const maxI = Math.max(...data.map(d => d.impressions), 1);
+  const cx = (i: number) => PAD.l + (i / (data.length - 1)) * cW;
+  const cyC = (v: number) => PAD.t + cH - (v / maxC) * cH;
+  const cyI = (v: number) => PAD.t + cH - (v / maxI) * cH;
+  const poly = (pts: [number, number][]) => pts.map(p => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(" ");
+  const clicksPts: [number, number][] = data.map((d, i) => [cx(i), cyC(d.clicks)]);
+  const impsPts: [number, number][] = data.map((d, i) => [cx(i), cyI(d.impressions)]);
+  const n = data.length;
+  const lblIdx = [0, Math.floor(n / 4), Math.floor(n / 2), Math.floor(n * 3 / 4), n - 1];
+  const yMax = Math.max(maxC, 1);
+  const yTicks = [Math.round(yMax * 0.25), Math.round(yMax * 0.5), Math.round(yMax * 0.75), yMax];
+  return (
+    <svg viewBox={`0 0 ${W} ${H}`} className="w-full" style={{ height: H }}>
+      {yTicks.map(v => {
+        const y = PAD.t + cH - (v / yMax) * cH;
+        return <g key={v}>
+          <line x1={PAD.l} y1={y} x2={W - PAD.r} y2={y} stroke="#F1F5F9" strokeWidth={1} />
+          <text x={PAD.l - 4} y={y + 3} textAnchor="end" fontSize={8} fill="#9CA3AF">{v >= 1000 ? `${(v / 1000).toFixed(0)}k` : v}</text>
+        </g>;
+      })}
+      <polyline points={poly(impsPts)} fill="none" stroke="#E2E8F0" strokeWidth={1.5} />
+      <polyline points={poly(clicksPts)} fill="none" stroke="#4285C7" strokeWidth={2} strokeLinejoin="round" />
+      {lblIdx.map(i => (
+        <text key={i} x={cx(i)} y={H - 4} textAnchor="middle" fontSize={9} fill="#9CA3AF">{data[i]?.date.slice(5)}</text>
+      ))}
+    </svg>
   );
 }
 
@@ -118,7 +171,7 @@ function EmptyBox({ icon, title, sub }: { icon: string; title: string; sub: stri
   );
 }
 
-const TABS = ["Overview", "Keywords", "Opportunities", "Site Audit", "Blog Content", "Reports", "Recommendations"] as const;
+const TABS = ["Overview", "Analytics", "Keywords", "Opportunities", "Pages", "Site Audit", "Blog Content", "Reports", "Recommendations"] as const;
 type Tab = typeof TABS[number];
 
 // ── Main Dashboard ────────────────────────────────────────────────────────────
@@ -171,6 +224,14 @@ export default function AutoSeoDashboard() {
   const [sending, setSending] = useState(false);
   const [reportMsg, setReportMsg] = useState<{ ok: boolean; text: string } | null>(null);
 
+  // Analytics
+  const [analytics, setAnalytics] = useState<SeoAnalyticsRow[]>([]);
+  const [analyticsLoading, setAnalyticsLoading] = useState(false);
+
+  // Pages
+  const [seoPages, setSeoPages] = useState<SeoPage[]>([]);
+  const [pagesLoading, setPagesLoading] = useState(false);
+
   // ── Load status on mount ──
 
   useEffect(() => {
@@ -195,8 +256,10 @@ export default function AutoSeoDashboard() {
   // ── Load tab data ──
 
   useEffect(() => {
+    if (tab === "Analytics") loadAnalytics();
     if (tab === "Keywords") loadKeywords();
     if (tab === "Opportunities") loadOpportunities();
+    if (tab === "Pages") loadPages();
     if (tab === "Site Audit") loadAudit();
     if (tab === "Blog Content") loadBlogPosts();
     if (tab === "Recommendations") loadRecommendations();
@@ -268,6 +331,30 @@ export default function AutoSeoDashboard() {
     }
   }, []);
 
+  async function loadAnalytics() {
+    setAnalyticsLoading(true);
+    try {
+      const { data } = await apiFetch<{ rows: SeoAnalyticsRow[]; error?: string }>("/v1/seo/analytics");
+      setAnalytics(data.rows ?? []);
+    } catch {
+      /* ignore */
+    } finally {
+      setAnalyticsLoading(false);
+    }
+  }
+
+  async function loadPages() {
+    setPagesLoading(true);
+    try {
+      const { data } = await apiFetch<{ pages: SeoPage[]; error?: string }>("/v1/seo/pages");
+      setSeoPages(data.pages ?? []);
+    } catch {
+      /* ignore */
+    } finally {
+      setPagesLoading(false);
+    }
+  }
+
   // ── Domain connect ──
 
   async function connectDomain() {
@@ -275,13 +362,14 @@ export default function AutoSeoDashboard() {
     setConnecting(true);
     setConnectMsg(null);
     try {
-      const { data } = await apiFetch<{ domain: string; domainVerified: boolean; gscSiteUrl: string | null; gscError?: string }>("/v1/seo/connect-domain", {
+      const { data } = await apiFetch<{ domain: string; domainVerified: boolean; gscSiteUrl: string | null; gscError?: string; matchedFormat?: string | null }>("/v1/seo/connect-domain", {
         method: "POST",
         body: { domain: domainInput.trim() },
       });
       setProfile((p) => ({ ...(p ?? { serviceAccountEmail: null, lastKeywordSync: null, lastAuditAt: null }), domain: data.domain, gscSiteUrl: data.gscSiteUrl, domainVerified: data.domainVerified } as SeoProfile));
       if (data.domainVerified) {
-        setConnectMsg({ ok: true, text: "✓ Domain verified in Google Search Console! Keyword data will sync within a few minutes." });
+        const fmtLabel = data.matchedFormat === "domain-property" ? "Domain property (sc-domain:)" : "URL-prefix property";
+        setConnectMsg({ ok: true, text: `✓ Verified as ${fmtLabel} in Google Search Console! Keyword data will sync shortly.` });
       } else {
         setConnectMsg({ ok: false, text: data.gscError ?? "Domain saved but not yet verified in Search Console." });
       }
@@ -541,6 +629,96 @@ export default function AutoSeoDashboard() {
         </div>
       )}
 
+      {/* ── ANALYTICS ── */}
+      {tab === "Analytics" && (
+        <div className="space-y-5">
+          <div className="flex items-center justify-between gap-4">
+            <div>
+              <p className="text-sm font-black" style={{ color: "#111827" }}>Traffic Analytics</p>
+              <p className="text-xs mt-0.5" style={{ color: "#6B7280" }}>Daily clicks &amp; impressions from Google Search Console · last 90 days</p>
+            </div>
+            <button onClick={loadAnalytics} disabled={analyticsLoading} className="px-4 py-2 rounded-xl text-xs font-bold text-white disabled:opacity-50" style={{ background: "#4285C7" }}>
+              {analyticsLoading ? "Loading…" : "Refresh"}
+            </button>
+          </div>
+
+          {analyticsLoading ? (
+            <Card><div className="py-8"><Spinner /></div></Card>
+          ) : !profile?.domainVerified ? (
+            <Card><EmptyBox icon="🌐" title="Domain not verified" sub="Connect and verify your domain in the Overview tab first." /></Card>
+          ) : analytics.length === 0 ? (
+            <Card><EmptyBox icon="📈" title="No analytics data yet" sub="Data appears once your domain is verified in Search Console. It may take up to 48 hours." /></Card>
+          ) : (
+            <div className="space-y-4">
+              {(() => {
+                const totalC = analytics.reduce((s, d) => s + d.clicks, 0);
+                const totalI = analytics.reduce((s, d) => s + d.impressions, 0);
+                const avgPos = analytics.length > 0 ? (analytics.reduce((s, d) => s + d.position, 0) / analytics.length).toFixed(1) : "—";
+                const avgCtr = analytics.length > 0 ? ((analytics.reduce((s, d) => s + d.ctr, 0) / analytics.length) * 100).toFixed(2) : "—";
+                return (
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    {[
+                      { label: "Total Clicks", value: totalC.toLocaleString(), color: "#4285C7" },
+                      { label: "Total Impressions", value: totalI.toLocaleString(), color: "#16A34A" },
+                      { label: "Avg Position", value: avgPos, color: "#D97706" },
+                      { label: "Avg CTR", value: `${avgCtr}%`, color: "#C13A2A" },
+                    ].map(({ label, value, color }) => (
+                      <Card key={label} className="text-center">
+                        <p className="text-2xl font-black" style={{ color }}>{value}</p>
+                        <p className="text-[10px] font-semibold mt-1" style={{ color: "#9CA3AF" }}>{label}</p>
+                      </Card>
+                    ))}
+                  </div>
+                );
+              })()}
+              <Card>
+                <div className="flex items-center justify-between mb-3 flex-wrap gap-2">
+                  <p className="text-xs font-bold" style={{ color: "#374151" }}>Daily Traffic — last 90 days</p>
+                  <div className="flex items-center gap-4">
+                    <span className="flex items-center gap-1.5 text-[10px]" style={{ color: "#4285C7" }}>
+                      <span className="inline-block w-6 h-0.5 rounded" style={{ background: "#4285C7" }} /> Clicks
+                    </span>
+                    <span className="flex items-center gap-1.5 text-[10px]" style={{ color: "#9CA3AF" }}>
+                      <span className="inline-block w-6 h-0.5 rounded" style={{ background: "#E2E8F0" }} /> Impressions (scaled)
+                    </span>
+                  </div>
+                </div>
+                <LineChart data={analytics} />
+              </Card>
+              <Card>
+                <p className="text-xs font-bold mb-3" style={{ color: "#374151" }}>Last 14 Days</p>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-xs">
+                    <thead>
+                      <tr style={{ borderBottom: "2px solid #F1F5F9" }}>
+                        {["Date", "Clicks", "Impressions", "CTR", "Avg Position"].map(h => (
+                          <th key={h} className="pb-2 text-left font-bold" style={{ color: "#9CA3AF", fontSize: 10 }}>{h}</th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {[...analytics].reverse().slice(0, 14).map((row, i) => (
+                        <tr key={i} style={{ borderBottom: "1px solid #F8FAFC" }}>
+                          <td className="py-2 pr-4 font-medium" style={{ color: "#111827" }}>{row.date}</td>
+                          <td className="py-2 pr-4 font-bold" style={{ color: "#4285C7" }}>{row.clicks.toLocaleString()}</td>
+                          <td className="py-2 pr-4" style={{ color: "#374151" }}>{row.impressions.toLocaleString()}</td>
+                          <td className="py-2 pr-4" style={{ color: "#374151" }}>{(row.ctr * 100).toFixed(2)}%</td>
+                          <td className="py-2">
+                            <span className="font-black" style={{ color: row.position <= 3 ? "#16A34A" : row.position <= 10 ? "#D97706" : "#C13A2A" }}>
+                              {row.position.toFixed(1)}
+                            </span>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </Card>
+            </div>
+          )}
+        </div>
+      )}
+
       {/* ── KEYWORDS ── */}
       {tab === "Keywords" && (
         <div className="space-y-5">
@@ -703,6 +881,78 @@ export default function AutoSeoDashboard() {
         </div>
       )}
 
+      {/* ── PAGES ── */}
+      {tab === "Pages" && (
+        <div className="space-y-5">
+          <div className="flex items-center justify-between gap-4">
+            <div>
+              <p className="text-sm font-black" style={{ color: "#111827" }}>Top Pages</p>
+              <p className="text-xs mt-0.5" style={{ color: "#6B7280" }}>Best-performing pages by organic traffic · last 90 days</p>
+            </div>
+            <button onClick={loadPages} disabled={pagesLoading} className="px-4 py-2 rounded-xl text-xs font-bold text-white disabled:opacity-50" style={{ background: "#4285C7" }}>
+              {pagesLoading ? "Loading…" : "Refresh"}
+            </button>
+          </div>
+
+          {pagesLoading ? (
+            <Card><div className="py-8"><Spinner /></div></Card>
+          ) : !profile?.domainVerified ? (
+            <Card><EmptyBox icon="🌐" title="Domain not verified" sub="Connect your domain in the Overview tab first." /></Card>
+          ) : seoPages.length === 0 ? (
+            <Card><EmptyBox icon="📄" title="No page data yet" sub="Page performance appears once your domain is verified in Search Console." /></Card>
+          ) : (
+            <div className="space-y-4">
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                {[
+                  { label: "Pages Tracked", value: seoPages.length, color: "#4285C7" },
+                  { label: "Total Clicks", value: seoPages.reduce((s, p) => s + p.clicks, 0).toLocaleString(), color: "#16A34A" },
+                  { label: "Top Page Clicks", value: seoPages[0]?.clicks.toLocaleString() ?? "—", color: "#D97706" },
+                ].map(({ label, value, color }) => (
+                  <Card key={label} className="text-center">
+                    <p className="text-2xl font-black" style={{ color }}>{value}</p>
+                    <p className="text-[10px] font-semibold mt-1" style={{ color: "#9CA3AF" }}>{label}</p>
+                  </Card>
+                ))}
+              </div>
+              <Card>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-xs">
+                    <thead>
+                      <tr style={{ borderBottom: "2px solid #F1F5F9" }}>
+                        {["Page", "Clicks", "Impressions", "CTR", "Avg Pos"].map(h => (
+                          <th key={h} className="pb-2 text-left font-bold" style={{ color: "#9CA3AF", fontSize: 10 }}>{h}</th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {seoPages.map((pg, i) => {
+                        const posColor = pg.position <= 3 ? "#16A34A" : pg.position <= 10 ? "#D97706" : "#C13A2A";
+                        const pathOnly = (() => { try { return new URL(pg.page).pathname || "/"; } catch { return pg.page; } })();
+                        return (
+                          <tr key={i} style={{ borderBottom: "1px solid #F8FAFC" }}>
+                            <td className="py-2.5 pr-4 max-w-xs">
+                              <a href={pg.page} target="_blank" rel="noopener noreferrer"
+                                className="font-medium hover:underline truncate block max-w-xs"
+                                style={{ color: "#4285C7" }} title={pg.page}>{pathOnly}</a>
+                            </td>
+                            <td className="py-2.5 pr-4 font-bold" style={{ color: "#111827" }}>{pg.clicks.toLocaleString()}</td>
+                            <td className="py-2.5 pr-4" style={{ color: "#374151" }}>{pg.impressions.toLocaleString()}</td>
+                            <td className="py-2.5 pr-4" style={{ color: "#374151" }}>{(pg.ctr * 100).toFixed(1)}%</td>
+                            <td className="py-2.5">
+                              <span className="font-black" style={{ color: posColor }}>{pg.position.toFixed(1)}</span>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </Card>
+            </div>
+          )}
+        </div>
+      )}
+
       {/* ── SITE AUDIT ── */}
       {tab === "Site Audit" && (
         <div className="space-y-5">
@@ -756,6 +1006,22 @@ export default function AutoSeoDashboard() {
                       </div>
                     </div>
                     <div className="flex-1 min-w-0">
+                      {(page.pageSpeedMobile != null || page.pageSpeedDesktop != null) && (
+                        <div className="flex items-center gap-2 mb-2 flex-wrap">
+                          {page.pageSpeedMobile != null && (
+                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full" style={{
+                              background: page.pageSpeedMobile >= 75 ? "rgba(22,163,74,0.1)" : page.pageSpeedMobile >= 50 ? "rgba(245,158,11,0.1)" : "rgba(193,58,42,0.1)",
+                              color: page.pageSpeedMobile >= 75 ? "#16A34A" : page.pageSpeedMobile >= 50 ? "#D97706" : "#C13A2A",
+                            }}>📱 Mobile {page.pageSpeedMobile}</span>
+                          )}
+                          {page.pageSpeedDesktop != null && (
+                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full" style={{
+                              background: page.pageSpeedDesktop >= 75 ? "rgba(22,163,74,0.1)" : page.pageSpeedDesktop >= 50 ? "rgba(245,158,11,0.1)" : "rgba(193,58,42,0.1)",
+                              color: page.pageSpeedDesktop >= 75 ? "#16A34A" : page.pageSpeedDesktop >= 50 ? "#D97706" : "#C13A2A",
+                            }}>🖥 Desktop {page.pageSpeedDesktop}</span>
+                          )}
+                        </div>
+                      )}
                       <p className="text-xs font-black truncate" style={{ color: "#111827" }}>{page.url}</p>
                       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-2">
                         <div className="text-[10px]">

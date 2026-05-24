@@ -1,0 +1,45 @@
+Fix the Auto SEO Dashboard at /dashboard/seo so it fully integrates with Google Search Console API. Here are the issues and requirements:
+
+ISSUE 1 — "Site not found in Search Console" error:
+The domain lookup is failing. Fix the backend to:
+- Use the GOOGLE_SEARCH_CONSOLE_KEY (service account JSON) OR MCC_REFRESH_TOKEN with GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET via OAuth2 to authenticate with Google Search Console API
+- When a user enters a domain, query the Search Console API's sites.list() endpoint to check if the domain exists under the authenticated account
+- If using a service account, make sure the service account email has been granted access to the property in Search Console
+- Support both URL-prefix properties (https://worlddigital.ai/) and Domain properties (sc-domain:worlddigital.ai)
+- Return a clear error if the site is not verified, with instructions
+
+ISSUE 2 — Pull real data from Search Console:
+Once a domain is connected, fetch and display real data:
+- Organic Clicks (last 90 days) — use searchanalytics.query with dimension: date
+- Impressions (last 90 days) — same query
+- Average Position (last 90 days) — same query
+- Top Keywords — use searchanalytics.query with dimension: query, return top 20 by clicks
+- Ranking Opportunities — filter keywords where position is between 4 and 20
+- Pages performance — use searchanalytics.query with dimension: page
+
+ISSUE 3 — Site Audit (SEO Score):
+Build a real site audit that checks:
+- Meta title and description present and correct length
+- H1 tags present
+- Image alt tags
+- Page speed (use Google PageSpeed Insights API with key GOOGLE_SEARCH_CONSOLE_KEY or NEXT_PUBLIC_GMAPS_KEY if needed)
+- Mobile friendliness
+- Return a score out of 100
+
+ISSUE 4 — Blog Content tab:
+Connect to our existing blog system and show AI-generated blog posts that have been published, with their SEO performance data from Search Console if available.
+
+ISSUE 5 — Domain input fix:
+When user types any domain (e.g. worlddigital.ai or https://worlddigital.ai), normalize it to try both https://worlddigital.ai/ and sc-domain:worlddigital.ai formats against the API. Show which format matched.
+
+Backend API routes needed (Express):
+- GET /api/seo/sites — list verified sites from Search Console
+- POST /api/seo/connect — connect/verify a domain
+- GET /api/seo/analytics?domain=x&days=90 — clicks, impressions, position
+- GET /api/seo/keywords?domain=x — top keywords + opportunities
+- GET /api/seo/audit?domain=x — run site audit
+- GET /api/seo/pages?domain=x — top pages performance
+
+Auth: use the existing Google OAuth credentials (GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, MCC_REFRESH_TOKEN) to create a Google Auth client with the scope https://www.googleapis.com/auth/webmasters.readonly
+
+Make sure all API errors are caught and returned with descriptive messages so the frontend can display them clearly instead of silently failing.
