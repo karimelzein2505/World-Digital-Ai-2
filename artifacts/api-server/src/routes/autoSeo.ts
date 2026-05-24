@@ -4,11 +4,12 @@
  * AI blog generation, monthly email report, AI recommendations.
  */
 
-import { Router, type Response } from "express";
+import { Router, type Request, type Response } from "express";
 import { createSign } from "node:crypto";
 import { ObjectId } from "mongodb";
 import { requireAuth, type AuthRequest } from "../middlewares/auth.js";
 import { getCollection } from "../lib/mongo.js";
+import { verifyToken } from "../lib/jwt.js";
 import { logger } from "../lib/logger.js";
 import { callAI } from "../lib/ai.js";
 import { Resend } from "resend";
@@ -23,6 +24,7 @@ interface SeoProfile {
   gscSiteUrl: string | null;
   domainVerified: boolean;
   serviceAccountEmail: string | null;
+  googleRefreshToken?: string | null;
   lastKeywordSync: Date | null;
   keywordCache: GscRow[];
   lastAuditAt: Date | null;
@@ -94,7 +96,22 @@ interface SeoRecommendation {
 
 // ── GSC Authentication ────────────────────────────────────────────────────────
 
-async function getGSCAccessToken(): Promise<{ token: string; serviceAccountEmail: string | null } | null> {
+async function getGSCAccessToken(userId?: string): Promise<{ token: string; serviceAccountEmail: string | null } | null> {
+  const clientId = process.env["GOOGLE_CLIENT_ID"];
+  const clientSecret = process.env["GOOGLE_CLIENT_SECRET"];
+
+  // 0. Try per-user refresh token (most reliable — user explicitly granted webmasters scope)
+  if (userId && clientId && clientSecret) {
+    try {
+      const col = getCollection<SeoProfile>("seo_profiles");
+      const profile = await col.findOne({ userId });
+      if (profile?.googleRefreshToken) {
+        const token = await refreshToAccess(profile.googleRefreshToken, clientId, clientSecret);
+        if (token) return { token, serviceAccountEmail: null };
+      }
+    } catch { /* fall through */ }
+  }
+
   const keyEnv = process.env["GOOGLE_SEARCH_CONSOLE_KEY"];
 
   // 1. Try service account JSON
@@ -108,8 +125,6 @@ async function getGSCAccessToken(): Promise<{ token: string; serviceAccountEmail
     } catch { /* not JSON */ }
 
     // 2. Try as OAuth refresh token with GOOGLE_CLIENT_ID/SECRET
-    const clientId = process.env["GOOGLE_CLIENT_ID"];
-    const clientSecret = process.env["GOOGLE_CLIENT_SECRET"];
     if (clientId && clientSecret && keyEnv.length > 20 && !keyEnv.includes("{")) {
       const token = await refreshToAccess(keyEnv, clientId, clientSecret);
       if (token) return { token, serviceAccountEmail: null };
@@ -117,8 +132,6 @@ async function getGSCAccessToken(): Promise<{ token: string; serviceAccountEmail
   }
 
   // 3. Try MCC_REFRESH_TOKEN fallback
-  const clientId = process.env["GOOGLE_CLIENT_ID"];
-  const clientSecret = process.env["GOOGLE_CLIENT_SECRET"];
   const mccToken = process.env["MCC_REFRESH_TOKEN"];
   if (clientId && clientSecret && mccToken) {
     const token = await refreshToAccess(mccToken, clientId, clientSecret);
@@ -443,6 +456,7 @@ router.get("/v1/seo/status", requireAuth, async (req: AuthRequest, res: Response
       profile: profile ?? null,
       gscConfigured,
       serviceAccountEmail,
+      gscOauthConnected: !!(profile?.googleRefreshToken),
     });
   } catch (err) {
     logger.error({ err }, "SEO status error");
@@ -463,7 +477,7 @@ router.post("/v1/seo/connect-domain", requireAuth, async (req: AuthRequest, res:
   let gscError: string | null = null;
 
   try {
-    const auth = await getGSCAccessToken();
+    const auth = await getGSCAccessToken(userId);
     if (auth) {
       serviceAccountEmail = auth.serviceAccountEmail;
       const sites = await listGSCSites(auth.token);
@@ -545,7 +559,7 @@ router.get("/v1/seo/keywords", requireAuth, async (req: AuthRequest, res: Respon
       return;
     }
 
-    const auth = await getGSCAccessToken();
+    const auth = await getGSCAccessToken(userId);
     if (!auth) {
       res.json({ keywords: profile.keywordCache ?? [], cached: true, lastSync: profile.lastKeywordSync, error: "no_auth" });
       return;
@@ -955,9 +969,10 @@ router.post("/v1/seo/report/send", requireAuth, async (req: AuthRequest, res: Re
 });
 
 // GET /v1/seo/sites — list all verified Search Console properties
-router.get("/v1/seo/sites", requireAuth, async (_req: AuthRequest, res: Response) => {
+router.get("/v1/seo/sites", requireAuth, async (req: AuthRequest, res: Response) => {
+  const userId = req.user!.userId;
   try {
-    const auth = await getGSCAccessToken();
+    const auth = await getGSCAccessToken(userId);
     if (!auth) {
       res.status(503).json({
         sites: [],
@@ -983,7 +998,7 @@ router.get("/v1/seo/analytics", requireAuth, async (req: AuthRequest, res: Respo
       res.json({ rows: [], error: profile?.domain ? "not_verified" : "no_domain" });
       return;
     }
-    const auth = await getGSCAccessToken();
+    const auth = await getGSCAccessToken(userId);
     if (!auth) { res.json({ rows: [], error: "no_auth" }); return; }
     const rows = await queryAnalytics(auth.token, profile.gscSiteUrl, days);
     res.json({ rows, siteUrl: profile.gscSiteUrl });
@@ -1003,13 +1018,125 @@ router.get("/v1/seo/pages", requireAuth, async (req: AuthRequest, res: Response)
       res.json({ pages: [], error: profile?.domain ? "not_verified" : "no_domain" });
       return;
     }
-    const auth = await getGSCAccessToken();
+    const auth = await getGSCAccessToken(userId);
     if (!auth) { res.json({ pages: [], error: "no_auth" }); return; }
     const pages = await queryPages(auth.token, profile.gscSiteUrl, days);
     res.json({ pages, siteUrl: profile.gscSiteUrl });
   } catch (err) {
     logger.error({ err }, "SEO pages error");
     res.status(500).json({ message: "Failed to fetch page performance" });
+  }
+});
+
+// ── GSC per-user OAuth flow ───────────────────────────────────────────────────
+
+const GSC_CALLBACK_URI = "https://worlddigital.ai/api/v1/seo/connect-google/callback";
+const GSC_SCOPE = "https://www.googleapis.com/auth/webmasters.readonly";
+
+// GET /v1/seo/connect-google — start per-user GSC OAuth
+// Requires ?t=<jwt> query param (user's auth token passed from frontend)
+router.get("/v1/seo/connect-google", async (req: Request, res: Response) => {
+  const token = req.query["t"] as string | undefined;
+  if (!token) { res.status(400).send("Missing auth token"); return; }
+
+  let userId: string;
+  try {
+    const payload = verifyToken(token);
+    userId = payload.userId;
+  } catch {
+    res.status(401).send("Invalid or expired token");
+    return;
+  }
+
+  const clientId = process.env["GOOGLE_CLIENT_ID"];
+  if (!clientId) { res.status(503).send("Google OAuth not configured"); return; }
+
+  const state = Buffer.from(JSON.stringify({ userId })).toString("base64url");
+  const params = new URLSearchParams({
+    client_id: clientId,
+    redirect_uri: GSC_CALLBACK_URI,
+    response_type: "code",
+    scope: GSC_SCOPE,
+    access_type: "offline",
+    prompt: "consent",
+    state,
+  });
+
+  res.redirect(`https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`);
+});
+
+// GET /v1/seo/connect-google/callback — handle GSC OAuth callback
+router.get("/v1/seo/connect-google/callback", async (req: Request, res: Response) => {
+  const { code, state, error } = req.query as Record<string, string | undefined>;
+
+  if (error || !code || !state) {
+    res.redirect("https://worlddigital.ai/dashboard/seo?gsc=error");
+    return;
+  }
+
+  let userId: string;
+  try {
+    const decoded = JSON.parse(Buffer.from(state, "base64url").toString("utf8")) as { userId?: string };
+    if (!decoded.userId) throw new Error("no userId");
+    userId = decoded.userId;
+  } catch {
+    res.redirect("https://worlddigital.ai/dashboard/seo?gsc=error");
+    return;
+  }
+
+  const clientId = process.env["GOOGLE_CLIENT_ID"];
+  const clientSecret = process.env["GOOGLE_CLIENT_SECRET"];
+  if (!clientId || !clientSecret) {
+    res.redirect("https://worlddigital.ai/dashboard/seo?gsc=error");
+    return;
+  }
+
+  try {
+    const tokenRes = await fetch("https://oauth2.googleapis.com/token", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({
+        code,
+        client_id: clientId,
+        client_secret: clientSecret,
+        redirect_uri: GSC_CALLBACK_URI,
+        grant_type: "authorization_code",
+      }),
+    });
+    const tokenData = await tokenRes.json() as { refresh_token?: string; error?: string };
+
+    if (tokenData.error || !tokenData.refresh_token) {
+      logger.warn({ tokenError: tokenData.error }, "GSC OAuth callback — no refresh_token returned");
+      res.redirect("https://worlddigital.ai/dashboard/seo?gsc=error");
+      return;
+    }
+
+    const col = getCollection<SeoProfile>("seo_profiles");
+    const now = new Date();
+    await col.updateOne(
+      { userId },
+      {
+        $set: { googleRefreshToken: tokenData.refresh_token, updatedAt: now },
+        $setOnInsert: {
+          domain: "",
+          gscSiteUrl: null,
+          domainVerified: false,
+          serviceAccountEmail: null,
+          lastKeywordSync: null,
+          keywordCache: [],
+          lastAuditAt: null,
+          auditResults: [],
+          createdAt: now,
+        },
+      },
+      { upsert: true }
+    );
+
+    logger.info({ userId }, "GSC per-user refresh token saved");
+    res.redirect("https://worlddigital.ai/dashboard/seo?gsc=connected");
+  } catch (err) {
+    logger.error({ err }, "GSC OAuth callback error");
+    res.redirect("https://worlddigital.ai/dashboard/seo?gsc=error");
   }
 });
 

@@ -42,6 +42,7 @@ function frontendOrigin(_req: Request): string {
 
 interface GoogleTokenResponse {
   access_token?: string;
+  refresh_token?: string;
   error?: string;
   error_description?: string;
 }
@@ -63,6 +64,7 @@ interface OAuthUserDoc {
   subscriptionStatus: "none" | "active" | "paused" | "cancelled";
   googleId?: string;
   avatarUrl?: string;
+  googleRefreshToken?: string;
   createdAt: Date;
 }
 
@@ -89,6 +91,7 @@ router.get("/v1/auth/google", (req: Request, res: Response) => {
       "https://www.googleapis.com/auth/adwords",
       "https://www.googleapis.com/auth/youtube",
       "https://www.googleapis.com/auth/bigquery",
+      "https://www.googleapis.com/auth/webmasters.readonly",
     ].join(" "),
     access_type: "offline",
     prompt: "consent",
@@ -175,9 +178,12 @@ router.get("/v1/auth/google/callback", async (req: Request, res: Response) => {
     let user = await users.findOne({ email: email.toLowerCase() });
 
     if (user) {
-      // Link Google ID if not already linked
-      if (!user.googleId) {
-        await users.updateOne({ _id: user._id }, { $set: { googleId, avatarUrl: picture } });
+      // Link Google ID and persist refresh_token if not already present
+      const refreshFields: Record<string, string | undefined> = {};
+      if (!user.googleId) { refreshFields.googleId = googleId; refreshFields.avatarUrl = picture; }
+      if (tokenData.refresh_token) refreshFields.googleRefreshToken = tokenData.refresh_token;
+      if (Object.keys(refreshFields).length) {
+        await users.updateOne({ _id: user._id }, { $set: refreshFields });
       }
       logger.info({ userId: user._id.toHexString(), email }, "Google OAuth — existing user logged in");
     } else {
