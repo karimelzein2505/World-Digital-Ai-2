@@ -169,7 +169,14 @@ const PLATFORM_CONFIGS: Record<string, PlatformOAuthConfig> = {
     name: "Google",
     authUrl: "https://accounts.google.com/o/oauth2/v2/auth",
     tokenUrl: "https://oauth2.googleapis.com/token",
-    scope: "https://www.googleapis.com/auth/adwords https://www.googleapis.com/auth/youtube.upload",
+    scope: [
+      "openid",
+      "email",
+      "profile",
+      "https://www.googleapis.com/auth/adwords",
+      "https://www.googleapis.com/auth/youtube",
+      "https://www.googleapis.com/auth/bigquery",
+    ].join(" "),
     clientIdEnv: "GOOGLE_CLIENT_ID",
     clientSecretEnv: "GOOGLE_CLIENT_SECRET",
     buildAuthUrl: (clientId, redirectUri, state, scope) => {
@@ -181,6 +188,7 @@ const PLATFORM_CONFIGS: Record<string, PlatformOAuthConfig> = {
         state,
         access_type: "offline",
         prompt: "consent",
+        hl: "en",
       });
       return `https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`;
     },
@@ -210,7 +218,14 @@ const PLATFORM_CONFIGS: Record<string, PlatformOAuthConfig> = {
     name: "YouTube",
     authUrl: "https://accounts.google.com/o/oauth2/v2/auth",
     tokenUrl: "https://oauth2.googleapis.com/token",
-    scope: "https://www.googleapis.com/auth/youtube.upload https://www.googleapis.com/auth/youtube.readonly",
+    scope: [
+      "openid",
+      "email",
+      "profile",
+      "https://www.googleapis.com/auth/adwords",
+      "https://www.googleapis.com/auth/youtube",
+      "https://www.googleapis.com/auth/bigquery",
+    ].join(" "),
     clientIdEnv: "GOOGLE_CLIENT_ID",
     clientSecretEnv: "GOOGLE_CLIENT_SECRET",
     buildAuthUrl: (clientId, redirectUri, state, scope) => {
@@ -222,6 +237,7 @@ const PLATFORM_CONFIGS: Record<string, PlatformOAuthConfig> = {
         state,
         access_type: "offline",
         prompt: "consent",
+        hl: "en",
       });
       return `https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`;
     },

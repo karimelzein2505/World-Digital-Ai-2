@@ -82,9 +82,17 @@ router.get("/v1/auth/google", (req: Request, res: Response) => {
     client_id: clientId,
     redirect_uri: redirectUri,
     response_type: "code",
-    scope: "openid email profile",
+    scope: [
+      "openid",
+      "email",
+      "profile",
+      "https://www.googleapis.com/auth/adwords",
+      "https://www.googleapis.com/auth/youtube",
+      "https://www.googleapis.com/auth/bigquery",
+    ].join(" "),
     access_type: "offline",
-    prompt: "select_account",
+    prompt: "consent",
+    hl: "en",
   });
 
   res.redirect(`https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`);
